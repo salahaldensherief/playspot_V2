@@ -68,6 +68,13 @@ scoped fixture template; cashier grants go through the real audited owner RPC.
 This does not reconstruct or certify Production's actual permission defaults.
 Synthetic passwords/server keys remain in the private runtime directory.
 
+The journey grants each operational capability together with its known Dashboard
+aliases through the owner RPC. `cashier-permissions.mjs` can independently verify
+and align those synthetic grants without creating bookings or collecting money.
+This preserves the client's deny-wins alias rule; granting just one alias would
+incorrectly leave the intended fixture controls disabled. The refund completion
+probe aligns the close alias only after the actual denied-close/owner grant check.
+
 Scheduled jobs must be absent, SMS/external providers disabled, local mail only,
 and notification delivery explicitly suppressed behind a private local marker.
 Notification rows remain real; external FCM/push delivery is **not** verified.

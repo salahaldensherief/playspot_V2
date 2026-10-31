@@ -36,6 +36,18 @@ if(!state.closed){
  }
  state.closed=await rpc('cashier','blind_close_shift',close);await save();
 }
+// The consolidated synthetic catalogue includes both close aliases. Preserve
+// Dashboard's deny-wins semantics by granting the matching fixture alias only
+// after the real denied-close / owner-approval checks above.
+if(base==='http://127.0.0.1:56821'){
+ const rows=await rpc('cashier','get_my_permissions',{p_lounge_id:journey.shift.lounge_id});
+ assert.equal(rows.find(p=>p.permission_key==='shifts_blind_close')?.is_enabled,true);
+ if(rows.find(p=>p.permission_key==='shift_close')?.is_enabled!==true){
+  const receipt=await rpc('owner','set_staff_permission',{p_lounge_id:journey.shift.lounge_id,p_target_user_id:accounts.find(a=>a.persona==='cashier').id,p_permission_key:'shift_close',p_is_enabled:true});assert.equal(receipt.success,true);
+ }
+ const verified=await rpc('cashier','get_my_permissions',{p_lounge_id:journey.shift.lounge_id});
+ assert.equal(verified.find(p=>p.permission_key==='shift_close')?.is_enabled,true);
+}
 const c=new Client({connectionString:status.DB_URL});await c.connect();
 try {
  await c.query('BEGIN READ ONLY');

@@ -102,9 +102,29 @@ Full logs remain in workspace `outputs`; accounts/status with keys are excluded.
 ## Delivery and remaining material blockers
 
 Both integration branches are temporary implementation tools. Final reviewed
-commits are to be fast-forwarded normally into the already checked-out real local
-dev worktrees; no reset/rebase/unrelated history rewrite. Record exact resulting
-SHAs and remote CI in the delivery follow-up to this record.
+implementation commits were fast-forwarded normally into the already checked-out
+real local dev worktrees without conflicts: Mobile `eacb0b1f855075605a8f5af9ec9be1a39427b490`,
+Dashboard `a54ad29acd58873d7f34653bacef452b308f59f7` (including combo merge `e63e0c82`).
+Mobile push succeeded and independent `ls-remote` confirmed that SHA. Dashboard
+remote remains `6113da82`. Original dirty-checkout hashes remain unchanged.
+Warm startup and Dashboard offline launch validation also pass from the committed
+real dev worktrees. No reset/rebase/unrelated history rewrite.
+
+A focused post-integration fixture check caught deny-wins alias collisions:
+cashier `get_my_permissions` normalized billing, booking/room view and shift-open
+to FALSE despite the old-key grants. The new fixture helper grants all known aliases
+of those five intended capabilities through the real owner RPC, then verifies
+the actual client normalization returns TRUE. Refund completion aligns the close
+alias after its original denied-close check. Existing zero-net refund reconciliation
+and replay remain correct. This changes local fixture setup, not client security or
+Production role defaults. See `dev-cashier-alias-alignment-20261031.json` and
+`dev-final-aligned-refund-20261031.json` in the evidence directory. No database
+baseline change or new clean environment was needed for this focused correction.
+
+Remote CI for `eacb0b1f`: formatting succeeded and backend-fixtures succeeded;
+the quality/build job was still running at this checkpoint:
+https://github.com/salahaldensherief/playspot_V2/actions/runs/41218010198.
+Do not claim final remote CI success from this intermediate status.
 
 Mobile workflow contains build/test jobs and no deployment. Dashboard's separate
 Vercel Git integration triggers Preview on dev push; prior approval was specific

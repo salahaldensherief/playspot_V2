@@ -2,6 +2,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {grantOperationalFixturePermissions} from './cashier-permissions.mjs';
 const [directory,report]=process.argv.slice(2);
 const load=async name=>JSON.parse(await readFile(directory+'/'+name,'utf8'));
 const status=await load('status.json'), accounts=await load('accounts.json'), fixture=await load('business-fixture.json');
@@ -23,9 +24,7 @@ const rpc=(persona,name,body)=>call('/rest/v1/rpc/'+name,tokens[persona],body);
 try{
  for(const a of accounts){const login=await call('/auth/v1/token?grant_type=password',status.ANON_KEY,{email:a.email,password:a.password});assert.equal(login.user.id,a.id);tokens[a.persona]=login.access_token;}
  stage='owner grants';
- for(const permission of ['billing_checkout','sessions_control','bookings_view','rooms_view']){
-  const grant=await rpc('owner','set_staff_permission',{p_lounge_id:fixture.lounge,p_target_user_id:fixture.cashier,p_permission_key:permission,p_is_enabled:true});assert.equal(grant.success,true);
- }
+ const permissionAlignment=await grantOperationalFixturePermissions(rpc,fixture);
  stage='cashier shift';
  if(!state.shift){state.shift=await rpc('cashier','open_lounge_shift',{p_lounge_id:fixture.lounge,p_starting_cash:0,p_notes:'LOCAL SYNTHETIC ACCEPTANCE'});await save();}
  assert.equal(state.shift.staff_user_id,fixture.cashier);
@@ -55,6 +54,6 @@ try{
  assert.equal(state.receipt.booking_id,booking);assert.equal(state.receipt.operation_id,state.operationId);
  stage='lost response replay';const replay=await rpc('cashier','checkout_booking_cash_atomic',checkout);assert.equal(replay.replayed,true);
  assert.equal(replay.movement_id,state.receipt.movement_id);
- await writeFile(report,JSON.stringify({environment:base,evidence:'Real local GoTrue + PostgREST JWT requests shaped from both client data sources; not browser UI E2E',authentication:['owner','cashier','customer'],booking,quote:state.quote,completed:state.completed,receipt:state.receipt,unauthorizedCustomerDenied:true,lostResponseReplay:true,accounting:'Pending independent ledger reconciliation'},null,2));
+ await writeFile(report,JSON.stringify({environment:base,evidence:'Real local GoTrue + PostgREST JWT requests shaped from both client data sources; not browser UI E2E',authentication:['owner','cashier','customer'],permissionAlignment,booking,quote:state.quote,completed:state.completed,receipt:state.receipt,unauthorizedCustomerDenied:true,lostResponseReplay:true,accounting:'Pending independent ledger reconciliation'},null,2));
  console.log('Local authenticated booking/session/collection/replay journey passed; ledger reconciliation still required.');
 }catch(e){await writeFile(directory+'/journey-failure.json',JSON.stringify({stage,http:e.http,code:e.code,message:e.message},null,2),{mode:0o600});console.error('Local journey stopped at '+stage+': '+e.message);process.exitCode=1;}
