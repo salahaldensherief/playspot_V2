@@ -1,5 +1,22 @@
 # PlaySpot Mobile: agent engineering guide
 
+## Permanent agent continuity — mandatory for every task
+Before PlaySpot engineering work, read the current snapshot and relevant evidence
+in [the canonical agent handover](docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md), then inspect
+actual affected Git state and repository guidance. Reuse verified context instead
+of repeating broad audits. After EVERY task, update that same handover with
+proportional changes, commits, actual checks, decisions, blockers and the precise
+next action. Preserve history; separate IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED
+and ACCEPTED. Local/CI success is not deployment or authenticated UI acceptance.
+Keep local-only evidence explicit when remote delivery is blocked; do not create
+competing handovers or documentation-only deployment-triggering pushes.
+
+Current boundary (1 November 2026): no Production Supabase or Hosted Staging
+connections, including read-only; no hosted migrations/ledger repair, main/release
+PR merges, Production deployment or Play publication. Vercel metadata investigation
+is read-only. Owner reports Production Branch dev, so Dashboard push is held until
+Preview-only configuration/effects are independently verified and specifically authorized.
+
 Latest acceptance continuation: exactly one Dashboard a54ad29a/dev Preview push
 was authorized, but the owner reported Production Branch=dev, so no push was
 attempted. Resolve deployment mapping before delivery; a Supabase token is not

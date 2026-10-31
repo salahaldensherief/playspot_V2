@@ -1,5 +1,27 @@
 # Dev consolidation — 31 October 2026
 
+## Current continuation — 1 November 2026
+
+The permanent current snapshot is now maintained in
+[the existing canonical handover](../ANTIGRAVITY_FINAL_CODEX_HANDOFF.md); both AGENTS
+files require reading/updating it for every task. Historical results below remain
+dated evidence. Dashboard `413826ec7239ae46861db016b05a9a0b2cc5ab96` includes a54,
+canonical partial/full lounge-cash refund UI, durable retries and stage-aware audit
+labels; it was fast-forwarded into real local dev, NOT pushed. Mobile local dev
+now includes reviewed Storage/Edge source `4e4475a0`; its canonical handover and
+independent SQL verifier follow on the same local review branch.
+
+Final new evidence: 27 focused Dashboard tests, one real local Dashboard repository
+Auth/RPC journey, independent payment/movement/commission/shift/audit reconciliation,
+clean analysis/format and a successful main Web build. Browser acceptance remains
+incomplete; a new local server launch was rejected by automatic tool policy, with
+no bypass. The preserved dedicated WSL daemon was restarted, nine existing core
+services and loopback bindings verified; optional Edge is currently stopped.
+Earlier 7-group Edge evidence below is historical, not a claim of current health.
+Vercel current Git/environment settings remain unavailable; owner reports Production
+Branch dev. No remote push/config change/hosted access/deployment was performed.
+See Dashboard `docs/qa/2026-11-01-canonical-refunds.md` and its sanitized evidence.
+
 ## Latest acceptance continuation — 31 October 2026
 
 **Delivery stopped before push:** owner authorized exactly one Dashboard dev push

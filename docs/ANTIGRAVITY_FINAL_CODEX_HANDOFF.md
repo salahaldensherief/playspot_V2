@@ -1,17 +1,185 @@
 ---
 project: PlaySpot
-checkpoint_date: 2026-10-26
+checkpoint_date: 2026-11-01
 checkpoint_timezone: Africa/Cairo
-status: codex_rescue_complete; dashboard_launcher_merged; demo_e2e_probed; production_untouched
-mobile_remote_dev: b631e54ff75846d6d5d8b014e131a17448bbb2f5
-dashboard_remote_dev: 4991e4bb169e81c11fabcefda0c265a1a5370745
+status: local_cash_refund_integration_tested; remote_dashboard_delivery_blocked; hosted_acceptance_unverified
+mobile_remote_dev: 46cdfafef7b9c50774549c04636297df4ce38380
+dashboard_remote_dev: 6113da82da43b8630f042b3be30e3cfeaf2560fd
 production_supabase_ref: tgpdexoitemmpruepgyt
 separate_demo_supabase_ref: tmqhncduzlavgqoyjcmn
 ---
 
-# Antigravity final Codex handoff
+# PlaySpot permanent agent handover
 
-## FINAL RESCUE & DEV HANDOFF SUMMARY - 26 OCTOBER 2026, 21:25+03:00 (CANONICAL CURRENT STATE)
+This is the ONE canonical living handover for every engineering agent. Its historical
+filename is retained to preserve links and history. Read this current section, then
+the evidence relevant to the task; inspect actual affected Git state. After EVERY
+task update this section/task record proportionally, including exact next action.
+Both repositories' AGENTS.md link here. Do not replace this with a generic summary
+or infer current deployment facts from the historical checkpoints below.
+
+## Current project snapshot — 1 November 2026 (Africa/Cairo)
+
+### Product, architecture and durable decisions
+
+PlaySpot connects Egyptian gaming-lounge customers with booking/session services.
+Mobile handles discovery, bookings, customer payments/proofs and active sessions;
+Dashboard handles stations, sessions, cashier collections, staff, shifts, inventory,
+audit and owner operations. Canonical Supabase migrations/functions belong to Mobile.
+Both clients use the same server-owned price/lifecycle/authorization/ledger contract:
+widget → state/Cubit → domain/repository → datasource/RPC/RLS → canonical response.
+Use the [system atlas](PLAYSPOT_SYSTEM_ATLAS.md) for the wider module map; its dated
+Draft/deployed claims require current verification.
+
+- Preserve the approved Dashboard baseline. The rejected whole-screen/PanCafe-style
+  redesign is not authorized. Equipment-specific original SVG cards, native timers,
+  accessible density and RTL/LTR are approved targeted improvements; see Dashboard
+  `docs/design/EQUIPMENT_CARDS_20261029.md`. Reuse components for repeated behavior.
+- Mobile splash wordmark/tagline retain explicit Orbitron typography across locales.
+- Owners control per-branch refund deadline/percentage policy. Cancellation, policy
+  eligibility and refund-request approval NEVER imply actual money returned.
+- Separate invoice charges, verified collection, session completion, verified returns,
+  commissions, shift custody and payouts. Proof upload is not verified collection.
+- Atomic checkout and manual returns require canonical receipts, stable operation IDs,
+  current scoped permissions, idempotency and ledger reconciliation. Never patch
+  client labels to conceal server accounting defects.
+- Native operations/Bridge remain simulated until independent fencing, revocation,
+  command-expiry/crash-recovery and actual hardware acceptance. No real PC commands.
+
+### Source ownership and evidence levels
+
+| Area | IMPLEMENTED / TESTED | INTEGRATED | DEPLOYED / ACCEPTED |
+| --- | --- | --- | --- |
+| Mobile/canonical backend | dev `46cdfafef7b9c50774549c04636297df4ce38380`; CI [41218567986](https://github.com/salahaldensherief/playspot_V2/actions/runs/41218567986) success, including Android build | Remote dev at that SHA at last verified checkpoint | Source CI is not hosted schema/deployment verification; no hosted acceptance |
+| Dashboard consolidation | `a54ad29acd58873d7f34653bacef452b308f59f7` includes `e63e0c82` combo validity and alert-WAV repair; earlier main-Web/full-suite evidence retained | Included in current local dev `413826ec7239ae46861db016b05a9a0b2cc5ab96`; remote dev still `6113da82da43b8630f042b3be30e3cfeaf2560fd` | Earlier GitHub Preview record exists for 6113; new local work NOT remotely delivered |
+| Local Storage/Edge | `4e4475a08f4f5c5487274991345b346fdd0cee1e`, branch `fix/local-storage-edge-acceptance-20261031`; actual Storage 11 groups and Deno/Edge 7 groups passed previously | Reviewed source fast-forwarded into Mobile local dev from 46cdfafe; this handover/SQL-verifier commit follows 4e | No hosted changes; Edge currently stopped after WSL restart, so its successful runtime evidence is historical |
+| Dashboard cash refunds | `413826ec7239ae46861db016b05a9a0b2cc5ab96`; 27 focused contract/widget tests, 1 real Dashboard repository Auth/RPC journey and independent SQL assertions passed | Fast-forwarded normally into real local dev in D:\flutter_projects\play_spot_dashboard; clean | Writes default OFF; authenticated browser and hosted rollout acceptance incomplete |
+
+Current canonical local worktrees (do NOT confuse original dirty recovery checkout):
+
+- Mobile dev: `C:\Users\salah\Documents\Codex\2026-10-21\files-pasted-by-the-user-playspot\acceptance-dev-integration-20261030`.
+- Storage/Edge/handover review: same workspace base, `acceptance-storage-edge-20261031`.
+- Dashboard dev: `D:\flutter_projects\play_spot_dashboard`.
+- Dashboard implementation: same workspace base, `dashboard-refund-integration-20261101`,
+  branch `codex/dashboard-refund-integration-20261101`.
+- `D:\playspot_V2` remains the owner-dirty recovery checkout on e21cef98. Preserve its
+  AGENTS.md and handoff additions byte-for-byte. They contain dated/unverified staging
+  claims; do not import them as current verified facts. No destructive Git operation.
+
+### Local runtime, contracts and reproducibility
+
+Existing dedicated WSL `PlaySpotAcceptance20261030`, registry storage
+`D:\PlaySpotIsolated20261030\wsl`, daemon ID
+`a5425fa1-5622-4997-8e86-a80a06cec53d`, data root `/var/lib/playspot-docker`,
+socket `/run/playspot-docker.sock`. Consolidated project
+`/opt/playspot-dev-clean-20261031`; sole internal network
+`playspot-dev-clean-internal-20261031`; API/DB/Studio/mail
+`127.0.0.1:56821/56822/56823/56824`. Nine core services and actual loopback bindings
+verified again this task after a WSL/daemon restart. No rebuild/reset/reseed; original
+acceptance stack, older failed attempts, volumes, disks and backups preserved.
+The optional Edge service is stopped; do not describe it as currently healthy.
+
+Follow `tooling/dev-stack/README.md`, start/stop/verify scripts and manifest. The
+documented app-only baseline has 13 reviewed dependency-ordered deltas; managed
+schemas are NOT blindly restored. Schema checkpoint normalized SHA is
+`f072564f9ad289e353ff86855c0c5f16981bf4d4151604e9787161b0664fd11d`.
+Notifications use the explicit local marker; no external FCM, mail or hosted callback.
+Synthetic accounts/keys remain outside Git in the runtime private directory.
+Owner-only account handoff: `D:\PlaySpotIsolated20261030\delivery\consolidated-dev-20261031\SYNTHETIC-LOCAL-ACCOUNTS.txt`.
+Never print credentials/status JSON, import production data or replace local config
+with a hosted project. Local main Web builds are the actual clients, not acceptance forks.
+
+Canonical refund dependencies include migration `20261027150000` and the forward
+`20261031111003_refund_audit_contract.sql` real audit signature correction.
+Do not use a seven-argument shim, replay all migrations, assume missing historical
+migrations were applied or invent `MIGRATION_LEDGER_RECONCILIATION.md`.
+Independent hosted function/schema compatibility and migration-ledger reconciliation
+remain UNVERIFIED and out of authorization. No verified full recovery backup exists:
+schema-only/Git/source archives do not substitute for a restorable database backup.
+
+### Active boundaries and next priorities
+
+Latest owner directive: **no Production Supabase or hosted Staging access, even reads**;
+no hosted migrations/repair, main edits/merges, Draft release PR #92/#88 merges,
+Production deployment, store upload or destructive Git/Docker/storage operation.
+Vercel investigation is read-only. Owner reports Production Branch dev. Existing
+Preview-only push permission does not authorize a Production effect or configuration
+change. Dashboard remote push is held until current settings, backend isolation and
+exact approved effects are verified. Do not assume main is the intended release branch.
+
+No usable current Vercel project access exists in this session. Read-only GitHub
+inspection reconfirmed Preview record 7458201304 for 6113 (31 October).
+Latest record labelled Production: 6206651654, fd463731 (1 September), ref is SHA,
+`production_environment=false`; this does NOT establish current Production alias,
+branch or Preview backend. No deployed application/hosted backend was opened.
+See Dashboard `docs/qa/2026-11-01-canonical-refunds.md` for the specific separation
+plan requiring later owner approval and the current unknowns.
+
+Next agent: review the recorded local refund implementation/evidence, preserve the
+existing runtime and dirty recovery assets, obtain read-only current Vercel
+Git/environment metadata and the owner's intended protected release process, then
+seek approval for the concrete safe branch/environment separation. Do NOT push first.
+Continue real browser/installed-device acceptance against the existing explicit local
+backend, including refund focus/retry/revocation and receipts; do not repeat the known
+Windows UI-tool timeout loop or equate widget/API results with browser acceptance.
+Review the observed completed-fixed-booking capacity-period conflict separately:
+repeat tests now select unused synthetic stations, preserving previous reservations;
+no booking-conflict business rule was weakened.
+
+## Task record — 1 November 2026: local refunds, Vercel gate and permanent continuity
+
+Outcome: safe local implementation/tested API integration; remote delivery and
+browser/hosted acceptance remain blocked. No hosted access, push, deployment,
+Production-branch edit, main operation or migration application occurred.
+
+Dashboard implements shared booking-details refund UI/Cubit/repository, strict
+canonical summary/receipt validation, partial/full lounge-cash requests/returns,
+own-shift/permission guards, audited explicit policy override, stable intent IDs and
+durable hashed pending journal. Unknown outcomes retain identity and block changed
+payloads. Canonical reads recover acknowledged operations after restart. Refund
+writes default OFF (`PLAYSPOT_MANUAL_REFUND_WRITES`); unsupported transfer/platform
+flows stay disabled. Audit labels distinguish initiated/completed/cancelled stages.
+No backend accounting/signature change or dependency upgrade.
+
+Actual source/test commands, sanitized reports and evidence limitations are in
+Dashboard `docs/qa/2026-11-01-canonical-refunds.md` and its evidence directory.
+Mobile adds `tooling/dev-stack/verify-client-refund.mjs`: independent read-only
+ledger checks following the real Dashboard repository run, not RPC success alone.
+Both AGENTS.md now permanently require this handover before/after every task.
+The historical comprehensive sections below are retained, not silently rewritten.
+
+Final Dashboard commit: **413826ec7239ae46861db016b05a9a0b2cc5ab96**, integrated
+locally without conflicts, still NOT pushed. Mobile local source includes 4e4475a0;
+this closing handover/verifier commit is its immediate descendant. Identify that
+exact commit with `git log -1 --format=%H -- docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md`
+and recheck actual local/remote refs at the next startup rather than assuming a push.
+
+Final checks: 27 focused tests passed (including 2 translated 360px/1.6-scale
+dialog cases); 1 real local Dashboard repository journey passed; independent
+read-only SQL confirmed 10000 minor collected/returned, zero net collection and
+commission, 2 reversals/requests and 1 payment row, with two initiated and two
+completed audit stages. Dart formatting: 1137 files, 0 changed. Full Dashboard
+analysis plus final two edited UI files: no issues. Real main release Web build:
+passed in 117.5s with ignored explicit loopback public config and local refund flag.
+No new remote CI claim; unchanged prior full Flutter/PG evidence was reused.
+
+The original dirty recovery AGENTS/handoff hashes still match
+`6145A21EB86322AF5CD58C2B421E8D4B3EBE9391FE2EE305F146572469B27F40` and
+`CCE287B9AF93E941D3AA594C50CA61F76A35E7E056F11E996FA7F8D45B00B40D`.
+Generated macOS registration changes from local Flutter tools remain unstaged in
+the implementation worktree; no unrelated user configuration was replaced.
+
+Attempting to start a NEW local main-build server on 51753 was rejected by automatic
+tool policy (`blocked by policy`, no detailed reason). It did not run, no alternate
+launch was attempted, and no working new URL or authenticated browser result is
+claimed. Compiled build remains in Dashboard implementation `build/web`; normal
+manual local acceptance is still needed. Keep this distinct from the successful
+real Auth/API/SQL journey. No Production or hosted Staging application/database
+endpoints were contacted; GitHub metadata and public documentation reads were allowed.
+
+---
+
+## HISTORICAL RESCUE & DEV HANDOFF SUMMARY - 26 OCTOBER 2026, 21:25+03:00
 
 ### 1. Final Git SHAs and Merged PRs
 
