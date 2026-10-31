@@ -167,6 +167,20 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Task record — 1 November 2026: owner-requested manual local login credentials
+
+Retrieved the existing synthetic accounts from the private local dev runtime; all
+three authenticated successfully against http://127.0.0.1:56821. Auth user IDs
+matched the saved fixture; active/non-banned profiles confirmed owner=owner,
+cashier=cashier, customer=user, with owner/cashier in the synthetic branch.
+Created the owner-requested C:/Users/salah/OneDrive/Desktop/LOCAL-TEST-ACCOUNTS.txt
+outside Git with test emails/passwords/roles and local app URLs. File ACL is protected
+for the current owner and SYSTEM; exact readback verified. No account creation,
+password reset, service-role key/token export, hosted access, push or deployment.
+No credentials are recorded here. This is fresh authenticated API evidence, not UI
+acceptance. Next action: owner signs in manually using that file and the existing
+local UI checklist; preserve the isolated target and release/refund gates.
+
 ## Task record — 1 November 2026: local UI acceptance and Production compatibility gaps
 
 Scope: local real-app/synthetic acceptance preparation and source/metadata gap report.
