@@ -2,8 +2,8 @@
 project: PlaySpot
 checkpoint_date: 2026-11-01
 checkpoint_timezone: Africa/Cairo
-status: local_cash_refund_integration_tested; remote_dashboard_delivery_blocked; hosted_acceptance_unverified
-mobile_remote_dev: 46cdfafef7b9c50774549c04636297df4ce38380
+status: mobile_50cc1ce2_delivered; dashboard_project_preview_verification_pending; further_pushes_held
+mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 6113da82da43b8630f042b3be30e3cfeaf2560fd
 production_supabase_ref: tgpdexoitemmpruepgyt
 separate_demo_supabase_ref: tmqhncduzlavgqoyjcmn
@@ -50,10 +50,10 @@ Draft/deployed claims require current verification.
 
 | Area | IMPLEMENTED / TESTED | INTEGRATED | DEPLOYED / ACCEPTED |
 | --- | --- | --- | --- |
-| Mobile/canonical backend | dev `46cdfafef7b9c50774549c04636297df4ce38380`; CI [41218567986](https://github.com/salahaldensherief/playspot_V2/actions/runs/41218567986) success, including Android build | Remote dev at that SHA at last verified checkpoint | Source CI is not hosted schema/deployment verification; no hosted acceptance |
+| Mobile/canonical backend | dev `50cc1ce2829704a4fc96c4fb41709e029229f434`; CI [41249481871](https://github.com/salahaldensherief/playspot_V2/actions/runs/41249481871) SUCCESS, including Android build; formatting SUCCESS | Normally pushed and independently confirmed on remote dev; this later continuity update is local only | No hosted migration/deployment; source delivery is not hosted schema or browser acceptance |
 | Dashboard consolidation | `a54ad29acd58873d7f34653bacef452b308f59f7` includes `e63e0c82` combo validity and alert-WAV repair; earlier main-Web/full-suite evidence retained | Included in current local dev `413826ec7239ae46861db016b05a9a0b2cc5ab96`; remote dev still `6113da82da43b8630f042b3be30e3cfeaf2560fd` | Earlier GitHub Preview record exists for 6113; new local work NOT remotely delivered |
 | Local Storage/Edge | `4e4475a08f4f5c5487274991345b346fdd0cee1e`, branch `fix/local-storage-edge-acceptance-20261031`; actual Storage 11 groups and Deno/Edge 7 groups passed previously | Reviewed source fast-forwarded into Mobile local dev from 46cdfafe; this handover/SQL-verifier commit follows 4e | No hosted changes; Edge currently stopped after WSL restart, so its successful runtime evidence is historical |
-| Dashboard cash refunds | `413826ec7239ae46861db016b05a9a0b2cc5ab96`; 27 focused contract/widget tests, 1 real Dashboard repository Auth/RPC journey and independent SQL assertions passed | Fast-forwarded normally into real local dev in D:\flutter_projects\play_spot_dashboard; clean | Writes default OFF; authenticated browser and hosted rollout acceptance incomplete |
+| Dashboard cash refunds | `413826ec7239ae46861db016b05a9a0b2cc5ab96`; 27 focused contract/widget tests, 1 real Dashboard repository Auth/RPC journey and independent SQL assertions passed | Local dev now `d630fdb0dfe96cde18a7e269a5ae4b9f39511a17`, guidance-only follow-ups; runtime/assets/tests/build source byte-identical to 413826ec | Remote remains 6113da82; no push/Preview this task. Writes default OFF; browser/hosted acceptance incomplete |
 
 Current canonical local worktrees (do NOT confuse original dirty recovery checkout):
 
@@ -102,29 +102,120 @@ schema-only/Git/source archives do not substitute for a restorable database back
 Latest owner directive: **no Production Supabase or hosted Staging access, even reads**;
 no hosted migrations/repair, main edits/merges, Draft release PR #92/#88 merges,
 Production deployment, store upload or destructive Git/Docker/storage operation.
-Vercel investigation is read-only. Owner reports Production Branch dev. Existing
-Preview-only push permission does not authorize a Production effect or configuration
-change. Dashboard remote push is held until current settings, backend isolation and
-exact approved effects are verified. Do not assume main is the intended release branch.
+Vercel investigation is read-only. The owner's project Environments screenshot now
+shows **Production → main; Preview → all unassigned Git branches**. This supersedes
+the earlier verbal Production=dev report; no Production-branch change is needed
+from the shown configuration. Preview has no custom domains. Current Draft release
+PRs #92/#88 remain open/Draft, dev → main; no merge occurred.
+Team-level SUPABASE_URL/SUPABASE_ANON_KEY are reported Production-only, which does
+NOT establish project-level Preview configuration. Latest owner clarification:
+**no additional push or deployment yet; continue safe local work**.
 
-No usable current Vercel project access exists in this session. Read-only GitHub
+No authenticated current Vercel project API/CLI access exists in this session. Read-only GitHub
 inspection reconfirmed Preview record 7458201304 for 6113 (31 October).
 Latest record labelled Production: 6206651654, fd463731 (1 September), ref is SHA,
 `production_environment=false`; this does NOT establish current Production alias,
-branch or Preview backend. No deployed application/hosted backend was opened.
+branch or Preview backend; branch mapping is now established by the supplied
+project-settings image instead. No deployed application/hosted backend was opened.
 See Dashboard `docs/qa/2026-11-01-canonical-refunds.md` for the specific separation
 plan requiring later owner approval and the current unknowns.
 
-Next agent: review the recorded local refund implementation/evidence, preserve the
-existing runtime and dirty recovery assets, obtain read-only current Vercel
-Git/environment metadata and the owner's intended protected release process, then
-seek approval for the concrete safe branch/environment separation. Do NOT push first.
+Next agent: do not ask the owner to re-confirm the already shown Production branch
+or connected repository. Owner inspected project Git settings and confirmed
+`salahaldensherief/Playspot_dashboard`. Framework Other, root ./, output build/web,
+Build Command Override enabled, Install/Development Command Overrides disabled.
+Only the prefix `git clone https://github.com/flutter/flutter.git --depth 1 -b stable flutter && ./flutter...`
+was visible; absence of additional commands is NOT verified.
+Read the current PROJECT-level Preview variables (names/scopes/target only), and
+copy the COMPLETE Build Command from its input without Save (redact any literal
+secrets before sharing). The owner was asked for information, not to Save/Redeploy.
+Only then determine Preview isolation/side effects; obtain any specific required
+setting-change approval and a renewed go-ahead before a remote push under the latest
+hold. Do not copy team/Production keys into Preview or use a hosted project to
+work around missing local config. Preserve the existing runtime and recovery assets.
 Continue real browser/installed-device acceptance against the existing explicit local
 backend, including refund focus/retry/revocation and receipts; do not repeat the known
 Windows UI-tool timeout loop or equate widget/API results with browser acceptance.
 Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
+
+## Task record — 1 November 2026: safe dev delivery and Vercel evidence correction
+
+Outcome: Mobile implementation delivered; Dashboard remains completely preserved
+locally; project Preview configuration and hosted build command still block its push.
+No Vercel setting change or deployment, hosted backend access/migration, main change,
+force push/history rewrite or Draft release merge.
+
+**Executed Git delivery:** Mobile real local dev was clean at
+`50cc1ce2829704a4fc96c4fb41709e029229f434`; remote dev independently read as
+`46cdfafef7b9c50774549c04636297df4ce38380`. Ancestry proved a normal fast-forward.
+Reviewed pending delta is local dev tooling/Storage initializer, evidence and handover;
+lib, canonical migrations/functions and workflows are unchanged from 46cdfafe.
+Both workflow files invoke formatting, analysis, tests, isolated PG17.11/Edge fixtures
+and an Android verification build; no hosted deploy/migration/store command.
+Read-only repository metadata returned zero webhooks and zero deployment records.
+`git push origin refs/heads/dev:refs/heads/dev` succeeded and a separate
+`git ls-remote` confirmed 50cc1ce2. This occurred BEFORE the owner's subsequent
+instruction to hold any further push/deployment. No more pushes followed.
+
+**CI:** formatting run [41249481875](https://github.com/salahaldensherief/playspot_V2/actions/runs/41249481875)
+succeeded. Flutter CI [41249481871](https://github.com/salahaldensherief/playspot_V2/actions/runs/41249481871)
+completed **SUCCESS** at 22:55:18 UTC / 00:55:18 Africa/Cairo, 1 November local.
+Backend fixtures, analysis, **647 Flutter tests passed / 1 skipped**, and Android
+release verification build all succeeded. Job logs explicitly confirm no analyzer
+issues and build/app/outputs/flutter-apk/app-release.apk (84.4 MB).
+No unchanged local full suites were rerun.
+Backend job logs independently contain 87/87 Edge Node tests and the financial
+summaries: manual refund 39, payout reconciliation 35, custody 17, partial cash 48.
+These are isolated PostgreSQL/handler tests, not hosted schema or live money evidence.
+The Android CI verification uses its pre-existing debug-signing opt-in; it is not
+the owner-signed release AAB, Play upload or acceptance evidence.
+
+**Vercel evidence:** owner image
+`codex-clipboard-48938e03-830a-47d8-a92d-49fb87270bd6.png`, SHA256
+`DCBE2A7812ABA3C9C00A55C5F8F3C2489E6FB5A48435802F18D3A86ECCD9277A`,
+shows the actual playspot-dashboard project's Environments table. Production
+tracks main; Preview tracks all unassigned branches. Settings were not edited.
+Owner then reported only TEAM variables scoped Production-only and explicitly
+said project Preview scopes/target remain unknown: do not assume safety or push.
+Latest known GitHub Preview record is still 7458201304 / 6113da82; actual current
+Production deployed SHA/alias is not established by the image or historical record.
+Subsequent owner settings inspection confirmed the connected repository above,
+Other framework, ./ root, build/web output, Build Override enabled and other command
+overrides disabled. Visible build prefix only clones Flutter stable and begins a
+Flutter command; the rest remains unknown. This does not prove there are no hosted
+migrations or additional deployment commands. Nothing was changed/saved/redeployed.
+
+**Dashboard preservation:** local dev `d630fdb0dfe96cde18a7e269a5ae4b9f39511a17`
+includes guidance commits 731e8953/d630fdb0 above implementation 413826ec; remote dev
+remains `6113da82da43b8630f042b3be30e3cfeaf2560fd`. Ancestry confirms original
+equipment e1363452, refinement 200d995f, launcher d9121a4c and consolidation a54ad29a
+remain included. The combo merge's historical overlapping commits were not rewritten;
+no duplicate implementation was reintroduced. No Dashboard workflow/vercel.json/
+Supabase source changed in the pending delta. Storage/Edge acceptance source belongs
+to Mobile; do not copy its local managed-Storage SQL into Dashboard migrations.
+
+**Compatibility:** inspected canonical refund RPC parameter names exactly match
+Dashboard's summary/initiation/execution payloads; same required operation/booking/
+request/amount/method/shift receipts as the earlier actual local repository journey.
+Mobile customer booking badges still handle partial/partially_paid/refunded/mixed;
+this is not a Mobile cashier refund-execution screen. Proof path
+USER_UUID/BOOKING_UUID/receipt.ext and attach_my_booking_receipt match the private
+Storage contract; proof submission remains unpaid until verified collection.
+Refund writes remain OFF by default; no new backend/client behavior was changed.
+Reuse the exact 27-test/API/ledger/build evidence for runtime 413826ec and prior
+11 Storage/7 Edge groups with their documented limitations, not a new E2E claim.
+
+**Remaining:** project-level Preview variables/target and COMPLETE redacted hosted
+build command, latest Production deployed source, explicit lifting of the
+latest push hold, actual authenticated browser/installed-device acceptance,
+independent hosted schema/function compatibility and a verified restorable full
+Production backup. Production/Hosted Staging access is still prohibited.
+This task's handover update is committed locally only; remote implementation
+checkpoint 50cc1ce2 must not be confused with the later local documentation commit.
+Sanitized source/push/CI/configuration evidence is
+[`dev-delivery-20261101.json`](audits/evidence/dev-consolidation-20261031/dev-delivery-20261101.json).
 
 ## Task record — 1 November 2026: local refunds, Vercel gate and permanent continuity
 

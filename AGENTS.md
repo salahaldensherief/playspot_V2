@@ -14,15 +14,17 @@ competing handovers or documentation-only deployment-triggering pushes.
 Current boundary (1 November 2026): no Production Supabase or Hosted Staging
 connections, including read-only; no hosted migrations/ledger repair, main/release
 PR merges, Production deployment or Play publication. Vercel metadata investigation
-is read-only. Owner reports Production Branch dev, so Dashboard push is held until
-Preview-only configuration/effects are independently verified and specifically authorized.
+is read-only. The owner's current project screenshot verifies Production tracks main
+and Preview tracks unassigned branches, superseding the earlier verbal dev report.
+Team variables are reported Production-only; project Preview scopes/build remain
+unverified. The latest owner clarification holds all additional pushes/deployments.
 
-Latest acceptance continuation: exactly one Dashboard a54ad29a/dev Preview push
-was authorized, but the owner reported Production Branch=dev, so no push was
-attempted. Resolve deployment mapping before delivery; a Supabase token is not
-Vercel access. Current receipt Storage and actual isolated Edge acceptance changes
-are local review work only; preserve default dev/remote source and all recovery
-assets. See the latest section of docs/audits/DEV_CONSOLIDATION_20261031.md.
+Latest dev-delivery continuation: reviewed Mobile dev 50cc1ce2 was normally pushed
+and independently confirmed before the owner's subsequent no-further-push instruction.
+This includes the local-only Storage/Edge tooling and canonical handover; no hosted
+migration/deployment ran. Dashboard stays local pending project Preview verification.
+See the current task record in docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md for exact CI
+and delivery state; do not mistake historical source-only checkpoints for deployment.
 
 ## Current dev consolidation scope — 31 October 2026
 The latest owner directive supersedes earlier rollout authorization: local isolated dev consolidation only; no Production or hosted Staging connections, hosted changes, deployments, main changes or release PR merges. Preserve user edits, keys, disks and recovery assets. Dashboard dev push triggers Preview and requires fresh approval for its exact commit/effects.
