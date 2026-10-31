@@ -2,7 +2,7 @@
 project: PlaySpot
 checkpoint_date: 2026-11-01
 checkpoint_timezone: Africa/Cairo
-status: mobile_50cc1ce2_delivered; dashboard_11d0c740_source_delivered; connected_preview_acceptance_blocked
+status: local_main_builds_served; ui_acceptance_blocked_kernel_assets; production_compatibility_gaps_documented; no_rollout
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -79,6 +79,16 @@ verified again this task after a WSL/daemon restart. No rebuild/reset/reseed; or
 acceptance stack, older failed attempts, volumes, disks and backups preserved.
 The optional Edge service is stopped; do not describe it as currently healthy.
 
+Latest local UI task: core verification passed again (nine services, actual loopback
+bindings/internal network); GoTrue health HTTP 200. The real saved main Web builds
+are now served by the documented canonical local-web-server on Dashboard 51751
+and Mobile 51752 with CSP restricted to backend 56821. Both returned HTTP 200;
+this is NOT browser-rendered/authenticated evidence. See the current UI report below.
+The sole approved UI attempt failed before discovery with node_repl kernel-assets
+os error 3. No alternate UI controller was used. Preserved Edge source/image/network
+preflight passed, but starting that existing container was rejected before execution
+by automatic policy. It remains exited; no 401 smoke or Edge UI check ran.
+
 Follow `tooling/dev-stack/README.md`, start/stop/verify scripts and manifest. The
 documented app-only baseline has 13 reviewed dependency-ordered deltas; managed
 schemas are NOT blindly restored. Schema checkpoint normalized SHA is
@@ -143,12 +153,80 @@ compatible backend and reviewed public build-time configuration are authorized.
 Do not put Production/Staging credentials or a service-role key into Preview.
 Preserve the missing-config guard; no settings change or backend connection is
 authorized by source delivery. Preserve all existing runtime/recovery assets.
-Continue real browser/installed-device acceptance against the existing explicit local
-backend, including refund focus/retry/revocation and receipts; do not repeat the known
-Windows UI-tool timeout loop or equate widget/API results with browser acceptance.
+Immediate next action: follow [the exact local UI matrix/manual checklist](audits/LOCAL_UI_ACCEPTANCE_20261101.md)
+using the two prepared real main builds, or resume an approved UI attempt only after
+the external tooling issue is resolved. Do not repeat initialization troubleshooting
+or bypass policy. Dashboard's prepared LOCAL refund test artifact explicitly carries
+the earlier temporary test opt-in; release/source/hosted defaults remain OFF.
+No new UI login/booking/collection/refund was executed. Android emulator and
+physical-device acceptance remain NOT TESTED. Edge-dependent flows remain blocked
+by the restart rejection. Keep prior API/CI results separate from new UI evidence.
+For release planning use [the evidence-classified Production gap report](audits/PRODUCTION_COMPATIBILITY_GAP_20261101.md).
+Do not repeat backup searches or infer hosted deployment from Git.
 Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
+
+## Task record — 1 November 2026: local UI acceptance and Production compatibility gaps
+
+Scope: local real-app/synthetic acceptance preparation and source/metadata gap report.
+No remote push, main edit/merge, Production/Preview deployment, hosted backend
+connection/migration/repair, real money, signing change or infrastructure rebuild.
+Existing local continuity commit 4fcd4142 was preserved; remote dev refs remain
+Mobile 50cc1ce2829704a4fc96c4fb41709e029229f434 and Dashboard
+11d0c740341c6aad529e2b9ddb5da86be4f70d8e. Runtime comparison to those revisions passed.
+
+**Local result:** nine core services healthy/isolated, GoTrue health HTTP 200.
+Both ignored local configs target the same owned 56821 API/public anon and opt in
+to local acceptance. Reused real lib/main.dart artifacts:
+Mobile dev-consolidation-mobile-20261031/build/web, Dashboard
+dashboard-refund-integration-20261101/build/web. Their worktree runtime trees match
+the delivered implementation. Documented Node servers started on 127.0.0.1:51752
+and :51751 respectively; HTTP 200 and CSP backend confinement verified.
+No fresh build/full tests or API financial journey was repeated. No Production HOLD
+artifact was served. The Dashboard build is the explicitly documented temporary
+local refund-flag build from the earlier task; base config/release defaults remain OFF.
+
+**UI result:** one node_repl + @oai/sky initialization/list_apps attempt returned
+`failed to write kernel assets: The system cannot find the path specified. (os error 3)`.
+No discovery/input/screenshot/authentication or alternate UI automation followed.
+All essential interactive journeys remain BLOCKED, not PASS. No Android UI tool
+was available; native/device tests NOT TESTED. Existing manual checklist was
+preserved and updated to the actual now-implemented cash refund dialog.
+
+**Edge:** existing exited v1.77.8 container, internal-only network/http://kong:8000,
+12 canonical JS/TS source files matched. Attempted start of that same container
+was rejected by automatic policy BEFORE execution (`blocked by policy`, no detail).
+No alternative restart/recreate or unauthenticated smoke call was made. Nine core
+services and static frontend servers remain available; Edge routes need separate
+resolution. Additional Windows CIM enumeration returned no frontend listener
+objects; that check is not counted as independent listener verification.
+
+**Source gap findings:** VERIFIED 99 added migration files in Mobile main→dev Git
+diff; this does NOT mean 99 absent/applied Production migrations. VERIFIED duplicate
+versions 20260927000010 (real_booking_holds/referral_claim_contract) and
+20261021120000 (extension_approval_is_not_collection/live_session_read_contract).
+No historical renaming or ledger repair. Production effective schema/grants/functions
+remain UNKNOWN; the 31 October snapshot match/audit/ledger statements are REPORTED
+historical evidence, not new inspection. Dashboard main legacy split discount/
+collection versus dev atomic/deposit/refund source is confirmed; legacy cached-client
+transition and backend-first compatibility remain gates.
+
+**Artifact:** the held production-configured AAB file still matches 80,985,102 bytes
+and SHA256 3F5CB7A488D4B203C11FB640C9B9C9650DAB6687505C58D4C8CE5511EFE10151.
+No fresh signature/install/store operation. Its reported source 0d5becf9 differs
+from current dev in one runtime file, local_acceptance.dart; that is not proof of
+hosted compatibility or acceptance. Existing key material/backup and recovery files
+were not changed.
+
+Deliverables:
+[local acceptance results/manual actions](audits/LOCAL_UI_ACCEPTANCE_20261101.md),
+[Production comparison/dependency order](audits/PRODUCTION_COMPATIBILITY_GAP_20261101.md),
+and [sanitized exact source/runtime evidence](audits/evidence/dev-consolidation-20261031/local-ui-readiness-20261101.json).
+No new application defect was reproduced through UI; no speculative functional fix.
+Reports use VERIFIED/REPORTED/INFERRED/UNKNOWN and keep backup/recovery, authorized
+current hosted inspection, effective ledger/schema, UI/device acceptance and
+refund enablement as separate gates. This documentation commit remains local only.
 
 ## Task record — 1 November 2026: reviewed fail-closed Dashboard Preview delivery
 
