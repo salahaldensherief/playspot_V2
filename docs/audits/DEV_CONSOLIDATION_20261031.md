@@ -1,5 +1,112 @@
 # Dev consolidation — 31 October 2026
 
+## Latest acceptance continuation — 31 October 2026
+
+**Delivery stopped before push:** owner authorized exactly one Dashboard dev push
+of a54ad29acd58873d7f34653bacef452b308f59f7 and Preview only. Local tree/ancestry
+were clean and remote remained 6113da82. GitHub metadata records the latter as
+Preview, production_environment=false, deployment 7458201304. However, the owner
+then explicitly reported that the **current Vercel Production Branch is dev**.
+That conflicts with Preview-only effects; no push, setting change, deployment,
+main change or PR merge was attempted. Resolve/verify the Vercel environment
+mapping before using the single-push authorization. A Supabase token cannot
+provide Vercel configuration access and was not used or persisted.
+
+**Local-only review branch:** fix/local-storage-edge-acceptance-20261031, based
+on Mobile dev 46cdfafef7b9c50774549c04636297df4ce38380. Mobile remote remains
+unchanged. Dashboard still has the exact authorized source, with no new edits.
+
+Storage ownership is canonical Mobile/Backend. Reviewed client flow:
+Mobile checkout Cubit creates booking, uploadPaymentProof writes a private relative
+path, attach_my_booking_receipt permits pending/upcoming owned bookings;
+Dashboard manual_payment_verification_dialog signs that path for 600 seconds.
+Legacy Dashboard SQL 05/46/50/63 is not a safe replay chain: policies accumulate,
+05 also schedules jobs, and 50 contains public payment-proof read permission.
+None of those files was replayed or modified.
+
+A guarded local managed-Storage initializer now creates exactly one private
+payment-proofs bucket and three scoped policies. **11 real Auth/PostgREST/Storage
+groups passed**, including actual upload/upsert/download bytes, canonical receipt
+attachment, unrelated customer/public denial, cashier upload/path forgery denial,
+completed-session write denial, MIME rejection, live cashier permission revocation,
+private signed download and retention against client deletion. Proof attachment
+leaves payment status **unpaid**, **zero movements and zero shift entries**;
+independent before/after payment rows match. No externally verified transfer was
+invented. Initialization replay on existing Storage was explicitly rejected; the
+stored proof remained intact and active cron jobs remain zero. A focused forward
+tightening limits writes to unpaid/pending payment states as well as lifecycle;
+the 11 real API groups passed again on the final policy. The specific paid-but-
+upcoming financial scenario was not manufactured for this test. Final policy hash
+and that limitation are in acceptance-storage-proof-freeze-20261031.json.
+
+Evidence: evidence/dev-consolidation-20261031/acceptance-storage-bootstrap-20261031.json
+and acceptance-storage-contracts-20261031.json. The baseline + 13 deltas were not
+re-exported/rebuilt: this additional step was applied to verified-empty managed
+Storage on the existing disposable environment. Future bootstrap includes the step;
+no new full-stack clean initialization is claimed after this local review change.
+No Flutter code changed and no full Flutter suites were unnecessarily rerun.
+
+**UI blocker, newly checked:** Computer Use initialization and app discovery now
+work, but get_window_state timed out twice (text then screenshot after refreshed
+selection) on the returned Brave window. Stopped after the permitted recovery,
+without typing credentials or taking application actions. No fresh screenshots,
+UI authentication or browser financial E2E passed. Use the checklist below.
+
+**Actual Edge Runtime acceptance:** seven real local Deno/Auth/API groups passed
+on public.ecr.aws/supabase/edge-runtime:v1.77.8 using unchanged canonical functions
+from dev 46cdfafe. No --no-verify-jwt flag was used. Missing JWT is rejected,
+customer staff creation and privileged-role escalation are denied, venue owners
+cannot provision platform owners, authorized owner staff creation succeeds, the
+new cashier logs in through real GoTrue with the right branch/profile, and an
+identical request recovers the same account.
+
+The service stays on its sole internal network and targets http://kong:8000. Its
+initial worker boot returned 503 due to blocked NPM resolution; that failure was
+not counted as an authorization pass. SDK 2.49.8 cache preparation used the same
+image in a separate credential-free, read-only-source **bundle-only** container,
+then actual service requests succeeded without opening service egress. That prep
+container is stopped/preserved. Image digest and verified no-credential preparation
+are in acceptance-edge-isolation-20261031.json; actual assertions are in
+acceptance-edge-runtime-20261031.json. FCM, geocoding, deletion handlers and hosted
+compatibility remain untested.
+
+A controlled Edge stop/start then repeated owner provisioning, retaining the
+same user and exactly one Auth record. Both the nine-core and ten-with-Edge
+service verifier paths passed. The verifier still requires every core service,
+rejects extra identities, checks each sole internal network/loopback binding,
+and checks the optional Edge SDK URL is local. The running Edge service is left
+available for local testing; default config remains explicit opt-in. Startup/cache
+instructions are in tooling/dev-stack/README.md. No full Flutter suites or unchanged
+Node handler suites were repeated for these server-only review changes.
+
+**Additional source gap:** Dashboard contains refunded badges but no calls to
+initiate_booking_refund, execute_booking_refund or get_booking_refund_summary.
+Do not invent a refund button in acceptance steps or claim that the API-only
+refund implementation has a verified operator UI.
+
+### Concise manual UI acceptance checklist (synthetic local accounts only)
+
+1. Open Dashboard http://127.0.0.1:51751 and Mobile Web http://127.0.0.1:51752.
+   Use the protected synthetic account file in D:/PlaySpotIsolated20261030/delivery/
+   consolidated-dev-20261031/SYNTHETIC-LOCAL-ACCOUNTS.txt; never use hosted credentials.
+2. Check owner/cashier/customer navigation and branch scope. Dashboard shows the
+   existing 40 stations; forbidden staff/finance actions must stay inaccessible.
+3. Customer sees the new pending manual-transfer booking and the attached synthetic
+   one-pixel proof. Owner/authorized cashier can inspect the private proof; it must
+   still show no verified collection. Unrelated customer must not see that booking.
+4. Create a separate synthetic cash booking through Mobile. In Dashboard start and
+   finish the session; finish must leave the bill due. Collect once through canonical
+   checkout; record the confirmed receipt/operation identity before testing retries.
+5. Check the already fully refunded API-journey booking, paid/due labels and amounts
+   against its recorded zero-net receipt/movements. Refund execution UI is a source
+   implementation gate; do not improvise it or attest a real transfer.
+6. Check Arabic/English, station visibility, pending/stale/error states and alert
+   audio after an explicit browser gesture. Record actual screenshots/results;
+   HTTP 200, API success and Web builds do not satisfy this checklist.
+
+The earlier sections below remain dated evidence, not a claim that their blocked
+Storage/browser state is still current.
+
 Current owner scope: isolated local dev only. No Production/hosted Staging access,
 hosted changes, main promotion, deployment or store publication. Draft release
 PRs Mobile #92 and Dashboard #88 remain unmerged. This is the current milestone

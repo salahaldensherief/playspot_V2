@@ -1,0 +1,19 @@
+{
+  "runtimeImage": "public.ecr.aws/supabase/edge-runtime:v1.77.8",
+  "preparation": {
+    "supabaseCredentialsPresent": false,
+    "readOnlySource": true,
+    "command": "bundle",
+    "readOnlyRoot": true,
+    "exitCode": 0,
+    "network": "bridge"
+  },
+  "sdk": "npm:@supabase/supabase-js@2.49.8",
+  "cache": "supabase_edge_runtime_playspot-dev-clean-20261031",
+  "runtimeLocalApi": "SUPABASE_URL=http://kong:8000",
+  "repoDigests": "public.ecr.aws/supabase/edge-runtime@sha256:178c041398a33ded8219344382d0672a90051d1babbf0af03425cafe20039a75",
+  "runtimeNetworks": [
+    "playspot-dev-clean-internal-20261031"
+  ],
+  "noNoVerifyJwtFlagUsed": true
+}

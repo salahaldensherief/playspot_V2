@@ -23,6 +23,7 @@ for(const m of manifest.migrations){
  assert.equal(hash(sql),m.normalizedSha256);stages.push({name:m.file,sql});
 }
 stages.push({name:'local-auth-bindings',sql:await normalized(new URL('bootstrap-auth.sql',import.meta.url))});
+stages.push({name:'local-receipt-storage',sql:await normalized(new URL('bootstrap-storage.sql',import.meta.url))});
 const c=new Client({connectionString:status.DB_URL,statement_timeout:120000});
 await c.connect();const passed=[];
 try {

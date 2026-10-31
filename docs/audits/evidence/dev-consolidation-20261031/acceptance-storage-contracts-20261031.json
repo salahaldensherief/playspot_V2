@@ -1,0 +1,25 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "booking": "626f8253-3ac6-4911-b372-5504f3eb7eeb",
+  "checks": [
+    "customer real upload and upsert",
+    "Mobile-shaped private path attaches through canonical RPC",
+    "customer/branch owner/authorized cashier download exact bytes",
+    "unrelated customer and anonymous public download denied",
+    "cashier and mismatched customer/booking uploads denied",
+    "completed-session proof writes denied",
+    "non-allowed content type rejected",
+    "revoked cashier existing JWT cannot download or mint signed URL",
+    "Dashboard-shaped signed URL reads private proof; URL/token not recorded",
+    "client deletion has no effect on retained proof",
+    "proof attachment changes no payment/movement/shift ledger state"
+  ],
+  "financial": {
+    "payment_status": "unpaid",
+    "movements": 0,
+    "shift_entries": 0,
+    "unchangedByProof": true
+  },
+  "evidence": "Real GoTrue/PostgREST/Storage requests plus independent local SQL reads; no rendered UI or external payment acceptance",
+  "limitation": "New payment-proofs path only; legacy buckets not imported; signed URL is a time-limited bearer capability"
+}

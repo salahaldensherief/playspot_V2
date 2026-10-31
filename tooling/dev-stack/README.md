@@ -23,7 +23,8 @@ On subsequent starts omit that switch. Run `verify.ps1` independently.
 The existing acceptance project on 56621 remains separate and untouched.
 
 API 56821, PostgreSQL 56822, Studio 56823, local mail 56824 are loopback only.
-All nine containers must have exactly one dedicated **internal** Docker network.
+All nine core containers and the optional single Edge container must each have
+exactly one dedicated **internal** Docker network.
 Actual guest and Windows listeners are checked, not inferred from config.
 Fixed relays are necessary because this daemon does not publish ports from an
 internal bridge. The relays cannot target arbitrary destinations.
@@ -78,7 +79,31 @@ probe aligns the close alias only after the actual denied-close/owner grant chec
 Scheduled jobs must be absent, SMS/external providers disabled, local mail only,
 and notification delivery explicitly suppressed behind a private local marker.
 Notification rows remain real; external FCM/push delivery is **not** verified.
-Edge runtime remains disabled pending isolated module/runtime verification.
+Edge is disabled in the default automatic startup config, but an explicit local
+serve was verified using Edge Runtime v1.77.8 and pinned SDK 2.49.8. See below.
+
+## Private receipt Storage (local review change)
+
+Fresh initialization now includes bootstrap-storage.sql after Auth bindings.
+For the already-running consolidated stack only, apply-storage.mjs applies that
+step atomically **only when Storage has no buckets or policies**. Existing Storage
+is rejected rather than overwritten. Do not run either against a hosted database.
+
+Current Mobile writes payment-proofs/USER_ID/BOOKING_ID/receipt.EXT after booking
+creation; Dashboard requests a signed URL. The new bucket is private, max 5 MiB,
+JPEG/PNG/WebP/PDF. Active owners of pending/upcoming, still-unverified (unpaid/pending) bookings can upload/upsert.
+Read requires the booking customer, an active super admin, or active branch staff
+with billing_checkout. Customers cannot delete proof objects; other customers and
+staff upload are denied. Revoking cashier permission rejects new reads/signing
+with the existing JWT. Already-issued signed URLs remain bearer capabilities until
+expiry (Dashboard currently requests 600 seconds); do not claim instant revocation
+of those URLs. Legacy receipts/aliases and other asset buckets are not imported.
+
+Run storage-acceptance.mjs PRIVATE_DIRECTORY REPORT_JSON for actual Auth/API/Storage
+requests, canonical receipt attachment and independent no-collection ledger checks.
+It preserves synthetic state in private/storage-state.json, creates one synthetic
+pending manual-transfer booking and opens a separate zero-starting-cash shift if
+needed. It does not approve a deposit or attest any actual external transfer.
 
 ## Real local API journey
 
@@ -92,3 +117,43 @@ shift and zero-net ledger. No external cash/wallet transfer occurs.
 This is authenticated API/database evidence shaped from the two client contracts.
 It is not a browser cash checkout, installed-device E2E, complete Storage receipt
 acceptance, Edge-runtime execution or hosted compatibility claim.
+
+## Optional local Edge verification (no hosted keys)
+
+The currently verified runtime is supabase_edge_runtime_playspot-dev-clean-20261031,
+image public.ecr.aws/supabase/edge-runtime:v1.77.8. Its only network is the owned
+internal bridge and SUPABASE_URL is http://kong:8000. Keep that isolation; do not
+attach the running service to an internet-enabled network or disable JWT checks.
+verify.ps1 supports exactly the nine required services plus this one validated
+optional Edge service. Both nine-service and ten-service cases were executed.
+
+Copy canonical supabase/functions into the Linux project's empty functions
+directory once; preserve and compare existing files rather than overwriting them.
+The command used in the dedicated distro, with private output redirection, is:
+
+    DOCKER_HOST=unix:///run/playspot-docker.sock /opt/playspot-tools/supabase functions serve --workdir /opt/playspot-dev-clean-20261031/project --network-id playspot-dev-clean-internal-20261031
+
+Initially the function returned 503 because the internal network prevented NPM
+resolution. The required public SDK cache was prepared using the **same** image's
+bundle command in a separate credential-free container. It never served/evaluated
+the handler. Tested preparation configuration:
+
+- container playspot-edge-cache-prep-20261031, now stopped and preserved;
+- network bridge for public dependency fetching only; no application network or keys;
+- read-only root and /sources bind to the local canonical functions, all capabilities
+  dropped, no-new-privileges, 512 MiB memory, 128 PIDs, 64 MiB tmpfs /tmp;
+- volume supabase_edge_runtime_playspot-dev-clean-20261031 at /root/.cache/deno,
+  DENO_DIR set to that path;
+- entrypoint edge-runtime, arguments: bundle --entrypoint
+  /sources/create-lounge-staff/index.ts --output /tmp/staff.eszip --checksum sha256
+  --timeout 120. This caches the npm:@supabase/supabase-js@2.49.8 import graph.
+
+Do not bypass isolation to make a service fetch dependencies. Cache is local
+runtime storage, not a checked-in credential/artifact. OCI digest, network and
+credential-free preparation evidence are in the consolidation audit evidence.
+
+Run edge-acceptance.mjs PRIVATE_DIRECTORY REPORT_JSON: seven actual Deno/Auth/API
+authorization groups passed. A controlled Edge stop/start and provisioning replay
+returned the same staff user, with exactly one Auth account. The original 87 Node
+tests remain a different evidence level. No external FCM/geocoding delivery or
+destructive handler execution is claimed. Source functions were unchanged.

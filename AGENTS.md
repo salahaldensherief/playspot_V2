@@ -1,5 +1,12 @@
 # PlaySpot Mobile: agent engineering guide
 
+Latest acceptance continuation: exactly one Dashboard a54ad29a/dev Preview push
+was authorized, but the owner reported Production Branch=dev, so no push was
+attempted. Resolve deployment mapping before delivery; a Supabase token is not
+Vercel access. Current receipt Storage and actual isolated Edge acceptance changes
+are local review work only; preserve default dev/remote source and all recovery
+assets. See the latest section of docs/audits/DEV_CONSOLIDATION_20261031.md.
+
 ## Current dev consolidation scope — 31 October 2026
 The latest owner directive supersedes earlier rollout authorization: local isolated dev consolidation only; no Production or hosted Staging connections, hosted changes, deployments, main changes or release PR merges. Preserve user edits, keys, disks and recovery assets. Dashboard dev push triggers Preview and requires fresh approval for its exact commit/effects.
 
