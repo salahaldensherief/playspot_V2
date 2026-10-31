@@ -16,13 +16,19 @@ connections, including read-only; no hosted migrations/ledger repair, main/relea
 PR merges, Production deployment or Play publication. Vercel metadata investigation
 is read-only. The owner's current project screenshot verifies Production tracks main
 and Preview tracks unassigned branches, superseding the earlier verbal dev report.
-Team variables are reported Production-only; project Preview scopes/build remain
-unverified. The latest owner clarification holds all additional pushes/deployments.
+The owner subsequently verified PROJECT Supabase/PostgreSQL variables as
+Production-only and the complete Flutter-only build command without dart-defines.
+Focused source review confirms empty config defaults and a guard before Supabase
+initialization. The owner reauthorized ONE reviewed Dashboard dev push/automatic
+Preview only; delivered source is 11d0c740, with final CI/deployment evidence in
+the canonical handover. Connected Preview acceptance remains blocked without an
+explicit isolated compatible backend; no hosted backend/settings changes authorized.
 
 Latest dev-delivery continuation: reviewed Mobile dev 50cc1ce2 was normally pushed
 and independently confirmed before the owner's subsequent no-further-push instruction.
 This includes the local-only Storage/Edge tooling and canonical handover; no hosted
-migration/deployment ran. Dashboard stays local pending project Preview verification.
+migration/deployment ran. The later Dashboard source-only Preview delivery does not
+authorize hosted authentication, financial acceptance or further deployment pushes.
 See the current task record in docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md for exact CI
 and delivery state; do not mistake historical source-only checkpoints for deployment.
 
