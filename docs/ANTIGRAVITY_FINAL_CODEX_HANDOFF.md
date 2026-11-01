@@ -2,7 +2,7 @@
 project: PlaySpot
 checkpoint_date: 2026-11-01
 checkpoint_timezone: Africa/Cairo
-status: live_booking_fields_aligned_locally; room_activity_discovery_stage1_implemented; flexible_pricing_pending; release_hold
+status: activity_booking_backend_locally_verified; client_integration_in_progress; release_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -21,6 +21,20 @@ or infer current deployment facts from the historical checkpoints below.
 ## Current project snapshot — 1 November 2026 (Africa/Cairo)
 
 ### Latest coherent stage — canonical activity-priced booking, 1 November
+
+Recovery on 2 November: actual branch/HEAD remains `45b35efd`; the nine unfinished
+Mobile client edits were preserved, including an external recovery patch at
+`D:/PlaySpotIsolated20261030/activity-client-recovery-20261102.patch`. They referenced
+not-yet-created widgets/models/strings and were NOT analyzed or declared working.
+Dashboard dev remains clean at `b3493691`. No worktree was reset or overwritten.
+The previously unrecorded migration `20261101160145_room_activity_pricing_read_contract.sql`
+and its local probe/report are recovered in the following read-contract commit.
+Its current SHA-256 matches the recorded local application exactly:
+`a923b7a4f54720d4100f37bea09b4fd0d77759e48ec30a7de40abd1a6c60f813`.
+Six actual local PostgreSQL groups passed previously: owner/customer visibility,
+disabled activity filtering, real catalogue metadata, inactive and unauthenticated
+denial. It was applied only to the existing isolated local stack. This adds the
+actual client read contract, not completed frontend or interactive UI acceptance.
 
 Mobile/backend review branch `codex/activity-rate-contract-20261101` now contains
 implementation `58c967bb` above preserved `3a20a2ff` / `94f2d4d0`; local dev remains

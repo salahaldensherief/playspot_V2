@@ -1,0 +1,16 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "tests": [
+    "owner configuration includes assigned activities and override/source",
+    "customer reads authoritative activity base prices, no owner flag",
+    "disabled activity visible to owner, hidden from customer and filtered catalogue",
+    "real room catalogue includes backward-compatible pricing metadata",
+    "inactive account cannot use pricing RPC",
+    "unauthenticated pricing RPC denied"
+  ],
+  "passed": 6,
+  "appliedLocally": true,
+  "migration": "20261101160145_room_activity_pricing_read_contract.sql",
+  "sha256": "a923b7a4f54720d4100f37bea09b4fd0d77759e48ec30a7de40abd1a6c60f813",
+  "evidence": "Actual local PostgreSQL authenticated role and catalogue execution; not UI E2E"
+}
