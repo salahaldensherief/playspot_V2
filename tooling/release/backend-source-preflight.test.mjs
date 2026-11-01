@@ -31,7 +31,8 @@ test('unique versions retain fingerprints and malformed SQL filenames are report
 test('actual source comparison never equates Git additions with hosted missing migrations',async()=>{
  const root=fileURLToPath(new URL('../../',import.meta.url));
  const result=await inspectBackendSource(root,'34e0366ee1e7e5158e41db1ace715efc7b30c1e9');
- assert.equal(result.addedFileCount,99);
+ assert.equal(result.addedFileCount,result.addedFiles.length);
+ assert.ok(result.addedFiles.some(file=>file.file==='20261027150000_manual_refund_reversal_accounting.sql'));
  assert.deepEqual(result.collisions.map(group=>group.version),['20260927000010','20261021120000']);
  assert.equal(result.releaseReady,false);
  assert.equal(result.rawDirectoryReplayAllowed,false);

@@ -62,6 +62,10 @@
     {
       "file": "20261031111003_refund_audit_contract.sql",
       "normalizedSha256": "cc6d0e2548fc768f1eeb74944cd1014cb6e96aeb384f4e562fe767c6a1efcce9"
+    },
+    {
+      "file": "20261101133717_live_bookings_active_actor_guard.sql",
+      "normalizedSha256": "4318ade194010329b094c5d0d3a7847ff85987ef3a722f2ca7e9362675a621c8"
     }
   ],
   "hostedApplied": "UNVERIFIED; never infer from source or local application",
