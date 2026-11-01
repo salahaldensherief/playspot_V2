@@ -20,6 +20,41 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 1 November 2026 (Africa/Cairo)
 
+### Latest coherent stage — canonical activity-priced booking, 1 November
+
+Mobile/backend review branch `codex/activity-rate-contract-20261101` now contains
+implementation `58c967bb` above preserved `3a20a2ff` / `94f2d4d0`; local dev remains
+`8d3d9e64`, Dashboard dev `b3493691`. No remote inspection/push or hosted access.
+New forward-only migration `20261101154501_activity_booking_price_contract.sql`
+extends the existing interval, quote, creation, clamp and extension contracts.
+Optional `activity_id` + server-issued `activity_quote_id` retain public signatures.
+The server persists/recompares the entire actor/hold-bound quote, rejects stale
+pricing, returns the same booking on identical retries, and stores immutable
+activity/rate/deposit policy in the canonical booking snapshot. No equipment fields,
+historical migrations or financial writer contracts were replaced.
+
+**Actual evidence:** 28 rollback-only PostgreSQL 17.11 groups passed on the preserved
+isolated stack; actual booking 60, deposit 12, subsequent rate 80 leaves booking 60,
+fresh/stale quote behavior, peak/promotion/clamp/deposit agreement, legacy no-activity
+booking and authorization/ACL/RLS checks. Six separate real GoTrue/PostgREST groups
+passed, including simultaneous duplicate confirmation and cross-activity occupancy
+races. The real moderation RPC exposed unsupported notification types; corrected to
+`booking_status` with the event retained in metadata and retested successfully.
+The two reviewed activity migrations were applied only to local 56821/56822,
+atomically, with no migration-ledger writes; source hashes are preserved.
+
+Read [the focused contract evidence](audits/ACTIVITY_BOOKING_CONTRACT_20261101.md)
+and its three sanitized JSON reports. The dedicated WSL daemon/relay was resumed
+without reset/reseed; nine services and loopback/internal-network checks passed.
+No hosted connection, Edge retry, push, deployment or main change occurred.
+
+**Next stage:** owner pricing configuration/read contract in Dashboard and Mobile
+activity selection, quote-token confirmation, deposit and agreed-price details.
+The whole customer feature is NOT finished or UI-accepted. Explicit activity
+selection for Open Time remains fail-closed; legacy Open Time is retained.
+Production HOLD: backup, hosted compatibility, historical migration collisions,
+full financial/interactive acceptance and release ordering remain independent gates.
+
 ### Product, architecture and durable decisions
 
 PlaySpot connects Egyptian gaming-lounge customers with booking/session services.
