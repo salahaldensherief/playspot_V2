@@ -29,5 +29,22 @@ void main() {
 
       expect(model.icon, Icons.sports);
     });
+
+    test('falls back to the available activity name in either locale', () {
+      const englishOnly = CategoryModel(
+        id: 'a',
+        nameAr: '',
+        nameEn: 'Dominoes',
+        iconKey: 'casino',
+      );
+      const arabicOnly = CategoryModel(
+        id: 'b',
+        nameAr: 'أفلام',
+        nameEn: ' ',
+        iconKey: 'live_tv',
+      );
+      expect(englishOnly.getName(true), 'Dominoes');
+      expect(arabicOnly.getName(false), 'أفلام');
+    });
   });
 }

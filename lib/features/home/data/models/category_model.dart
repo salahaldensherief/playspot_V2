@@ -17,7 +17,11 @@ class CategoryModel extends Equatable {
   @override
   List<Object?> get props => [id, nameAr, nameEn, iconKey];
 
-  String getName(bool isArabic) => isArabic ? nameAr : nameEn;
+  String getName(bool isArabic) {
+    final preferred = isArabic ? nameAr : nameEn;
+    final fallback = isArabic ? nameEn : nameAr;
+    return preferred.trim().isEmpty ? fallback : preferred;
+  }
 
   IconData get icon {
     switch (iconKey) {
