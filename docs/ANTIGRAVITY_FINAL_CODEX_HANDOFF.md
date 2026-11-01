@@ -196,6 +196,31 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Task record — 1 November 2026: activity editing and approved customer UX direction
+
+Dashboard local dev `d60498d37f0cf2406737a7e9b6499e713b9a570f` preserves an
+existing room's pricing model and multi-rate input when activity selection changes;
+hidden controller count, screen size and extra-controller rate are no longer
+silently reset. Creation retains previous inferred behavior. Focused tests **4/4**
+passed; targeted Dart analysis of the changed dialog/helper/test and the previously
+interrupted Flutter analysis completed with no issues. Selector widget tests use
+untranslated-key fixture fallback. No authenticated UI or financial E2E occurred.
+
+Owner-approved customer direction: use the existing Home for activity/game/lounges
+search and a prominent activity section; results show matching eligible rooms and
+authoritative activity-specific starting rates; existing lounge/room details show
+each room's equipment and assignments; existing booking flow carries activity to
+server quote and deposit, confirmation, details and session history. Keep Arabic/
+English, accessibility, existing PlaySpot UI and legacy booking without mandatory
+activity selection. This is a walkthrough, NOT implemented customer-facing UI.
+
+Priority remains implementing coordinated one-device validation, authoritative
+unified/activity-specific/mixed rates, booking eligibility, price snapshots,
+Dashboard and Mobile flows, and concurrency/financial tests. Existing pricing
+trigger freezes fixed-session snapshots on non-schedule updates; avoid a parallel
+client-side pricing path or changing historical bookings. No local backend change,
+hosted access, push or deployment this task. Production remains HOLD.
+
 ## Task record — 1 November 2026: principal engineer policy and room device preservation
 
 The owner's permanent directive is preserved verbatim in
