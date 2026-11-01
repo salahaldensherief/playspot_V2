@@ -2,7 +2,7 @@
 project: PlaySpot
 checkpoint_date: 2026-11-01
 checkpoint_timezone: Africa/Cairo
-status: local_main_builds_served; ui_acceptance_blocked_kernel_assets; production_compatibility_gaps_documented; no_rollout
+status: backend_source_preflight_tested; forward_release_plan_prepared; duplicate_versions_and_live_read_actor_gap_open; no_rollout
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -170,7 +170,16 @@ both main-build app roots returned HTTP 200. App CSP still permits only local AP
 No password reset, hosted access, database initialization/reset/reseed or app rebuild.
 The credential file remains the existing owner handoff; passwords were not reread.
 
-Next, follow [the exact local UI matrix/manual checklist](audits/LOCAL_UI_ACCEPTANCE_20261101.md)
+Current owner priority supersedes the following older UI next step: backend
+consolidation and forward-only release preparation only. No UI acceptance restart,
+browser troubleshooting, Edge retry, hosted access, migration execution, main edit,
+push or deploy. Follow [the actionable backend plan](audits/BACKEND_FORWARD_RELEASE_PLAN_20261101.md).
+Next implementation is the final live-read active-actor authorization guard and
+targeted regression design, preserving historical migrations; no database execution
+is authorized by this task. Recovery acquisition/effective hosted compatibility
+remain blocked on separate authorization and evidence.
+
+Deferred UI gate: [the exact local UI matrix/manual checklist](audits/LOCAL_UI_ACCEPTANCE_20261101.md)
 using the two prepared real main builds, or resume an approved UI attempt only after
 the external tooling issue is resolved. Do not repeat initialization troubleshooting
 or bypass policy. Dashboard's prepared LOCAL refund test artifact explicitly carries
@@ -183,6 +192,37 @@ Do not repeat backup searches or infer hosted deployment from Git.
 Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
+
+## Task record — 1 November 2026: backend consolidation and forward-only release preparation
+
+Preserved Mobile launcher/handover commit 28452157; clean starting dev, Dashboard
+unchanged at 11d0c740. Reused Production gap/recovery evidence. Offline preflight
+fingerprinted 116 historical SQL files; main 34e0366e -> reviewed HEAD contains
+99 additions and no modified/deleted migrations. Duplicate identities are exactly
+20260927000010 (holds/referral) and 20261021120000 (extension/live reads): independent
+declared functions, not interchangeable migrations. No historical rename/repair.
+
+Implemented tooling/release/backend-source-preflight.mjs with no network/DB/CLI
+access. It inventories source hashes and collisions; --check intentionally exits
+1/HOLD because source alone cannot prove a recoverable hosted release. Three
+focused Node tests passed; syntax and diff checks recorded with the local commit.
+The JSON evidence pins pre-change HEAD 28452157, whose migration source is unchanged.
+No CI claim: no push was performed.
+
+Found additional P1 in latest get_live_bookings_with_items source: direct owner
+authorization lacks active/banned actor validation, while the adjacent admin read
+uses require_active_booking_actor. Old fixture lacks that actor-state scenario.
+This is source-confirmed, not a tested hosted exploit or an implemented SQL fix.
+
+[Backend plan](audits/BACKEND_FORWARD_RELEASE_PLAN_20261101.md) supplies collision
+decision rules, ordered authority/lifecycle/cash/movement/refund/audit/payout/
+Storage/Auth/Edge/client gates, recovery packet artifacts and stop conditions.
+No runnable hosted apply manifest is certified without known preimages. No SQL,
+local migration, runtime restart, auth/financial mutation, UI/Edge retry, hosted
+request, push, main change or deployment ran. Next implementation: forward-only
+active-actor live-read hardening plus final-chain negative authorization tests;
+separately obtain recovery authorization before any hosted baseline acquisition.
+Backend consolidation and Production readiness remain incomplete.
 
 ## Task record — 1 November 2026: restore local availability and junction-safe web launcher
 
