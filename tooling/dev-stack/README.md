@@ -50,7 +50,7 @@ server behavior remains the original acceptance ports 51651/51652 and API 56621.
 
 ## Reproducible baseline and reference data
 
-`manifest.json` pins a versioned **application-schema-only** checkpoint and 16
+`manifest.json` pins a versioned **application-schema-only** checkpoint and 17
 reviewed prerequisite/forward deltas. The checkpoint contains no customer rows,
 credentials or managed-schema replacements. Its preserved export provenance and
 one intentional local notification transport replacement are recorded there.
@@ -63,6 +63,9 @@ remain unchanged; this manifest is not a hosted apply list.
 The later reviewed deltas 20261101135552 / 20261101140141 align live-read fields
 and extend room-assigned activity title discovery. Their local results and pending
 flexible-pricing work are in docs/audits/ROOM_ACTIVITY_DISCOVERY_STAGE1_20261101.md.
+Delta 20261101145645 preserves omitted room fields during authorized partial saves;
+explicit equipment removal remains possible. See the canonical handover for the
+local regression evidence and the still-unimplemented booking/pricing slice.
 
 The historical migrations are **not** an empty-database migration chain: initial
 core DDL is absent and timestamp 20260927000010 is duplicated. Do not replay all
