@@ -196,6 +196,40 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Draft stage — 1 November 2026: activity rate configuration foundation
+
+Owner explicitly requires the full tested 100/60/80 quotation-and-booking
+milestone; it remains **INCOMPLETE**, not a release or frontend integration.
+Preserved dev and all commits through `8d3d9e64`. New local review branch
+`codex/activity-rate-contract-20261101` contains source commit
+`3a20a2ffba4d651ea73a9ce8cb49055f3140656d` and forward migration
+`20261101150330_room_activity_rate_configuration.sql`. It has not been merged,
+applied persistently, pushed, or added to the local baseline manifest.
+
+The draft adds private room/activity configuration with unified, activity_specific
+and mixed modes, owner-scoped configuration with a locked room and active-account
+checks, explicit enabled flags and minor-unit overrides. The private helper resolves
+only a base tariff; it does NOT replace the existing interval engine and is not
+called by quotation, create, the price clamp or Open Time. Owner configuration
+requires all currently assigned activities in the payload and locks the same room
+row used by room save; direct API table privileges are revoked. Review the behavior
+for newly assigned activities and all legacy callers before any integration.
+
+Real local PostgreSQL 17.11 rollback-only fixture tests passed configuration modes,
+base 100, explicit 60/80 base-rate resolution, mixed fallback, disabled activity,
+missing required rate, customer denial, wrong-branch owner denial and inactive owner.
+Evidence: `docs/audits/evidence/dev-consolidation-20261031/activity-rate-configuration-20261101.json`.
+The configuration migration and all synthetic records were rolled back. These are
+base-rate helper results, NOT quotation, booking, deposits, immutable snapshots,
+financial reconciliation, concurrency or a completed 100/60/80 booking scenario.
+
+Next integrate activity identity and rate revision into the existing interval
+engine and canonical quote/create/price-clamp in one reviewed transaction. Explicitly
+reject stale quotes, preserve prior snapshots, handle promotion segments and Open
+Time, and prove 100/60/80 including deposit, cross-activity concurrency, legacy and
+financial invariants before enabling any frontend. Device-count enforcement remains
+unimplemented. No hosted access/push/deploy/Production migration; release HOLD.
+
 ## Continuation — 1 November 2026: activity-pricing contract investigation
 
 Owner requires the working 100/60/80 activity-priced booking milestone before a
