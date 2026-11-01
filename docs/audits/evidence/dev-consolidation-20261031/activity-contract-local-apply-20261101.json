@@ -1,0 +1,17 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "postgres": "17.11",
+  "migrations": [
+    {
+      "name": "20261101150330_room_activity_rate_configuration.sql",
+      "sha256": "a8d701bc09b4f5cedf2c1ef8a169e446b353e2d1b7487bb7c1cbadd8d6daaffe"
+    },
+    {
+      "name": "20261101154501_activity_booking_price_contract.sql",
+      "sha256": "47c4bedddfe22ad5c561e947a11d3708a169ba858e765069cc1fb7f2220d9a10"
+    }
+  ],
+  "appliedLocally": true,
+  "hosted": false,
+  "migrationLedgerChanged": false
+}
