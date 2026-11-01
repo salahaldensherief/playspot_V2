@@ -196,6 +196,26 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Stage record — 1 November 2026: protect room equipment during activity edits
+
+Dashboard local `b3493691cb0bb6a1905e288f043e775835ea3d9e` addresses a confirmed
+cross-layer problem: save_lounge_room_v2 clears screen/controller fields when the
+corresponding requirement flag is false. The previous Dashboard preservation of
+hidden values was insufficient because changing selected activities could set that
+flag false. The room dialog now retains already-configured equipment requirements
+when activities change; new non-gaming rooms may still have no gaming equipment.
+Focused tests **5/5** passed, targeted Dart analysis and format passed. The tests
+cover the UI decision and selector; they are not server integration or UI E2E.
+This is not backend enforcement of the one-device invariant; other clients can
+still submit a false equipment flag. No backend or financial mutation in this stage.
+
+The requested full vertical slice remains incomplete: next implement an authorized
+and server-enforced room/activity/rate contract, thread selected activity and
+authoritative price through the existing quote/create trigger and snapshot path,
+then integrate Dashboard/Mobile and test 100/60 -> 80, deposit, disabled activity,
+cross-branch denial, concurrent room conflicts, legacy clients and financial ledgers.
+No hosted connection, push, deployment or main change. Production stays HOLD.
+
 ## Stage record — 1 November 2026: approved home activity entry
 
 Owner confirmed feature completion comes before release-candidate stabilization and
