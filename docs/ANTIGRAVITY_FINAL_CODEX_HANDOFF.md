@@ -2,7 +2,7 @@
 project: PlaySpot
 checkpoint_date: 2026-11-01
 checkpoint_timezone: Africa/Cairo
-status: backend_source_preflight_tested; forward_release_plan_prepared; duplicate_versions_and_live_read_actor_gap_open; no_rollout
+status: live_read_actor_fix_locally_applied_and_tested; duplicate_versions_and_hosted_recovery_gates_open; no_rollout
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -90,7 +90,7 @@ preflight passed, but starting that existing container was rejected before execu
 by automatic policy. It remains exited; no 401 smoke or Edge UI check ran.
 
 Follow `tooling/dev-stack/README.md`, start/stop/verify scripts and manifest. The
-documented app-only baseline has 13 reviewed dependency-ordered deltas; managed
+documented app-only baseline has 14 reviewed dependency-ordered deltas; managed
 schemas are NOT blindly restored. Schema checkpoint normalized SHA is
 `f072564f9ad289e353ff86855c0c5f16981bf4d4151604e9787161b0664fd11d`.
 Notifications use the explicit local marker; no external FCM, mail or hosted callback.
@@ -170,14 +170,16 @@ both main-build app roots returned HTTP 200. App CSP still permits only local AP
 No password reset, hosted access, database initialization/reset/reseed or app rebuild.
 The credential file remains the existing owner handoff; passwords were not reread.
 
-Current owner priority supersedes the following older UI next step: backend
-consolidation and forward-only release preparation only. No UI acceptance restart,
-browser troubleshooting, Edge retry, hosted access, migration execution, main edit,
-push or deploy. Follow [the actionable backend plan](audits/BACKEND_FORWARD_RELEASE_PLAN_20261101.md).
-Next implementation is the final live-read active-actor authorization guard and
-targeted regression design, preserving historical migrations; no database execution
-is authorized by this task. Recovery acquisition/effective hosted compatibility
-remain blocked on separate authorization and evidence.
+Current owner priority supersedes the following older UI next step: focused backend
+security/forward-only preparation. The new live-read security delta was explicitly
+authorized for isolated local application and tests only, and is now complete there.
+No UI/browser troubleshooting, Edge retry, hosted access, historical replay/repair,
+main edit, push or deploy. Follow [the actionable backend plan](audits/BACKEND_FORWARD_RELEASE_PLAN_20261101.md).
+Next scoped work: reconcile local/RC live-read schedule/payment/note projection and
+Dashboard parsing against a pinned final contract, preserving the new active-actor
+guard. Local body is older than the latest source read projection; security success
+does not certify those newer fields. Recovery/effective hosted compatibility remain
+blocked on separate authorization and evidence.
 
 Deferred UI gate: [the exact local UI matrix/manual checklist](audits/LOCAL_UI_ACCEPTANCE_20261101.md)
 using the two prepared real main builds, or resume an approved UI attempt only after
@@ -192,6 +194,41 @@ Do not repeat backup searches or infer hosted deployment from Git.
 Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
+
+## Task record — 1 November 2026: focused live-read owner authorization fix
+
+Implementation commit `ef83a85d00e90d618040115a272deb0751d1216c`, local dev only;
+preserves 28452157 and 551cef3b. New unique migration
+`20261101133717_live_bookings_active_actor_guard.sql`; no historical rename/edit or
+replay, no changes to the two original duplicate identities. Local manifest now
+includes the fourteenth delta, without changing baseline/checkpoint or rebuilding.
+
+Reproduced an inactive owner retrieving a real rollback-only synthetic booking.
+SECURITY DEFINER owner path bypassed active-account checks and the old local
+baseline retained PUBLIC execution. New guard requires active profile/Auth identity,
+rejects Auth ban/soft deletion with retained claims, requires canonical lounge scope
+and explicitly true read/owner/admin authorization. Anonymous/PUBLIC execution is
+revoked; established authenticated/backend grants retained. No identity-less
+service-role bypass. Query projection/result, input/return identity, OID, owner and
+empty search_path preserved; no financial or lifecycle business change.
+
+Final isolated PostgreSQL 17.11 tests: **23/23 (6 allowed, 17 denied)**, repeated
+successfully after final local application. Fixture lounge/booking, session start,
+profile/Auth/membership/permission changes rolled back; only the reviewed new
+function/ACL change remains. Early 15/20-case draft evidence is retained and
+explicitly superseded by final 23-case reports. No hosted state was inferred.
+
+Dashboard focused active_sessions_read_contract_test: **4/4 passed**, mocked RPC
+payload/error behavior only; source unchanged at 11d0c740. Source preflight **3/3**,
+syntax and diff checks passed. Release check still **exit 1 / HOLD**. Additions are
+now 100 (99 previous + new delta), not a hosted missing-migration count. No CI
+claim or push. [Implementation/evidence/commands](audits/LIVE_BOOKINGS_ACTIVE_ACTOR_20261101.md).
+
+Remaining P0: no verified recovery backup/effective hosted baseline. Historical
+version ambiguity and full live-read projection/hosted/client compatibility remain
+open. No Production/Staging request, main change, deployment, Edge restart or UI
+testing. Next action is the focused projection/parser compatibility task above,
+then the already documented recovery and forward-only integration gates.
 
 ## Task record — 1 November 2026: backend consolidation and forward-only release preparation
 

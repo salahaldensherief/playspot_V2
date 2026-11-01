@@ -1,5 +1,12 @@
 # Backend consolidation: executable gates and forward-only plan
 
+Security follow-up: local source ef83a85d and new delta 20261101133717 close the
+live-read account/scope gap on the isolated stack; 23 PostgreSQL cases and 4 mocked
+Dashboard caller cases passed. See [exact scope/evidence](LIVE_BOOKINGS_ACTIVE_ACTOR_20261101.md).
+The older gap description below records the pre-fix finding, not current local
+status. The local manifest now has 14 deltas and Git additions are 100. Original
+99-file evidence, both duplicate identities and recovery/hosted gates are preserved.
+
 Local source preparation only. No hosted reads, migrations (including local
 migration execution), ledger repair, push, main change, deploy or Edge restart in
 this task. Preserve launcher commit 28452157 and all recovery assets.
