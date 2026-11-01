@@ -1,10 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,symlink} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,symlink,unlink} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
 import {localWebServer} from './local-web-server.mjs';
+test('CLI invoked through a directory junction validates arguments instead of silently exiting',async(t)=>{
+ const temporary=await mkdtemp(join(tmpdir(),'playspot-web-cli-')),alias=join(temporary,'tooling');
+ await symlink(fileURLToPath(new URL('.',import.meta.url)),alias,process.platform==='win32'?'junction':'dir');
+ t.after(()=>unlink(alias));
+ const result=spawnSync(process.execPath,[join(alias,'local-web-server.mjs')],{encoding:'utf8',timeout:5000});
+ assert.ifError(result.error);
+ assert.equal(result.status,1);
+ assert.match(result.stderr,/Usage: local-web-server/);
+});
 test('local acceptance server scopes files and blocks hosted subresources by policy',async()=>{
  const temporary=await mkdtemp(join(tmpdir(),'playspot-web-')),root=join(temporary,'build','web');
  await mkdir(root,{recursive:true});await writeFile(join(root,'index.html'),'fixture index');await writeFile(join(temporary,'private.txt'),'synthetic secret');

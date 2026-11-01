@@ -153,7 +153,24 @@ compatible backend and reviewed public build-time configuration are authorized.
 Do not put Production/Staging credentials or a service-role key into Preview.
 Preserve the missing-config guard; no settings change or backend connection is
 authorized by source delivery. Preserve all existing runtime/recovery assets.
-Immediate next action: follow [the exact local UI matrix/manual checklist](audits/LOCAL_UI_ACCEPTANCE_20261101.md)
+Continuation starting-state check (1 November): Mobile local dev was
+`11b5f7e1836fc5d0e3cde17014081fa7e2e86ba5`, Dashboard local dev remains
+`11d0c740341c6aad529e2b9ddb5da86be4f70d8e`; both working trees were clean.
+The dedicated WSL distro and Docker Desktop both report Stopped. Loopback HTTP
+checks for apps 51751/51752 and Auth 56821 failed; prior successful responses and
+three-account authentication are historical evidence, not current availability.
+Both saved main.dart.js hashes still match the recorded artifacts.
+Offline Docker metadata then confirmed Edge restart policy `no`. After checking
+the dedicated distro BasePath and exact saved daemon/relay source, restarted only
+the documented dedicated daemon and consolidated relay; Docker Desktop stayed off.
+Daemon ID/data-root match the recorded identity. Nine consolidated core services,
+internal network and actual loopback bindings passed verify.ps1; Auth health and
+both main-build app roots returned HTTP 200. App CSP still permits only local API
+56821. Edge remains exited: the previously denied start was NOT retried or bypassed.
+No password reset, hosted access, database initialization/reset/reseed or app rebuild.
+The credential file remains the existing owner handoff; passwords were not reread.
+
+Next, follow [the exact local UI matrix/manual checklist](audits/LOCAL_UI_ACCEPTANCE_20261101.md)
 using the two prepared real main builds, or resume an approved UI attempt only after
 the external tooling issue is resolved. Do not repeat initialization troubleshooting
 or bypass policy. Dashboard's prepared LOCAL refund test artifact explicitly carries
@@ -166,6 +183,27 @@ Do not repeat backup searches or infer hosted deployment from Git.
 Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
+
+## Task record — 1 November 2026: restore local availability and junction-safe web launcher
+
+Found all three loopback endpoints offline after the session ended. Restored the
+preserved dedicated daemon/relay and served the same reviewed artifacts; no stack
+recreation, schema/data changes, credentials reread or UI automation retry.
+Owned live exec sessions: daemon 1701, consolidated relay 25326, Dashboard 82650,
+Mobile 95243. These may end with the session: verify availability before claiming
+manual login is currently possible.
+
+Reproduced a launcher defect: Node resolves the module path onto D: through the
+workspace junction, but process.argv retained the C: alias; the CLI guard silently
+returned success without listening. Canonicalizing argv with realpath fixes only
+entry-point detection; port, CSP, file confinement and financial contracts unchanged.
+The subprocess junction regression failed before the fix (exit 0 instead of Usage
+error), then all three local-web-server Node tests passed. node --check and
+git diff --check passed. No Flutter source changed; unchanged CI evidence reused.
+Local-only source change follows Mobile dev 11b5f7e1; no push/deployment/new CI.
+Browser rendering/authenticated UI acceptance remains blocked by existing tooling;
+HTTP health is not E2E acceptance. Next action remains the local manual UI journey,
+then independent ledger reconciliation of the actual resulting booking/receipts.
 
 ## Task record — 1 November 2026: owner-requested manual local login credentials
 

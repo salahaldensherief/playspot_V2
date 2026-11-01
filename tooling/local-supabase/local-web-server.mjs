@@ -25,7 +25,8 @@ export async function localWebServer(root,{apiPort=56621}={}){
   }catch{res.writeHead(400).end('Local asset unavailable');}
  });
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+// Node resolves module URLs through junctions; compare the same physical path.
+if(process.argv[1]&&import.meta.url===pathToFileURL(await realpath(resolve(process.argv[1]))).href){
  const [root,mode,selectedPort='56621']=process.argv.slice(2),apiPort=Number(selectedPort),ports=apiPort===56821?{dashboard:51751,mobile:51752}:{dashboard:51651,mobile:51652};
  if(!root||!ports[mode])throw new Error('Usage: local-web-server.mjs BUILD_WEB dashboard|mobile');
  const server=await localWebServer(root,{apiPort});server.listen(ports[mode],'127.0.0.1',()=>console.log('Local-only Flutter build server on 127.0.0.1:'+ports[mode]));
