@@ -1,0 +1,18 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "migration": "20261101140141_room_activity_title_discovery.sql",
+  "postgres": "17.11",
+  "englishAssignedGame": true,
+  "arabicAssignedActivity": true,
+  "eligibleRoom": true,
+  "maintenanceExcluded": true,
+  "deletedExcluded": true,
+  "inactiveExcluded": true,
+  "unassignedExcluded": true,
+  "invokerAndAclPreserved": true,
+  "idempotent": true,
+  "fixturesRolledBack": true,
+  "applied": true,
+  "pricingUnchanged": true,
+  "releaseGate": "HOLD"
+}

@@ -142,6 +142,9 @@ class LoungeDetailsRemoteDataSourceImpl
           .map((item) => RoomModel.fromJson(Map<String, dynamic>.from(item)))
           .toList();
     } catch (e) {
+      // An unfiltered fallback cannot prove that a room supports the requested
+      // activity/game. Keep the selection and expose its failed server lookup.
+      if (hasFilter) rethrow;
       dev.log(
         "[ROOMS_DS] Booking room catalog RPC failed: $e, trying direct fallback query",
       );

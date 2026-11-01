@@ -70,6 +70,10 @@
     {
       "file": "20261101135552_live_booking_consumer_fields.sql",
       "normalizedSha256": "9609bbbfdda199d9b89491820c02edc1472adbc97594b2fdf3f8f8a3bbdfc636"
+    },
+    {
+      "file": "20261101140141_room_activity_title_discovery.sql",
+      "normalizedSha256": "7ccf082011426bf5883c1db06f12b33a196a716c61a8de2c85f23eb4017b76a0"
     }
   ],
   "hostedApplied": "UNVERIFIED; never infer from source or local application",
