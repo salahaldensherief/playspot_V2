@@ -74,6 +74,10 @@
     {
       "file": "20261101140141_room_activity_title_discovery.sql",
       "normalizedSha256": "7ccf082011426bf5883c1db06f12b33a196a716c61a8de2c85f23eb4017b76a0"
+    },
+    {
+      "file": "20261101145645_room_partial_save_preserves_equipment.sql",
+      "normalizedSha256": "d211a1e390629c18c7027a5340b0c690f90eb83226807440625ba7ac62280f58"
     }
   ],
   "hostedApplied": "UNVERIFIED; never infer from source or local application",
