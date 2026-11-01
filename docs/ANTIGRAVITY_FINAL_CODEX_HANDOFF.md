@@ -175,11 +175,12 @@ security/forward-only preparation. The new live-read security delta was explicit
 authorized for isolated local application and tests only, and is now complete there.
 No UI/browser troubleshooting, Edge retry, hosted access, historical replay/repair,
 main edit, push or deploy. Follow [the actionable backend plan](audits/BACKEND_FORWARD_RELEASE_PLAN_20261101.md).
-Next scoped work: reconcile local/RC live-read schedule/payment/note projection and
-Dashboard parsing against a pinned final contract, preserving the new active-actor
-guard. Local body is older than the latest source read projection; security success
-does not certify those newer fields. Recovery/effective hosted compatibility remain
-blocked on separate authorization and evidence.
+Live-read consumer field alignment is now implemented and applied locally; see the
+stage record below. Current next bounded feature stage: room-assigned activity/game
+discovery, followed by server-authoritative flexible pricing. Reuse existing
+activity_types/room_activities and room-save/discovery contracts; do not duplicate
+them or invent unsupported device multiplicity. Recovery/effective hosted
+compatibility remain blocked on separate authorization and evidence.
 
 Deferred UI gate: [the exact local UI matrix/manual checklist](audits/LOCAL_UI_ACCEPTANCE_20261101.md)
 using the two prepared real main builds, or resume an approved UI attempt only after
@@ -194,6 +195,27 @@ Do not repeat backup searches or infer hosted deployment from Git.
 Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
+
+## Stage record — 1 November 2026: live booking consumer fields
+
+New forward migration 20261101135552_live_booking_consumer_fields.sql adds the
+actual Dashboard-consumed date, UTC schedule, payment status/method, Open Time
+flag/start/close/snapshot, checked_in_at and canteen note. The hardened auth prefix,
+function identity/owner/ACL and all preexisting financial values remain unchanged;
+only two fingerprinted reviewed projection preimages are accepted. No historical
+migration replay. The old source COALESCE(start_at,date+time) failed locally because
+effective start_at is time; the new read derives schedule from canonical date/time
+with explicit lounge timezone and overnight rollover. No schema-column coercion.
+
+Applied only this new delta to synthetic PostgreSQL 17.11 on 56822; local manifest
+now has 15 deltas. Field/legacy-value/UTC/overnight/note/idempotency checks passed,
+plus disabled-owner and customer denial; the full existing auth prefix/metadata
+is compared rather than repeating a security audit. Synthetic changes rolled back.
+Evidence: live-read-fields-20261101.json and -postapply.json in the existing evidence
+directory. Dashboard consumer tests **5/5 passed**, commit
+bf921c60ed628d1d42dc8c7086ab497d9fe14c39 (test-only). No UI/hosted access, financial
+collection, push or deployment. Next: begin the bounded activities/discovery stage;
+flexible activity pricing is not yet implemented or enabled. Release HOLD.
 
 ## Task record — 1 November 2026: focused live-read owner authorization fix
 

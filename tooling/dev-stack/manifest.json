@@ -66,6 +66,10 @@
     {
       "file": "20261101133717_live_bookings_active_actor_guard.sql",
       "normalizedSha256": "4318ade194010329b094c5d0d3a7847ff85987ef3a722f2ca7e9362675a621c8"
+    },
+    {
+      "file": "20261101135552_live_booking_consumer_fields.sql",
+      "normalizedSha256": "9609bbbfdda199d9b89491820c02edc1472adbc97594b2fdf3f8f8a3bbdfc636"
     }
   ],
   "hostedApplied": "UNVERIFIED; never infer from source or local application",
