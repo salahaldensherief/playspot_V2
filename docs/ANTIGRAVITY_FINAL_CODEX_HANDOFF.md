@@ -196,6 +196,31 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Task record — 1 November 2026: principal engineer policy and room device preservation
+
+The owner's permanent directive is preserved verbatim in
+`docs/PLAYSPOT_PRINCIPAL_ENGINEER_DIRECTIVE.md`; both repositories' AGENTS.md now
+reference it without deleting or weakening existing rules. Production, hosted
+Staging, push, deployment, main and store boundaries remain in force.
+
+Dashboard local dev `b5dcf3c1eed80356a4ae6d9c8bb2e331bbe58921` fixes a confirmed
+activity-edit defect: the dialog previously inferred resource_type from selected
+activity categories and could replace an existing console/PC with `mixed`. It now
+retains the existing nonempty device type; creation keeps the old category fallback.
+Focused Flutter tests: **3/3 passed**, including existing LTR/RTL activity selector
+cases (localization fixture emits untranslated-key warnings). Targeted analysis was
+started but did not complete and was interrupted; do not claim an analysis pass.
+No hosted access, migration, push, deployment, or real device operation occurred.
+
+This focused client fix does NOT enforce one device per room on the backend and
+does not implement per-activity prices, selected-activity booking validation,
+pricing snapshots or the complete feature. Next: inspect the current room-save and
+quote/create/session contracts and implement those coordinated server-authoritative
+rules with authorization, concurrency, legacy compatibility and financial tests;
+continue across both clients. The dialog also derives pricingModel and equipment
+flags from selected activities; review their impact before changing them. Keep
+Production HOLD and preserve all work.
+
 ## Stage record — 1 November 2026: room activities/game discovery stage 1
 
 Preceding field alignment source is 350d4ae32faee589622a01d86164cb985c4661e7;

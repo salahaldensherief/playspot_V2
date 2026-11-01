@@ -1,5 +1,13 @@
 # PlaySpot Mobile: agent engineering guide
 
+## Permanent principal engineering policy
+Follow [the owner's principal engineer directive](docs/PLAYSPOT_PRINCIPAL_ENGINEER_DIRECTIVE.md)
+alongside all existing rules in this file. Own cross-stack outcomes, implement and
+verify complete authorized features, preserve financial/security contracts and
+handover evidence, and continue bounded stages without waiting for another prompt.
+The owner's instructions and existing Production, deployment and push boundaries
+take precedence; this policy does not authorize expanding release scope.
+
 ## Permanent agent continuity — mandatory for every task
 Before PlaySpot engineering work, read the current snapshot and relevant evidence
 in [the canonical agent handover](docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md), then inspect
