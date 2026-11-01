@@ -196,6 +196,29 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Stage record — 1 November 2026: server-side partial room-save safety
+
+Mobile/backend local `7935aec230a6a1e14a1749d12803df541757fd18` adds the uniquely
+versioned `20261101145645_room_partial_save_preserves_equipment.sql`, applied only
+to the existing marked synthetic PostgreSQL 17.11 stack. In the existing authorized
+save_lounge_room_v2, a partial update overlays explicit payload keys on the locked
+existing row after the existing branch/authorization checks. Missing equipment,
+status and pricing fields retain their existing values; explicit false equipment
+flags still remove equipment as the existing contract specifies. Unknown function
+preimage/security context fails closed; signature, owner and ACL remain unchanged.
+
+Local transaction-only synthetic tests reproduced the old partial-save data loss,
+then passed equipment/rate preservation, intentional removal, denied customer,
+wrong branch, inactive owner, idempotency and metadata/ACL checks; test edits were
+rolled back and only the reviewed new function delta remains locally. Reports:
+`docs/audits/evidence/dev-consolidation-20261031/room-partial-save-20261101.json`
+and `room-partial-save-20261101-postapply.json`. Local manifest now has 17 deltas.
+No hosted access, migration ledger repair, push or deploy. No quote/booking activity
+pricing has been implemented in this stage; this is not the requested vertical-slice
+milestone. Next implement/test authoritative activity-rate configuration and the
+canonical quotation/create + immutable-snapshot integration, followed by both clients.
+The 100/60/80, deposit and cross-activity concurrency acceptance remains NOT TESTED.
+
 ## Stage record — 1 November 2026: protect room equipment during activity edits
 
 Dashboard local `b3493691cb0bb6a1905e288f043e775835ea3d9e` addresses a confirmed
