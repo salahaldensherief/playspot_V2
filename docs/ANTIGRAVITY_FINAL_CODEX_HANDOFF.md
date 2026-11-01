@@ -196,6 +196,26 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Stage record — 1 November 2026: approved home activity entry
+
+Owner confirmed feature completion comes before release-candidate stabilization and
+Bridge work. Mobile local dev `184a6764cb7df1adb48d3c83bf2c4f2977b7719e` changes
+the existing Home activity-section heading to the approved Arabic/English question
+and falls back to the available localized category name if the preferred name is
+empty. Existing category IDs, filters and navigation are unchanged. Focused category
+model tests **3/3 passed**, targeted Dart analysis passed, locale JSON parses and
+diff check passed. No actual browser/device acceptance, backend/pricing change,
+hosted request, push or deploy. This is NOT a completed customer journey.
+
+Next continue Phase 1 without another prompt: enforce the one-device invariant
+using an inspected room/equipment contract, implement authorized room activity
+pricing, integrate selection with server quote/create and immutable snapshots, then
+Dashboard/Mobile flows and isolated concurrency/financial tests. Room resource_type
+and resource_attributes exist, but an independently verified gaming-device count
+contract has not yet been established. Preserve existing non-gaming rooms, prices,
+financial ledgers, permissions and historical migrations. Do not start Phase 2 or
+Bridge before feature completion; Production remains HOLD.
+
 ## Task record — 1 November 2026: activity editing and approved customer UX direction
 
 Dashboard local dev `d60498d37f0cf2406737a7e9b6499e713b9a570f` preserves an
