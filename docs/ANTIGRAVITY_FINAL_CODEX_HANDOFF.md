@@ -196,6 +196,29 @@ Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
 
+## Continuation — 1 November 2026: activity-pricing contract investigation
+
+Owner requires the working 100/60/80 activity-priced booking milestone before a
+routine progress report; it remains NOT IMPLEMENTED / NOT TESTED. Read-only queries
+against the marked local 56822 PostgreSQL showed that the effective
+build_my_booking_checkout_quote, price_room_interval, create_my_booking_checkout
+and fn_validate_and_clamp_booking_price do not reference activity_id or
+activity_type_id. The quote and price clamp call the existing interval pricing
+engine; only the clamp writes pricing_snapshot. The local rooms table has
+device_type and pricing_model; room_activities has activity_type_id; bookings has
+existing pricing snapshots but no activity field. This proves a new activity field
+cannot be safely sent and assumed to affect the current quote or persisted booking.
+These are isolated local observations, not hosted compatibility evidence.
+
+No migration, source implementation, money movement, backend mutation, hosted
+access, push or deploy occurred in this continuation. Next implement a reviewed
+single-source pricing extension through the existing interval engine, quote, create
+and price-clamp/snapshot boundaries, with room-level locking and legacy compatibility;
+then execute the specified 100/60/80, deposits, disabled/unauthorized, concurrency and
+legacy tests before reporting the requested milestone. Determine how device_type
+represents one gaming device without conflating it with controllers/activities.
+Full feature, frontends and RC remain incomplete; Production remains HOLD.
+
 ## Stage record — 1 November 2026: server-side partial room-save safety
 
 Mobile/backend local `7935aec230a6a1e14a1749d12803df541757fd18` adds the uniquely
