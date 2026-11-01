@@ -50,16 +50,19 @@ server behavior remains the original acceptance ports 51651/51652 and API 56621.
 
 ## Reproducible baseline and reference data
 
-`manifest.json` pins a versioned **application-schema-only** checkpoint and 14
+`manifest.json` pins a versioned **application-schema-only** checkpoint and 16
 reviewed prerequisite/forward deltas. The checkpoint contains no customer rows,
 credentials or managed-schema replacements. Its preserved export provenance and
 one intentional local notification transport replacement are recorded there.
 No private export path is required to initialize this versioned baseline.
 
-The new final delta 20261101133717 hardens live-booking active-account/branch
+Delta 20261101133717 hardens live-booking active-account/branch
 authorization; it was tested/applied only to the preserved synthetic stack. See
 docs/audits/LIVE_BOOKINGS_ACTIVE_ACTOR_20261101.md. Historical collision identities
 remain unchanged; this manifest is not a hosted apply list.
+The later reviewed deltas 20261101135552 / 20261101140141 align live-read fields
+and extend room-assigned activity title discovery. Their local results and pending
+flexible-pricing work are in docs/audits/ROOM_ACTIVITY_DISCOVERY_STAGE1_20261101.md.
 
 The historical migrations are **not** an empty-database migration chain: initial
 core DDL is absent and timestamp 20260927000010 is duplicated. Do not replay all

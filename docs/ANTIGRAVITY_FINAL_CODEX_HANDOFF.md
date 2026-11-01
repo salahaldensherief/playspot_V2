@@ -2,7 +2,7 @@
 project: PlaySpot
 checkpoint_date: 2026-11-01
 checkpoint_timezone: Africa/Cairo
-status: live_read_actor_fix_locally_applied_and_tested; duplicate_versions_and_hosted_recovery_gates_open; no_rollout
+status: live_booking_fields_aligned_locally; room_activity_discovery_stage1_implemented; flexible_pricing_pending; release_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -90,7 +90,7 @@ preflight passed, but starting that existing container was rejected before execu
 by automatic policy. It remains exited; no 401 smoke or Edge UI check ran.
 
 Follow `tooling/dev-stack/README.md`, start/stop/verify scripts and manifest. The
-documented app-only baseline has 14 reviewed dependency-ordered deltas; managed
+documented app-only baseline has 16 reviewed dependency-ordered deltas; managed
 schemas are NOT blindly restored. Schema checkpoint normalized SHA is
 `f072564f9ad289e353ff86855c0c5f16981bf4d4151604e9787161b0664fd11d`.
 Notifications use the explicit local marker; no external FCM, mail or hosted callback.
@@ -195,6 +195,39 @@ Do not repeat backup searches or infer hosted deployment from Git.
 Review the observed completed-fixed-booking capacity-period conflict separately:
 repeat tests now select unused synthetic stations, preserving previous reservations;
 no booking-conflict business rule was weakened.
+
+## Stage record — 1 November 2026: room activities/game discovery stage 1
+
+Preceding field alignment source is 350d4ae32faee589622a01d86164cb985c4661e7;
+Dashboard consumer tests bf921c60 (5/5). New activity feature source:
+Mobile/backend **640e7dfd78fa2e7ce9b0d2d7a5752c6c8a520168** and Dashboard
+**76165899d2791c8bbf1be45c06c6e91712c8efb8**, both local dev only.
+
+Reuse activity_types/room_activities. New delta 20261101140141 searches assigned
+game/activity names/labels on active eligible rooms, preserving invoker/RLS and
+existing discovery/financial contracts. Applied only locally. Actual PG17.11
+**7/7 cases passed**; fixture catalogue/assignments/status changes rolled back.
+Mobile now fails visibly on filtered room RPC errors instead of dropping activity
+selection via unfiltered fallback; **13/13 focused tests passed** (5 new +8 existing).
+Dashboard actual room edit uses a reusable searchable activity selector, retaining
+hidden assignments; **2/2 LTR/RTL widget tests passed**. Targeted analysis no issues;
+format/syntax/diff checks passed. Existing localization keys reused; widget fixture
+uses key fallback, not rendered locale acceptance. Source-preflight tests **3/3**.
+
+No dependency upgrade: offline enforce-lockfile dependency preparation left lock/
+pubspec unchanged. Seven generated registrants were line-ending-only differences;
+bytes backed up in D:/PlaySpotIsolated20261030/delivery/generated-registrants-20261101-offline-pub-get
+before restoring their verified starting line endings. No user change discarded.
+
+[Exact commands, evidence and next-stage boundaries](audits/ROOM_ACTIVITY_DISCOVERY_STAGE1_20261101.md).
+Manifest now has 16 deltas; no new bootstrap/rebuild/hosted access/push/deploy/main
+change or UI automation. Served saved builds are older than these source changes.
+Next stage: one gaming device per room validation + owner-controlled activity rate
+modes, then carry selected activity through authoritative quote/create and immutable
+session pricing snapshots with backward-compatible legacy paths. Those features,
+full game administration and authenticated UI acceptance are NOT delivered yet.
+Do not equate discoverability with a booking, rate guarantee or collection. Existing
+payments/refunds/availability and approved UI design remain protected. Release HOLD.
 
 ## Stage record — 1 November 2026: live booking consumer fields
 
