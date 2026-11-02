@@ -2,7 +2,7 @@
 project: PlaySpot
 checkpoint_date: 2026-11-02
 checkpoint_timezone: Africa/Cairo
-status: activity_vertical_slice_local_clients_verified; interactive_acceptance_pending; release_hold
+status: activity_feature_gates_local_verified; signed_local_artifacts_verified; interactive_acceptance_pending; public_rc_and_production_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -20,11 +20,67 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
+### Final local feature freeze / RC artifact checkpoint — 2 November
+
+Source branches remain `codex/activity-rate-contract-20261101` (Mobile/backend)
+and `codex/activity-pricing-controls-20261102` (Dashboard). Runtime/build source:
+Mobile/Android `fd11bdc0d054ac4a512900555df7f5540b3eac49`, Mobile activity flow
+`764d40f98b389d8b46f37eee14e94aaa5bfeb22d`, backend no-deposit `a847effe`,
+branch guard `6393167f`, Open Time `833bc9b0`; Dashboard
+`139ef002f5bdaf407c61962bc51591f8a68b9310` (includes `5390632a`).
+Local dev/main refs, all other worktrees and the original dirty AGENTS/handover
+are preserved; no merge, remote operation or hosted connection occurred.
+
+All three named functional gates now have isolated database + actual Auth/API
+evidence. Feature code is connected across the real clients; this is NOT final
+interactive acceptance. Final focused tests: Mobile46, Dashboard45, PG28 pricing
++13 finance/refund +14 branch +19 Open Time +31 postpay (105 groups). Additional
+authenticated API/concurrency and actual Dart client phases are recorded separately,
+not counted twice. Both full analyses clean; formatting727/1149 files unchanged.
+
+Full `main.dart` release Web builds with `--no-web-resources-cdn` passed:
+Dashboard151.2s and Mobile188.3s, bundled CanvasKit verified. Final archives:
+
+- Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip: 16,818,935 bytes,
+  SHA256 `85e4bbd010fe408fed388eda39b3d38300b37b6c159d30c0e1c0c990848cf6ce`.
+- Mobile-Web-fd11bdc0-BUNDLED-LOCAL-ONLY.zip: 26,658,976 bytes,
+  SHA256 `5ab5ebcaf0ff16de4435376d968f68b8f19ac2711e7814fadc975098b214e43d`.
+
+Final signed Android builds after the manifest privacy fix passed (AAB95.4s,
+APK12.6s); actual AAB manifest confirms five unwanted advertising permissions
+absent. `com.playspot.client.local`,1.0.0+1,min24/target36/compile37; normal
+`com.playspot.client` preserved. AAB81,043,703 bytes SHA256
+`a1993e5818ade4b37805cf6317438b3206dbf9f750b8648bac9d58ae33a49c24`;
+APK83,992,474 bytes SHA256
+`21e8f1dcff253101cc43c9f81adbf137d5418073c04f4332366b8df5663f480c`.
+Actual AAB/APK upload certificate matches existing protected signing key. Official
+bundletool1.18.3 validate exit0, ZIP integrity, APK v2 signature/16KB zipalign and
+eight 64-bit libraries' static ELF alignment passed. Jarsigner entry-order,
+self-signed/no-timestamp warnings remain documented. No generated split/install,
+16KB runtime or Play validation claim. ADB enumerated zero devices.
+
+Artifacts/logs/inventories: `D:/PlaySpotReleaseDelivery/20261102/feature-gates-764d40f9`;
+earlier files retained. Sanitized `rc-android-artifacts-20261102.json`,
+`rc-web-artifacts-20261102.json` and `rc-feature-source-preflight-20261102.json`
+are in the existing evidence directory. Preflight deliberately exits1/HOLD:
+two historical duplicate migration versions and no independently verified hosted
+baseline/recovery. No new collision or historical migration rewrite. CI not run.
+
+**GO local RC stabilization; HOLD accepted feature/public RC/Production/Play.**
+These loopback artifacts are for local acceptance, never the owner's final real
+application deliverable. Exact remaining steps, commands and policy checklist:
+[RELEASE_CANDIDATE_GATES_20261102.md](audits/RELEASE_CANDIDATE_GATES_20261102.md).
+**Next:** authorized physical-device + interactive operational Dashboard acceptance
+of this frozen source, fixing reproduced release regressions only. A public RC
+then needs an explicitly authorized reachable compatible isolated backend,
+recovery/schema gates, normal application identity/version, policy evidence and
+separate Google Play upload authorization. Do not start Bridge or new features.
+
 ### Feature gates closed in isolated client/API evidence — 2 November
 
 Committed backend stage `a847effedddd7e80b96c35b3f0d067fe6e7b27f5` and Dashboard
-stage `139ef002f5bdaf407c61962bc51591f8a68b9310`. Mobile postpay changes below are
-being preserved in the next coherent local commit; no source is merged to dev/main
+stage `139ef002f5bdaf407c61962bc51591f8a68b9310`. Mobile postpay changes are committed
+at `764d40f98b389d8b46f37eee14e94aaa5bfeb22d`; no source is merged to dev/main
 or delivered remotely. All earlier owner changes/branches/worktrees are retained.
 
 Preserved branch-security `6393167f`, Open Time backend `833bc9b0` and Dashboard

@@ -18,7 +18,7 @@ and ACTIVITY_CLIENT_INTEGRATION_20261102.md for source commits and exact reports
 | Multi-branch cashier permissions | Local authorization closed: only conflicting global unique removed, branch unique preserved;14 scoped/disabled/revoked/Auth cases passed. Interactive branch switching remains pending. |
 | No-deposit non-cash-only reservations | Local vertical path closed: explicit quote/agreement, unpaid start/complete, actual-funds final attestation60/retry, ledgers9commission/51net.31 PG groups +actual Dart clients +4 concurrent/independent ledger groups. Prior/mixed/historical transfer settlement still requires reconciliation. |
 | Hosted compatibility/recovery | No verified recovery backup or independently reviewed effective hosted schema/migration ledger; no hosted access authorized. Historical duplicate versions 20260927000010 and 20261021120000 unchanged. |
-| RC artifacts/store | Main Web compilation passed; Android local signed APK compiled and signature/manifest verified (source fedc0284), no installed-device/store acceptance. Existing upload key kept, no new key or publication. |
+| RC artifacts/store | Frozen Mobile fd11bdc0 / Dashboard139ef002: bundled main.dart release Web archives, signed LOCAL-ONLY AAB/APK built; bundletool/signature/manifest/static16KB checks passed with documented JAR warnings. Zero connected devices; no installed-device/browser/store acceptance. Existing upload key preserved. See RELEASE_CANDIDATE_GATES_20261102.md. Public RC remains HOLD; local identity/loopback are not public deliverables. |
 
 Historical findings below are preserved; claims about unmerged source, missing signing
 or current runtime must be read with their dates, not asserted as today's state.

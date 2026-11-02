@@ -4,7 +4,9 @@
 
 Backend `a847effe`, preceded by branch guard `6393167f` and Open Time `833bc9b0`;
 Dashboard `139ef002`, preceded by Open Time client `5390632a`. Mobile postpay
-source is in the following local commit. No hosted source or backend changed.
+source is `764d40f9`; Android manifest-only follow-up is `fd11bdc0`. Final frozen
+artifact/acceptance evidence: RELEASE_CANDIDATE_GATES_20261102.md.
+No hosted source or backend changed.
 
 Remaining named functional gates now have isolated API/database evidence:
 activity Open Time frozen rate/rounding/max-duration/closing/collection19 groups

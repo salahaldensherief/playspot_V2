@@ -1,0 +1,177 @@
+{
+  "source": "fd11bdc0d054ac4a512900555df7f5540b3eac49",
+  "applicationId": "com.playspot.client.local",
+  "establishedApplicationIdUnchanged": "com.playspot.client",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "minSdk": "24",
+  "targetSdk": "36",
+  "compileSdk": "37",
+  "api": "http://127.0.0.1:56821",
+  "firebaseProviderEnabled": false,
+  "debuggable": false,
+  "allowBackup": false,
+  "unusedAdvertisingPermissionsAbsent": true,
+  "permissions": [
+    "android.permission.INTERNET",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.VIBRATE",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    "android.permission.WAKE_LOCK",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.USE_BIOMETRIC",
+    "android.permission.USE_FINGERPRINT",
+    "com.google.android.c2dm.permission.RECEIVE",
+    "com.playspot.client.local.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"
+  ],
+  "uploadCertificateSHA256": "f3092ce67a6e3102eabe68c9ba9271789f88c5ef92b92b4a45ea142d7cd85b83",
+  "aabJarFileSignatureVerified": true,
+  "bundletoolValidateExit": 0,
+  "bundletoolVersion": "1.18.3",
+  "zipalign16KBExit": 0,
+  "native64BitELFLoadAlignmentPassed": [
+    {
+      "path": "base/lib/arm64-v8a/libapp.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    {
+      "path": "base/lib/arm64-v8a/libdartjni.so",
+      "loadAlignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/arm64-v8a/libdatastore_shared_counter.so",
+      "loadAlignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/arm64-v8a/libflutter.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libapp.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libdartjni.so",
+      "loadAlignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libdatastore_shared_counter.so",
+      "loadAlignments": [
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libflutter.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    }
+  ],
+  "bundleConfig": {
+    "bundletool": {
+      "version": "1.18.1"
+    },
+    "optimizations": {
+      "splitsConfig": {},
+      "uncompressNativeLibraries": {
+        "enabled": true,
+        "alignment": "PAGE_ALIGNMENT_16K"
+      },
+      "storeArchive": {
+        "enabled": true
+      }
+    },
+    "compression": {
+      "uncompressedGlob": [
+        "**.3[gG]2",
+        "**.3[gG][pP]",
+        "**.3[gG][pP][pP]",
+        "**.3[gG][pP][pP]2",
+        "**.[aA][aA][cC]",
+        "**.[aA][mM][rR]",
+        "**.[aA][wW][bB]",
+        "**.[gG][iI][fF]",
+        "**.[iI][mM][yY]",
+        "**.[jJ][eE][tT]",
+        "**.[jJ][pP][eE][gG]",
+        "**.[jJ][pP][gG]",
+        "**.[mM]4[aA]",
+        "**.[mM]4[vV]",
+        "**.[mM][iI][dD]",
+        "**.[mM][iI][dD][iI]",
+        "**.[mM][kK][vV]",
+        "**.[mM][pP]2",
+        "**.[mM][pP]3",
+        "**.[mM][pP]4",
+        "**.[mM][pP][eE][gG]",
+        "**.[mM][pP][gG]",
+        "**.[oO][gG][gG]",
+        "**.[oO][pP][uU][sS]",
+        "**.[pP][nN][gG]",
+        "**.[rR][tT][tT][tT][lL]",
+        "**.[sS][mM][fF]",
+        "**.[tT][fF][lL][iI][tT][eE]",
+        "**.[wW][aA][vV]",
+        "**.[wW][eE][bB][mM]",
+        "**.[wW][eE][bB][pP]",
+        "**.[wW][mM][aA]",
+        "**.[wW][mM][vV]",
+        "**.[xX][mM][fF]"
+      ]
+    }
+  },
+  "aabJarWarnings": {
+    "selfSignedUploadCertificate": true,
+    "noTimestamp": true,
+    "jarInputStreamEntryOrderingWarning": true
+  },
+  "artifacts": [
+    {
+      "name": "PlaySpot-1.0.0+1-fd11bdc0-LOCAL-ONLY.aab",
+      "bytes": 81043703,
+      "sha256": "a1993e5818ade4b37805cf6317438b3206dbf9f750b8648bac9d58ae33a49c24"
+    },
+    {
+      "name": "PlaySpot-1.0.0+1-fd11bdc0-LOCAL-ONLY.apk",
+      "bytes": 83992474,
+      "sha256": "21e8f1dcff253101cc43c9f81adbf137d5418073c04f4332366b8df5663f480c"
+    }
+  ],
+  "limitations": [
+    "LOCAL-ONLY; not a Google Play release candidate",
+    "No device install or 16KB runtime execution",
+    "AAB to APK split generation not executed",
+    "Hosted recovery/compatibility unverified",
+    "OAuth/FCM not exercised; Firebase disabled for local isolation"
+  ]
+}
