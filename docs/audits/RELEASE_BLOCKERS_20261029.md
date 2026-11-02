@@ -3,6 +3,12 @@
 ## Dated continuation — 2 November 2026 (supersedes stale status rows below)
 
 Local source only; Production HOLD and hosted access/push/deploy prohibited.
+Newest source a92e9c53 closes discovery-to-room/booking intent loss and misleading
+base-rate previews. Mobile80 targeted +final overlapping12 checks, new discovery
+PG10 and existing finance/refund13 passed. Fresh signed LOCAL-ONLY AAB/APK and
+Mobile Web available; unchanged Dashboard139ef002 artifact reused. Exact latest
+package/gates are in RELEASE_CANDIDATE_GATES_20261102.md. Manual acceptance remains
+pending; no public RC or hosted readiness claimed.
 Activity vertical slice now uses actual Dashboard/Mobile Auth/data sources on local
 56821, with quoted 60/deposit12, agreed snapshot unchanged after rate80, stale quote
 denial, proof Storage, verified synthetic deposit/session/finalcash48/lostACK retry,

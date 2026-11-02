@@ -1,7 +1,8 @@
 # Activity discovery to booking continuity — 2 November 2026
 
-Local continuation after `c8db0225`; final source SHA is recorded in the canonical
-handover's artifact checkpoint. Dashboard remains `139ef002` unchanged.
+Source `a92e9c53f082a011ef6331b4302978878f1d986c`, after `c8db0225`; final artifacts
+and exact hashes are recorded in the canonical handover and RC gates report.
+Dashboard remains `139ef002` unchanged.
 
 ## Confirmed defect and fix
 
@@ -75,6 +76,6 @@ This is Auth/API/presentation-state evidence, NOT interactive browser or physica
 device acceptance. Reuse unchanged Open Time/branch/postpay/Dashboard evidence.
 No hosted access, push, main change or deployment. Feature acceptance/public RC/
 Production/Google Play remain HOLD for the documented manual, environment,
-recovery/schema, migration-collision and policy gates. Freeze new features; rebuild
-Mobile local acceptance artifacts at the resulting source commit and reuse the
-unchanged Dashboard artifact. Do not start Bridge.
+recovery/schema, migration-collision and policy gates. Feature freeze: final Mobile
+local artifacts rebuilt at a92e9c53 and unchanged Dashboard artifact reused. See
+RELEASE_CANDIDATE_GATES_20261102.md. Do not start Bridge.

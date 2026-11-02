@@ -20,9 +20,61 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
+### Latest frozen source and local RC package — 2 November
+
+**IMPLEMENTED/TESTED locally; interactive ACCEPTANCE and public release HOLD.**
+Mobile + backend source `a92e9c53f082a011ef6331b4302978878f1d986c` on
+`codex/activity-rate-contract-20261101`; Dashboard unchanged
+`139ef002f5bdaf407c61962bc51591f8a68b9310` on
+`codex/activity-pricing-controls-20261102`. Discovery continuity below is now
+included in freshly signed AAB/APK and bundled main.dart Mobile Web artifacts.
+Dashboard source did not change: reused its verified bundled archive and rechecked
+hash/ZIP/configuration. Exact artifact reports under the existing evidence directory:
+activity-discovery-android-artifacts-20261102.json and
+activity-discovery-web-artifacts-20261102.json.
+
+Delivery: `D:/PlaySpotReleaseDelivery/20261102/discovery-continuity-a92e9c53`.
+Signed local AAB110.1s/APK13.0s; bundled Mobile Web122.2s. Actual manifests:
+com.playspot.client.local,1.0.0+1,min24/target36/compile37; normal identity preserved.
+Actual AAB/APK upload cert matches existing key; bundletool, ZIP CRC/unique entries,
+APK v2/16KB zipalign and eight64-bit ELF alignments passed. Actual compiled payload
+checks confirm loopback and absence of private server key/known hosted endpoints.
+Firebase remains off locally. Retain JAR entry-order/self-signed/no-timestamp warnings;
+no generated split, install,16KB runtime, OAuth/FCM or Play validation claimed.
+ADB device enumeration is zero. Local configuration/key.properties remain ignored.
+
+Final source checks: Mobile80 targeted tests; final overlapping rate/widget12;
+format728 files unchanged; full analysis exited0 with three style infos corrected,
+final affected-source/test analysis clean (13.8s). New10 SQL discovery groups plus
+13 existing financial/refund groups passed. Actual fresh anonymous and synthetic
+customer Mobile source/presentation-to-canonical-quote path passed60/deposit0;
+hold released, no new booking or collection. Reuse unchanged prior Dashboard45,
+Open Time19/5, branch14, no-deposit31 and deposit/settlement client evidence.
+These are distinct evidence levels; do not add repeated counts. CI not run.
+
+Source preflight at a92e9c53:11 forward additions vs local dev8d3d9e64, no invalid
+new filenames; expected exit1/HOLD for the SAME two historical duplicate versions
+and unknown hosted baseline/recovery. No historical rename/replay/ledger repair.
+Local dev/main preserved in both repositories. Locally cached origin/dev refs:
+Mobile50cc1ce2829704a4fc96c4fb41709e029229f434 and Dashboard
+11d0c740341c6aad529e2b9ddb5da86be4f70d8e; these were NOT refreshed or independently
+confirmed remotely in this stage. Original D:/playspot_V2 dirty AGENTS/handover,
+all worktrees, keys, old artifacts and private fixtures remain intact.
+
+**GO: isolated local RC testing/stabilization. HOLD: accepted feature/public RC/
+Production/Play.** No known reproduced P0/P1 remains in the locally covered feature
+contracts; unperformed interactive/device/hosted checks remain mandatory gates.
+Next agent: use this frozen package for real AR/EN customer/owner/cashier browser
+and authorized-device acceptance; fix reproduced release defects only. Do not
+repeat completed setup/suites, retry blocked UI tooling, start Bridge, select a
+hosted backend or upload these local artifacts. Public testing needs a separately
+authorized reachable compatible isolated backend, normal identity/version, recovery/
+compatibility and policy gates, then explicit upload authorization. Detailed gates
+remain in RELEASE_CANDIDATE_GATES_20261102.md. No hosted access/push/deploy/main change.
+
 ### Discovery-to-booking continuity correction — 2 November
 
-New bounded implementation after `c8db0225`: actual discovery cards lost the
+Implementation `a92e9c53` after `c8db0225`: actual discovery cards lost the
 server-matched activity/game while opening lounge details, which showed unrelated
 rooms/base100 instead of Cards60. Additive forward migration
 `20261102211000_activity_discovery_selection_context.sql` supplies optional server
@@ -40,9 +92,9 @@ Mobile API discovery -> room -> booking selection -> canonical quote60/deposit0
 passed; temporary hold released, no new booking or collection. No UI E2E claim.
 Evidence/details: [ACTIVITY_DISCOVERY_CONTINUITY_20261102.md](audits/ACTIVITY_DISCOVERY_CONTINUITY_20261102.md).
 Preserved prior source, original dirty files and all private fixtures. Next safe
-stage is rebuilding Mobile local artifacts at this source; unchanged Dashboard
-artifact remains valid. Public RC/Production/Play HOLD and all hosted/push/main
-restrictions remain in force. Final artifact checkpoint below/next records exact SHA.
+stage completed: rebuilt Mobile local artifacts at this source; unchanged Dashboard
+artifact remains valid. Latest package/checkpoint is above. Public RC/Production/
+Play HOLD and all hosted/push/main restrictions remain in force.
 
 ### Final local feature freeze / RC artifact checkpoint — 2 November
 

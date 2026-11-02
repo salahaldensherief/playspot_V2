@@ -1,5 +1,42 @@
 # Activity feature freeze and release-candidate gates — 2 November 2026
 
+## Latest source/artifact continuation (supersedes earlier packaging source below)
+
+Mobile/backend `a92e9c53f082a011ef6331b4302978878f1d986c`; Dashboard unchanged
+`139ef002f5bdaf407c61962bc51591f8a68b9310`. Fixed a confirmed final customer-flow
+gap: discovery IDs now survive results -> lounge -> eligible room -> existing
+booking selection/quote; correct selected/from activity-rate previews, explicit
+All reset and refresh retention. Additive local-only migration
+20261102211000_activity_discovery_selection_context.sql; no financial write change.
+See ACTIVITY_DISCOVERY_CONTINUITY_20261102.md for focused evidence and commands.
+
+Mobile80 tests passed; final overlapping12 passed, affected analysis clean after
+three full-analysis style infos fixed, format728 unchanged. New10 discovery SQL
+groups and existing13 finance/refund groups passed. Actual guest/customer API/
+presentation-state selection -> quote60/deposit0 passed; hold released, no booking
+or collection. Dashboard45 and earlier functional-gate results reused unchanged.
+
+New delivery: `D:/PlaySpotReleaseDelivery/20261102/discovery-continuity-a92e9c53`:
+
+| Artifact | Bytes | SHA256 |
+| --- | ---: | --- |
+| PlaySpot-1.0.0+1-a92e9c53-LOCAL-ONLY.aab | 81,055,692 | 4b377688a73da928cf0726c810163b80712ddd4a0c99a24c4dbc4dd544916791 |
+| PlaySpot-1.0.0+1-a92e9c53-LOCAL-ONLY.apk | 84,058,010 | 0bf0f8cce53030ec91a8103dc4afd0375b1e1923e6eac57495f32d45965a024a |
+| Mobile-Web-a92e9c53-BUNDLED-LOCAL-ONLY.zip | 26,659,763 | 6d9d8752e96f5eaf1d6af71305d6243e3fd7b6cd4dcb24e0253160cea33bf4f0 |
+| Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip (reused) | 16,818,935 | 85e4bbd010fe408fed388eda39b3d38300b37b6c159d30c0e1c0c990848cf6ce |
+
+Fresh AAB110.1s/APK13.0s/Web122.2s succeeded. Actual certificate/bundletool/ZIP/
+manifest/APK v2/static16KB/security checks passed; JAR warnings preserved. All are
+loopback LOCAL-ONLY, Android .local identity; public build/upload remains blocked.
+ADB enumerated zero devices. Reports: activity-discovery-android-artifacts,
+activity-discovery-web-artifacts and activity-discovery-source-preflight JSONs in
+the existing evidence directory. Source preflight exit1 is expected HOLD,11 added
+migrations, same two historical collisions, no hosted baseline/recovery proof.
+
+Local implementation/API gate closed; browser/device feature acceptance remains
+pending. No hosted access/CI/push/deployment/store action. The acceptance and public
+release gates below remain mandatory; do not rebuild/retest unchanged artifacts.
+
 **GO: isolated local RC stabilization. HOLD: accepted feature/public RC/Production/Play.**
 The implementation is connected across both clients and the canonical backend.
 Actual Auth/API evidence is not interactive UI acceptance, external bank evidence,
