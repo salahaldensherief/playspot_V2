@@ -18,7 +18,7 @@ task update this section/task record proportionally, including exact next action
 Both repositories' AGENTS.md link here. Do not replace this with a generic summary
 or infer current deployment facts from the historical checkpoints below.
 
-## Current project snapshot — 1 November 2026 (Africa/Cairo)
+## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
 ### Latest connected stage — activity discovery, deposit and both clients, 2 November
 
@@ -45,7 +45,7 @@ Full implementation, exact command phases, sanitized reports and limits:
 [audits/ACTIVITY_CLIENT_INTEGRATION_20261102.md](audits/ACTIVITY_CLIENT_INTEGRATION_20261102.md).
 Backend follow-up source: `4b29fee1`; Dashboard `codex/activity-pricing-controls-20261102`
 source `44a5b149` above preserved local dev `b3493691`. Dashboard tree is clean.
-Mobile source is being preserved in this checkpoint above `4b29fee1`; original local
+Mobile source `fedc02841739af5669678d585d0586feee83e3de` is preserved above `4b29fee1`; original local
 dev `8d3d9e64` and original dirty D:/playspot_V2 remain untouched. No push or merge.
 
 Client checks: Mobile 37 focused unit/widget tests passed (17 checkout/model/rebook,
@@ -57,7 +57,12 @@ passed. Full Mobile analysis passed clean; Dashboard full analysis exited 0 with
 test-only braces info subsequently fixed, final targeted analysis clean. Both main
 release Web builds passed (existing optional Wasm warnings). Mobile final UI rate
 refinement triggers one final build/analysis; Android local signed compile is underway.
-No CI, browser/device interaction, hosted or store acceptance is claimed.
+RC financial stabilization: installed-schema activity probe expanded to 13 groups,
+all passed with rollback-only synthetic data. Refund approval alone creates no return;
+actual synthetic refund/replay yields one reversal; activity snapshot, payments,
+commission and shift net remain consistent. Evidence is the new activity-refund JSON.
+No broad unchanged suites were rerun. No CI, browser/device interaction, hosted or
+store acceptance is claimed.
 Runtime resumed only after registry/data-root identity checks; no reset/reseed. Original
 40-station fixture/account credentials retained; separate synthetic activity branch
 cashier avoids the independently confirmed global user/permission uniqueness defect.

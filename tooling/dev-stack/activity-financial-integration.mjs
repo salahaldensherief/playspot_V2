@@ -39,6 +39,28 @@ try{
  (SELECT payment_method FROM public.payments p WHERE p.booking_id=b.id) method
  FROM public.bookings b WHERE b.id=$1`,[id])).rows[0];
  assert.equal(Number(totals.total_price),60);assert.equal(Number(totals.deposit_amount),12);assert.equal(Number(totals.movement_minor),6000);assert.equal(Number(totals.movements),2);assert.equal(Number(totals.shift_total),60);assert.equal(Number(totals.payment_total),60);assert.equal(totals.method,'mixed');assert.equal(totals.payment_status,'paid');assert.equal(totals.selected_activity_id,cards);assert.equal(Number(totals.pricing_snapshot.base_rate),60);tests.push('booking, aggregate payment, two movements, shifts and snapshot reconcile');
+ stage='activity refund regression';await actor(f.owner);
+ const request=await rpc('initiate_booking_refund',[id,cash.movement_id,1000,'SYNTHETIC ACTIVITY RETURN',randomUUID(),true],['uuid','uuid','bigint','text','uuid','boolean']);
+ assert.equal(request.status,'approved_pending_return');
+ await c.query('RESET ROLE');assert.equal(Number((await c.query('SELECT sum(amount_minor) n FROM private.booking_money_movements WHERE booking_id=$1',[id])).rows[0].n),6000);
+ tests.push('activity refund approval creates no monetary reversal');
+ await actor(f.cashier);const returnOperation=randomUUID();
+ const returned=await rpc('execute_booking_refund',[request.refund_request_id,'cash','SYNTHETIC ACTUAL RETURN ATTESTATION ONLY',returnOperation,shift.id],['uuid','text','text','uuid','uuid']);
+ assert.equal(Number(returned.refunded_amount_minor),1000);
+ const replayReturn=await rpc('execute_booking_refund',[request.refund_request_id,'cash','SYNTHETIC ACTUAL RETURN ATTESTATION ONLY',returnOperation,shift.id],['uuid','text','text','uuid','uuid']);
+ assert.equal(replayReturn.refund_movement_id,returned.refund_movement_id);tests.push('activity cash refund and same-operation retry produce one reversal');
+ await c.query('RESET ROLE');const afterReturn=(await c.query(`SELECT b.total_price,b.pricing_snapshot,b.selected_activity_id,
+ (SELECT sum(amount_minor) FROM private.booking_money_movements WHERE booking_id=b.id) net_minor,
+ (SELECT sum(commission_minor) FROM private.booking_money_movements WHERE booking_id=b.id) commission_minor,
+ (SELECT amount*100 FROM public.payments WHERE booking_id=b.id) payment_minor,
+ (SELECT commission*100 FROM public.payments WHERE booking_id=b.id) payment_commission_minor,
+ (SELECT sum(amount)*100 FROM public.shift_payments WHERE booking_id=b.id) shift_in_minor,
+ (SELECT sum(e.amount)*100 FROM public.shift_expenses e JOIN private.booking_refund_requests r ON r.shift_expense_id=e.id WHERE r.booking_id=b.id) shift_out_minor
+ FROM public.bookings b WHERE b.id=$1`,[id])).rows[0];
+ assert.equal(Number(afterReturn.total_price),60);assert.equal(Number(afterReturn.pricing_snapshot.base_rate),60);assert.equal(afterReturn.selected_activity_id,cards);
+ assert.equal(Number(afterReturn.net_minor),5000);assert.equal(Number(afterReturn.payment_minor),5000);assert.equal(Number(afterReturn.commission_minor),Number(afterReturn.payment_commission_minor));
+ assert.equal(Number(afterReturn.shift_in_minor)-Number(afterReturn.shift_out_minor),5000);
+ tests.push('activity snapshot, refund ledger, commission and shift net remain consistent');
  await c.query('ROLLBACK');
  if(flag==='--apply-local-reviewed'){stage='local reviewed apply';await c.query('BEGIN');for(const m of migrations)await c.query(m.sql.replace(/^BEGIN;\r?$/m,'').replace(/^COMMIT;\r?$/m,''));await c.query("NOTIFY pgrst,'reload schema'");await c.query('COMMIT');}
  await writeFile(report,JSON.stringify({environment:status.API_URL,postgres:'17.11',tests,passed:tests.length,migrations:migrations.map(({name,sha256})=>({name,sha256})),appliedLocally:flag==='--apply-local-reviewed',financial:{total:60,verifiedSyntheticDeposit:12,finalCash:48,movements:2},evidence:'Actual PostgreSQL authenticated-role canonical RPCs and independent ledgers; synthetic attestation only, all test data rolled back; not UI or real bank verification'},null,2));console.log(tests.length+' activity discovery/financial integration groups passed; test data rolled back.');

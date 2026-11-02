@@ -3,6 +3,10 @@
 Local implementation and authenticated client/API evidence, not interactive UI or
 hosted compatibility acceptance. Production HOLD; no hosted access, push or deploy.
 
+Source: backend/read `81ca0bf4`, financial/discovery follow-up `4b29fee1`, Mobile
+`fedc02841739af5669678d585d0586feee83e3de`, Dashboard `44a5b149` (both local
+review branches; dev/main unchanged and no remote changes).
+
 ## Connected behavior
 
 Dashboard's real room editor opens reusable owner pricing controls backed by
@@ -72,6 +76,19 @@ Sanitized evidence under `evidence/dev-consolidation-20261031/`:
   booking, two movements (1200 transfer + 4800 cash), one aggregate payment, two
   shift entries, gross 6000 = commission 900 + lounge net 5100. No double collection.
 
+- `activity-refund-regression-20261102.json`: 13 installed-schema financial groups,
+  including the original ten plus refund approval (no return yet), actual synthetic
+  cash reversal/replay (one reversal), and snapshot/net payment/commission/shift
+  reconciliation. Rollback-only fixture; no external funds. No schema was reapplied.
+
+Client checks: Mobile 37 distinct targeted tests passed (17 checkout/models/rebook,
+18 room/discovery/selection regressions, 2 AR/EN widgets at 360px/text 1.6).
+Dashboard 11 distinct room tests passed; the six pricing tests were subsequently
+verified with real AR/EN translations at 440px/text 1.6. Full Mobile analysis clean;
+Dashboard full analysis exited 0 with one test-only style info, subsequently fixed
+and targeted analysis clean. Format checks passed. Both main JS release Web builds
+passed; existing optional Wasm and Mobile Cupertino font warnings are recorded.
+
 The six earlier real HTTP concurrency groups in the 1 November report remain
 separate unchanged evidence; they were not needlessly rerun or counted as new.
 The initial Mobile local call failed while the daemon was stopped; resuming the
@@ -110,8 +127,9 @@ the database or silently overwrite prior evidence. Ordinary CI skips opt-in test
 - Activity-specific Open Time remains explicitly unsupported, legacy Open Time kept.
 - Global staff-permission uniqueness is a confirmed separate multi-branch P1; this
   slice did not change authorization architecture to work around it.
-- Refund writers/payouts remain existing reviewed contracts; this stage verified
-  activity deposit/final collection and commission, not a new actual-return journey.
+- Refund writers/payouts remain existing reviewed contracts. Activity deposit, final
+  collection and synthetic refund effects are verified locally; external transfer
+  return, full payout lifecycle and interactive financial UI acceptance are separate.
 - No-deposit, non-cash-only reservation settlement remains a broader financial gate.
 - Production recovery backup, effective hosted compatibility, two historical version
   collisions, migration ledger and release ordering remain unresolved HOLD gates.

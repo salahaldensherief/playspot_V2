@@ -1,5 +1,29 @@
 # Release candidate progress and gates — 29 October 2026
 
+## Dated continuation — 2 November 2026 (supersedes stale status rows below)
+
+Local source only; Production HOLD and hosted access/push/deploy prohibited.
+Activity vertical slice now uses actual Dashboard/Mobile Auth/data sources on local
+56821, with quoted 60/deposit12, agreed snapshot unchanged after rate80, stale quote
+denial, proof Storage, verified synthetic deposit/session/finalcash48/lostACK retry,
+real history read, and independent movement/payment/commission/shift assertions.
+13 activity finance/refund groups and 28 canonical pricing groups pass; these are
+separate local evidence, not hosted or interactive acceptance. See canonical handover
+and ACTIVITY_CLIENT_INTEGRATION_20261102.md for source commits and exact reports.
+
+| Remaining gate | Current evidence / smallest next step |
+| --- | --- |
+| Authenticated interactive UI/device | Client API and localized widget tests passed; real browser/device journey remains pending. Do not retry previously blocked UI tooling as part of backend work. |
+| Activity Open Time | Explicit activity selection fails closed; legacy path retained. Requires separately bounded immutable running-rate/extension design and tests. |
+| Multi-branch cashier permissions | Actual fixture grant hit global staff_permissions(user_id,permission_key) uniqueness; preserve existing grants, design branch-scoped forward compatibility before multi-branch acceptance. |
+| No-deposit non-cash-only reservations | Separate final manual settlement compatibility gate; no invented pre-session collection. |
+| Hosted compatibility/recovery | No verified recovery backup or independently reviewed effective hosted schema/migration ledger; no hosted access authorized. Historical duplicate versions 20260927000010 and 20261021120000 unchanged. |
+| RC artifacts/store | Main Web compilation passed; Android local signed compilation in progress, no installed-device/store acceptance. Existing upload key kept, no new key or publication. |
+
+Historical findings below are preserved; claims about unmerged source, missing signing
+or current runtime must be read with their dates, not asserted as today's state.
+
+
 This is a local checkpoint, not a release acceptance statement. Production and hosted staging were not accessed in this task.
 
 ## Verified progress
