@@ -20,6 +20,30 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
+### Feature-gate continuation — branch cashier isolation, 2 November
+
+Preserved Mobile `ea7a858e`, Dashboard `44a5b149`, both dev refs, all other
+worktrees and the owner's original dirty files. New forward-only migration
+`20261102153150_branch_scoped_staff_permission_uniqueness.sql` removes only the
+obsolete UNIQUE(user_id, permission_key), retaining the existing authoritative
+UNIQUE(user_id, lounge_id, permission_key) and all data. Existing audited owner
+writer and Dashboard explicit branch read are unchanged. Permission role lookup
+also rejects banned/deleted Auth accounts with otherwise valid JWT claims.
+
+`tooling/dev-stack/branch-permission-contract.mjs` passed **14** isolated PG17.11
+authorization groups, including independent branch grants/denials, secondary
+membership revocation, profile inactive/blocked, Auth ban/deletion, no identity,
+owner foreign-branch denial, self-grant/direct-DML denial and exact preservation
+of existing permission rows. Synthetic data rolled back; only the reviewed new
+migration was then committed to the dedicated local database. Report:
+`audits/evidence/dev-consolidation-20261031/branch-permissions-20261102.json`.
+This is database authorization evidence, not interactive multi-branch UI acceptance.
+
+**Current next action:** complete activity Open Time pricing/snapshots and safe
+no-deposit session conversion, then combined client/RC verification. The previous
+manual-acceptance-only next action below is superseded by this owner-approved gate
+work. Production HOLD; no hosted access, pushes, deploys or store uploads.
+
 ### Latest connected stage — activity discovery, deposit and both clients, 2 November
 
 Preserved read-contract commit `81ca0bf4` and all earlier work. Backend follow-up
