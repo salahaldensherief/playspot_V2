@@ -7,6 +7,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:playspot/features/booking/data/datasources/remote/booking_remote_data_source.dart';
 import 'package:playspot/features/booking/data/repositories/booking_repository_impl.dart';
 import 'package:playspot/features/my_bookings/data/datasources/remote/my_bookings_remote_data_source.dart';
+import 'package:playspot/features/home/data/datasources/remote/home_remote_data_source_impl.dart';
+import 'package:playspot/features/home/data/models/home_params.dart';
+import 'package:playspot/features/lounge_details/data/datasources/remote/lounge_details_remote_data_source.dart';
+import 'package:playspot/features/lounge_details/presentation/lounge_details/lounge_details_state.dart';
+import 'package:playspot/features/lounge_details/presentation/lounge_details/lounge_booking_selection.dart';
+import 'package:playspot/features/lounge_details/presentation/lounge_details/room_rate_presentation.dart';
 
 class _LocalTransport extends http.BaseClient {
   final inner = http.Client();
@@ -66,6 +72,95 @@ void main() {
           ? jsonDecode(await stateFile.readAsString()) as Map
           : <String, dynamic>{};
       final phase = Platform.environment['PLAYSPOT_ACTIVITY_STAGE'] ?? 'book';
+      if (phase == 'discovery') {
+        final anonymous = SupabaseClient(
+          config['SUPABASE_URL'],
+          config['SUPABASE_ANON_KEY'],
+          httpClient: transport,
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        );
+        addTearDown(anonymous.dispose);
+        final guestResults = await HomeRemoteDataSourceImpl(
+          anonymous,
+        ).getLounges(GetLoungesParams(categoryIds: [input['cards']]));
+        expect(
+          guestResults
+              .singleWhere((l) => l.id == input['lounge'])
+              .discoveryActivityIds,
+          [input['cards']],
+        );
+        final home = HomeRemoteDataSourceImpl(client);
+        final lounge = (await home.getLounges(
+          GetLoungesParams(categoryIds: [input['cards']]),
+        )).singleWhere((l) => l.id == input['lounge']);
+        final details = LoungeDetailsRemoteDataSourceImpl(client);
+        final rooms = await details.getRoomsByLoungeId(
+          lounge.id,
+          categoryId: input['cards'],
+        );
+        final room = rooms.singleWhere((r) => r.id == input['room']);
+        final selected = LoungeDetailsState(
+          status: LoungeDetailsStatus.success,
+          lounge: lounge,
+          rooms: rooms,
+          selectedRoomIds: {room.id},
+          selectedDate: DateTime.now().add(const Duration(days: 12)),
+          operatingStatus: await details.getLoungeOperatingStatus(lounge.id),
+        );
+        final params = LoungeBookingSelection(selected, lounge).params!;
+        expect(params.roomActivityIds[room.id], input['cards']);
+        expect(RoomRatePresentation.fromState(room, selected).effective, 60);
+        final activityName = room.activityOptions
+            .singleWhere((a) => a.id == input['cards'])
+            .name;
+        final searched = (await home.getLounges(
+          GetLoungesParams(searchQuery: activityName),
+        )).singleWhere((l) => l.id == lounge.id);
+        expect(searched.discoveryActivityIds, [input['cards']]);
+        final day = params.selectedDate;
+        final hold = await source.acquireBookingHold(
+          roomIds: [room.id],
+          startTime: DateTime(day.year, day.month, day.day, 12),
+          endTime: DateTime(day.year, day.month, day.day, 13),
+        );
+        final holdToken = hold['hold_token'] as String;
+        try {
+          final quote = await source.quoteBookingCheckout(
+            holdToken: holdToken,
+            roomRequests: [
+              {
+                'room_id': room.id,
+                'activity_id': params.roomActivityIds[room.id],
+                'play_mode': 'single',
+                'extra_controllers': 0,
+              },
+            ],
+            extraItems: const [],
+          );
+          expect(quote['final_total'], 60);
+          expect(quote['reservation_deposit']['amount'], 0);
+        } finally {
+          await source.releaseBookingHold(holdToken);
+        }
+        final report = Platform.environment['PLAYSPOT_LOCAL_TEST_REPORT'];
+        if (report != null) {
+          await File(report).writeAsString(
+            jsonEncode({
+              'environment': config['SUPABASE_URL'],
+              'phase': phase,
+              'guestAndAuthenticatedDiscovery': true,
+              'activitySelectionCarriedToCanonicalQuote': true,
+              'total': 60,
+              'deposit': 0,
+              'holdReleased': true,
+              'newBookingOrCollection': false,
+              'evidence':
+                  'Actual Mobile Auth/data sources and presentation selection to server quote; NOT interactive UI',
+            }),
+          );
+        }
+        return;
+      }
       if (phase == 'book') {
         final date = DateTime.now().add(const Duration(days: 7));
         final hold = await source.acquireBookingHold(

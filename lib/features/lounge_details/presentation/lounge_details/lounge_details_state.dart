@@ -26,6 +26,7 @@ class LoungeDetailsState extends Equatable {
   final List<CategoryModel> deviceCategories;
   final int availableRoomsCount;
   final String selectedCategory;
+  final bool discoverySelectionCleared;
   final String selectedSpaceType;
   final Map<String, String> roomPlayModes; // {roomId: 'single' | 'multi'}
   final Map<String, int> roomExtraControllers; // {roomId: count}
@@ -50,6 +51,7 @@ class LoungeDetailsState extends Equatable {
     this.deviceCategories = const [],
     this.availableRoomsCount = 0,
     this.selectedCategory = '',
+    this.discoverySelectionCleared = false,
     this.selectedSpaceType = 'all',
     this.roomPlayModes = const {},
     this.roomExtraControllers = const {},
@@ -89,6 +91,7 @@ class LoungeDetailsState extends Equatable {
     List<CategoryModel>? deviceCategories,
     int? availableRoomsCount,
     String? selectedCategory,
+    bool? discoverySelectionCleared,
     String? selectedSpaceType,
     Map<String, String>? roomPlayModes,
     Map<String, int>? roomExtraControllers,
@@ -121,6 +124,8 @@ class LoungeDetailsState extends Equatable {
       deviceCategories: deviceCategories ?? this.deviceCategories,
       availableRoomsCount: availableRoomsCount ?? this.availableRoomsCount,
       selectedCategory: selectedCategory ?? this.selectedCategory,
+      discoverySelectionCleared:
+          discoverySelectionCleared ?? this.discoverySelectionCleared,
       selectedSpaceType: selectedSpaceType ?? this.selectedSpaceType,
       roomPlayModes: roomPlayModes ?? this.roomPlayModes,
       roomExtraControllers: roomExtraControllers ?? this.roomExtraControllers,
@@ -133,13 +138,31 @@ class LoungeDetailsState extends Equatable {
   }
 
   List<RoomModel> get filteredRooms {
-    if (selectedSpaceType == 'all') return rooms;
+    final ids = discoverySelectionCleared ? null : lounge?.discoveryActivityIds;
+    final eligible = ids == null
+        ? rooms
+        : rooms
+              .where((r) => r.activityOptions.any((a) => ids.contains(a.id)))
+              .toList();
+    if (selectedSpaceType == 'all') return eligible;
 
-    return rooms.where((r) {
+    return eligible.where((r) {
       if (selectedSpaceType == 'simulator') return r.isSimulator;
       if (selectedSpaceType == 'vr') return r.isVR;
       return r.spaceTypeName == selectedSpaceType;
     }).toList();
+  }
+
+  String? selectedActivityForRoom(RoomModel room) {
+    if (room.activityOptions.any((a) => a.id == selectedCategory)) {
+      return selectedCategory;
+    }
+    if (discoverySelectionCleared) return null;
+    final matches = room.activityOptions
+        .where((a) => lounge?.discoveryActivityIds?.contains(a.id) == true)
+        .toList();
+    // Ambiguous matches must be chosen explicitly in the existing booking screen.
+    return matches.length == 1 ? matches.single.id : null;
   }
 
   double get totalPrice {
@@ -176,6 +199,7 @@ class LoungeDetailsState extends Equatable {
     deviceCategories,
     availableRoomsCount,
     selectedCategory,
+    discoverySelectionCleared,
     selectedSpaceType,
     roomPlayModes,
     roomExtraControllers,

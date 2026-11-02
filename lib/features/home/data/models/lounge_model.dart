@@ -43,6 +43,9 @@ class LoungeModel extends Equatable {
   final bool requirePrepaidFirstTime;
   final int cashGracePeriodMinutes;
 
+  /// Server-matched enabled activity IDs; null means ordinary lounge browsing.
+  final List<String>? discoveryActivityIds;
+
   const LoungeModel({
     required this.id,
     required this.name,
@@ -81,6 +84,7 @@ class LoungeModel extends Equatable {
     this.allowCashPayment = true,
     this.requirePrepaidFirstTime = false,
     this.cashGracePeriodMinutes = 10,
+    this.discoveryActivityIds,
   });
 
   String get opensAt => openingTime;
@@ -101,6 +105,7 @@ class LoungeModel extends Equatable {
     distance,
     distanceIsApproximate,
     pricePerHour,
+    discoveryActivityIds,
     isOpen,
     contactPhone,
     location,
@@ -187,6 +192,13 @@ class LoungeModel extends Equatable {
       distance: LoungeDistance.fromJson(json),
       distanceIsApproximate: json['distance_is_approximate'] == true,
       pricePerHour: decoder.pricePerHour,
+      discoveryActivityIds: json['discovery_activity_ids'] == null
+          ? null
+          : json['discovery_activity_ids'] is List
+          ? List<String>.unmodifiable(
+              (json['discovery_activity_ids'] as List).whereType<String>(),
+            )
+          : const [],
       isOpen: json['is_open'] as bool? ?? true,
       contactPhone: json['contact_phone']?.toString().trim(),
       location: json['location']?.toString() ?? json['address']?.toString(),
@@ -253,6 +265,8 @@ class LoungeModel extends Equatable {
       'longitude': lng,
       'category_icons': categoryIcons,
       'price_per_hour': pricePerHour,
+      if (discoveryActivityIds != null)
+        'discovery_activity_ids': discoveryActivityIds,
       'is_open': isOpen,
       if (contactPhone != null) 'contact_phone': contactPhone,
       'location': location,

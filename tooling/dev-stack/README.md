@@ -225,3 +225,18 @@ Manual final-transfer attestation is deliberately limited to a completed, explic
 agreed no-deposit activity booking with zero prior collections. Mixed/partial or
 historical transfer settlement requires reconciliation; do not route it to legacy
 approval. Existing verified deposit + partial/final canonical cash remains supported.
+
+## Discovery continuity continuation — 2 November
+
+After the ten feature migrations above, the isolated stack now includes ONLY the
+reviewed additive `20261102211000_activity_discovery_selection_context.sql`.
+It adds optional server-matched IDs to discovery; client intent survives the real
+lounge route into room filtering and checkout. No financial write contract changed.
+Use `activity-discovery-context-contract.mjs PRIVATE REPORT --installed-local`
+for rollback-only10 groups; `--review-change` is for a pre-install isolated copy,
+and `--apply-reviewed-only` explicitly applies just this reviewed file once.
+Never use the apply mode on this already-installed stack or hosted services.
+The actual Mobile local test has a safe `PLAYSPOT_ACTIVITY_STAGE=discovery` phase:
+anonymous/customer reads, selection -> quote60/deposit0, hold released, no booking
+or financial write. Existing book/settle/history fixture rows remain preserved.
+See ACTIVITY_DISCOVERY_CONTINUITY_20261102.md and the canonical handover.

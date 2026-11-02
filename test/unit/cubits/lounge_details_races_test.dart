@@ -78,6 +78,80 @@ void main() {
     );
   }
 
+  test(
+    'discovery category reaches canonical room lookup and survives refresh',
+    () async {
+      final room = RoomModel.fromJson({
+        'id': 'cards-room',
+        'activity_pricing': {
+          'activities': [
+            {
+              'activity_id': 'cards',
+              'name': 'Cards',
+              'base_hourly_rate_single': 60,
+            },
+          ],
+        },
+      });
+      when(
+        () => details.getRoomsByLoungeId(
+          'a',
+          forceRefresh: false,
+          categoryId: 'cards',
+        ),
+      ).thenAnswer((_) async => Right([room]));
+      cubit.init(
+        LoungeModel.fromJson({
+          'id': 'a',
+          'discovery_activity_ids': ['cards'],
+        }),
+      );
+      await cubit.stream.firstWhere(
+        (s) => s.status == LoungeDetailsStatus.success,
+      );
+      expect(cubit.state.selectedCategory, 'cards');
+      expect(cubit.state.filteredRooms.single.id, 'cards-room');
+      await cubit.getLoungeDetails('a');
+      verify(
+        () => details.getRoomsByLoungeId(
+          'a',
+          forceRefresh: false,
+          categoryId: 'cards',
+        ),
+      ).called(2);
+    },
+  );
+
+  test(
+    'explicit All exits multi-activity discovery and clears stale room selection',
+    () async {
+      cubit.init(
+        LoungeModel.fromJson({
+          'id': 'a',
+          'discovery_activity_ids': ['cards', 'game'],
+        }),
+      );
+      await cubit.stream.firstWhere(
+        (s) => s.status == LoungeDetailsStatus.success,
+      );
+      expect(cubit.state.rooms, isEmpty);
+      cubit.toggleRoomSelection('stale');
+      when(() => details.getRoomsByLoungeId('a', categoryId: '')).thenAnswer(
+        (_) async => Right([
+          RoomModel.fromJson({'id': 'legacy'}),
+        ]),
+      );
+      cubit.setCategory('');
+      await cubit.stream.firstWhere(
+        (s) =>
+            s.status == LoungeDetailsStatus.success &&
+            s.discoverySelectionCleared,
+      );
+      expect(cubit.state.filteredRooms.single.id, 'legacy');
+      expect(cubit.state.selectedRoomIds, isEmpty);
+    },
+  );
+
   test('late category response cannot replace the latest category', () async {
     await ready('a');
     final first = Completer<Either<Failure, List<RoomModel>>>();

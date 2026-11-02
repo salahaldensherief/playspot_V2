@@ -34,6 +34,8 @@ class RoomActionArea extends StatelessWidget {
           prev.roomPlayModes[room.id] != curr.roomPlayModes[room.id] ||
           prev.roomExtraControllers[room.id] !=
               curr.roomExtraControllers[room.id] ||
+          prev.selectedCategory != curr.selectedCategory ||
+          prev.discoverySelectionCleared != curr.discoverySelectionCleared ||
           prev.lounge != curr.lounge,
       builder: (context, state) {
         final rate = RoomRatePresentation.fromState(room, state);
@@ -48,6 +50,12 @@ class RoomActionArea extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              if (rate.isStartingPrice)
+                AppText(
+                  text: AppStrings.from.tr(),
+                  fontSize: 10.sp,
+                  color: AppColors.textSecondary,
+                ),
               if (rate.hasOffer) ...[
                 AppText(
                   text: '${rate.original.toInt()} ${AppStrings.egp.tr()}',

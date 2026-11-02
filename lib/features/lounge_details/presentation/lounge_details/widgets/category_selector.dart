@@ -50,7 +50,11 @@ class CategorySelector extends StatelessWidget {
                           ? state.deviceCategories[index - 1].nameAr
                           : state.deviceCategories[index - 1].nameEn);
 
-                final isSelected = state.selectedCategory == id;
+                final isSelected =
+                    state.selectedCategory == id &&
+                    (!isAll ||
+                        state.discoverySelectionCleared ||
+                        state.lounge?.discoveryActivityIds == null);
 
                 return Material(
                   color: Colors.transparent,

@@ -21,6 +21,10 @@ class RoomsGrid extends StatelessWidget {
           previous.availabilityLoadFailed != current.availabilityLoadFailed ||
           previous.rooms != current.rooms ||
           previous.selectedCategory != current.selectedCategory ||
+          previous.discoverySelectionCleared !=
+              current.discoverySelectionCleared ||
+          previous.lounge?.discoveryActivityIds !=
+              current.lounge?.discoveryActivityIds ||
           previous.selectedSpaceType != current.selectedSpaceType ||
           previous.deviceCategories != current.deviceCategories,
       builder: (context, state) {

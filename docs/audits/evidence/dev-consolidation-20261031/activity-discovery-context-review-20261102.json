@@ -1,0 +1,21 @@
+{
+  "environment": "isolated synthetic PostgreSQL17.11",
+  "mode": "--review-change",
+  "migration": "20261102211000_activity_discovery_selection_context.sql",
+  "sha256": "f61a9b5a31ab2b60d5ec67f6b3fd1232f322eb52fefe95c0c42b0b3d658c4a7e",
+  "groups": 10,
+  "tests": [
+    "activity category: canonical60 and only assigned enabled Cards ID",
+    "discover_lounges additive metadata; original fields/order/filter/prices unchanged",
+    "game text search returns server-matched game ID and effective80",
+    "Arabic activity search retains canonical ID across locale",
+    "multi-category OR context deduplicates activities across rooms",
+    "category and game-text intersection cannot advertise unrelated rooms",
+    "unfiltered and bilingual lounge-name browsing do not impose activity selection",
+    "owner-disabled activity yields no discoverable selection",
+    "discovery retains anon execute grant, invoker/RLS and empty search_path",
+    "inactive lounge context is hidden"
+  ],
+  "fixturesRolledBack": true,
+  "uiAcceptance": false
+}

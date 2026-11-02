@@ -1,0 +1,7 @@
+{
+  "environment": "isolated synthetic loopback only",
+  "migration": "20261102211000_activity_discovery_selection_context.sql",
+  "sha256": "f61a9b5a31ab2b60d5ec67f6b3fd1232f322eb52fefe95c0c42b0b3d658c4a7e",
+  "applied": true,
+  "hosted": false
+}

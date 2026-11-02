@@ -20,6 +20,30 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
+### Discovery-to-booking continuity correction — 2 November
+
+New bounded implementation after `c8db0225`: actual discovery cards lost the
+server-matched activity/game while opening lounge details, which showed unrelated
+rooms/base100 instead of Cards60. Additive forward migration
+`20261102211000_activity_discovery_selection_context.sql` supplies optional server
+IDs using the existing catalogue/price/RLS rules. Mobile preserves them through
+LoungeModel/navigation, room filtering, refresh and existing booking parameters;
+selected activity prices and ambiguous From previews now use catalogue rates.
+Explicit All/category changes replace discovery intent; legacy results remain valid.
+Dashboard source remains `139ef002`, no redesign or new financial policy.
+
+10 new rollback-only PG groups passed, reviewed migration applied ONLY locally,
+then10 installed-schema groups passed; unchanged financial/deposit/refund13 passed.
+Mobile80 focused tests passed; final overlapping rate/widget12 passed. Style infos
+from full analysis corrected, affected analysis clean. Actual anonymous/customer
+Mobile API discovery -> room -> booking selection -> canonical quote60/deposit0
+passed; temporary hold released, no new booking or collection. No UI E2E claim.
+Evidence/details: [ACTIVITY_DISCOVERY_CONTINUITY_20261102.md](audits/ACTIVITY_DISCOVERY_CONTINUITY_20261102.md).
+Preserved prior source, original dirty files and all private fixtures. Next safe
+stage is rebuilding Mobile local artifacts at this source; unchanged Dashboard
+artifact remains valid. Public RC/Production/Play HOLD and all hosted/push/main
+restrictions remain in force. Final artifact checkpoint below/next records exact SHA.
+
 ### Final local feature freeze / RC artifact checkpoint — 2 November
 
 Source branches remain `codex/activity-rate-contract-20261101` (Mobile/backend)

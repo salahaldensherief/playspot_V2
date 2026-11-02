@@ -46,7 +46,13 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
   }
 
   void init(LoungeModel lounge) {
-    emit(LoungeDetailsState(lounge: lounge));
+    final ids = lounge.discoveryActivityIds;
+    emit(
+      LoungeDetailsState(
+        lounge: lounge,
+        selectedCategory: ids?.length == 1 ? ids!.single : '',
+      ),
+    );
     getLoungeDetails(lounge.id);
   }
 
@@ -84,6 +90,9 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
         _loungeDetailsRepository.getRoomsByLoungeId(
           loungeId,
           forceRefresh: false,
+          categoryId: state.selectedCategory.isEmpty
+              ? null
+              : state.selectedCategory,
         ),
         _loungeDetailsRepository.getExtras(loungeId),
         _loungeDetailsRepository.getLoungeCategories(loungeId),
@@ -175,6 +184,18 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
         }
       }
 
+      final discoveryIds = state.discoverySelectionCleared
+          ? null
+          : state.lounge?.discoveryActivityIds;
+      if (discoveryIds != null) {
+        rooms = rooms!
+            .where(
+              (room) => room.activityOptions.any(
+                (activity) => discoveryIds.contains(activity.id),
+              ),
+            )
+            .toList();
+      }
       final date = state.selectedDate ?? DateTime.now();
 
       final lounge = state.lounge!;
@@ -327,9 +348,12 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
           return a.compareTo(b);
         });
 
-        final Set<String> updatedSelectedRooms = Set<String>.from(
-          state.selectedRoomIds,
-        )..removeWhere((id) => fullyBookedIds.contains(id));
+        final Set<String> updatedSelectedRooms =
+            Set<String>.from(state.selectedRoomIds)..removeWhere(
+              (id) =>
+                  fullyBookedIds.contains(id) ||
+                  !params.rooms.any((room) => room.id == id),
+            );
 
         emit(
           state.copyWith(
@@ -393,7 +417,11 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
   }
 
   void setCategory(String categoryId) async {
-    if (state.selectedCategory == categoryId) return;
+    if (state.selectedCategory == categoryId &&
+        (state.discoverySelectionCleared ||
+            state.lounge?.discoveryActivityIds == null)) {
+      return;
+    }
 
     final loungeId = state.lounge?.id ?? '';
     if (loungeId.isEmpty) return;
@@ -404,6 +432,8 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
     emit(
       state.copyWith(
         selectedCategory: categoryId,
+        discoverySelectionCleared: true,
+        selectedRoomIds: const {},
         status: LoungeDetailsStatus.loading,
       ),
     );

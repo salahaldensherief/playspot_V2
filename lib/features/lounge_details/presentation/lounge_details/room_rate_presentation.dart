@@ -5,7 +5,12 @@ import 'lounge_details_state.dart';
 class RoomRatePresentation extends Equatable {
   final double effective;
   final double original;
-  const RoomRatePresentation({required this.effective, required this.original});
+  final bool isStartingPrice;
+  const RoomRatePresentation({
+    required this.effective,
+    required this.original,
+    this.isStartingPrice = false,
+  });
   bool get hasOffer => effective < original;
 
   factory RoomRatePresentation.fromState(
@@ -18,6 +23,41 @@ class RoomRatePresentation extends Equatable {
         : 0.0;
     final mode = state.roomPlayModes[room.id] ?? 'single';
     final extra = state.roomExtraControllers[room.id] ?? 0;
+    final activityId = state.selectedActivityForRoom(room);
+    final activity = room.activityOptions
+        .where((a) => a.id == activityId)
+        .firstOrNull;
+    if (activity != null) {
+      // Canonical catalogue base-rate preview, not a final discounted quotation.
+      final base = mode == 'multi'
+          ? activity.multiRate ?? activity.singleRate!
+          : activity.singleRate!;
+      final rate = base + extra * room.extraControllerPrice;
+      return RoomRatePresentation(effective: rate, original: rate);
+    }
+    final matching = state.discoverySelectionCleared
+        ? const <double>[]
+        : room.activityOptions
+              .where(
+                (a) =>
+                    state.lounge?.discoveryActivityIds?.contains(a.id) == true,
+              )
+              .map(
+                (a) => mode == 'multi'
+                    ? a.multiRate ?? a.singleRate!
+                    : a.singleRate!,
+              )
+              .toList();
+    if (matching.isNotEmpty) {
+      final rate =
+          matching.reduce((a, b) => a < b ? a : b) +
+          extra * room.extraControllerPrice;
+      return RoomRatePresentation(
+        effective: rate,
+        original: rate,
+        isStartingPrice: true,
+      );
+    }
     return RoomRatePresentation(
       effective: room.calculateEffectiveRate(
         playMode: mode,
@@ -32,5 +72,5 @@ class RoomRatePresentation extends Equatable {
   }
 
   @override
-  List<Object> get props => [effective, original];
+  List<Object> get props => [effective, original, isStartingPrice];
 }
