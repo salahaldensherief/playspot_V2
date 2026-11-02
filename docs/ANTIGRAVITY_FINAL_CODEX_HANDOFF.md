@@ -1,8 +1,8 @@
 ---
 project: PlaySpot
-checkpoint_date: 2026-11-01
+checkpoint_date: 2026-11-02
 checkpoint_timezone: Africa/Cairo
-status: activity_booking_backend_locally_verified; client_integration_in_progress; release_hold
+status: activity_vertical_slice_local_clients_verified; interactive_acceptance_pending; release_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -19,6 +19,40 @@ Both repositories' AGENTS.md link here. Do not replace this with a generic summa
 or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 1 November 2026 (Africa/Cairo)
+
+### Latest connected stage — activity discovery, deposit and both clients, 2 November
+
+Preserved read-contract commit `81ca0bf4` and all earlier work. Backend follow-up
+adds activity-sensitive discovery prices and verified partial-deposit session start,
+with required activity deposits protected from cash bypass. Two new uniquely versioned
+migrations only; applied solely to preserved isolated local 56821/56822. Existing
+historical duplicate versions remain untouched. 28 installed-schema PostgreSQL groups
+passed again after the deposit guard; the 10 focused financial/discovery groups and
+original six concurrency groups are distinct evidence, not inflated suite counts.
+
+Actual Dashboard owner data source/repository configured 100 base / cards 60 in all
+three modes without changing equipment. Actual Mobile Auth/data sources/repository
+quoted 60/deposit 12, created one booking on retry, uploaded/attached a synthetic proof,
+and read the agreed snapshot. Actual Dashboard changed cards to 80; Mobile rejected
+stale 60, obtained 80/deposit 16, and retained the earlier booking at 60. Actual cashier
+data source rejected unverified start, verified synthetic deposit 12, started session,
+completed via canonical RPC and collected remaining 48 despite deliberately lost ACK.
+Independent read-only SQL: one booking, two movements and shift entries, aggregate
+payment 60, commission 9, lounge net 51. Actual Mobile history retained activity/rate.
+No real bank transfer, interactive UI/device or hosted compatibility is claimed.
+
+Full implementation, exact command phases, sanitized reports and limits:
+[audits/ACTIVITY_CLIENT_INTEGRATION_20261102.md](audits/ACTIVITY_CLIENT_INTEGRATION_20261102.md).
+Current source commits and final compile checks are recorded below after preservation.
+Runtime resumed only after registry/data-root identity checks; no reset/reseed. Original
+40-station fixture/account credentials retained; separate synthetic activity branch
+cashier avoids the independently confirmed global user/permission uniqueness defect.
+
+**Next:** finish the combined client source/compile checkpoint, then RC stability and
+manual authenticated browser/device acceptance. Do not repeat preview setup or the
+unchanged broad financial suites. Activity-specific Open Time, multi-branch permission
+uniqueness and broader no-deposit non-cash settlement remain explicit limits.
+Production HOLD, no hosted access, push, deploy, main or store upload.
 
 ### Latest coherent stage — canonical activity-priced booking, 1 November
 

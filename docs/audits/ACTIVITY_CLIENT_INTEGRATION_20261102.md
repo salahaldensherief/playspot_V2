@@ -1,0 +1,120 @@
+# Activity booking vertical slice — 2 November 2026
+
+Local implementation and authenticated client/API evidence, not interactive UI or
+hosted compatibility acceptance. Production HOLD; no hosted access, push or deploy.
+
+## Connected behavior
+
+Dashboard's real room editor opens reusable owner pricing controls backed by
+`get_room_activity_pricing` / `configure_room_activity_rates`. Unified uses room
+base prices, activity-specific requires explicit enabled rates, mixed inherits
+base prices where an override is absent. Existing room activity/game assignments
+use the established catalogue. Changes to assignments must be saved first.
+Pricing writes never include device/equipment/screen/controller fields. The actual
+client regression compared equipment before/after all three modes successfully.
+
+Mobile uses the enriched room catalogue and existing discovery/screens. Per-room
+activity IDs survive room selection, schedule, checkout and quick rebook. Native
+controls display activity base-rate previews; the canonical checkout is the price
+authority. Required activity deposits disable cash reservation bypass. Checkout
+shows total, due deposit and later balance separately; proof upload is not payment.
+Confirmation sends the server-issued quote token; retries retain it. A stale quote
+requires refresh and another explicit customer confirmation. Booking cards/receipts
+and the actual history data source read the immutable activity/rate snapshot.
+Legacy no-activity bookings remain supported. Explicit activity Open Time is gated.
+
+## Two additional forward changes
+
+Apply only after the three existing activity migrations, in timestamp order:
+
+1. `20261101231853_activity_discovery_starting_rates.sql`: existing invoker discovery
+   uses eligible activity prices rather than advertising unrelated room base prices.
+   Location, availability, pagination and existing search/category inputs are retained.
+2. `20261101231957_verified_activity_deposit_session.sql`: an existing start-session
+   guard rejected canonical verified partial electronic deposits. It now accepts
+   the verified movement-backed net deposit, retaining active actor/permission checks.
+   An activity reservation requiring a positive deposit cannot select cash to bypass
+   it. Starting/completing sessions never collects the outstanding amount.
+
+Both were tested and applied only to the existing disposable local database.
+Their hashes match the preserved local-apply evidence. Historical migrations and
+the two known duplicate version pairs were preserved unchanged.
+
+## Actual evidence
+
+API/DB `127.0.0.1:56821/56822`, PostgreSQL 17.11, dedicated WSL
+`PlaySpotAcceptance20261030`, disk `D:/PlaySpotIsolated20261030/wsl`, daemon
+`a5425fa1-5622-4997-8e86-a80a06cec53d`, data-root `/var/lib/playspot-docker`.
+Daemon and relay resumed after session interruption; no rebuild, reset or reseed.
+
+Sanitized evidence under `evidence/dev-consolidation-20261031/`:
+
+- `activity-financial-integration-20261102.json`: 10 rollback-only groups, discovery
+  60 rather than 100, matching text search, disabled exclusion, cash bypass denial,
+  manual deposit 12, unverified start denial, verified start, completion, final
+  cash 48 and safe replay, independent totals. Not actual bank verification.
+- `activity-booking-contract-20261102.json`: 28 installed-schema groups passed;
+  financial/security/snapshot/legacy regressions, all synthetic changes rolled back.
+- `activity-dashboard-client-20261102.json`: real owner Auth + Dashboard repository,
+  actual room creation, unified/specific/mixed configuration and equipment retention.
+- `activity-mobile-client-book-20261102.json`: real Mobile Auth, discovery/room data
+  sources, quotation 60/deposit 12, canonical booking, same-token replay, actual
+  Storage-service proof upload and attachment, snapshot decoding.
+- `activity-dashboard-rate-change-20261102.json` and
+  `activity-mobile-client-rate-change-20261102.json`: real Dashboard changes to 80;
+  Mobile rejects quote 60, fresh quote 80/deposit 16, earlier booking stays 60.
+- `activity-mobile-history-20261102.json`: actual history data source retains the
+  selected activity and agreed 60 after rate change and settlement.
+- `activity-dashboard-settlement-20261102.json`: actual cashier data source denies
+  unverified start, verifies synthetic deposit, starts session, canonical completion
+  RPC, deliberately loses successful cash response, retries through the operation store.
+- `activity-client-ledgers-20261102.json`: independent read-only SQL proves one
+  booking, two movements (1200 transfer + 4800 cash), one aggregate payment, two
+  shift entries, gross 6000 = commission 900 + lounge net 5100. No double collection.
+
+The six earlier real HTTP concurrency groups in the 1 November report remain
+separate unchanged evidence; they were not needlessly rerun or counted as new.
+The initial Mobile local call failed while the daemon was stopped; resuming the
+verified dedicated runtime resolved it. A test-only filename rejected by Storage
+RLS was replaced with the application's existing StorageService/canonical path;
+no policy was relaxed. Final client phases passed.
+
+## Reproduction
+
+Use existing private directory and public-only ignored client configs. Never print
+private JSON, paste credentials into commands or use hosted URLs.
+
+1. `node tooling/dev-stack/prepare-activity-client-fixture.mjs PRIVATE` prepares a
+   separate synthetic branch, not the existing 40-station fixture. The baseline's
+   global user/permission uniqueness prevents reusing one cashier in two branches;
+   a separate synthetic branch cashier is stored privately. Existing accounts kept.
+2. Dashboard `flutter test --no-pub test/local/activity_pricing_local_acceptance_test.dart`
+   with `PLAYSPOT_LOCAL_TEST_DIR=PRIVATE`, stage `configure`.
+3. Mobile `flutter test --no-pub test/local/activity_booking_local_acceptance_test.dart`
+   with the same directory, stage `book`.
+4. Dashboard stage `change-rate`, then Mobile stage `verify-rate-change` before the
+   held quote expires. These phases intentionally mutate only synthetic records.
+5. Dashboard stage `settle`, then Mobile stage `read-history`.
+6. `node tooling/dev-stack/verify-activity-client-ledgers.mjs PRIVATE REPORT`.
+
+Set `PLAYSPOT_LOCAL_TEST_REPORT` to a new evidence file per phase. Private state
+retains booking/quote/hold identity before mutation; do not erase it for a retry.
+Already-paid settlement reruns are state assertions, not a second lost-ACK trial.
+For a new complete trial use a separately prepared synthetic fixture; do not reset
+the database or silently overwrite prior evidence. Ordinary CI skips opt-in tests.
+
+## Remaining acceptance and release gates
+
+- Real browser/installed-device interaction was not executed. Approved UI tooling
+  previously failed initialization; do not substitute widget tests for UI E2E.
+- Activity-specific Open Time remains explicitly unsupported, legacy Open Time kept.
+- Global staff-permission uniqueness is a confirmed separate multi-branch P1; this
+  slice did not change authorization architecture to work around it.
+- Refund writers/payouts remain existing reviewed contracts; this stage verified
+  activity deposit/final collection and commission, not a new actual-return journey.
+- No-deposit, non-cash-only reservation settlement remains a broader financial gate.
+- Production recovery backup, effective hosted compatibility, two historical version
+  collisions, migration ledger and release ordering remain unresolved HOLD gates.
+
+Continue RC stabilization with local compile/analysis and authorized device/manual
+acceptance. No Production/Staging, push, migration repair, deployment or Play upload.
