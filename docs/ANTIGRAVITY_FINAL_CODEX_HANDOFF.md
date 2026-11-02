@@ -55,8 +55,8 @@ Dashboard 11 focused room tests passed; six pricing tests reran with real AR/EN
 translations. All actual opt-in local client phases and independent ledger assertions
 passed. Full Mobile analysis passed clean; Dashboard full analysis exited 0 with one
 test-only braces info subsequently fixed, final targeted analysis clean. Both main
-release Web builds passed (existing optional Wasm warnings). Mobile final UI rate
-refinement triggers one final build/analysis; Android local signed compile is underway.
+release Web builds passed (existing optional Wasm warnings). Final Mobile UI-rate analysis and Web build passed; signed Android local compile
+also passed, with artifact/manifest verification in the final checkpoint below.
 RC financial stabilization: installed-schema activity probe expanded to 13 groups,
 all passed with rollback-only synthetic data. Refund approval alone creates no return;
 actual synthetic refund/replay yields one reversal; activity snapshot, payments,
@@ -67,15 +67,15 @@ Runtime resumed only after registry/data-root identity checks; no reset/reseed. 
 40-station fixture/account credentials retained; separate synthetic activity branch
 cashier avoids the independently confirmed global user/permission uniqueness defect.
 
-**Next:** finish the combined client source/compile checkpoint, then RC stability and
-manual authenticated browser/device acceptance. Do not repeat preview setup or the
+**Next:** RC stability and manual authenticated browser/device acceptance against
+the preserved isolated backend; combined client source/compile checkpoint is complete. Do not repeat preview setup or the
 unchanged broad financial suites. Activity-specific Open Time, multi-branch permission
 uniqueness and broader no-deposit non-cash settlement remain explicit limits.
 Production HOLD, no hosted access, push, deploy, main or store upload.
 
 **Final local preservation / RC compile checkpoint:** functional Mobile runtime source
 `fedc02841739af5669678d585d0586feee83e3de`, backend `4b29fee1`, refund regression
-`ee7a6a39`; Dashboard `44a5b149733e8fc08c5b4b0972a4d4742e41e368`. Both review
+`ee7a6a39`, final build evidence `ed8d7746`; Dashboard `44a5b149733e8fc08c5b4b0972a4d4742e41e368`. Both review
 worktrees are clean after the final evidence commit; dev refs unchanged. Original
 D:/playspot_V2 still retains its owner's dirty AGENTS.md and handover. Ancestry checks
 confirm launcher `28452157`, consolidation `551cef3b`, discovery `184a6764` retained.
