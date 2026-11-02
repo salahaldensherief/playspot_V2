@@ -20,6 +20,62 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
+### Feature gates closed in isolated client/API evidence — 2 November
+
+Preserved branch-security `6393167f`, Open Time backend `833bc9b0` and Dashboard
+Open Time client `5390632a`. New no-deposit stage is tested locally, not deployed:
+server quote explicitly declares payment_after_play_allowed, booking stores an
+immutable agreement, Mobile confirms without inventing transfer proof, and an
+authorized cashier starts/completes without collection. A narrow additive final
+transfer RPC requires completed agreed no-deposit activity, zero prior collection,
+own open shift, actual-funds attestation and a matching amount/operation receipt.
+It atomically writes payment + shift + movement; missing or conflicting receipt
+cannot mean success. Mixed/partial/historical transfer records fail closed for
+reconciliation; existing verified deposit + canonical cash remains supported.
+
+New forward-only order after the Open Time migration:
+20261102162848_no_deposit_activity_settlement.sql ->
+20261102170051_activity_booking_operational_fields.sql ->
+20261102173103_booking_page_canonical_columns.sql.
+All applied only to the preserved isolated stack; no hosted/migration-ledger repair.
+The last change fixes an ACTUALLY reproduced paginated Dashboard read error:
+bookings.user_email/voucher_discount/voucher_code do not exist. Use profile email,
+canonical applied_voucher_code and nullable unavailable voucher-only discount;
+never mislabel total discount as a voucher allocation. Existing JSON/signatures,
+guards, pagination and booking/financial rules are retained.
+
+**Actual checks:** 31 rollback-only no-deposit PG groups; combined installed-schema
+regression 28 pricing +13 finance/refund +14 branch authorization +19 Open Time.
+19/5 Open Time PG/API evidence and 14 branch checks above remain distinct test
+levels, not summed repeatedly. Actual new Dart client phases: Dashboard owner
+configuration -> Mobile quote60/deposit0/confirmation/retry -> Dashboard operational
+page/live read/start/retry/complete/final transfer with lost ACK -> Mobile history.
+Four independent SQL/concurrent API groups confirm total60, commission9, net51,
+one payment/movement/shift; distinct simultaneous operations yield one success,
+one55000, winning receipt replays. Synthetic rows retained in a new branch; original
+fixtures/accounts remain intact. Refund10 gives net50/commission7.50; electronic
+reversal is separate from gross shift collections and does not spend cash drawer.
+
+Mobile focused regression46 passed, including actual postpay button taps in ar/en
+without a transfer sheet, stale quote, holds, discovery and history. Dashboard45
+focused tests passed. Full final analysis clean in both; format727/1149 unchanged.
+Reports: existing evidence directory, *combined-20261102.json,
+no-deposit-activity-20261102.json and postpay-*-20261102.json. Current walkthrough
+and source map remain ACTIVITY_CLIENT_INTEGRATION_20261102.md; no redesign.
+
+Canonical rooms already has ONE nullable scalar device_type/equipment configuration
+per primary-key room, not a list of gaming devices. The only station room reference
+is tournament_stations (tournament allocation, not a second hardware inventory).
+Preserved that server model and legitimate no-device rooms; no duplicate entities,
+invented device count column or device clearing on activity writes. Existing room
+save/equipment tests passed. Physical installed hardware is not inferred from SQL.
+
+**Next:** record exact source commits, freeze features and finish combined RC Web/
+Android packaging verification. Interactive browser/physical-device acceptance,
+public test backend reachability and hosted recovery/compatibility remain gates.
+No CI, actual bank transfer, hosted compatibility or UI acceptance claim. Production
+HOLD; no hosted connections, push, deployment, main/store changes.
+
 ### Feature-gate continuation — branch cashier isolation, 2 November
 
 **Completed next stage — activity Open Time:** forward-only

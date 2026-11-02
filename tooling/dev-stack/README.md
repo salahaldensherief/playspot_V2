@@ -192,3 +192,36 @@ Private activity-client-input/state/account files remain outside Git. A distinct
 synthetic cashier avoids changing existing permissions after the baseline's global
 user/permission uniqueness conflict. Never print private JSON or put server keys
 in Flutter. Ordinary CI skips the explicitly opted-in actual local client tests.
+
+## Reviewed feature-gate continuation — 2 November
+
+Existing isolated database now includes, after the five activity migrations above:
+
+1. `20261102153150_branch_scoped_staff_permission_uniqueness.sql` (retain lounge-scoped uniqueness; remove obsolete global constraint).
+2. `20261102153154_activity_open_time_contract.sql` (shared canonical start/close and immutable activity snapshots).
+3. `20261102162848_no_deposit_activity_settlement.sql` (explicit server postpay quote; narrow final transfer attestation).
+4. `20261102170051_activity_booking_operational_fields.sql` (canonical fields in operational reads; immutable postpay agreement).
+5. `20261102173103_booking_page_canonical_columns.sql` (three nonexistent paginated-read columns).
+
+These new reviewed sources were applied only to this disposable stack with guarded
+preimages and local SQL transactions, not CLI history repair. **Do not replay on
+this installed database**, run db push or infer hosted compatibility. On a separately
+authorized fresh copy, verify the effective baseline, apply sources in this order
+with ON_ERROR_STOP, then NOTIFY pgrst,'reload schema'. Stop on any guard mismatch.
+
+`no-deposit-activity-contract.mjs PRIVATE REPORT --installed-local` runs 31
+rollback-only groups and never applies schema. The real-client phase order is:
+prepare-no-deposit-client-fixture.mjs PRIVATE (new dedicated synthetic branch),
+Dashboard `test/local/no_deposit_booking_local_test.dart` stage configure,
+Mobile same relative test stage book, Dashboard stage settle, Mobile stage history.
+Set PLAYSPOT_LOCAL_TEST_DIR and PLAYSPOT_ACTIVITY_STAGE explicitly; optional
+PLAYSPOT_LOCAL_TEST_REPORT receives a sanitized JSON path. These phases use actual
+client Auth/data sources and guarded loopback HTTP, not UI interaction. Never rerun
+the booking phase blindly: it creates a fresh hold; preserve the private state.
+`no-deposit-client-ledgers.mjs PRIVATE REPORT` independently verifies the client
+booking and creates a second synthetic concurrent-transfer booking. Preserve both.
+
+Manual final-transfer attestation is deliberately limited to a completed, explicitly
+agreed no-deposit activity booking with zero prior collections. Mixed/partial or
+historical transfer settlement requires reconciliation; do not route it to legacy
+approval. Existing verified deposit + partial/final canonical cash remains supported.

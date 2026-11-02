@@ -14,9 +14,9 @@ and ACTIVITY_CLIENT_INTEGRATION_20261102.md for source commits and exact reports
 | Remaining gate | Current evidence / smallest next step |
 | --- | --- |
 | Authenticated interactive UI/device | Client API and localized widget tests passed; real browser/device journey remains pending. Do not retry previously blocked UI tooling as part of backend work. |
-| Activity Open Time | Explicit activity selection fails closed; legacy path retained. Requires separately bounded immutable running-rate/extension design and tests. |
-| Multi-branch cashier permissions | Actual fixture grant hit global staff_permissions(user_id,permission_key) uniqueness; preserve existing grants, design branch-scoped forward compatibility before multi-branch acceptance. |
-| No-deposit non-cash-only reservations | Separate final manual settlement compatibility gate; no invented pre-session collection. |
+| Activity Open Time | Local contract closed: immutable activity snapshot, same/custom/percentage rules, canonical idempotent start/close/settlement;19 PG +5 authenticated API groups. Actual interactive acceptance pending. |
+| Multi-branch cashier permissions | Local authorization closed: only conflicting global unique removed, branch unique preserved;14 scoped/disabled/revoked/Auth cases passed. Interactive branch switching remains pending. |
+| No-deposit non-cash-only reservations | Local vertical path closed: explicit quote/agreement, unpaid start/complete, actual-funds final attestation60/retry, ledgers9commission/51net.31 PG groups +actual Dart clients +4 concurrent/independent ledger groups. Prior/mixed/historical transfer settlement still requires reconciliation. |
 | Hosted compatibility/recovery | No verified recovery backup or independently reviewed effective hosted schema/migration ledger; no hosted access authorized. Historical duplicate versions 20260927000010 and 20261021120000 unchanged. |
 | RC artifacts/store | Main Web compilation passed; Android local signed APK compiled and signature/manifest verified (source fedc0284), no installed-device/store acceptance. Existing upload key kept, no new key or publication. |
 
