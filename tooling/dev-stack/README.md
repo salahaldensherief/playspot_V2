@@ -168,3 +168,27 @@ authorization groups passed. A controlled Edge stop/start and provisioning repla
 returned the same staff user, with exactly one Auth account. The original 87 Node
 tests remain a different evidence level. No external FCM/geocoding delivery or
 destructive handler execution is claimed. Source functions were unchanged.
+
+
+## Activity pricing continuation — 2 November
+
+The preserved stack already has five locally reviewed activity changes. Do not
+replay them or reset this database. On a separately marked fresh copy of the same
+reviewed application baseline, inspect dependencies and apply only these changes
+in order: 20261101150330 rate configuration, 20261101154501 canonical quotation/
+booking snapshots, 20261101160145 read catalogue, 20261101231853 discovery starting
+prices, 20261101231957 verified-deposit session guard. Source preimage assertions
+must pass; stop on mismatch, do not repair history or modify historical migrations.
+The local baseline procedure does not prove compatibility with a hosted database.
+
+For existing-stack regressions set PLAYSPOT_TEST_RUNTIME to the existing pinned pg
+runtime; use activity-booking-contract.mjs PRIVATE REPORT --installed-local and
+activity-financial-integration.mjs PRIVATE REPORT --installed-local. Both roll back
+synthetic test rows and skip schema replay. The latter now covers13 groups including
+actual synthetic cash refund/replay. Reports and exact Dart client phase ordering
+are in docs/audits/ACTIVITY_CLIENT_INTEGRATION_20261102.md and canonical handover.
+
+Private activity-client-input/state/account files remain outside Git. A distinct
+synthetic cashier avoids changing existing permissions after the baseline's global
+user/permission uniqueness conflict. Never print private JSON or put server keys
+in Flutter. Ordinary CI skips the explicitly opted-in actual local client tests.

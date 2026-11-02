@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-02",
+  "environment": "isolated local only",
+  "runtimeSourceCommit": "fedc02841739af5669678d585d0586feee83e3de",
+  "backendFollowupCommit": "4b29fee15e2b1698d389ca4059fba49f966a2c33",
+  "dashboardCommit": "44a5b149733e8fc08c5b4b0972a4d4742e41e368",
+  "mobileBranch": "codex/activity-rate-contract-20261101",
+  "dashboardBranch": "codex/activity-pricing-controls-20261102",
+  "apk": {
+    "path": "D:\\PlaySpotReleaseDelivery\\20261102\\PlaySpot-1.0.0+1-activity-fedc0284-LOCAL-ONLY.apk",
+    "bytes": 83992570,
+    "sha256": "8E93B90285F4F7E32A2DDDDA38A002ABCDD118754725C985DC82969D57A13C40",
+    "applicationId": "com.playspot.client.local",
+    "versionName": "1.0.0",
+    "versionCode": 1,
+    "minSdk": 24,
+    "targetSdk": 36,
+    "signerSha256": "f3092ce67a6e3102eabe68c9ba9271789f88c5ef92b92b4a45ea142d7cd85b83",
+    "signatureVerified": true,
+    "debugSigning": false,
+    "firebaseInitProviderEnabled": false,
+    "backend": "http://127.0.0.1:56821",
+    "deviceInstalled": false,
+    "runtimeAccepted": false
+  },
+  "checks": {
+    "mobileFormat": "726 files, zero changes",
+    "dashboardFormat": "1147 files, zero changes",
+    "mobileFullAnalysis": "No issues found",
+    "dashboardFullAnalysis": "exit 0; one test braces info corrected, final targeted analysis clean",
+    "mobileFocusedTests": 37,
+    "dashboardFocusedTests": 11,
+    "pricingPostgresGroups": 28,
+    "expandedFinancialRefundGroups": 13,
+    "mobileMainWebBuild": "passed JS release",
+    "dashboardMainWebBuild": "passed JS release",
+    "androidFinalBuild": "passed 134.9 seconds",
+    "ci": "not run; no push",
+    "warnings": [
+      "Optional Wasm dependencies unsupported; normal JS builds succeeded",
+      "Existing Mobile Cupertino font asset warning",
+      "Existing Kotlin Gradle Plugin future compatibility warning"
+    ]
+  },
+  "hostedAccess": false,
+  "productionHold": true
+}

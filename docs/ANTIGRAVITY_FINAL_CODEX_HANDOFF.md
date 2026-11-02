@@ -73,6 +73,36 @@ unchanged broad financial suites. Activity-specific Open Time, multi-branch perm
 uniqueness and broader no-deposit non-cash settlement remain explicit limits.
 Production HOLD, no hosted access, push, deploy, main or store upload.
 
+**Final local preservation / RC compile checkpoint:** functional Mobile runtime source
+`fedc02841739af5669678d585d0586feee83e3de`, backend `4b29fee1`, refund regression
+`ee7a6a39`; Dashboard `44a5b149733e8fc08c5b4b0972a4d4742e41e368`. Both review
+worktrees are clean after the final evidence commit; dev refs unchanged. Original
+D:/playspot_V2 still retains its owner's dirty AGENTS.md and handover. Ancestry checks
+confirm launcher `28452157`, consolidation `551cef3b`, discovery `184a6764` retained.
+
+Final Mobile formatting/analysis clean and main Web release build passed (157.9s)
+after the single/multi preview correction. Dashboard main Web release build passed
+(105.3s); final targeted analysis and formatting clean. No CI/push occurred.
+Signed local Android release compile passed (134.9s final run); apksigner verification
+succeeded with the existing upload certificate, not debug signing. APK manifest:
+`com.playspot.client.local`, version1.0.0/code1, min24/target36, Firebase auto-provider
+disabled, no debuggable flag. This is intentionally LOCAL TEST ONLY; established
+store identity remains `com.playspot.client`. No Production AAB was rebuilt or run.
+Artifact: `D:/PlaySpotReleaseDelivery/20261102/PlaySpot-1.0.0+1-activity-fedc0284-LOCAL-ONLY.apk`.
+SHA256 `8E93B90285F4F7E32A2DDDDA38A002ABCDD118754725C985DC82969D57A13C40`.
+Exact metadata/warnings: activity-rc-builds-20261102.json in the evidence directory.
+No device installation or runtime acceptance. Optional Wasm, existing Cupertino font
+and future Kotlin plugin warnings remain recorded; dependencies were not upgraded.
+
+**Smallest remaining acceptance step:** use a supported manual/browser/device session
+against the SAME isolated backend, owner configuration → customer booking → cashier
+verification/settlement, inspect translated layouts/errors and real native interactions.
+For Android USB testing, explicitly select the target device and reverse tcp56821 to
+the host before launch; do not replace config with a hosted URL. This was documented,
+not executed. Then resolve the separately recorded multi-branch permission and
+no-deposit non-cash/Open Time gates in bounded changes. No blocked Edge/UI-controller
+retry or hosted rollout is authorized by successful local compilation.
+
 ### Latest coherent stage — canonical activity-priced booking, 1 November
 
 Recovery on 2 November: actual branch/HEAD remains `45b35efd`; the nine unfinished

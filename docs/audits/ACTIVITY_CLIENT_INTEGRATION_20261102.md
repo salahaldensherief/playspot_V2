@@ -136,3 +136,34 @@ the database or silently overwrite prior evidence. Ordinary CI skips opt-in test
 
 Continue RC stabilization with local compile/analysis and authorized device/manual
 acceptance. No Production/Staging, push, migration repair, deployment or Play upload.
+
+
+## Final RC compile preservation
+
+Mobile runtime source `fedc02841739af5669678d585d0586feee83e3de`; subsequent
+`ee7a6a39` changes tests/evidence only. Full final analysis clean, 726-file format
+check unchanged; final main Web build passed in157.9s. Dashboard `44a5b149` main
+Web build passed in105.3s, 1147-file format check unchanged, final targeted analysis
+clean. No CI run claimed.
+
+Signed Android LOCAL ONLY APK built successfully in134.9s from unchanged runtime
+source, using existing upload signing (apksigner verified certificate against the
+recorded public fingerprint). Stored outside Git at
+`D:/PlaySpotReleaseDelivery/20261102/PlaySpot-1.0.0+1-activity-fedc0284-LOCAL-ONLY.apk`.
+83,992,570 bytes; SHA256
+`8E93B90285F4F7E32A2DDDDA38A002ABCDD118754725C985DC82969D57A13C40`.
+Manifest com.playspot.client.local, version1.0.0/code1, min24/target36, Firebase
+provider disabled. Established app identity is unchanged; this is the existing
+explicit local opt-in, not a store or Production deliverable. No device launch.
+
+Command: `flutter build apk --release --no-pub --android-project-arg=localAcceptanceBuild=true --dart-define-from-file=.env.dev-local.json`.
+No debug-signing override. Existing output was copied to a unique external backup
+before the first build; keys/credentials and previous delivered artifacts preserved.
+See activity-rc-builds-20261102.json for exact public certificate and warnings.
+
+Device loopback is the device itself. A future explicitly selected USB device needs
+`adb -s DEVICE_SERIAL reverse tcp:56821 tcp:56821` before local API acceptance;
+this command was not executed. No hosted fallback. Flutter's
+[network policy guidance](https://docs.flutter.dev/release/breaking-changes/network-policy-ios-android)
+distinguishes Dart-owned sockets from platform-native HTTP. No speculative global
+cleartext exception or platform security relaxation was added.
