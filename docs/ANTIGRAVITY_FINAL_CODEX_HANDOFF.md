@@ -43,7 +43,21 @@ No real bank transfer, interactive UI/device or hosted compatibility is claimed.
 
 Full implementation, exact command phases, sanitized reports and limits:
 [audits/ACTIVITY_CLIENT_INTEGRATION_20261102.md](audits/ACTIVITY_CLIENT_INTEGRATION_20261102.md).
-Current source commits and final compile checks are recorded below after preservation.
+Backend follow-up source: `4b29fee1`; Dashboard `codex/activity-pricing-controls-20261102`
+source `44a5b149` above preserved local dev `b3493691`. Dashboard tree is clean.
+Mobile source is being preserved in this checkpoint above `4b29fee1`; original local
+dev `8d3d9e64` and original dirty D:/playspot_V2 remain untouched. No push or merge.
+
+Client checks: Mobile 37 focused unit/widget tests passed (17 checkout/model/rebook,
+18 room/discovery/selection contracts, 2 real AR/EN translation widgets at 360px/1.6).
+The selector uses the current single/multi server catalogue rate, not always single.
+Dashboard 11 focused room tests passed; six pricing tests reran with real AR/EN
+translations. All actual opt-in local client phases and independent ledger assertions
+passed. Full Mobile analysis passed clean; Dashboard full analysis exited 0 with one
+test-only braces info subsequently fixed, final targeted analysis clean. Both main
+release Web builds passed (existing optional Wasm warnings). Mobile final UI rate
+refinement triggers one final build/analysis; Android local signed compile is underway.
+No CI, browser/device interaction, hosted or store acceptance is claimed.
 Runtime resumed only after registry/data-root identity checks; no reset/reseed. Original
 40-station fixture/account credentials retained; separate synthetic activity branch
 cashier avoids the independently confirmed global user/permission uniqueness defect.

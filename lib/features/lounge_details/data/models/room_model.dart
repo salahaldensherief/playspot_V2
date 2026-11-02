@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'room_json_decoder.dart';
+import 'room_activity_option.dart';
 
 class RoomModel extends Equatable {
   final String id;
@@ -7,6 +8,7 @@ class RoomModel extends Equatable {
   final String nameAr;
   final String nameEn;
   final List<String> activityNames;
+  final List<RoomActivityOption> activityOptions;
   final String? spaceType;
   final String? spaceTypeName;
   final int maxCapacity;
@@ -35,6 +37,7 @@ class RoomModel extends Equatable {
     required this.nameAr,
     required this.nameEn,
     required this.activityNames,
+    this.activityOptions = const [],
     this.spaceType,
     this.spaceTypeName,
     required this.maxCapacity,
@@ -65,6 +68,7 @@ class RoomModel extends Equatable {
     nameAr,
     nameEn,
     activityNames,
+    activityOptions,
     spaceType,
     spaceTypeName,
     maxCapacity,
@@ -214,6 +218,9 @@ class RoomModel extends Equatable {
       'name_ar': nameAr,
       'name_en': nameEn,
       'activity_names': activityNames,
+      'activity_pricing': {
+        'activities': activityOptions.map((a) => a.toJson()).toList(),
+      },
       'space_type_name': spaceType,
       'space_type_slug': spaceTypeName,
       'max_capacity': maxCapacity,

@@ -1,4 +1,5 @@
 import 'room_model.dart';
+import 'room_activity_option.dart';
 import 'room_promotion_decoder.dart';
 
 class RoomJsonDecoder {
@@ -12,6 +13,7 @@ class RoomJsonDecoder {
     nameAr: '${json['name_ar'] ?? json['name'] ?? json['name_en'] ?? ''}',
     nameEn: '${json['name_en'] ?? json['name'] ?? json['name_ar'] ?? ''}',
     activityNames: activities,
+    activityOptions: RoomActivityOption.decodeList(json['activity_pricing']),
     spaceType:
         json['space_type_label']?.toString() ??
         _spaceType('label') ??

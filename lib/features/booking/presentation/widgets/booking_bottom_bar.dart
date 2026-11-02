@@ -34,6 +34,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
   Widget build(BuildContext context) {
     return BlocBuilder<BookingCubit, BookingState>(
       buildWhen: (previous, current) =>
+          previous.roomActivityIds != current.roomActivityIds ||
           previous.startTime != current.startTime ||
           previous.status != current.status ||
           previous.durationMinutes != current.durationMinutes ||
@@ -84,7 +85,15 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                         ),
                         Row(
                           children: [
-                            if (offerInfo.hasOffer) ...[
+                            if (state.roomActivityIds.isNotEmpty)
+                              Flexible(
+                                child: AppText(
+                                  text: AppStrings.activityPriceAtCheckout.tr(),
+                                  fontSize: 12.sp,
+                                ),
+                              ),
+                            if (state.roomActivityIds.isEmpty &&
+                                offerInfo.hasOffer) ...[
                               AppText(
                                 text:
                                     "${(subtotals['originalTotalPrice'] ?? subtotals['originalRoomSubtotal'] ?? 0.0).toInt()} ${AppStrings.egp.tr()}",
@@ -99,13 +108,14 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                               ),
                               6.horizontalSpace,
                             ],
-                            PriceWidget(
-                              price: totalPrice,
-                              fontSize: 20.sp,
-                              color: offerInfo.hasOffer
-                                  ? AppColors.success
-                                  : AppColors.neonBlue,
-                            ),
+                            if (state.roomActivityIds.isEmpty)
+                              PriceWidget(
+                                price: totalPrice,
+                                fontSize: 20.sp,
+                                color: offerInfo.hasOffer
+                                    ? AppColors.success
+                                    : AppColors.neonBlue,
+                              ),
                           ],
                         ),
                       ],
@@ -161,6 +171,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                             final checkoutParams = CheckoutParams(
                               lounge: lounge,
                               rooms: params.rooms,
+                              roomActivityIds: currentState.roomActivityIds,
                               roomsBreakdown: roomsBreakdown,
                               date: currentState.selectedDate,
                               startTime: startTime,

@@ -337,6 +337,17 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         );
       },
       (quote) {
+        final deposit = quote['reservation_deposit'];
+        final requiresTransfer =
+            params.roomActivityIds.isNotEmpty &&
+            deposit is Map &&
+            deposit['required'] == true &&
+            (deposit['amount'] as num? ?? 0) > 0;
+        final cashEnabled =
+            state.allowCashPayment &&
+            !(params.lounge.requirePrepaidFirstTime &&
+                state.completedBookingsCount == 0) &&
+            !requiresTransfer;
         final voucherDiscount =
             (quote['voucher_discount'] as num?)?.toDouble() ?? 0.0;
         final quotedVoucherCode = quote['voucher_code']?.toString();
@@ -346,6 +357,14 @@ class CheckoutCubit extends Cubit<CheckoutState> {
             status: CheckoutStatus.initial,
             clearPriceChangedFailure: true,
             serverQuote: quote,
+            isCashEnabled: cashEnabled,
+            cashDisabledReason: requiresTransfer
+                ? AppStrings.activityDepositTransferReason
+                : '',
+            selectedMethod:
+                requiresTransfer && state.selectedMethod == PaymentMethod.cash
+                ? PaymentMethod.vodafoneCash
+                : state.selectedMethod,
             selectedVoucher:
                 quotedVoucherCode == null || quotedVoucherCode.isEmpty
                 ? null
@@ -359,7 +378,10 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     );
   }
 
-  List<Map<String, dynamic>> _buildRoomRequests(CheckoutParams params) {
+  List<Map<String, dynamic>> _buildRoomRequests(
+    CheckoutParams params, {
+    bool confirming = false,
+  }) {
     final rooms = params.rooms.isNotEmpty ? params.rooms : [params.room];
 
     return rooms.map((room) {
@@ -380,6 +402,10 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
       return <String, dynamic>{
         'room_id': room.id,
+        if (params.roomActivityIds.containsKey(room.id))
+          'activity_id': params.roomActivityIds[room.id],
+        if (confirming && params.roomActivityIds.containsKey(room.id))
+          'activity_quote_id': state.serverQuote?['activity_quote_id'],
         'play_mode': playMode,
         'extra_controllers': extraControllers,
       };
@@ -416,6 +442,10 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         state.status == CheckoutStatus.loading) {
       return;
     }
+    if (checkoutParams.roomActivityIds.isNotEmpty &&
+        state.priceChangedFailure != null) {
+      return;
+    }
     ++_quoteRequestVersion;
 
     final holdToken = state.holdToken ?? checkoutParams.holdToken;
@@ -429,6 +459,16 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       return;
     }
 
+    if (checkoutParams.roomActivityIds.isNotEmpty &&
+        state.serverQuote?['activity_quote_id'] == null) {
+      emit(
+        state.copyWith(
+          status: CheckoutStatus.failure,
+          errorMessage: AppStrings.activityPriceAtCheckout.tr(),
+        ),
+      );
+      return;
+    }
     _paymentInFlight = true;
     try {
       emit(
@@ -446,6 +486,18 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           ? 'cash'
           : 'manual_transfer';
 
+      if (method == 'cash' &&
+          checkoutParams.roomActivityIds.isNotEmpty &&
+          state.serverDepositRequired &&
+          (state.serverDeposit ?? 0) > 0) {
+        emit(
+          state.copyWith(
+            status: CheckoutStatus.failure,
+            errorMessage: AppStrings.activityDepositTransferReason.tr(),
+          ),
+        );
+        return;
+      }
       final effectiveAccount =
           senderAccount ?? senderWalletPhone ?? state.senderWalletNumber;
 
@@ -456,7 +508,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
       final result = await _bookingRepository.createBookingCheckout(
         holdToken: holdToken,
-        roomRequests: _buildRoomRequests(checkoutParams),
+        roomRequests: _buildRoomRequests(checkoutParams, confirming: true),
         extraItems: _buildExtraItems(checkoutParams),
         voucherCode: voucherCode == null || voucherCode.isEmpty
             ? null

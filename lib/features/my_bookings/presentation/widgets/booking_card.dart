@@ -15,6 +15,7 @@ import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/core/constants/booking_status.dart';
 import '../../data/models/booking_model.dart';
 import 'booking_receipt_dialog.dart';
+import 'booking_activity_summary.dart';
 import 'quick_rebook_bottom_sheet.dart';
 
 class BookingCard extends StatefulWidget {
@@ -216,6 +217,7 @@ class _BookingCardState extends State<BookingCard> {
               ],
             ),
           ),
+          BookingActivitySummary(booking: widget.booking),
           SizedBox(height: 10.h),
           Container(
             width: double.infinity,

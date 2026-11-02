@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/widgets/cards/order_summary_card.dart';
 import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
@@ -23,6 +24,9 @@ class CheckoutSummaryCard extends StatelessWidget {
       builder: (context, state) {
         final isArabic = context.locale.languageCode == 'ar';
         final quote = state.serverQuote;
+        if (params.roomActivityIds.isNotEmpty && quote == null) {
+          return AppText(text: AppStrings.activityPriceAtCheckout.tr());
+        }
         final roomOriginalSubtotal =
             (quote?['original_rooms_total'] as num?)?.toDouble() ??
             params.originalRoomSubtotal;
@@ -78,6 +82,34 @@ class CheckoutSummaryCard extends StatelessWidget {
             'value':
                 "${params.extraControllers}x (+${params.extraControllersChargePerHour.toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hour.tr()})",
             'color': AppColors.warning,
+          });
+        }
+
+        if (quote?['rooms'] case final List rooms) {
+          for (final raw in rooms.whereType<Map>()) {
+            if (raw['activity'] case final Map activity) {
+              sessionRows.add({
+                'label': AppStrings.selectedActivity.tr(),
+                'value': activity['label'] ?? activity['name'] ?? '',
+              });
+              sessionRows.add({
+                'label': AppStrings.agreedHourlyRate.tr(),
+                'value':
+                    '${raw['effective_hourly_rate']} ${AppStrings.egp.tr()}/${AppStrings.hour.tr()}',
+              });
+            }
+          }
+        }
+        if (state.serverDepositRequired && state.serverDeposit != null) {
+          sessionRows.add({
+            'label': AppStrings.reservationDeposit.tr(),
+            'value':
+                '${state.serverDeposit!.toStringAsFixed(2)} ${AppStrings.egp.tr()}',
+          });
+          sessionRows.add({
+            'label': AppStrings.balanceAfterDeposit.tr(),
+            'value':
+                '${(finalPrice - state.serverDeposit!).toStringAsFixed(2)} ${AppStrings.egp.tr()}',
           });
         }
 

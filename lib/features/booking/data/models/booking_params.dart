@@ -6,6 +6,7 @@ import '../../../lounge_details/data/models/room_model.dart';
 /// Parameters for navigating to the Booking Screen from Lounge Details
 class BookingDetailsParams extends Equatable {
   final LoungeModel lounge;
+  final Map<String, String> roomActivityIds;
   final List<RoomModel> rooms;
   final DateTime selectedDate;
   final List<Map<String, dynamic>> extras;
@@ -20,6 +21,7 @@ class BookingDetailsParams extends Equatable {
 
   BookingDetailsParams({
     required this.lounge,
+    Map<String, String> roomActivityIds = const {},
     List<RoomModel>? rooms,
     RoomModel? room,
     required this.selectedDate,
@@ -28,11 +30,13 @@ class BookingDetailsParams extends Equatable {
     this.extraControllers = 0,
     this.roomPlayModes = const {},
     this.roomExtraControllers = const {},
-  }) : rooms = rooms ?? (room != null ? [room] : const []);
+  }) : roomActivityIds = Map.unmodifiable(roomActivityIds),
+       rooms = rooms ?? (room != null ? [room] : const []);
 
   @override
   List<Object?> get props => [
     lounge,
+    roomActivityIds,
     rooms,
     selectedDate,
     extras,
@@ -80,6 +84,9 @@ class BookingDetailsParams extends Equatable {
               Map<String, dynamic>.from(map['lounge'] as Map),
             ),
       rooms: parsedRooms,
+      roomActivityIds: (map['roomActivityIds'] as Map? ?? {}).map(
+        (key, value) => MapEntry(key.toString(), value.toString()),
+      ),
       selectedDate: map['selectedDate'] is DateTime
           ? map['selectedDate'] as DateTime
           : DateTime.parse(map['selectedDate'].toString()),
@@ -98,6 +105,7 @@ class BookingDetailsParams extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'lounge': lounge.toJson(),
+      'roomActivityIds': roomActivityIds,
       'rooms': rooms.map((r) => r.toJson()).toList(),
       if (rooms.isNotEmpty) 'room': rooms.first.toJson(),
       'selectedDate': selectedDate.toIso8601String(),
@@ -117,6 +125,7 @@ class BookingDetailsParams extends Equatable {
 /// Parameters for navigating to and initializing the Checkout Screen
 class CheckoutParams extends Equatable {
   final LoungeModel lounge;
+  final Map<String, String> roomActivityIds;
   final List<RoomModel> rooms;
   final List<Map<String, dynamic>> roomsBreakdown;
   final DateTime date;
@@ -159,6 +168,7 @@ class CheckoutParams extends Equatable {
 
   CheckoutParams({
     required this.lounge,
+    Map<String, String> roomActivityIds = const {},
     List<RoomModel>? rooms,
     RoomModel? room,
     this.roomsBreakdown = const [],
@@ -182,11 +192,13 @@ class CheckoutParams extends Equatable {
     this.holdToken,
     this.holdExpiresAt,
     this.resolvedStartAt,
-  }) : rooms = rooms ?? (room != null ? [room] : const []);
+  }) : roomActivityIds = Map.unmodifiable(roomActivityIds),
+       rooms = rooms ?? (room != null ? [room] : const []);
 
   @override
   List<Object?> get props => [
     lounge,
+    roomActivityIds,
     rooms,
     roomsBreakdown,
     date,
@@ -264,6 +276,9 @@ class CheckoutParams extends Equatable {
               Map<String, dynamic>.from(map['lounge'] as Map),
             ),
       rooms: parsedRooms,
+      roomActivityIds: (map['roomActivityIds'] as Map? ?? {}).map(
+        (key, value) => MapEntry(key.toString(), value.toString()),
+      ),
       roomsBreakdown: breakdown,
       date: map['date'] is DateTime
           ? map['date'] as DateTime
@@ -306,6 +321,7 @@ class CheckoutParams extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'lounge': lounge.toJson(),
+      'roomActivityIds': roomActivityIds,
       'rooms': rooms.map((r) => r.toJson()).toList(),
       if (rooms.isNotEmpty) 'room': rooms.first.toJson(),
       'roomsBreakdown': roomsBreakdown,

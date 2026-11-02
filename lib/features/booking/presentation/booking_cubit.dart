@@ -42,6 +42,7 @@ class BookingCubit extends Cubit<BookingState> {
        super(
          BookingState(
            selectedDate: params.selectedDate,
+           roomActivityIds: params.roomActivityIds,
            playMode: params.playMode == 'multi'
                ? PlayMode.multi
                : PlayMode.single,
@@ -118,10 +119,36 @@ class BookingCubit extends Cubit<BookingState> {
     });
   }
 
+  void selectRoomActivity(String roomId, String? activityId) {
+    if (!roomIds.contains(roomId) || state.status == BookingStatus.loading) {
+      return;
+    }
+    final selected = Map<String, String>.of(state.roomActivityIds);
+    if (activityId == null) {
+      selected.remove(roomId);
+    } else {
+      selected[roomId] = activityId;
+    }
+    ++_quoteRequestVersion;
+    emit(
+      state.copyWith(
+        roomActivityIds: Map.unmodifiable(selected),
+        clearPriceQuote: true,
+      ),
+    );
+    if (selected.isEmpty) {
+      fetchPriceQuote();
+    }
+  }
+
   Future<void> fetchPriceQuote() async {
     final requestVersion = ++_quoteRequestVersion;
     final startTime = state.startTime;
-    if (startTime == null || roomId.isEmpty) return;
+    if (startTime == null ||
+        roomId.isEmpty ||
+        state.roomActivityIds.isNotEmpty) {
+      return;
+    }
 
     final startDateTime = _resolveOperationalDateTime(
       state.selectedDate,

@@ -10,6 +10,7 @@ enum BookingStatus { initial, loading, success, error }
 enum PlayMode { single, multi }
 
 class BookingState extends Equatable {
+  final Map<String, String> roomActivityIds;
   final BookingStatus status;
   final DateTime selectedDate;
   final TimeOfDay? startTime;
@@ -26,6 +27,7 @@ class BookingState extends Equatable {
 
   const BookingState({
     this.status = BookingStatus.initial,
+    this.roomActivityIds = const {},
     required this.selectedDate,
     this.startTime,
     this.durationMinutes = 60,
@@ -42,6 +44,7 @@ class BookingState extends Equatable {
 
   BookingState copyWith({
     BookingStatus? status,
+    Map<String, String>? roomActivityIds,
     DateTime? selectedDate,
     TimeOfDay? startTime,
     bool clearStartTime = false,
@@ -60,6 +63,7 @@ class BookingState extends Equatable {
   }) {
     return BookingState(
       status: status ?? this.status,
+      roomActivityIds: roomActivityIds ?? this.roomActivityIds,
       selectedDate: selectedDate ?? this.selectedDate,
       startTime: clearStartTime ? null : (startTime ?? this.startTime),
       durationMinutes: durationMinutes ?? this.durationMinutes,
@@ -318,6 +322,7 @@ class BookingState extends Equatable {
   @override
   List<Object?> get props => [
     status,
+    roomActivityIds,
     selectedDate,
     startTime,
     durationMinutes,

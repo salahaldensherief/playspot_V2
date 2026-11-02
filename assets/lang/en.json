@@ -824,5 +824,14 @@
   "openTimeCanteenCharges": "Committed canteen charges: {amount} EGP",
   "openTimeAmountDuePending": "Amount due: pending final server settlement",
   "openTimeCollectionUnconfirmed": "Actually collected: not confirmed in this view. Order status does not prove payment.",
-  "orderStatusQueued": "Queued"
+  "orderStatusQueued": "Queued",
+  "roomActivity": "Room activity",
+  "normalRoomBooking": "Normal room booking",
+  "activityPriceAtCheckout": "Review the final activity price at checkout",
+  "activityBaseRateNote": "Base hourly rates. Timing rules and offers are included in the server quotation.",
+  "reservationDeposit": "Reservation deposit due",
+  "selectedActivity": "Selected activity",
+  "agreedHourlyRate": "Agreed room hourly rate",
+  "balanceAfterDeposit": "Balance after deposit",
+  "activityDepositTransferReason": "This reservation requires a verified transfer deposit; the balance is settled after play."
 }

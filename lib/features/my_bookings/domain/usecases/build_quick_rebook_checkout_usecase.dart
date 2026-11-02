@@ -73,6 +73,10 @@ class BuildQuickRebookCheckoutUseCase {
       return Right(
         CheckoutParams(
           lounge: setup.lounge,
+          roomActivityIds: {
+            if (setup.pastBooking.selectedActivityId != null)
+              setup.room.id: setup.pastBooking.selectedActivityId!,
+          },
           rooms: [setup.room],
           roomsBreakdown: [
             {

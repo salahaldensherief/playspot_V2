@@ -4,6 +4,9 @@ import 'package:playspot/core/constants/booking_status.dart';
 import 'package:playspot/core/models/payment_model.dart';
 
 class BookingModel extends Equatable {
+  final String? selectedActivityId;
+  final String? selectedActivityName;
+  final double? agreedActivityHourlyRate;
   final String id;
   final String? loungeId;
   final String? roomId;
@@ -42,6 +45,9 @@ class BookingModel extends Equatable {
 
   const BookingModel({
     required this.id,
+    this.selectedActivityId,
+    this.selectedActivityName,
+    this.agreedActivityHourlyRate,
     this.loungeId,
     this.roomId,
     required this.loungeName,
@@ -84,6 +90,9 @@ class BookingModel extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    selectedActivityId,
+    selectedActivityName,
+    agreedActivityHourlyRate,
     loungeId,
     roomId,
     loungeName,

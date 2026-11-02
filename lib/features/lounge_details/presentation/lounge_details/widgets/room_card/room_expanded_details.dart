@@ -3,6 +3,9 @@ import 'room_theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:playspot/features/lounge_details/data/models/room_model.dart';
 import 'room_constants.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'room_features_details.dart';
 import 'room_activities_details.dart';
 import 'room_gallery_button.dart';
@@ -35,9 +38,20 @@ class RoomExpandedDetails extends StatelessWidget {
         RoomFeaturesDetails(features: features, color: themeColor),
       if (room.activityNames.isNotEmpty)
         RoomActivitiesDetails(
-          activities: room.activityNames,
+          activities: room.activityOptions.isEmpty
+              ? room.activityNames
+              : room.activityOptions
+                    .map(
+                      (a) =>
+                          '${a.displayName} · ${AppStrings.singlePlay.tr()} ${a.singleRate!.toStringAsFixed(2)}'
+                          '${a.multiRate != null && a.multiRate != a.singleRate ? ' / ${AppStrings.multiPlay.tr()} ${a.multiRate!.toStringAsFixed(2)}' : ''}'
+                          ' ${AppStrings.egp.tr()}/${AppStrings.hour.tr()}',
+                    )
+                    .toList(),
           color: themeColor,
         ),
+      if (room.activityOptions.isNotEmpty)
+        AppText(text: AppStrings.activityBaseRateNote.tr(), fontSize: 12),
       if (room.images.isNotEmpty)
         RoomGalleryButton(room: room, themeColor: themeColor),
     ];

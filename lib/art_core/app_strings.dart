@@ -1,4 +1,13 @@
 class AppStrings {
+  static const activityDepositTransferReason = 'activityDepositTransferReason';
+  static const roomActivity = 'roomActivity';
+  static const normalRoomBooking = 'normalRoomBooking';
+  static const activityPriceAtCheckout = 'activityPriceAtCheckout';
+  static const activityBaseRateNote = 'activityBaseRateNote';
+  static const reservationDeposit = 'reservationDeposit';
+  static const selectedActivity = 'selectedActivity';
+  static const agreedHourlyRate = 'agreedHourlyRate';
+  static const balanceAfterDeposit = 'balanceAfterDeposit';
   static const reviewSubmissionFailed = 'reviewSubmissionFailed';
   static const reviewSubmissionInProgress = 'reviewSubmissionInProgress';
   static const String futureBookingsAvailableFrom =

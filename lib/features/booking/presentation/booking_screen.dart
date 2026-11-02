@@ -14,6 +14,7 @@ import '../../../art_core/widgets/notifications/game_hud_toast.dart';
 import 'booking_cubit.dart';
 import 'booking_state.dart';
 import 'widgets/booking_bottom_bar.dart';
+import 'widgets/booking_activity_selection.dart';
 import 'widgets/booking_rooms_chips.dart';
 import 'widgets/booking_session_summary.dart';
 import 'widgets/duration_selector.dart';
@@ -71,6 +72,10 @@ class _BookingScreenState extends State<BookingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     BookingRoomsChips(rooms: widget.params.rooms),
+                    BookingActivitySelection(
+                      rooms: widget.params.rooms,
+                      roomPlayModes: widget.params.roomPlayModes,
+                    ),
                     AppText(
                       text: AppStrings.selectTime.tr(),
                       fontSize: 18.sp,

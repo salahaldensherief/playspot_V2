@@ -111,66 +111,67 @@ class PriceChangedBottomSheet extends StatelessWidget {
                 SizedBox(height: 16.h),
 
                 // Price Comparison Box
-                Container(
-                  padding: EdgeInsets.all(14.w),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(color: AppColors.borderDefault),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      if (oldPrice > 0) ...[
+                if (newPrice > 0 || newQuote != null)
+                  Container(
+                    padding: EdgeInsets.all(14.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBackground,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(color: AppColors.borderDefault),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        if (oldPrice > 0) ...[
+                          Expanded(
+                            child: Column(
+                              children: [
+                                AppText(
+                                  text: AppStrings.oldPrice.tr(),
+                                  fontSize: 11.sp,
+                                  color: AppColors.textSecondary,
+                                ),
+                                SizedBox(height: 4.h),
+                                AppText(
+                                  text:
+                                      "${oldPrice.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.white54,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: AppColors.neonBlue,
+                            size: 18.sp,
+                          ),
+                        ],
                         Expanded(
                           child: Column(
                             children: [
                               AppText(
-                                text: AppStrings.oldPrice.tr(),
+                                text: AppStrings.newTotalPrice.tr(),
                                 fontSize: 11.sp,
                                 color: AppColors.textSecondary,
                               ),
                               SizedBox(height: 4.h),
                               AppText(
                                 text:
-                                    "${oldPrice.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
-                                style: TextStyle(
-                                  fontSize: 14.sp,
-                                  color: Colors.white54,
-                                  decoration: TextDecoration.lineThrough,
-                                ),
+                                    "${newPrice.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.success,
                               ),
                             ],
                           ),
                         ),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          color: AppColors.neonBlue,
-                          size: 18.sp,
-                        ),
                       ],
-                      Expanded(
-                        child: Column(
-                          children: [
-                            AppText(
-                              text: AppStrings.newTotalPrice.tr(),
-                              fontSize: 11.sp,
-                              color: AppColors.textSecondary,
-                            ),
-                            SizedBox(height: 4.h),
-                            AppText(
-                              text:
-                                  "${newPrice.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.success,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
 
                 // Segments Breakdown if available
                 if (quote != null && quote.segments.isNotEmpty) ...[

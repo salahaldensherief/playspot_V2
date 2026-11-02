@@ -51,7 +51,9 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
                 title: AppStrings.cashAtLounge.tr(),
                 subtitle: state.isCashEnabled
                     ? AppStrings.cashAtLoungeSubtitle.tr()
-                    : AppStrings.cashDisabledFirstTime.tr(),
+                    : (state.cashDisabledReason?.isNotEmpty == true
+                          ? state.cashDisabledReason!.tr()
+                          : AppStrings.cashDisabledFirstTime.tr()),
                 icon: TablerIcons.cash,
                 iconColor: state.isCashEnabled
                     ? AppColors.success

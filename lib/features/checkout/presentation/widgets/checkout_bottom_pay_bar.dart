@@ -35,9 +35,14 @@ class CheckoutBottomPayBar extends StatelessWidget {
         final finalPrice =
             state.serverFinalTotal ??
             params.calculateFinalPrice(state.discountAmount);
+        final transferAmount =
+            params.roomActivityIds.isNotEmpty && state.serverDepositRequired
+            ? (state.serverDeposit ?? finalPrice)
+            : finalPrice;
         final quoteFailed =
             state.status == CheckoutStatus.failure &&
-            state.serverFinalTotal == null &&
+            (state.serverFinalTotal == null ||
+                state.priceChangedFailure != null) &&
             !state.isHoldExpired;
 
         final buttonText = state.status == CheckoutStatus.loading
@@ -49,7 +54,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                       args: [finalPrice.toStringAsFixed(2)],
                     )
                   : AppStrings.payNowWithPrice.tr(
-                      args: [finalPrice.toStringAsFixed(2)],
+                      args: [transferAmount.toStringAsFixed(2)],
                     ));
 
         final bool isButtonEnabled =
@@ -74,11 +79,18 @@ class CheckoutBottomPayBar extends StatelessWidget {
                           fontSize: 12.sp,
                           color: AppColors.textSecondary,
                         ),
-                        PriceWidget(
-                          price: finalPrice,
-                          fontSize: 18.sp,
-                          color: AppColors.neonBlue,
-                        ),
+                        if (params.roomActivityIds.isNotEmpty &&
+                            state.serverFinalTotal == null)
+                          AppText(
+                            text: AppStrings.activityPriceAtCheckout.tr(),
+                            fontSize: 12.sp,
+                          )
+                        else
+                          PriceWidget(
+                            price: finalPrice,
+                            fontSize: 18.sp,
+                            color: AppColors.neonBlue,
+                          ),
                       ],
                     ),
                   ),
@@ -142,7 +154,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                           : 'Vodafone Cash';
                       VodafoneCashBottomSheet.show(
                         context: context,
-                        amount: finalPrice,
+                        amount: transferAmount,
                         loungeName: params.lounge.name,
                         walletNumber: params.lounge.effectiveWalletNumber ?? '',
                         instaPayAccount: params.lounge.effectiveInstapayHandle,

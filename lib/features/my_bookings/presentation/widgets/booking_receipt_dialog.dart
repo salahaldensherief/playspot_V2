@@ -22,6 +22,7 @@ import '../../data/models/booking_model.dart';
 import '../../domain/usecases/get_booking_timeline_usecase.dart';
 import '../booking_timeline_cubit.dart';
 import 'booking_timeline_widget.dart';
+import 'booking_activity_summary.dart';
 
 class BookingReceiptDialog extends StatefulWidget {
   final BookingModel booking;
@@ -243,6 +244,7 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                BookingActivitySummary(booking: booking),
                 // Header Bar
                 Row(
                   children: [

@@ -1,0 +1,16 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "booking": "a049630d-894a-46f3-9ee5-d07c8eb0b9d6",
+  "agreedRate": 60,
+  "currentRate": 80,
+  "grossMinor": 6000,
+  "commissionMinor": 900,
+  "netToLoungeMinor": 5100,
+  "movements": 2,
+  "paymentRows": 1,
+  "shiftEntries": 2,
+  "verifiedSyntheticDepositMinor": 1200,
+  "cashMinor": 4800,
+  "duplicateBookings": 0,
+  "evidence": "Independent read-only PostgreSQL after real Mobile and Dashboard Auth/data-source requests; no external money, hosted compatibility or interactive UI claim"
+}

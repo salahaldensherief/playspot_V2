@@ -64,6 +64,7 @@ void main() {
     final params = MockCheckoutParams();
     final room = MockRoomModel();
     when(() => params.holdToken).thenReturn('hold-token');
+    when(() => params.roomActivityIds).thenReturn(const {});
     when(() => params.rooms).thenReturn([room]);
     when(() => params.roomsBreakdown).thenReturn(const []);
     when(() => params.playMode).thenReturn('single');
@@ -197,6 +198,7 @@ void main() {
     'keeps checkout successful when payment proof upload fails after booking creation',
     () async {
       final params = MockCheckoutParams();
+      when(() => params.roomActivityIds).thenReturn(const {});
       final room = MockRoomModel();
       final receipt = File('receipt.jpg');
 
@@ -258,6 +260,7 @@ void main() {
     'processPayment ignores concurrent invocation when already in loading state',
     () async {
       final params = MockCheckoutParams();
+      when(() => params.roomActivityIds).thenReturn(const {});
       final room = MockRoomModel();
       when(() => params.holdToken).thenReturn('hold-token');
       when(() => params.rooms).thenReturn([room]);
@@ -457,4 +460,137 @@ void main() {
     expect(cubit.state.holdToken, 'replacement-hold');
     expect(cubit.state.isHoldExpired, isFalse);
   });
+
+  Future<MockCheckoutParams> activityCheckout() async {
+    final params = validParams();
+    final lounge = MockLoungeModel();
+    when(() => params.roomActivityIds).thenReturn(const {'room-1': 'cards'});
+    when(() => params.lounge).thenReturn(lounge);
+    when(
+      () => params.holdExpiresAt,
+    ).thenReturn(DateTime.now().add(const Duration(minutes: 10)));
+    when(() => lounge.allowCashPayment).thenReturn(true);
+    when(() => lounge.requirePrepaidFirstTime).thenReturn(false);
+    when(
+      () => bookingRepository.releaseBookingHold(any()),
+    ).thenAnswer((_) async => const Right(null));
+    return params;
+  }
+
+  test(
+    'activity confirmation retries retain the same server quote token',
+    () async {
+      final params = await activityCheckout();
+      final sent = <List<Map<String, dynamic>>>[];
+      var calls = 0;
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer(
+        (_) async => const Right({
+          'final_total': 60,
+          'activity_quote_id': 'quote-60',
+          'reservation_deposit': {'required': true, 'amount': 12},
+        }),
+      );
+      when(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: any(named: 'paymentMethod'),
+          senderWalletPhone: any(named: 'senderWalletPhone'),
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      ).thenAnswer((i) async {
+        sent.add(i.namedArguments[#roomRequests] as List<Map<String, dynamic>>);
+        return ++calls == 1
+            ? const Left(NetworkFailure('lost response'))
+            : const Right({'primary_booking_id': 'existing', 'replayed': true});
+      });
+      when(
+        () => bookingRepository.watchBookingStatus('existing'),
+      ).thenAnswer((_) => const Stream<BookingModel>.empty());
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await cubit.processPayment(
+        params,
+        paymentMethod: 'manual_transfer',
+        senderWalletPhone: '01000000000',
+      );
+      await cubit.processPayment(
+        params,
+        paymentMethod: 'manual_transfer',
+        senderWalletPhone: '01000000000',
+      );
+      expect(sent.length, 2);
+      expect(sent[0], sent[1]);
+      expect(sent[0].single['activity_id'], 'cards');
+      expect(sent[0].single['activity_quote_id'], 'quote-60');
+      expect(cubit.state.createdBookingId, 'existing');
+    },
+  );
+  test(
+    'stale activity quote requires a refresh and a new explicit confirmation',
+    () async {
+      final params = await activityCheckout();
+      var quoteCalls = 0;
+      var confirms = 0;
+      final tokens = <dynamic>[];
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer(
+        (_) async => Right({
+          'final_total': ++quoteCalls == 1 ? 60 : 80,
+          'activity_quote_id': 'quote-$quoteCalls',
+        }),
+      );
+      when(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: any(named: 'paymentMethod'),
+          senderWalletPhone: any(named: 'senderWalletPhone'),
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      ).thenAnswer((i) async {
+        tokens.add(
+          (i.namedArguments[#roomRequests] as List).single['activity_quote_id'],
+        );
+        return ++confirms == 1
+            ? const Left(
+                PriceChangedFailure(
+                  message: 'CHECKOUT_PRICE_CHANGED',
+                  oldPrice: 60,
+                  newPrice: 80,
+                ),
+              )
+            : const Right({'primary_booking_id': 'new-price'});
+      });
+      when(
+        () => bookingRepository.watchBookingStatus('new-price'),
+      ).thenAnswer((_) => const Stream<BookingModel>.empty());
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await cubit.processPayment(params, paymentMethod: 'cash');
+      await cubit.processPayment(params, paymentMethod: 'cash');
+      expect(confirms, 1);
+      await cubit.retryServerQuote();
+      expect(confirms, 1);
+      expect(cubit.state.serverFinalTotal, 80);
+      await cubit.processPayment(params, paymentMethod: 'cash');
+      expect(tokens, ['quote-1', 'quote-2']);
+      expect(cubit.state.createdBookingId, 'new-price');
+    },
+  );
 }

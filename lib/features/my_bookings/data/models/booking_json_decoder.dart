@@ -17,7 +17,21 @@ class BookingJsonDecoder {
         GeoCoordinates.fromJson(loungeData) ?? GeoCoordinates.fromJson(json);
     final dates = BookingDatesDecoder(json);
     final payments = BookingPaymentDecoder(json);
+    final snapshot = json['pricing_snapshot'] is Map
+        ? json['pricing_snapshot'] as Map
+        : const {};
+    final activity = snapshot['activity'] is Map
+        ? snapshot['activity'] as Map
+        : const {};
+    final activityId = json['selected_activity_id']?.toString();
     return BookingModel(
+      selectedActivityId: activityId,
+      selectedActivityName: activityId == null
+          ? null
+          : (activity['label'] ?? activity['name'])?.toString(),
+      agreedActivityHourlyRate: activityId == null
+          ? null
+          : (snapshot['effective_hourly_rate'] as num?)?.toDouble(),
       id: json['id']?.toString() ?? 'unknown',
       loungeId: json['lounge_id']?.toString() ?? loungeData['id']?.toString(),
       roomId: json['room_id']?.toString() ?? roomData['id']?.toString(),

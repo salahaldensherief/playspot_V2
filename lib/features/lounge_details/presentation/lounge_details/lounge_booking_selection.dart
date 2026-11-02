@@ -30,6 +30,11 @@ class LoungeBookingSelection extends Equatable {
     return BookingDetailsParams(
       lounge: lounge,
       rooms: state.selectedRooms,
+      roomActivityIds: {
+        for (final room in state.selectedRooms)
+          if (room.activityOptions.any((a) => a.id == state.selectedCategory))
+            room.id: state.selectedCategory,
+      },
       selectedDate: state.selectedDate ?? DateTime.now(),
       extras: _extras(),
       playMode: state.roomPlayModes[room.id] ?? 'single',

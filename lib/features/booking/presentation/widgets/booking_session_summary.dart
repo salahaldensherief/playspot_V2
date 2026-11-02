@@ -23,6 +23,7 @@ class BookingSessionSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<BookingCubit, BookingState>(
       buildWhen: (previous, current) =>
+          previous.roomActivityIds != current.roomActivityIds ||
           previous.startTime != current.startTime ||
           previous.durationMinutes != current.durationMinutes ||
           previous.playMode != current.playMode ||
@@ -32,6 +33,12 @@ class BookingSessionSummary extends StatelessWidget {
         final startTime = state.startTime;
         if (startTime == null) return const SizedBox.shrink();
 
+        if (state.roomActivityIds.isNotEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: AppText(text: AppStrings.activityPriceAtCheckout.tr()),
+          );
+        }
         final isArabic = context.locale.languageCode == 'ar';
         final start = DateTime(2000, 1, 1, startTime.hour, startTime.minute);
         final end = start.add(Duration(minutes: state.durationMinutes));
