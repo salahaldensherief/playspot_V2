@@ -1,0 +1,34 @@
+[
+  {
+    "client": "Mobile-Web",
+    "source": "fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2",
+    "archive": "Mobile-Web-fbd5b271-BUNDLED-LOCAL-ONLY.zip",
+    "bytes": 26659888,
+    "sha256": "3a01154321c0b360c65c592ad9f19c6bdf599f29e1bf7948018fd77e9747a4be",
+    "files": 85,
+    "api": "http://127.0.0.1:56821",
+    "buildSeconds": 117.0,
+    "rebuiltThisStage": true,
+    "localOnly": true,
+    "serverKeyAbsent": true,
+    "knownHostedEndpointsAbsent": true,
+    "bundledCanvasKitVerified": true,
+    "interactiveAcceptance": false
+  },
+  {
+    "client": "Dashboard",
+    "source": "139ef002f5bdaf407c61962bc51591f8a68b9310",
+    "archive": "Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip",
+    "bytes": 16818935,
+    "sha256": "85e4bbd010fe408fed388eda39b3d38300b37b6c159d30c0e1c0c990848cf6ce",
+    "files": 60,
+    "api": "http://127.0.0.1:56821",
+    "buildSeconds": 151.2,
+    "rebuiltThisStage": false,
+    "localOnly": true,
+    "serverKeyAbsent": true,
+    "knownHostedEndpointsAbsent": true,
+    "bundledCanvasKitVerified": true,
+    "interactiveAcceptance": false
+  }
+]

@@ -20,7 +20,46 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
-### Latest frozen source and local RC package — 2 November
+### FINAL continuation package — fbd5b271 (supersedes earlier packages)
+
+Mobile source `fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2`; backend discovery
+source `a92e9c53f082a011ef6331b4302978878f1d986c`; Dashboard source unchanged
+`139ef002f5bdaf407c61962bc51591f8a68b9310`. Same review branches, no dev/main changes.
+Final source fixes discovery intent/rates AND preserves valid selected rooms across
+display-section filters. After reproducing the latter denial,35 focused tests,
+affected analysis (4.5s), format728 files and actual guest/customer selection-to-
+quote60/deposit0 passed. Earlier80 tests and overlapping12 rate/widget checks are
+preserved evidence; do not sum repetitions. No new DB change after a92e9c53.
+Reuse its10 discovery/13 financial/refund groups and unchanged feature-gate suites.
+
+**USE THIS DELIVERY:** `D:/PlaySpotReleaseDelivery/20261102/final-local-rc-fbd5b271`.
+Fresh signed AAB94.4s/APK11.6s and bundled Mobile Web117.0s succeeded; Dashboard
+bundled archive reused with identical verified hash. All target loopback56821;
+Android .local identity/version and actual manifests/signing/privacy/static16KB
+checks passed. Actual compiled private-key/known-hosted-endpoint checks passed.
+JAR warning logs retained. Reports: activity-final-local-rc-android-20261102.json
+and activity-final-local-rc-web-20261102.json under the existing evidence directory.
+Earlier artifacts/keys/private fixture data preserved; no device install, browser
+acceptance, generated splits/16KB runtime/OAuth/FCM/CI or hosted readiness claim.
+
+GO isolated local RC testing. Interactive feature acceptance remains pending; no
+known reproduced P0/P1 remains in covered contracts. **Google Play testing HOLD:**
+real-device/browser acceptance, an explicitly authorized reachable compatible
+synthetic backend, normal com.playspot.client build/config/version, policy/reviewer
+access evidence and separate upload authorization. **Production HOLD:** verified
+restorable recovery, effective hosted compatibility, ordered reviewed migrations
+and the two preserved historical version conflicts. Production recovery gates
+apply to Production rollout; an independently isolated Play test needs its own
+backend/acceptance gates and does not require importing Production data.
+
+Next agent: freeze features, use this package for owner/customer/cashier AR/EN
+interactive local acceptance on an authorized Android device and actual Dashboard
+operational screens. Current ADB count0; do not retry previously blocked tooling.
+Do not rerun unchanged suites/rebuild this source, select a hosted target, push,
+deploy, alter main or upload local artifacts. Refer to updated RC gate matrix for
+exact public-test prerequisites. No Production/Staging or other remote access.
+
+### Earlier a92e9c53 local RC package — 2 November
 
 Final review follow-up: scope booking eligibility to the discovery predicate,
 not the room-section display filter, preserving valid multi-room choices across

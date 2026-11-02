@@ -1,6 +1,7 @@
 # Activity discovery to booking continuity — 2 November 2026
 
-Source `a92e9c53f082a011ef6331b4302978878f1d986c`, after `c8db0225`; final artifacts
+Backend source `a92e9c53f082a011ef6331b4302978878f1d986c`, after `c8db0225`;
+final Mobile `fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2`. Final artifacts
 and exact hashes are recorded in the canonical handover and RC gates report.
 Dashboard remains `139ef002` unchanged.
 
@@ -83,5 +84,5 @@ device acceptance. Reuse unchanged Open Time/branch/postpay/Dashboard evidence.
 No hosted access, push, main change or deployment. Feature acceptance/public RC/
 Production/Google Play remain HOLD for the documented manual, environment,
 recovery/schema, migration-collision and policy gates. Feature freeze: final Mobile
-local artifacts rebuilt at a92e9c53 and unchanged Dashboard artifact reused. See
+local artifacts rebuilt at fbd5b271 and unchanged Dashboard artifact reused. See
 RELEASE_CANDIDATE_GATES_20261102.md. Do not start Bridge.

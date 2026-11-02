@@ -9,6 +9,12 @@ PG10 and existing finance/refund13 passed. Fresh signed LOCAL-ONLY AAB/APK and
 Mobile Web available; unchanged Dashboard139ef002 artifact reused. Exact latest
 package/gates are in RELEASE_CANDIDATE_GATES_20261102.md. Manual acceptance remains
 pending; no public RC or hosted readiness claimed.
+Final Mobile fbd5b271 additionally preserves valid selected rooms across room-section
+display filters (reproduced denial -> fix ->35 passing state/selection/race cases
+and actual local client quote). Use final-local-rc-fbd5b271 artifacts; earlier
+a92e9c53 files retained as superseded evidence. Production recovery gates apply to
+Production rollout; isolated Play testing separately requires a reachable compatible
+synthetic backend, real-identity build, device/policy acceptance and upload approval.
 Activity vertical slice now uses actual Dashboard/Mobile Auth/data sources on local
 56821, with quoted 60/deposit12, agreed snapshot unchanged after rate80, stale quote
 denial, proof Storage, verified synthetic deposit/session/finalcash48/lostACK retry,

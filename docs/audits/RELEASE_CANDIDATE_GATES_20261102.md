@@ -1,5 +1,42 @@
 # Activity feature freeze and release-candidate gates — 2 November 2026
 
+## Final delivery — use fbd5b271 artifacts
+
+Mobile `fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2`, backend `a92e9c53`,
+Dashboard `139ef002` unchanged. Final review reproduced and fixed an unintended
+denial of valid multi-room selections across display-section filters. Shared
+discovery predicate preserves those choices while blocking stale/nonmatching
+activities.35 focused state/selection/race tests, affected analysis, format728 and
+real guest/customer-to-canonical-quote phase passed after the fix. Earlier80 and
+overlapping12 results retained; no repeated unrelated SQL/Dashboard suites.
+
+Delivery: `D:/PlaySpotReleaseDelivery/20261102/final-local-rc-fbd5b271`.
+
+| Final file | Bytes | SHA256 |
+| --- | ---: | --- |
+| PlaySpot-1.0.0+1-fbd5b271-LOCAL-ONLY.aab | 81,059,447 | 42a693d7d727efd8b405d9287715904bbd6d580b774f4c80afcc41c6e74923d0 |
+| PlaySpot-1.0.0+1-fbd5b271-LOCAL-ONLY.apk | 84,058,010 | 0b5694b76ba621dcd1bc3c8bd310ba5397889eb1ae9cbf8d2bff8e767c2b0177 |
+| Mobile-Web-fbd5b271-BUNDLED-LOCAL-ONLY.zip | 26,659,888 | 3a01154321c0b360c65c592ad9f19c6bdf599f29e1bf7948018fd77e9747a4be |
+| Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip (reused) | 16,818,935 | 85e4bbd010fe408fed388eda39b3d38300b37b6c159d30c0e1c0c990848cf6ce |
+
+Fresh AAB94.4s/APK11.6s/Web117.0s; actual final certificates/signatures, manifests,
+bundletool, CRC, static16KB and compiled configuration/secret checks passed.
+JAR warnings retained; all loopback LOCAL-ONLY, .local Android identity. Source
+preflight at a92e9c53 reused: `git diff a92e9c53 fbd5b271 -- supabase/migrations`
+is empty;11 new migrations and the same historical collisions. No schema/source
+baseline re-export, migration replay or hosted access. Exact final JSON evidence:
+activity-final-local-rc-android-20261102.json and activity-final-local-rc-web-20261102.json.
+
+| Gate | Decision / exact next action |
+| --- | --- |
+| Isolated local RC testing | GO: use final package, synthetic accounts and API56821. |
+| Feature interactive acceptance | HOLD: actual owner/customer/cashier browser and authorized Android device journey, AR/EN; current device count0. No automation bypass. |
+| Google Play internal testing | HOLD: authorize a reachable compatible synthetic backend/config (Auth/API/Storage/necessary Edge, non-production OAuth/FCM), actual normal-identity AAB/version, reviewer/policy/device evidence; then explicit upload authorization. Never upload these .local bundles. |
+| Production rollout | HOLD: verify restorable backup and effective hosted compatibility, review ordering/history conflicts before any separately authorized rollout. Production backup is a Production gate; isolated testing does not require Production data. |
+
+No CI/interactive UI/device/store acceptance claimed. Earlier source/artifact
+records below are historical and remain preserved. New features/Bridge are frozen.
+
 ## Latest source/artifact continuation (supersedes earlier packaging source below)
 
 Mobile/backend `a92e9c53f082a011ef6331b4302978878f1d986c`; Dashboard unchanged
