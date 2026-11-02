@@ -1,0 +1,16 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "tests": [
+    "real synthetic owner Auth",
+    "simultaneous duplicate start returns one booking and one replay",
+    "different activities share one room occupancy writer",
+    "actual trigger state matches start receipt; authorized close leaves amount uncollected",
+    "start and close produce zero collections in both races"
+  ],
+  "passed": 5,
+  "syntheticRooms": [
+    "b8806fe2-8aa2-4a24-8a39-8e2759befe43",
+    "9808ca4a-119f-4ea4-913a-6acc24660d46"
+  ],
+  "evidence": "Actual concurrent authenticated API and independent SQL; synthetic rows preserved; not interactive UI or hosted compatibility"
+}

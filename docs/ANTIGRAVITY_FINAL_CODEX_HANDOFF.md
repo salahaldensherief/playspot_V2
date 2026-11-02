@@ -22,6 +22,42 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Feature-gate continuation — branch cashier isolation, 2 November
 
+**Completed next stage — activity Open Time:** forward-only
+`20261102153154_activity_open_time_contract.sql` reuses the canonical start engine
+via a private shared implementation; legacy four-argument RPC remains compatible.
+New activity start validates active account, branch permissions, assigned/enabled
+activity and optional rate revision, persists an immutable rate/policy snapshot and
+actor/operation receipt, and shares the existing occupancy/hold protections.
+Confirmed cash-trigger defect fixed: authorized running Open Time walk-ins were
+silently rewritten to pending even though the RPC reported running. Fixed reservation
+cash policy remains unchanged. Close now stores the actual server end_time as well
+as open_time_closed_at, and starts retain timestamp precision for adjacent sessions.
+Ending never collects; collection remains the canonical atomic checkout.
+
+**19** rollback-only PG groups passed, including 100 base / activity60 / changed80,
+31 elapsed ->45 billable at agreed60 plus addons12 ->57 due, duplicate close/cash
+replay, payment/movement/commission/shift equality, immutable snapshots, stale
+revision, disabled/banned/unauthorized cases, custom/percentage modes, maximum cap
+and legacy start. Only this reviewed migration was then applied locally. **5** real
+GoTrue/concurrent PostgREST groups passed on a separate synthetic lounge: same-op
+one booking, different-activity one winner, actual in_progress trigger state, close
+unpaid, zero movements/payments. New synthetic rows are preserved. Reports are
+`activity-open-time-20261102.json` and `activity-open-time-concurrency-20261102.json`
+under the existing evidence directory. Failed test attempts were corrected before
+the passing reports; they do not count as passing cases.
+
+Dashboard operational OpenTimeSessionDialog now loads canonical rates and carries
+activity/revision through Cubit/repository/data source, with durable safe retries,
+legacy normal-room option and validated receipt. **15** targeted response/pricing
+widget tests passed; targeted analysis passed clean. Final combined builds and
+interactive browser/device acceptance remain pending. Branch permission source is
+`6393167f`; no dev/main refs, hosted services or remotes were changed.
+
+**Current next action:** no-deposit booking/session conversion safety and essential
+Dashboard start eligibility after verified partial deposits, followed by combined
+regression/RC artifacts. Do not infer feature completion from the fixed-booking API
+journey or these isolated tests. Production remains HOLD.
+
 Preserved Mobile `ea7a858e`, Dashboard `44a5b149`, both dev refs, all other
 worktrees and the owner's original dirty files. New forward-only migration
 `20261102153150_branch_scoped_staff_permission_uniqueness.sql` removes only the
