@@ -20,6 +20,60 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 2 November 2026 (Africa/Cairo)
 
+### Frozen interactive acceptance prepared — owner execution pending
+
+Acceptance tooling/docs are this local task commit after `1b615a04`; all compiled
+application source/artifacts remain unchanged: Mobile `fbd5b271`, backend `a92e9c53`,
+Dashboard `139ef002`. Both working trees' runtime paths match those revisions.
+Artifact hashes verified against the immutable1b615a04 evidence. Read-only local
+PG17.11 marker and two discovery function bodies match reviewed SQL; projection
+metadata is installed. This is focused identity/contract verification, not another
+full catalog audit or proof of hosted compatibility. No schema/financial writes.
+
+New tools: `tooling/release/launch-frozen-rc.ps1`, `verify-frozen-acceptance.mjs`,
+`install-frozen-android.ps1`. Launcher verifies exact dedicated WSL storage/daemon,
+nine core/internal-network services, archives/extracted files/served main JS/CSP
+and compiled public-key match before serving frozen real main.dart applications.
+Start/stop/reuse tested; stop matches PID+creation time+command and preserves backend.
+Fixed PowerShell JSON timestamp normalization in new stop tooling; verified two
+owned processes stopped, backend56821 stayed reachable, then restarted. Windows
+PowerShell5.1 NoBrowser launch passed; Node/PowerShell syntax checks passed. Installer
+ValidateOnly/public-key check passed, selected-component array parsing checked.
+No device connected, no reverse/install/app-launch action or browser interaction.
+
+**Ready URLs:** Dashboard http://127.0.0.1:51751/?lang=ar and Mobile Web
+http://127.0.0.1:51752/?lang=ar; current HTTP200/CSP and frozen JS verified. Background
+servers run from delivery/serve/*/build/web; no rebuild, offline preview or hosted
+fallback. OS-reported local web addresses are loopback; source binds127.0.0.1.
+Availability is point-in-time; owner can restart with the checked launcher.
+
+Desktop **PlaySpot RC - Start.cmd**, Dashboard/Mobile links, **PlaySpot RC Accounts**,
+**PlaySpot RC - Android instructions.txt**, **PlaySpot RC - Checklist.md** and
+**PlaySpot RC - Results.md** prepared. Private account export at
+D:/PlaySpotIsolated20261030/owner-rc-access-20261102/LOCAL-RC-TEST-ACCOUNTS.txt has
+owner/SYSTEM-only inherited ACL; original Desktop account file unchanged. Four
+EXISTING synthetic identities authenticated on56821, including separate deposit-
+branch cashier; no account creation/reset. No password/token/key in Git or reports.
+Credentials export is restricted to that protected location, not normal startup.
+
+Manual data observed without mutation: deposit branch Cards80 from the previous
+snapshot test; owner must set60 through Dashboard before testing60/deposit12.
+No-deposit branch Cards60; assigned Football inherits100. Exact names/steps,
+USB reverse/install commands and a conditional independent network-backend/real-
+identity Google Play plan are in [the acceptance checklist](audits/FROZEN_RC_MANUAL_ACCEPTANCE_20261102.md).
+Clearly labelled synthetic PNG upload fixture is in delivery/manual-test; no real funds.
+Sanitized readiness/launch reports: frozen-rc-readiness-20261102.json and
+frozen-rc-launch-checkpoint-20261102.json in the existing evidence directory.
+
+**All nine owner interactive cases remain PENDING; Android count0.** No new confirmed
+application defect from this preparation. Owner records actual device/browser
+outcomes and booking/receipt IDs in Desktop Results; fix reproduced P0/P1 only.
+Next prerequisite: owner-driven fresh browser/profile and selected USB Android
+acceptance. Subsequently authorize a NEW independent reachable synthetic backend/
+non-production OAuth/FCM config and normal-identity AAB; upload needs separate
+authorization. Production recovery/schema/privacy gates remain HOLD. No Production/
+Hosted Staging/Edge retry/push/deployment/main/store action or repeated Flutter suites.
+
 ### FINAL continuation package — fbd5b271 (supersedes earlier packages)
 
 Mobile source `fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2`; backend discovery
