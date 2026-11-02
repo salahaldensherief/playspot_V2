@@ -188,13 +188,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
           ? null
           : state.lounge?.discoveryActivityIds;
       if (discoveryIds != null) {
-        rooms = rooms!
-            .where(
-              (room) => room.activityOptions.any(
-                (activity) => discoveryIds.contains(activity.id),
-              ),
-            )
-            .toList();
+        rooms = rooms!.where(state.matchesDiscovery).toList();
       }
       final date = state.selectedDate ?? DateTime.now();
 

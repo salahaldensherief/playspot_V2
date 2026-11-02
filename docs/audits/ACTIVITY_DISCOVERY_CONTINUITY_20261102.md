@@ -35,6 +35,12 @@ a discount. Legacy results without metadata retain ordinary PlayStation behavior
 
 ## Actual verification
 
+Final follow-up preserves valid multi-room selections across room-section display
+filters: share only the discovery predicate with booking eligibility/refresh. A
+regression reproduced the false denial first;35 selection/state/race tests,
+affected analysis and actual anonymous/customer-to-quote phase passed afterward.
+The latest canonical package supersedes a92e9c53 artifacts; older files retained.
+
 - 10 PostgreSQL17.11 groups passed in review/rollback mode; only this reviewed new
   migration was then applied to preserved loopback56822 and the same10 groups
   passed against the installed definition. These are10 unique groups, not20.

@@ -137,6 +137,22 @@ void main() {
     },
   );
   test(
+    'space display filter preserves selections from other room sections',
+    () {
+      for (final ids in [
+        null,
+        ['cards'],
+      ]) {
+        final current = state(ids).copyWith(selectedSpaceType: 'vip');
+        expect(current.filteredRooms, isEmpty);
+        expect(
+          LoungeBookingSelection(current, current.lounge!).isEnabled,
+          isTrue,
+        );
+      }
+    },
+  );
+  test(
     'stale removed activity cannot be offered or enter the booking payload',
     () {
       final current = state([

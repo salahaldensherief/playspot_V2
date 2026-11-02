@@ -22,6 +22,13 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Latest frozen source and local RC package — 2 November
 
+Final review follow-up: scope booking eligibility to the discovery predicate,
+not the room-section display filter, preserving valid multi-room choices across
+sections. Shared predicate avoids diverging refresh/selection rules. Regression
+reproduced false eligibility before the fix;35 focused state/selection/race tests,
+affected analysis and actual anonymous/customer-to-quote phase passed after the
+fix. Final packaging at this follow-up source supersedes preserved a92e9c53 files.
+
 **IMPLEMENTED/TESTED locally; interactive ACCEPTANCE and public release HOLD.**
 Mobile + backend source `a92e9c53f082a011ef6331b4302978878f1d986c` on
 `codex/activity-rate-contract-20261101`; Dashboard unchanged

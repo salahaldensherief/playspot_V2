@@ -20,7 +20,7 @@ class LoungeBookingSelection extends Equatable {
         state.selectedRooms.every(
           (room) =>
               room.isEnabledForBooking &&
-              state.filteredRooms.any((visible) => visible.id == room.id) &&
+              state.matchesDiscovery(room) &&
               !state.bookedRoomIds.contains(room.id),
         );
   }

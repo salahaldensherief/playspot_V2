@@ -137,13 +137,13 @@ class LoungeDetailsState extends Equatable {
     );
   }
 
-  List<RoomModel> get filteredRooms {
+  bool matchesDiscovery(RoomModel room) {
     final ids = discoverySelectionCleared ? null : lounge?.discoveryActivityIds;
-    final eligible = ids == null
-        ? rooms
-        : rooms
-              .where((r) => r.activityOptions.any((a) => ids.contains(a.id)))
-              .toList();
+    return ids == null || room.activityOptions.any((a) => ids.contains(a.id));
+  }
+
+  List<RoomModel> get filteredRooms {
+    final eligible = rooms.where(matchesDiscovery).toList();
     if (selectedSpaceType == 'all') return eligible;
 
     return eligible.where((r) {
