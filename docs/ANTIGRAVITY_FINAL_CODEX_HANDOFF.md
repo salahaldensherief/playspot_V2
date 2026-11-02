@@ -81,6 +81,21 @@ public test backend reachability and hosted recovery/compatibility remain gates.
 No CI, actual bank transfer, hosted compatibility or UI acceptance claim. Production
 HOLD; no hosted connections, push, deployment, main/store changes.
 
+RC packaging source checkpoint: Mobile `764d40f98b389d8b46f37eee14e94aaa5bfeb22d`,
+Dashboard `139ef002`; both final release Web builds passed (147.3s/133.9s), signed
+local AAB and APK passed compilation. Original artifacts are preserved in
+D:/PlaySpotReleaseDelivery/20261102/feature-gates-764d40f9, explicitly LOCAL-ONLY.
+Actual APK manifest/signer: com.playspot.client.local,1.0.0+1,min24/target36/compile37,
+upload cert f3092ce67a6e3102eabe68c9ba9271789f88c5ef92b92b4a45ea142d7cd85b83;
+APK v2 verified, zipalign16KB exit0. No install/store acceptance claimed.
+Packaging revealed five advertising permissions injected by facebook-core18.1.3,
+despite existing disabled Facebook advertiser collection and no app advertising
+API use. A bounded manifest-only fix removes those merged permissions; no identity,
+OAuth/deposit/billing/dependency changes. Rebuild and inspect merged artifacts
+before claiming that privacy gate passed. AAB JarFile signature verifies, with
+self-signed upload-cert/no timestamp and JarInputStream ordering warnings; bundle
+validation remains pending, do not hide warnings or claim a Play-ready AAB.
+
 ### Feature-gate continuation — branch cashier isolation, 2 November
 
 **Completed next stage — activity Open Time:** forward-only
