@@ -8,6 +8,7 @@ class AppStrings {
   static const selectedActivity = 'selectedActivity';
   static const agreedHourlyRate = 'agreedHourlyRate';
   static const balanceAfterDeposit = 'balanceAfterDeposit';
+  static const paymentAfterPlay = 'paymentAfterPlay';
   static const reviewSubmissionFailed = 'reviewSubmissionFailed';
   static const reviewSubmissionInProgress = 'reviewSubmissionInProgress';
   static const String futureBookingsAvailableFrom =

@@ -39,6 +39,9 @@ class CheckoutBottomPayBar extends StatelessWidget {
             params.roomActivityIds.isNotEmpty && state.serverDepositRequired
             ? (state.serverDeposit ?? finalPrice)
             : finalPrice;
+        final paymentAfterPlay =
+            params.roomActivityIds.isNotEmpty &&
+            state.serverPaymentAfterPlayAllowed;
         final quoteFailed =
             state.status == CheckoutStatus.failure &&
             (state.serverFinalTotal == null ||
@@ -49,7 +52,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
             ? AppStrings.processing.tr()
             : quoteFailed
             ? AppStrings.retryPriceCalculation.tr()
-            : (state.selectedMethod == PaymentMethod.cash
+            : (state.selectedMethod == PaymentMethod.cash || paymentAfterPlay
                   ? AppStrings.confirmBookingWithPrice.tr(
                       args: [finalPrice.toStringAsFixed(2)],
                     )
@@ -141,11 +144,15 @@ class CheckoutBottomPayBar extends StatelessWidget {
                       return;
                     }
 
-                    if (state.selectedMethod == PaymentMethod.cash) {
+                    if (state.selectedMethod == PaymentMethod.cash ||
+                        paymentAfterPlay) {
                       context.read<CheckoutCubit>().processPayment(
                         params,
                         isArabic: context.locale.languageCode == 'ar',
-                        paymentMethod: 'cash',
+                        paymentMethod:
+                            state.selectedMethod == PaymentMethod.cash
+                            ? 'cash'
+                            : 'manual_transfer',
                       );
                     } else {
                       final initialMethod =

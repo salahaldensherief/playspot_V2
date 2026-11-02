@@ -34,6 +34,8 @@ class CheckoutState extends Equatable {
       (serverQuote?['reservation_deposit']?['amount'] as num?)?.toDouble();
   bool get serverDepositRequired =>
       serverQuote?['reservation_deposit']?['required'] == true;
+  bool get serverPaymentAfterPlayAllowed =>
+      serverQuote?['payment_after_play_allowed'] == true;
 
   // Hold Timer fields
   final int remainingSeconds;

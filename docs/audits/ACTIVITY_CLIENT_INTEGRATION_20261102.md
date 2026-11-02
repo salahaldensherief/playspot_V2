@@ -1,5 +1,45 @@
 # Activity booking vertical slice — 2 November 2026
 
+## Newer feature-gate evidence (read before the original checkpoint below)
+
+Backend `a847effe`, preceded by branch guard `6393167f` and Open Time `833bc9b0`;
+Dashboard `139ef002`, preceded by Open Time client `5390632a`. Mobile postpay
+source is in the following local commit. No hosted source or backend changed.
+
+Remaining named functional gates now have isolated API/database evidence:
+activity Open Time frozen rate/rounding/max-duration/closing/collection19 groups
+and authenticated concurrent start5; branch permission/revocation14; no-deposit
+activity booking31; independent actual-client ledger/concurrent transfer4 groups.
+Combined regressions repeated only because canonical pricing/session functions
+changed: pricing28 +finance/refund13 +branch14 +Open Time19 passed. Mobile46 and
+Dashboard45 focused tests passed. These counts are different levels, not a claim
+of browser/device acceptance. Full analysis clean, format727/1149 unchanged.
+
+Actual new synthetic no-deposit branch: Dashboard owner creates room/base100,
+sets mixed/cards60 -> Mobile authoritative quote60/deposit0 with explicit postpay
+flag -> canonical confirmation and retry (no sender or proof invented) -> Dashboard
+paginated/live reads, start/retry, complete unpaid, final-transfer attestation60 ->
+lost ACK/data-source recreation/retry -> Mobile history activity/agreed60.
+Independent SQL confirms one payment/movement/shift, commission9, lounge51.
+Two simultaneous different settlement IDs collect once; the winner safely replays.
+This is lounge-held synthetic transfer attestation, not bank verification.
+
+New postpay method is intentionally narrow: only completed explicitly agreed
+no-deposit activity with no previous collections. Existing mixed/partial settlement
+continues via canonical cash; historical/mixed final electronic transfers require
+reconciliation and cannot use legacy approval. Refund10 gives payment/movement50
+and commission7.50; electronic reversal10 is linked to its shift separately from
+gross collections60 and never creates a cash-drawer expense.
+
+New source migration order and private fixture phase commands are in
+tooling/dev-stack/README.md. Reports under existing evidence directory are
+no-deposit-activity-20261102.json, *combined-20261102.json and postpay-*-20261102.json.
+Existing runtime/storage preserved, no schema rebuild or migration repair. Both
+historical duplicate version pairs are unchanged. Production and public RC HOLD.
+
+The older statement below that explicit activity Open Time is gated is superseded
+by this new bounded implementation; it must not be treated as current status.
+
 Local implementation and authenticated client/API evidence, not interactive UI or
 hosted compatibility acceptance. Production HOLD; no hosted access, push or deploy.
 

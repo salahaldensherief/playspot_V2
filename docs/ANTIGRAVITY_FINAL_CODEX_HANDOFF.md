@@ -22,6 +22,11 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Feature gates closed in isolated client/API evidence — 2 November
 
+Committed backend stage `a847effedddd7e80b96c35b3f0d067fe6e7b27f5` and Dashboard
+stage `139ef002f5bdaf407c61962bc51591f8a68b9310`. Mobile postpay changes below are
+being preserved in the next coherent local commit; no source is merged to dev/main
+or delivered remotely. All earlier owner changes/branches/worktrees are retained.
+
 Preserved branch-security `6393167f`, Open Time backend `833bc9b0` and Dashboard
 Open Time client `5390632a`. New no-deposit stage is tested locally, not deployed:
 server quote explicitly declares payment_after_play_allowed, booking stores an

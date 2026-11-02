@@ -833,5 +833,6 @@
   "selectedActivity": "النشاط المختار",
   "agreedHourlyRate": "سعر ساعة الغرفة المتفق عليه",
   "balanceAfterDeposit": "المتبقي بعد العربون",
-  "activityDepositTransferReason": "الحجز ده محتاج عربون تحويل متحقق منه، والباقي بيتحاسب بعد اللعب."
+  "activityDepositTransferReason": "الحجز ده محتاج عربون تحويل متحقق منه، والباقي بيتحاسب بعد اللعب.",
+  "paymentAfterPlay": "بدون عربون؛ الدفع بعد اللعب"
 }

@@ -833,5 +833,6 @@
   "selectedActivity": "Selected activity",
   "agreedHourlyRate": "Agreed room hourly rate",
   "balanceAfterDeposit": "Balance after deposit",
-  "activityDepositTransferReason": "This reservation requires a verified transfer deposit; the balance is settled after play."
+  "activityDepositTransferReason": "This reservation requires a verified transfer deposit; the balance is settled after play.",
+  "paymentAfterPlay": "No deposit; payment after play"
 }

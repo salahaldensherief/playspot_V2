@@ -535,6 +535,54 @@ void main() {
     },
   );
   test(
+    'server-approved postpay activity confirms without invented transfer proof',
+    () async {
+      final params = await activityCheckout();
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer(
+        (_) async => const Right({
+          'final_total': 60,
+          'activity_quote_id': 'postpay-quote',
+          'payment_after_play_allowed': true,
+          'reservation_deposit': {'required': false, 'amount': 0},
+        }),
+      );
+      when(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: any(named: 'paymentMethod'),
+          senderWalletPhone: any(named: 'senderWalletPhone'),
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      ).thenAnswer((i) async {
+        expect(i.namedArguments[#paymentMethod], 'manual_transfer');
+        expect(i.namedArguments[#senderWalletPhone], isNull);
+        expect(i.namedArguments[#receiptUrl], isNull);
+        expect(
+          (i.namedArguments[#roomRequests] as List).single['activity_quote_id'],
+          'postpay-quote',
+        );
+        return const Right({'primary_booking_id': 'postpay-booking'});
+      });
+      when(
+        () => bookingRepository.watchBookingStatus('postpay-booking'),
+      ).thenAnswer((_) => const Stream<BookingModel>.empty());
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      expect(cubit.state.serverPaymentAfterPlayAllowed, isTrue);
+      await cubit.processPayment(params, paymentMethod: 'manual_transfer');
+      expect(cubit.state.createdBookingId, 'postpay-booking');
+    },
+  );
+  test(
     'stale activity quote requires a refresh and a new explicit confirmation',
     () async {
       final params = await activityCheckout();
