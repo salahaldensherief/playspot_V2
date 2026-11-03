@@ -20,6 +20,70 @@ or infer current deployment facts from the historical checkpoints below.
 
 ## Current project snapshot — 3 November 2026 (Africa/Cairo)
 
+### Active owner assignment — core consolidation, audit triage and Room-First
+
+Owner clarification3November: independent UI audit triage AND Room-First/owner-
+created optional activities are outstanding approved implementation assignments,
+not previously completed milestones. Latest attachment515be7a4 permits reviewed
+isolated LOCAL schema fixes/tests; no hosted access/migration/push/deploy/main/Play
+upload. Core security→UI audit/Room-First→RC; experimental Bridge comes afterward
+and stays outside the core RC. Do not claim all7P1/13P2 findings fixed.
+
+Dashboard source isolated at D:/PlaySpotWork/dashboard-branch-isolation-20261103,
+branch codex/branch-context-isolation-20261103:6fbc0848→0ad64c07→e925928a.
+Profile membership stays unchanged. Existing permission branch becomes operational
+read/navigation scope; permission state includes branch/revision. Rooms clear on
+scope change; stream/fallback/mutation generations reject late A results. Edit/
+create/delete and pricing editors capture branch authorization/revision; stale
+forms cannot submit after A→B→A. Stats, sessions, live operations, history/swap,
+dashboard shortcuts/refresh/open-shift targets aligned. e925928a fixes an ACTUALLY
+reproduced missing BookingCubit in dashboard New Booking: use the shell navigator.
+
+Actual checks:225 bounded Dashboard tests passed (rooms/permissions/analytics/core
+utils plus shift/request scope and router guards); new nested-navigator AR/EN quick-
+booking tests2/2 passed. Full analysis clean before final one-line dialog fix;
+touched final dialog/test analysis clean. Format1152 files0changed. Release Web
+builds6fbc0848,0ad64c07,e925928a passed; bundled CanvasKit, explicit loopback56821.
+Original139ef002 archive SHA85e4bbd0... unchanged. Original Mobile runtime paths
+still exactly match fbd5b271. Source/refactoring work is NOT a Production release.
+
+Real browser on6fbc0848/0ad64c07: owner A45rooms→B1room→A45→B1; correct room edit
+opens, AR/EN checked. Mixed Cards60 saved; unified100 and activity-specific60/100
+saved and authenticated read back. Restored original mixed Cards80/Footballbase100
+through UI (revision8); no old bookings repriced. e925928a build exists; its final
+browser check/package is next, not yet claimed. Evidence outside Git:
+D:/PlaySpotFilmCapture/P1-branch-20261103.0ad package/server51762 and intermediate
+6fbc package/server51761 remain separate; frozen139ef002 stays51751.
+
+Confirmed isolated backend blockers: get_all_bookings_admin seven-argument version
+rejects owner B42501; get_lounge_bookings_page returns B bookings to unauthorized
+cashier despite get_live_bookings_with_items denying42501. Do NOT switch clients
+to weaker endpoint. Both owner room saves allowed in rollback-only SQL; cashier
+foreign-branch room save denied42501, exact room records unchanged. Real cashier A
+walk-in attempt on0ad returned42501 Not authorized; local read confirms ZERO
+bookings containing LOCAL RC Branch QA. No successful collection claimed. Effective
+function snapshots retained in evidence; investigate helper/trigger authorization
+and transaction behavior before changing canonical finances.
+
+Git incident independently checked: canonical worktree HEAD79d6cc4c/runtime diff0;
+gitdir D:/playspot_V2/.git/worktrees/acceptance-dev-integration-20261030, common
+D:/playspot_V2/.git. fsck --full --no-reflogs --unreachable exit0, no missing/corrupt
+objects;11 unreachable commits preserved, no gc/prune/reset. Reflog confirms DeepSeek
+temporary635ff9c3→51738c4f then restored79d6cc4c. Added local recovery refs
+codex/preserve-deepseek-{635ff9c3,51738c4f}-20261103. Original recovery worktree's
+dirty AGENTS/handover preserved, binary patch saved outside Git. No existing work
+was discarded. Original Dashboard worktree remains clean139ef002.
+
+DeepSeek packages found under C:/Users/salah/OneDrive/Documents/deepseek-harness/
+default-workspace: handover/20261103-deepseek-mobile-ui-batch1 and
+handover/20261103-deepseek-visual-polish; audit/PLAYSPOT_UIUX_AUDIT_RC-20261102-en.md;
+PLAYSPOT_BRIDGE_DEEPSEEK_IMPLEMENTATION. Standalone Mobile gitdir is its own.git,
+HEADdbab3d7 over a71b981; Dashboard standalone HEADdb3c72d over1e675a7 snapshot of
+e925928a. Both clean at inspection, NOT integrated. Bridge/source dirty hardening
+must still be inventoried; do not assume53tests cover final files. Package content,
+golden differences, remaining audit findings and Room-First contracts remain to
+review/implement after the urgent booking-read guard. No blanket patch acceptance.
+
 ### Actual emulator/browser acceptance — partial; P1 branch-context HOLD
 
 Current task is the documentation commit containing this entry after `61404a89`;
