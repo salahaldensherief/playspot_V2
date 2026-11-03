@@ -372,4 +372,34 @@ void main() {
     expect(cubit.state.lounge?.totalReviews, 2);
     expect(cubit.state.lounge?.rating, 4.5);
   });
+  test(
+    'activity filtering keeps selected rooms and permits returning to no activity',
+    () async {
+      await ready('a');
+      cubit.toggleRoomSelection('a-room');
+      when(
+        () => details.getRoomsByLoungeId('a', categoryId: 'cards'),
+      ).thenAnswer((_) async => const Right([]));
+      cubit.setCategory('cards');
+      await cubit.stream.firstWhere(
+        (s) => s.status == LoungeDetailsStatus.success,
+      );
+      expect(cubit.state.selectedRoomIds, {'a-room'});
+      expect(cubit.state.selectedRooms.single.id, 'a-room');
+      when(() => details.getRoomsByLoungeId('a', categoryId: null)).thenAnswer(
+        (_) async => Right([
+          RoomModel.fromJson({'id': 'a-room', 'lounge_id': 'a'}),
+        ]),
+      );
+      cubit.setCategory('all');
+      await cubit.stream.firstWhere(
+        (s) => s.status == LoungeDetailsStatus.success,
+      );
+      expect(cubit.state.selectedRoomIds, {'a-room'});
+      expect(
+        cubit.state.selectedActivityForRoom(cubit.state.selectedRooms.single),
+        isNull,
+      );
+    },
+  );
 }

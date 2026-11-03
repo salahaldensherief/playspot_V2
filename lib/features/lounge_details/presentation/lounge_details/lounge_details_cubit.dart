@@ -427,7 +427,6 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
       state.copyWith(
         selectedCategory: categoryId,
         discoverySelectionCleared: true,
-        selectedRoomIds: const {},
         status: LoungeDetailsStatus.loading,
       ),
     );
@@ -445,13 +444,24 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
 
     result.fold(
       (failure) => emit(state.copyWith(status: LoungeDetailsStatus.error)),
-      (rooms) => emit(
-        state.copyWith(
-          status: LoungeDetailsStatus.success,
-          rooms: rooms,
-          selectedCategory: categoryId,
-        ),
-      ),
+      (rooms) {
+        final visibleAndSelected = [
+          ...rooms,
+          ...state.selectedRooms.where(
+            (selected) => !rooms.any((room) => room.id == selected.id),
+          ),
+        ];
+        emit(
+          state.copyWith(
+            status: LoungeDetailsStatus.success,
+            rooms: visibleAndSelected,
+            selectedRoomIds: state.selectedRoomIds.intersection(
+              visibleAndSelected.map((room) => room.id).toSet(),
+            ),
+            selectedCategory: categoryId,
+          ),
+        );
+      },
     );
   }
 

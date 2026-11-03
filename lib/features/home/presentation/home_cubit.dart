@@ -305,6 +305,21 @@ class HomeCubit extends Cubit<HomeState> {
     await getHomeData();
   }
 
+  Future<void> clearFilters() async {
+    _manualCitySelection = true;
+    if (state.selectedCity == null && state.selectedCategoryIds.isEmpty) {
+      return;
+    }
+    _safeEmit(
+      state.copyWith(
+        clearCity: true,
+        selectedCategoryIds: const [],
+        isLoungesLoading: true,
+      ),
+    );
+    await getHomeData();
+  }
+
   void toggleCategory(String categoryId) async {
     final currentSelected = List<String>.from(state.selectedCategoryIds);
     if (currentSelected.contains(categoryId)) {

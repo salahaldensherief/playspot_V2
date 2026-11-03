@@ -53,7 +53,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
             : quoteFailed
             ? AppStrings.retryPriceCalculation.tr()
             : (state.selectedMethod == PaymentMethod.cash || paymentAfterPlay
-                  ? AppStrings.confirmBookingWithPrice.tr(
+                  ? AppStrings.sendBookingRequestWithPrice.tr(
                       args: [finalPrice.toStringAsFixed(2)],
                     )
                   : AppStrings.payNowWithPrice.tr(

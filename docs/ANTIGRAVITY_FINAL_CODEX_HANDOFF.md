@@ -22,6 +22,28 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Client consolidation stage: Dashboard a463c662edf2d15a428d679db1651902b6d4c4d7
+adds actual owner-scoped catalogue create/edit and zero-activity room save, keeps
+scope through DTO/cache, preserves hidden pricing fields, scopes pricing provider
+to branch/revision, guards Open Time with selected-branch policy/session authority.
+Walk-in hold now sends actual authenticated actor (previous null caused42501);
+confirmation correctly says session start does NOT collect. Mock contract and
+AR/EN room/editor tests passed; no real collection claimed. Source branch remains
+codex/branch-context-isolation-20261103; original139ef002 worktree untouched.
+Web release build passed121.2s, local56821, JS/bundled CanvasKit; not frozen/accepted
+yet.70 bounded tests +9 final changed tests (overlap); changed-source analysis clean.
+
+Mobile stage (commit containing this entry): reviewed/adapted DeepSeek batch1,
+accepted quote token for room-only retry/stale-price acceptance, truthfully tracked
+proof attachment, literal hourly unit/localized durations, Home/Search error retry,
+safe filter selection retention, activity/multi-room previews and distinct subtotal
+vs add-on total labels.63 bounded tests plus updated checkout16 passed (overlap),
+changed-source analysis clean. No visual-polish package/golden blindly integrated.
+See [independent audit and Room-First disposition](audits/INDEPENDENT_UI_TRIAGE_ROOM_FIRST_20261103.md)
+for ALL7P1/13P2 statuses and remaining gates. Task A/B are NOT declared complete.
+Local backend is now d537df4e plus a3481ebf, not the old frozen a92e9c53 baseline;
+original RC files/captures remain unchanged. New candidate interaction is next.
+
 Room-First backend stage follows security commit a3481ebf0d27a3fc988edafb211852a074907ad4.
 Reviewed/apply-local-only migrations, in order:
 `20261103152000_owner_scoped_room_activities.sql` adds nullable lounge ownership to

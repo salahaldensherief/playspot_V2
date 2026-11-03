@@ -58,6 +58,7 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
                 iconColor: state.isCashEnabled
                     ? AppColors.success
                     : AppColors.textSecondary,
+                disabledReason: state.cashDisabledReason,
               ),
             ],
           ],
@@ -80,6 +81,7 @@ class _PaymentMethodCard extends StatelessWidget {
   final double? imageBorderRadius;
   final IconData? icon;
   final Color iconColor;
+  final String? disabledReason;
 
   const _PaymentMethodCard({
     required this.method,
@@ -94,6 +96,7 @@ class _PaymentMethodCard extends StatelessWidget {
     this.imageBorderRadius,
     this.icon,
     required this.iconColor,
+    this.disabledReason,
   });
 
   @override
@@ -108,9 +111,12 @@ class _PaymentMethodCard extends StatelessWidget {
           ? () => context.read<CheckoutCubit>().selectPaymentMethod(method)
           : () {
               HapticFeedback.vibrate();
+              final reason = disabledReason;
               GameHudToast.show(
                 context,
-                AppStrings.cashDisabledFirstTime.tr(),
+                reason?.isNotEmpty == true
+                    ? reason!.tr()
+                    : AppStrings.cashDisabledFirstTime.tr(),
                 type: ToastType.warning,
               );
             },

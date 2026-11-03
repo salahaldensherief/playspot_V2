@@ -13,6 +13,7 @@ import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/cards/lounge_card.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/home/presentation/home_cubit.dart';
 import 'package:playspot/features/home/presentation/home_state.dart';
@@ -42,6 +43,14 @@ class HomeLoungeList extends StatelessWidget {
 
         final lounges = state.nearestLounges;
 
+        if (state.status == HomeStatus.failure) {
+          return SliverAppStateView(
+            type: AppStateViewType.error,
+            title: AppStrings.somethingWentWrong,
+            onRetry: () => context.read<HomeCubit>().getHomeData(),
+          );
+        }
+
         if (lounges.isEmpty) {
           final hasFilter =
               state.selectedCity != null ||
@@ -68,7 +77,7 @@ class HomeLoungeList extends StatelessWidget {
                     content: ButtonContent(label: AppStrings.allLounges.tr()),
                     behavior: ButtonBehavior.tap(
                       onTap: () {
-                        context.read<HomeCubit>().selectCity(null);
+                        context.read<HomeCubit>().clearFilters();
                       },
                     ),
                     buttonConfig: ButtonConfig(

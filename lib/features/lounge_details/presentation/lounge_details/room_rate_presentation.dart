@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:playspot/features/lounge_details/data/models/room_model.dart';
 import 'lounge_details_state.dart';
+import '../../../booking/data/models/booking_offer_info.dart';
 
 class RoomRatePresentation extends Equatable {
   final double effective;
@@ -28,12 +29,23 @@ class RoomRatePresentation extends Equatable {
         .where((a) => a.id == activityId)
         .firstOrNull;
     if (activity != null) {
-      // Canonical catalogue base-rate preview, not a final discounted quotation.
       final base = mode == 'multi'
           ? activity.multiRate ?? activity.singleRate!
           : activity.singleRate!;
-      final rate = base + extra * room.extraControllerPrice;
-      return RoomRatePresentation(effective: rate, original: rate);
+      final effectiveBase = lounge == null
+          ? base
+          : BookingOfferInfo.resolve(
+              room: room,
+              lounge: lounge,
+              isSinglePlay: mode == 'single',
+              isArabic: false,
+              hourlyRateOverride: base,
+            ).discountedHourlyRate;
+      return RoomRatePresentation(
+        effective: effectiveBase + extra * room.extraControllerPrice,
+        original: base + extra * room.extraControllerPrice,
+        isStartingPrice: true,
+      );
     }
     final matching = state.discoverySelectionCleared
         ? const <double>[]
@@ -53,7 +65,17 @@ class RoomRatePresentation extends Equatable {
           matching.reduce((a, b) => a < b ? a : b) +
           extra * room.extraControllerPrice;
       return RoomRatePresentation(
-        effective: rate,
+        effective: lounge == null
+            ? rate
+            : BookingOfferInfo.resolve(
+                    room: room,
+                    lounge: lounge,
+                    isSinglePlay: mode == 'single',
+                    isArabic: false,
+                    hourlyRateOverride:
+                        rate - extra * room.extraControllerPrice,
+                  ).discountedHourlyRate +
+                  extra * room.extraControllerPrice,
         original: rate,
         isStartingPrice: true,
       );

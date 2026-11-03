@@ -337,4 +337,23 @@ void main() {
       expect(cubit.state.nearestLounges.single.distance, 0.12);
     },
   );
+  test('clearFilters clears city and activity filters and refetches', () async {
+    await cubit.init();
+    await flush();
+    await cubit.selectCity('Cairo');
+    await flush();
+    cubit.toggleCategory('ps5');
+    await flush();
+    expect(cubit.state.selectedCity, 'Cairo');
+    expect(cubit.state.selectedCategoryIds, ['ps5']);
+
+    clearInteractions(discover);
+    await cubit.clearFilters();
+    await flush();
+
+    expect(cubit.state.selectedCity, isNull);
+    expect(cubit.state.selectedCategoryIds, isEmpty);
+    expect(cubit.state.isLoungesLoading, false);
+    verify(() => discover(any())).called(1);
+  });
 }

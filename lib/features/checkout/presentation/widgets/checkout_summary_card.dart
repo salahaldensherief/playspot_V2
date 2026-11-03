@@ -44,18 +44,17 @@ class CheckoutSummaryCard extends StatelessWidget {
         final List<Map<String, dynamic>> sessionRows = [
           {
             'label': AppStrings.selectDate.tr(),
-            'value': params.date.toAppDateString(),
+            'value': params.date.toAppDateString(
+              locale: context.locale.languageCode,
+            ),
           },
           {
             'label': AppStrings.startTime.tr(),
-            'value': params.startTime.toAppTimeString(),
+            'value': params.startTime.toAppTimeString(
+              locale: context.locale.languageCode,
+            ),
           },
-          {
-            'label': AppStrings.duration.tr(),
-            'value': params.duration >= 60
-                ? "${params.duration / 60.0} ${AppStrings.hourPlural.tr(args: [''])}"
-                : "${params.duration} ${AppStrings.min30.tr()}",
-          },
+          {'label': AppStrings.duration.tr(), 'value': _formatDuration()},
         ];
 
         if (params.rooms.length > 1) {
@@ -80,7 +79,7 @@ class CheckoutSummaryCard extends StatelessWidget {
           sessionRows.add({
             'label': AppStrings.extraControllers.tr(),
             'value':
-                "${params.extraControllers}x (+${params.extraControllersChargePerHour.toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hour.tr()})",
+                "${params.extraControllers}x (+${params.extraControllersChargePerHour.toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()})",
             'color': AppColors.warning,
           });
         }
@@ -95,7 +94,7 @@ class CheckoutSummaryCard extends StatelessWidget {
               sessionRows.add({
                 'label': AppStrings.agreedHourlyRate.tr(),
                 'value':
-                    '${raw['effective_hourly_rate']} ${AppStrings.egp.tr()}/${AppStrings.hour.tr()}',
+                    '${raw['effective_hourly_rate']} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}',
               });
             }
           }
@@ -172,7 +171,9 @@ class CheckoutSummaryCard extends StatelessWidget {
           subtitle: roomSubtitle,
           statusText: AppStrings.pendingConfirmation.tr(),
           statusColor: AppColors.warning,
-          baseCostLabel: AppStrings.originalRoomPrice.tr(),
+          baseCostLabel: params.roomActivityIds.isNotEmpty
+              ? AppStrings.originalActivityPrice.tr()
+              : AppStrings.originalRoomPrice.tr(),
           baseCostAmount: roomOriginalSubtotal,
           sessionDetailsRows: sessionRows,
           canteenItems: canteenItems,
@@ -181,5 +182,19 @@ class CheckoutSummaryCard extends StatelessWidget {
         );
       },
     );
+  }
+
+  String _formatDuration() {
+    final totalMinutes = params.duration;
+    if (totalMinutes < 60) {
+      return "$totalMinutes ${AppStrings.minutesShort.tr()}";
+    }
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes % 60;
+    final hoursLabel = hours == 1
+        ? AppStrings.hour.tr(args: ['1'])
+        : AppStrings.hourPlural.tr(args: ['$hours']);
+    if (minutes == 0) return hoursLabel;
+    return AppStrings.durationHoursMinutes.tr(args: ['$hours', '$minutes']);
   }
 }

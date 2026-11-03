@@ -65,8 +65,14 @@ extension StringTimeExtensions on String {
 }
 
 extension TimeOfDayExtensions on TimeOfDay {
-  /// Formats TimeOfDay to "h:mm AM/PM"
-  String toAppTimeString() {
+  /// Formats TimeOfDay to "h:mm AM/PM", localized when [locale] is provided.
+  String toAppTimeString({String? locale}) {
+    if (locale != null) {
+      return DateFormat(
+        'h:mm a',
+        locale,
+      ).format(DateTime(2000, 1, 1, hour, minute));
+    }
     final h = hourOfPeriod == 0 ? 12 : hourOfPeriod;
     final period = this.period == DayPeriod.am ? 'AM' : 'PM';
     return "$h:${minute.toString().padLeft(2, '0')} $period";

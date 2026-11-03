@@ -20,6 +20,7 @@ class CheckoutState extends Equatable {
   final String? senderWalletNumber;
   final Map<String, dynamic>? serverQuote;
   final bool paymentProofUploadFailed;
+  final bool paymentProofAttached;
 
   double? get serverFinalTotal =>
       (serverQuote?['final_total'] as num?)?.toDouble();
@@ -64,6 +65,7 @@ class CheckoutState extends Equatable {
     this.senderWalletNumber,
     this.serverQuote,
     this.paymentProofUploadFailed = false,
+    this.paymentProofAttached = false,
     this.remainingSeconds = 600,
     this.isHoldExpired = false,
     this.holdExpiresAt,
@@ -94,6 +96,7 @@ class CheckoutState extends Equatable {
     String? senderWalletNumber,
     Map<String, dynamic>? serverQuote,
     bool? paymentProofUploadFailed,
+    bool? paymentProofAttached,
     bool clearVoucher = false,
     int? remainingSeconds,
     bool? isHoldExpired,
@@ -126,6 +129,7 @@ class CheckoutState extends Equatable {
       serverQuote: serverQuote ?? this.serverQuote,
       paymentProofUploadFailed:
           paymentProofUploadFailed ?? this.paymentProofUploadFailed,
+      paymentProofAttached: paymentProofAttached ?? this.paymentProofAttached,
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       isHoldExpired: isHoldExpired ?? this.isHoldExpired,
       holdExpiresAt: clearHold ? null : (holdExpiresAt ?? this.holdExpiresAt),
@@ -154,6 +158,7 @@ class CheckoutState extends Equatable {
     senderWalletNumber,
     serverQuote,
     paymentProofUploadFailed,
+    paymentProofAttached,
     remainingSeconds,
     isHoldExpired,
     holdExpiresAt,

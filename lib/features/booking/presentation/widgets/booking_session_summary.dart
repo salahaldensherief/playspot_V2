@@ -33,12 +33,6 @@ class BookingSessionSummary extends StatelessWidget {
         final startTime = state.startTime;
         if (startTime == null) return const SizedBox.shrink();
 
-        if (state.roomActivityIds.isNotEmpty) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: AppText(text: AppStrings.activityPriceAtCheckout.tr()),
-          );
-        }
         final isArabic = context.locale.languageCode == 'ar';
         final start = DateTime(2000, 1, 1, startTime.hour, startTime.minute);
         final end = start.add(Duration(minutes: state.durationMinutes));
@@ -52,7 +46,10 @@ class BookingSessionSummary extends StatelessWidget {
             (subtotals['discountedRoomSubtotal'] as num?)?.toDouble() ?? 0.0;
         final roomDiscountAmount =
             (subtotals['roomDiscountAmount'] as num?)?.toDouble() ?? 0.0;
-        final priceQuote = state.priceQuote;
+        final priceQuote =
+            params.rooms.length <= 1 && state.roomActivityIds.isEmpty
+            ? state.priceQuote
+            : null;
 
         return Container(
           padding: 16.allPadding,
@@ -148,7 +145,7 @@ class BookingSessionSummary extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   AppText(
-                    text: AppStrings.totalAmount.tr(),
+                    text: AppStrings.estimatedRoomSubtotal.tr(),
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
                     color: AppColors.white,
@@ -180,6 +177,11 @@ class BookingSessionSummary extends StatelessWidget {
                     ],
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              AppText(
+                text: AppStrings.bookingEstimateNotice.tr(),
+                fontSize: 12,
               ),
             ],
           ),

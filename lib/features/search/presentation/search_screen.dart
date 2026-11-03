@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
@@ -93,6 +94,10 @@ class _SearchScreenState extends State<SearchScreen> {
                   }
 
                   final lounges = state.lounges;
+
+                  if (state.status == SearchStatus.failure) {
+                    return AppStateView.error(onRetry: _runSearch);
+                  }
 
                   if (lounges.isEmpty) {
                     return Center(

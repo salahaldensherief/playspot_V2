@@ -69,6 +69,10 @@ class AppStrings {
   static const String heyUser = "heyUser";
   static const String km = "km";
   static const String perHour = "perHour";
+  static const String hourUnit = "hourUnit";
+  static const String estimatedRoomSubtotal = 'estimatedRoomSubtotal';
+  static const String estimatedBookingTotal = 'estimatedBookingTotal';
+  static const String bookingEstimateNotice = 'bookingEstimateNotice';
   static const String ps5RoomsAvailable = "ps5RoomsAvailable";
   static const String nearestToYou = "nearestToYou";
   static const String topRated = "topRated";
@@ -132,7 +136,10 @@ class AppStrings {
   static const String today = "today";
   static const String hour = "hour";
   static const String hourPlural = "hour_plural";
+  static const String hoursShort = "hoursShort";
+  static const String minutesShort = "minutesShort";
   static const String duration = "duration";
+  static const String durationHoursMinutes = "durationHoursMinutes";
   static const String totalPrice = "totalPrice";
   static const String selectTime = "selectTime";
   static const String cardDetails = "cardDetails";
@@ -239,6 +246,8 @@ class AppStrings {
   static const String securedPayment = "securedPayment";
   static const String confirmBookingWithPrice = "confirmBookingWithPrice";
   static const String payNowWithPrice = "payNowWithPrice";
+  static const String sendBookingRequestWithPrice =
+      "sendBookingRequestWithPrice";
   static const String cashDisabledFirstTime = "cashDisabledFirstTime";
   static const String prepaidLatePolicyNotice = "prepaidLatePolicyNotice";
   static const String cashLatePolicyNotice = "cashLatePolicyNotice";
@@ -255,6 +264,7 @@ class AppStrings {
   static const String cashArrivalNotice = "cashArrivalNotice";
   static const String cancellationReason = "cancellationReason";
   static const String originalRoomPrice = "originalRoomPrice";
+  static const String originalActivityPrice = "originalActivityPrice";
   static const String offerDiscount = "offerDiscount";
   static const String voucherDiscount = "voucherDiscount";
   static const String senderWalletNumberRequired = "senderWalletNumberRequired";
@@ -547,6 +557,9 @@ class AppStrings {
   static const String bookingPendingReview = "bookingPendingReview";
   static const String bookingCreatedProofUploadFailed =
       "bookingCreatedProofUploadFailed";
+  static const String bookingRequestNoPayment = "bookingRequestNoPayment";
+  static const String bookingRequestNoPaymentWithMultiRoomNote =
+      "bookingRequestNoPaymentWithMultiRoomNote";
   static const String multiRoomAllowedNote = "multiRoomAllowedNote";
   static const String bookingPendingReviewWithMultiRoomNote =
       "bookingPendingReviewWithMultiRoomNote";
@@ -815,6 +828,7 @@ class AppStrings {
   static const String bookingHoldTimer = "bookingHoldTimer";
   static const String bookingHoldExpiredHint = "bookingHoldExpiredHint";
   static const String bookingHoldTimerHint = "bookingHoldTimerHint";
+  static const String bookingHoldTimerHintCash = "bookingHoldTimerHintCash";
   static const String reselectTime = "reselectTime";
   static const String tapToZoomReceipt = "tapToZoomReceipt";
   static const String cashPaymentAtLounge = "cashPaymentAtLounge";

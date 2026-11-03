@@ -33,7 +33,7 @@ class RoomControllerSelector extends StatelessWidget {
             ),
             AppText(
               text:
-                  "+${room.extraControllerPrice.toInt()} ${AppStrings.egp.tr()}/${AppStrings.hour.tr()}",
+                  "+${room.extraControllerPrice.toInt()} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}",
               fontSize: 9.sp,
               color: AppColors.warning.withValues(alpha: 0.8),
             ),

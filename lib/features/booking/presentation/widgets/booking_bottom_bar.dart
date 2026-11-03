@@ -39,6 +39,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
           previous.status != current.status ||
           previous.durationMinutes != current.durationMinutes ||
           previous.playMode != current.playMode ||
+          previous.priceQuote != current.priceQuote ||
           previous.extraControllersCount != current.extraControllersCount,
       builder: (context, state) {
         final canProceed =
@@ -79,21 +80,13 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         AppText(
-                          text: AppStrings.totalPrice.tr(),
+                          text: AppStrings.estimatedBookingTotal.tr(),
                           fontSize: 12.sp,
                           color: AppColors.textSecondary,
                         ),
                         Row(
                           children: [
-                            if (state.roomActivityIds.isNotEmpty)
-                              Flexible(
-                                child: AppText(
-                                  text: AppStrings.activityPriceAtCheckout.tr(),
-                                  fontSize: 12.sp,
-                                ),
-                              ),
-                            if (state.roomActivityIds.isEmpty &&
-                                offerInfo.hasOffer) ...[
+                            if (offerInfo.hasOffer) ...[
                               AppText(
                                 text:
                                     "${(subtotals['originalTotalPrice'] ?? subtotals['originalRoomSubtotal'] ?? 0.0).toInt()} ${AppStrings.egp.tr()}",
@@ -108,14 +101,15 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                               ),
                               6.horizontalSpace,
                             ],
-                            if (state.roomActivityIds.isEmpty)
-                              PriceWidget(
+                            Flexible(
+                              child: PriceWidget(
                                 price: totalPrice,
                                 fontSize: 20.sp,
                                 color: offerInfo.hasOffer
                                     ? AppColors.success
                                     : AppColors.neonBlue,
                               ),
+                            ),
                           ],
                         ),
                       ],

@@ -145,7 +145,7 @@ class BookingCubit extends Cubit<BookingState> {
     final requestVersion = ++_quoteRequestVersion;
     final startTime = state.startTime;
     if (startTime == null ||
-        roomId.isEmpty ||
+        roomIds.length != 1 ||
         state.roomActivityIds.isNotEmpty) {
       return;
     }

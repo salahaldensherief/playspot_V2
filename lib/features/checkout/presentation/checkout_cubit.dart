@@ -339,7 +339,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       (quote) {
         final deposit = quote['reservation_deposit'];
         final requiresTransfer =
-            params.roomActivityIds.isNotEmpty &&
+            (quote['activity_quote_id'] != null ||
+                params.roomActivityIds.isNotEmpty) &&
             deposit is Map &&
             deposit['required'] == true &&
             (deposit['amount'] as num? ?? 0) > 0;
@@ -404,7 +405,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         'room_id': room.id,
         if (params.roomActivityIds.containsKey(room.id))
           'activity_id': params.roomActivityIds[room.id],
-        if (confirming && params.roomActivityIds.containsKey(room.id))
+        if (confirming && state.serverQuote?['activity_quote_id'] != null)
           'activity_quote_id': state.serverQuote?['activity_quote_id'],
         'play_mode': playMode,
         'extra_controllers': extraControllers,
@@ -442,8 +443,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         state.status == CheckoutStatus.loading) {
       return;
     }
-    if (checkoutParams.roomActivityIds.isNotEmpty &&
-        state.priceChangedFailure != null) {
+    if (state.priceChangedFailure != null) {
       return;
     }
     ++_quoteRequestVersion;
@@ -475,6 +475,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         state.copyWith(
           status: CheckoutStatus.loading,
           paymentProofUploadFailed: false,
+          paymentProofAttached: false,
           clearPriceChangedFailure: true,
         ),
       );
@@ -487,7 +488,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           : 'manual_transfer';
 
       if (method == 'cash' &&
-          checkoutParams.roomActivityIds.isNotEmpty &&
+          (state.serverQuote?['activity_quote_id'] != null ||
+              checkoutParams.roomActivityIds.isNotEmpty) &&
           state.serverDepositRequired &&
           (state.serverDeposit ?? 0) > 0) {
         emit(
@@ -598,6 +600,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           if (resolvedAttachError != null) {
             throw StateError(resolvedAttachError);
           }
+          emit(state.copyWith(paymentProofAttached: true));
         } catch (error, stackTrace) {
           if (_inactive) return;
           AppLogger.error(

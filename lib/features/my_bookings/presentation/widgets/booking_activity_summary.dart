@@ -25,7 +25,7 @@ class BookingActivitySummary extends StatelessWidget {
           if (rate != null)
             AppText(
               text:
-                  '${AppStrings.agreedHourlyRate.tr()}: ${rate.toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hour.tr()}',
+                  '${AppStrings.agreedHourlyRate.tr()}: ${rate.toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}',
               fontSize: 12,
             ),
         ],

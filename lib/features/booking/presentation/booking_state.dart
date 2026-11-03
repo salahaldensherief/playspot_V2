@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import 'package:playspot/features/lounge_details/data/models/room_model.dart';
 import '../data/models/booking_offer_info.dart';
 import '../data/models/booking_params.dart';
 import '../domain/entities/booking_price_quote.dart';
@@ -99,11 +100,28 @@ class BookingState extends Equatable {
 
   // ─── Price & Logic Calculations ──────────────────────────────
   BookingOfferInfo getOfferInfo(BookingDetailsParams params, bool isArabic) {
+    return _offerForRoom(params.room, params, playMode.name, isArabic);
+  }
+
+  BookingOfferInfo _offerForRoom(
+    RoomModel room,
+    BookingDetailsParams params,
+    String mode,
+    bool isArabic,
+  ) {
+    final activity = room.activityOptions
+        .where((a) => a.id == roomActivityIds[room.id])
+        .firstOrNull;
     return BookingOfferInfo.resolve(
-      room: params.room,
+      room: room,
       lounge: params.lounge,
-      isSinglePlay: playMode == PlayMode.single,
+      isSinglePlay: mode == 'single',
       isArabic: isArabic,
+      hourlyRateOverride: activity == null
+          ? null
+          : mode == 'multi'
+          ? activity.multiRate ?? activity.singleRate
+          : activity.singleRate,
     );
   }
 
@@ -112,7 +130,9 @@ class BookingState extends Equatable {
     bool isArabic,
   ) {
     // If dynamic priceQuote exists from server, use its exact server-authoritative numbers!
-    if (priceQuote != null) {
+    if (priceQuote != null &&
+        params.rooms.length <= 1 &&
+        roomActivityIds.isEmpty) {
       final double serverTotal = priceQuote!.total;
       final double roomSub = priceQuote!.roomSubtotal;
       final double extraControllersSub = priceQuote!.extraControllersAmount;
@@ -124,7 +144,7 @@ class BookingState extends Equatable {
         'discountedRoomSubtotal': roomSub,
         'roomDiscountAmount': discountSub,
         'addonsTotal': calculateExtrasPrice(params),
-        'totalPrice': serverTotal,
+        'totalPrice': serverTotal + calculateExtrasPrice(params),
         'originalTotalPrice':
             roomSub +
             discountSub +
@@ -194,12 +214,7 @@ class BookingState extends Equatable {
               : 'single');
       final controllers = params.roomExtraControllers[r.id] ?? 0;
 
-      final roomOffer = BookingOfferInfo.resolve(
-        room: r,
-        lounge: params.lounge,
-        isSinglePlay: mode == 'single',
-        isArabic: isArabic,
-      );
+      final roomOffer = _offerForRoom(r, params, mode, isArabic);
 
       final sub = roomOffer.calculateSubtotals(
         durationMinutes: durationMinutes,

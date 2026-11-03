@@ -540,7 +540,10 @@ class _BookingCardState extends State<BookingCard> {
     final mins = diff.inMinutes % 60;
     final timeFormatted = diff.isNegative
         ? AppStrings.today.tr()
-        : "${hours > 0 ? '${hours}h ' : ''}${mins}m";
+        : [
+            if (hours > 0) "$hours ${AppStrings.hoursShort.tr()}",
+            "$mins ${AppStrings.minutesShort.tr()}",
+          ].join(' ');
 
     return Container(
       width: double.infinity,

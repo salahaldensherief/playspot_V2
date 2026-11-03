@@ -87,6 +87,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           _showSuccessDialog(
             context,
             paymentProofUploadFailed: state.paymentProofUploadFailed,
+            paymentProofAttached: state.paymentProofAttached,
+            isMultiRoom: widget.params.rooms.length > 1,
           );
         } else if (state.status == CheckoutStatus.failure) {
           final priceFailure = state.priceChangedFailure;
@@ -162,15 +164,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   void _showSuccessDialog(
     BuildContext context, {
     required bool paymentProofUploadFailed,
+    required bool paymentProofAttached,
+    required bool isMultiRoom,
   }) {
+    final descriptionKey = paymentProofUploadFailed
+        ? AppStrings.bookingCreatedProofUploadFailed
+        : paymentProofAttached
+        ? (isMultiRoom
+              ? AppStrings.bookingPendingReviewWithMultiRoomNote
+              : AppStrings.bookingPendingReview)
+        : (isMultiRoom
+              ? AppStrings.bookingRequestNoPaymentWithMultiRoomNote
+              : AppStrings.bookingRequestNoPayment);
     AppDialog.show(
       context,
       barrierDismissible: false,
       type: AppDialogType.success,
       title: AppStrings.bookingRequestedTitle,
-      description: paymentProofUploadFailed
-          ? AppStrings.bookingCreatedProofUploadFailed
-          : AppStrings.bookingPendingReviewWithMultiRoomNote,
+      description: descriptionKey,
       confirmText: AppStrings.viewMyBookings,
       onConfirm: () {
         final navContext = AppRouter.navigatorKey.currentContext ?? context;

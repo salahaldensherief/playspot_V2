@@ -51,7 +51,7 @@ class BookingActivitySelection extends StatelessWidget {
                         value: a.id,
                         child: AppText(
                           text:
-                              '${a.displayName} · ${_rate(room, a.singleRate!, a.multiRate, state).toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hour.tr()}',
+                              '${a.displayName} · ${_rate(room, a.singleRate!, a.multiRate, state).toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}',
                           maxLines: 2,
                         ),
                       ),

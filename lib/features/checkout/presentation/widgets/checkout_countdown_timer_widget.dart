@@ -19,10 +19,12 @@ class CheckoutCountdownTimerWidget extends StatelessWidget {
     return BlocBuilder<CheckoutCubit, CheckoutState>(
       buildWhen: (previous, current) =>
           previous.remainingSeconds != current.remainingSeconds ||
-          previous.isHoldExpired != current.isHoldExpired,
+          previous.isHoldExpired != current.isHoldExpired ||
+          previous.selectedMethod != current.selectedMethod,
       builder: (context, state) {
         final isExpired = state.isHoldExpired;
         final timerColor = isExpired ? AppColors.danger : AppColors.warning;
+        final isCashPayment = state.selectedMethod == PaymentMethod.cash;
 
         return Container(
           width: double.infinity,
@@ -59,6 +61,8 @@ class CheckoutCountdownTimerWidget extends StatelessWidget {
                     AppText(
                       text: isExpired
                           ? AppStrings.bookingHoldExpiredHint.tr()
+                          : isCashPayment
+                          ? AppStrings.bookingHoldTimerHintCash.tr()
                           : AppStrings.bookingHoldTimerHint.tr(),
                       fontSize: 11.sp,
                       color: AppColors.textSecondary,

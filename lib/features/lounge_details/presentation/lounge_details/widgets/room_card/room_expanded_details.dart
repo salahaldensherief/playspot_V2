@@ -45,7 +45,7 @@ class RoomExpandedDetails extends StatelessWidget {
                       (a) =>
                           '${a.displayName} · ${AppStrings.singlePlay.tr()} ${a.singleRate!.toStringAsFixed(2)}'
                           '${a.multiRate != null && a.multiRate != a.singleRate ? ' / ${AppStrings.multiPlay.tr()} ${a.multiRate!.toStringAsFixed(2)}' : ''}'
-                          ' ${AppStrings.egp.tr()}/${AppStrings.hour.tr()}',
+                          ' ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}',
                     )
                     .toList(),
           color: themeColor,

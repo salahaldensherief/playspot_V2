@@ -41,10 +41,11 @@ class BookingOfferInfo extends Equatable {
     required LoungeModel lounge,
     required bool isSinglePlay,
     required bool isArabic,
+    double? hourlyRateOverride,
   }) {
-    final originalRate = isSinglePlay
-        ? room.hourlyRateSingle
-        : room.hourlyRateMulti;
+    final originalRate =
+        hourlyRateOverride ??
+        (isSinglePlay ? room.hourlyRateSingle : room.hourlyRateMulti);
 
     // Priority 1: Direct Room Offer
     if (room.hasActivePromo && room.promoDiscountValue > 0) {
