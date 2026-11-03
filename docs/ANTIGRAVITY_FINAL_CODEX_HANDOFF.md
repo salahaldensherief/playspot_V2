@@ -1,8 +1,8 @@
 ---
 project: PlaySpot
-checkpoint_date: 2026-11-02
+checkpoint_date: 2026-11-03
 checkpoint_timezone: Africa/Cairo
-status: activity_feature_gates_local_verified; signed_local_artifacts_verified; interactive_acceptance_pending; public_rc_and_production_hold
+status: partial_emulator_browser_acceptance; owner_branch_context_p1_open; public_rc_and_production_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -18,7 +18,53 @@ task update this section/task record proportionally, including exact next action
 Both repositories' AGENTS.md link here. Do not replace this with a generic summary
 or infer current deployment facts from the historical checkpoints below.
 
-## Current project snapshot — 2 November 2026 (Africa/Cairo)
+## Current project snapshot — 3 November 2026 (Africa/Cairo)
+
+### Actual emulator/browser acceptance — partial; P1 branch-context HOLD
+
+Current task is the documentation commit containing this entry after `61404a89`;
+compiled Mobile `fbd5b271`, Dashboard `139ef002`, backend `a92e9c53` unchanged.
+The older "owner execution pending/no device" section below is historical and is
+superseded by [the executed acceptance report](audits/EMULATOR_DASHBOARD_ACCEPTANCE_20261103.md).
+
+New isolated API36 AVD PlaySpotRC20261102 (1080×1920, emulator-5580) installed the
+frozen local APK with explicit56821 adb reverse. Real customer login, Home,
+activity filter→matching lounge/rooms→scheduler→server quote60/hour→request-sent
+dialog executed. Read-only local PG verified booking
+3e14fee2-5f63-4cb8-b2dc-d8c0738d0c41 pending/unpaid, immutable Cards60 snapshot,
+one hour, no required deposit. This is NOT owner approval or collection.
+Existing history displays activity/agreed rate; locating the new request in UI
+remains pending. Real Owner login/overview and separate Cashier login/live map/
+walk-in dialog (cancelled) executed; AR/EN browser1366×768 checked.
+
+**Confirmed P1:** owner switches branch header/shift, but Rooms resolves scope
+from LoginCubit original lounge rather than LoungeCubit selected branch; old
+rooms remain editable under new header. Overview retains old metrics and live
+booking reload fails. Reproduced twice; no room change submitted. Not evidence
+of an RLS bypass. Do not accept owner activity/pricing configuration until fixed.
+Next task: align operational branch context in scoped providers/read/write paths,
+clear old data, reject late replies, and test A→B/denied B/auth changes. Diagnose
+the live-booking failure without weakening authorization. No rushed source patch.
+
+Assets outside Git: D:/PlaySpotFilmCapture/RC-20261102-fbd5b271/Assets;
+CONTACT-SHEET.html, manifest.json (hashes), README, QA report, actual PNG Mobile
+screens/JPEG browser screens and genuine33-second portrait recording plus30fps
+editing copy. Full decode passed. Incomplete initial recording/splash quarantined
+under QA, excluded from visual index. Diagnostic fixture names/placeholders remain.
+Package is PRE-RELEASE/SYNTHETIC, owner approval required; not finished commercial
+footage. Runtime sibling contains private emulator/auth storage: NEVER distribute.
+
+Runtime stopped mid-execution; restarted existing dedicated daemon/relay only,
+verified original daemon/storage/internal-network identity, reused preserved AVD,
+and reran frozen artifact/source/loopback checks. No reset, migration, fixture
+rewrite or Edge retry. Customer session persisted. No new builds or unrelated
+suites. No hosted access/push/deploy/main/Play changes. Old dirty recovery worktree
+and all source commits preserved. Production/public release remain HOLD.
+
+Pending: owner branch fix, pricing-mode configuration, deposit/stale-quote UI,
+new booking history lookup, actual session/checkout/reconciliation through browser,
+Mobile English/search/error coverage, Dashboard recordings and physical-device
+acceptance. Existing API tests do not close these interactive gates.
 
 ### Frozen interactive acceptance prepared — owner execution pending
 
