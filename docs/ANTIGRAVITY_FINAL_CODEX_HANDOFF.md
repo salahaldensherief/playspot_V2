@@ -22,6 +22,33 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Room-media acceptance stage follows840b873d. The isolated WSL distro was stopped;
+verified registry storage and documented daemon script, resumed the SAME daemon
+a5425fa1-5622-4997-8e86-a80a06cec53d /var/lib/playspot-docker, then start.ps1
+WITHOUT Initialize. Nine core services/internal network/actual loopback bindings
+verified. No reset, historical replay, Edge retry or Docker Desktop start.
+Dashboard058 on51765 owner authenticated and selected B. Room catalogue now
+renders all3 types; actual room-create failed because room-assets AND lounge-assets
+were absent (Storage NoSuchBucket), before a room write. Added local-only
+prepare-room-media.sql/mjs: public synthetic room images, narrow branch+rooms_manage
+INSERT, live Auth/profile checks, no UPDATE/DELETE or changes to3 receipt policies.
+Rollback SQL7 checks, applied SQL7 checks and real Auth/Storage API7 checks passed
+(owner allowed; customer/anon/foreign/path/overwrite denied; public image read).
+This is NOT a hosted migration or proof of hosted Storage compatibility.
+Actual Dashboard then saved ZERO-activity room7d14066d-45f7-464c-ab65-5683916b9d2c
+in B3d494eba-442a-4cf4-aee4-9389d917a88f: LOCAL Room First Acceptance 03, base100,
+standard_room, device_typeNULL, other, screen/controllersfalse/0, activities[].
+Independent SQL evidence room-first-zero-activity-persisted.json. Create dialog
+closed on success; list did NOT immediately include new room without realtime:
+confirmed refresh-after-save acceptance defect to fix, not an unsuccessful create.
+Reopen/assignment/pricing/customer journey/cashier remain pending.
+Mobile840 Web build PASSED111.2s; packaged NEW review candidate51766,
+archiveSHA80c679cbaba41cba3f30b4c1728fd52c70e0d7c08b3478cc7e773aaef7a9a2fb.
+Dashboard058 archiveSHA3d34f5e0ef86ad1a06d92c73eb7bfc1f1e4830b18d4bb1903bdd767f7e160153.
+Both artifact.json record exact source, loopback API/public anon, no service-role
+or known hosted refs. Original frozen RC/captures and075 artifacts preserved.
+Evidence D:/PlaySpotFilmCapture/P1-branch-20261103; Production/release remains HOLD.
+
 Session display stage (commit containing this entry) follows00b31d49. Actual local
 customer browser075479e4 exposed a fixed active session clock -50:-6:-43 and Home
 claiming Session ended while the authoritative record remained in_progress. Detail
