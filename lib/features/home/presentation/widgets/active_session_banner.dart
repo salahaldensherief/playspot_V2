@@ -48,6 +48,7 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
           previous.session?.bookingId != current.session?.bookingId ||
           previous.session?.startTime != current.session?.startTime ||
           previous.session?.endTime != current.session?.endTime ||
+          previous.session?.isOpenTime != current.session?.isOpenTime ||
           previous.session?.loungeName != current.session?.loungeName ||
           previous.session?.deviceName != current.session?.deviceName,
       builder: (context, state) {
@@ -93,6 +94,7 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                     _SessionCircularProgress(
                       startTime: session.startTime,
                       endTime: session.endTime,
+                      isOpenTime: session.isOpenTime,
                     ),
                     SizedBox(width: 12.w),
                     Expanded(
@@ -150,7 +152,11 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                           ),
                           SizedBox(height: 2.h),
                           // Isolated Ticking Text Subtree
-                          _SessionCountdownText(endTime: session.endTime),
+                          _SessionCountdownText(
+                            startTime: session.startTime,
+                            endTime: session.endTime,
+                            isOpenTime: session.isOpenTime,
+                          ),
                         ],
                       ),
                     ),
@@ -195,18 +201,33 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
 }
 
 class _SessionCountdownText extends StatelessWidget {
+  final DateTime startTime;
   final DateTime endTime;
+  final bool isOpenTime;
 
-  const _SessionCountdownText({required this.endTime});
+  const _SessionCountdownText({
+    required this.startTime,
+    required this.endTime,
+    required this.isOpenTime,
+  });
 
   @override
   Widget build(BuildContext context) {
     return AppClockBuilder(
       builder: (context, now, child) {
+        if (isOpenTime) {
+          final elapsed = now.difference(startTime);
+          return AppText(
+            text:
+                '${AppStrings.openTimeElapsed.tr()} · ${LocalizedDurationFormatter.formatPlayDuration(elapsed.isNegative ? 0 : elapsed.inMinutes, isArabic: context.locale.languageCode == 'ar')}',
+            fontSize: 11.sp,
+            color: AppColors.textSecondary,
+          );
+        }
         final remaining = endTime.difference(now);
         if (remaining.inSeconds <= 0) {
           return AppText(
-            text: AppStrings.sessionEnded.tr(),
+            text: AppStrings.overtime.tr(),
             fontSize: 11.sp,
             color: AppColors.textSecondary,
           );
@@ -231,14 +252,24 @@ class _SessionCountdownText extends StatelessWidget {
 class _SessionCircularProgress extends StatelessWidget {
   final DateTime startTime;
   final DateTime endTime;
+  final bool isOpenTime;
 
   const _SessionCircularProgress({
     required this.startTime,
     required this.endTime,
+    required this.isOpenTime,
   });
 
   @override
   Widget build(BuildContext context) {
+    final icon = Center(
+      child: Icon(
+        TablerIcons.device_gamepad_2,
+        color: AppColors.neonBlue,
+        size: 22.sp,
+      ),
+    );
+    if (isOpenTime) return SizedBox(width: 48.w, height: 48.h, child: icon);
     return AppClockBuilder(
       builder: (context, now, child) {
         final totalDuration = endTime.difference(startTime).inSeconds;
@@ -261,13 +292,7 @@ class _SessionCircularProgress extends StatelessWidget {
           ),
         );
       },
-      child: Center(
-        child: Icon(
-          TablerIcons.device_gamepad_2,
-          color: AppColors.neonBlue,
-          size: 22.sp,
-        ),
-      ),
+      child: icon,
     );
   }
 }

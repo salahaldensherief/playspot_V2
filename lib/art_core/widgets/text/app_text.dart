@@ -128,6 +128,7 @@ class _AppTextState extends State<AppText> {
                       ? TextOverflow.visible
                       : (widget.overflow ?? TextOverflow.ellipsis),
                   textAlign: widget.textAlign ?? TextAlign.start,
+                  textDirection: widget.textDirection,
                 ),
               ),
 
@@ -167,6 +168,7 @@ class _AppTextState extends State<AppText> {
             ? (widget.overflow ?? TextOverflow.ellipsis)
             : widget.overflow,
         textAlign: widget.textAlign ?? TextAlign.start,
+        textDirection: widget.textDirection,
       ),
     );
   }

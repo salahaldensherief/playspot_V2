@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:playspot/art_core/app_strings.dart';
 
 class TimerWidget extends StatelessWidget {
@@ -22,9 +22,12 @@ class TimerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hours = remaining.inHours;
-    final minutes = remaining.inMinutes.remainder(60);
-    final seconds = remaining.inSeconds.remainder(60);
+    // The label communicates overtime. Signed remainder components render as
+    // multiple minus signs and reorder in RTL; the clock is always a magnitude.
+    final displayed = remaining.abs();
+    final hours = displayed.inHours;
+    final minutes = displayed.inMinutes.remainder(60);
+    final seconds = displayed.inSeconds.remainder(60);
 
     final timeStr =
         "${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}";
@@ -69,6 +72,7 @@ class TimerWidget extends StatelessWidget {
             children: [
               AppText(
                 text: timeStr,
+                textDirection: TextDirection.ltr,
                 fontSize: 32.sp,
                 fontWeight: FontWeight.bold,
                 color: AppColors.white,

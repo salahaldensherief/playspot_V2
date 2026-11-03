@@ -22,6 +22,20 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Session display stage (commit containing this entry) follows00b31d49. Actual local
+customer browser075479e4 exposed a fixed active session clock -50:-6:-43 and Home
+claiming Session ended while the authoritative record remained in_progress. Detail
+clock now formats absolute overtime magnitude with explicit LTR. AppText's explicit
+textDirection had only affected measurement; both rendered Text paths now honor
+it (implicit/default direction unchanged). Home banner says overtime rather than
+completed, and Open Time shows elapsed duration with no invented countdown arc.
+Server start/end timestamps, lifecycle and all financial amounts are unchanged.
+15 focused display/activity widget/contract tests passed,5-file analysis0issues.
+Before capture mobile-active-overtime-before-ar.jpg preserved; new source still
+needs build/rendered after capture.075479e4 artifact must NOT be represented as
+containing this fix. Continue room-type/Room-First acceptance first; scope remains
+attachment00e234b9, local only, no push/hosted access/deploy.
+
 Continuation00e234b9 verified the room-type checkpoint: Dashboard clean at
 058ea1222076da4a8c3b9af4821fd44fbc10ead8 overa463c662. The real local space_types
 table had ZERO rows (not a missing column, branch query or RLS denial). Explicit
