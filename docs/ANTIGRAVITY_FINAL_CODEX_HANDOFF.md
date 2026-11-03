@@ -22,6 +22,30 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Continuation00e234b9 verified the room-type checkpoint: Dashboard clean at
+058ea1222076da4a8c3b9af4821fd44fbc10ead8 overa463c662. The real local space_types
+table had ZERO rows (not a missing column, branch query or RLS denial). Explicit
+synthetic-only prepare-room-space-catalog.mjs inserted open_area/standard_room/
+vip_room,3 owner-readable rows, no existing rows overwritten or schema changed.
+Evidence room-reference-catalog-prepared.json outside Git. This is reference test
+data, NOT a production default/migration.058ea122 ends false perpetual loading,
+offers catalogue retry on empty/failure, validates before uploading, and resolves
+legacy Private classification instead of silently assigning the first Open Area.
+14 focused tests passed (AR/EN zero-activity create, legacy classification and
+empty catalogue without upload; catalogue/selector contracts), analysis0issues,
+Web release build passed194.4s. New058 artifact/browser still to package/accept.
+
+Actual browser on Dashboard a463c662,127.0.0.1:51763: owner login→B→room editor→
+created LOCAL Room-first Cards UI, category board_game; activity appeared as an
+UNSELECTED optional chip with edit action; existing Cards/Football stayed selected.
+Capture room-first-owner-created-en.jpg. No room save/assignment change claimed.
+Mobile075479e46351160d334dcbc0715199b3dd5d1992 Web build passed124.1s; candidate
+51764, actual customer Arabic login→active session→Home→lounge detail navigation.
+Initial session clock exposed signed remainder bug (-50:-6:-43) in overtime;
+fix currently separately tested10/10 and awaiting its local source checkpoint.
+No backend timing/billing change. Browser Room-First bookings and cashier lifecycle
+remain unfinished. All evidence D:/PlaySpotFilmCapture/P1-branch-20261103.
+
 Client consolidation stage: Dashboard a463c662edf2d15a428d679db1651902b6d4c4d7
 adds actual owner-scoped catalogue create/edit and zero-activity room save, keeps
 scope through DTO/cache, preserves hidden pricing fields, scopes pricing provider
