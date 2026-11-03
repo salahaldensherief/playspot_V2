@@ -41,50 +41,57 @@ class _AppButtonState extends State<AppButton>
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (details) => _animator.onTapDown(),
-      onTapUp: (details) => _animator.onTapUp(),
-      onTapCancel: () => _animator.onTapCancel(),
-      onTap: () => widget.behavior.handleTap(context),
-      child: AnimatedBuilder(
-        animation: _animator.controller,
-        builder: (context, child) {
-          return Transform.scale(
-            scale: widget.behavior.isEnabled
-                ? _animator.scaleAnimation.value
-                : 1.0,
-            child: MouseRegion(
-              onEnter: (_) => _animator.onHover(true),
-              onExit: (_) => _animator.onHover(false),
-              child: Container(
-                width: widget.buttonConfig.width,
-                constraints: BoxConstraints(
-                  minHeight: math.max(widget.buttonConfig.height, 48),
-                ),
-                padding: widget.buttonConfig.padding,
-                margin: widget.buttonConfig.margin,
-                decoration: _buildDecoration(),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(
-                      widget.buttonConfig.borderRadius,
-                    ),
-                    splashColor: widget.buttonConfig.backgroundColor.withAlpha(
-                      (255 * 0.3).round(),
-                    ),
-                    highlightColor: widget.buttonConfig.backgroundColor
-                        .withAlpha((255 * 0.1).round()),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Center(heightFactor: 1, child: _buildChild()),
+    final canActivate = widget.behavior.isEnabled && !widget.behavior.isLoading;
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: canActivate,
+      onTap: canActivate ? () => widget.behavior.handleTap(context) : null,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onTapDown: (details) => _animator.onTapDown(),
+        onTapUp: (details) => _animator.onTapUp(),
+        onTapCancel: () => _animator.onTapCancel(),
+        onTap: canActivate ? () => widget.behavior.handleTap(context) : null,
+        child: AnimatedBuilder(
+          animation: _animator.controller,
+          builder: (context, child) {
+            return Transform.scale(
+              scale: widget.behavior.isEnabled
+                  ? _animator.scaleAnimation.value
+                  : 1.0,
+              child: MouseRegion(
+                onEnter: (_) => _animator.onHover(true),
+                onExit: (_) => _animator.onHover(false),
+                child: Container(
+                  width: widget.buttonConfig.width,
+                  constraints: BoxConstraints(
+                    minHeight: math.max(widget.buttonConfig.height, 48),
+                  ),
+                  padding: widget.buttonConfig.padding,
+                  margin: widget.buttonConfig.margin,
+                  decoration: _buildDecoration(),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(
+                        widget.buttonConfig.borderRadius,
+                      ),
+                      splashColor: widget.buttonConfig.backgroundColor
+                          .withAlpha((255 * 0.3).round()),
+                      highlightColor: widget.buttonConfig.backgroundColor
+                          .withAlpha((255 * 0.1).round()),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Center(heightFactor: 1, child: _buildChild()),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

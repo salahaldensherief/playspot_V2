@@ -22,6 +22,29 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Interactive blocker follow-up (4 November, Cairo): owner reopened the new room
+with every activity unchecked, then assigned2951876b-0b5f-4c72-bd24-a2faa8d21c4c
+LOCAL Room-first Cards UI. Actual save closed; independent SQL confirms one
+assignment, base100 and equipment/image unchanged. Old058 list did not refresh,
+so immediate reopen still presented old assignments: confirmed source cause is
+RoomCubit successful writes setting status only, relying entirely on realtime.
+Focused correction force-reads after create/update/archive, scopes rows, discards
+late branch/generation or newer realtime responses; forced reads never substitute
+stale cache on error.17 Dashboard tests passed,5-item analysis0issues. New build
+and rendered retest pending; do not overwrite058 candidate or original RC.
+
+Mobile840 actual customer login→Home→B lounge→new room→select Wed4 without
+activity displayed100 and Book a Room, but accessibility-enabled Web click hit
+the room behind the sticky action. AppButton lacked a semantics boundary/role;
+label merged into the entire page. Added its own bounded button semantics and
+explicit enabled tap action; excluded duplicate descendant gesture semantics.
+2 focused enabled/disabled tests passed (bounded rect, action, tap/no behind tap),
+2-item analysis0issues. Source fix does not alter booking/pricing. New release Web
+build and real browser retest are REQUIRED before claiming blocker resolved.
+Timer840 after capture mobile-active-overtime-after-en.jpg shows positive HH:mm:ss
+and OVERTIME, Home banner also overtime. Owner screenshots created-zero and
+reopened-no-activities saved; customer booking confirmation/cashier remain OPEN.
+
 Room-media acceptance stage follows840b873d. The isolated WSL distro was stopped;
 verified registry storage and documented daemon script, resumed the SAME daemon
 a5425fa1-5622-4997-8e86-a80a06cec53d /var/lib/playspot-docker, then start.ps1
