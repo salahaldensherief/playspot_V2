@@ -421,11 +421,14 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                   SizedBox(height: 12.h),
                   const Divider(color: AppColors.borderDefault, height: 1),
                   SizedBox(height: 12.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 6,
                     children: [
                       AppText(
-                        text: AppStrings.totalAmount.tr(),
+                        text: AppStrings.transferAmountDue.tr(),
                         fontSize: 13.sp,
                         color: AppColors.textSecondary,
                       ),

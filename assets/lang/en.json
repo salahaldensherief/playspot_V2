@@ -842,6 +842,7 @@
   "activityPriceAtCheckout": "Review the final activity price at checkout",
   "activityBaseRateNote": "Base hourly rates. Timing rules and offers are included in the server quotation.",
   "reservationDeposit": "Reservation deposit due",
+  "transferAmountDue": "Amount to transfer",
   "selectedActivity": "Selected activity",
   "agreedHourlyRate": "Agreed room hourly rate",
   "balanceAfterDeposit": "Balance after deposit",

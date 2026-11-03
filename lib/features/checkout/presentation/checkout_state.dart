@@ -38,6 +38,21 @@ class CheckoutState extends Equatable {
   bool get serverPaymentAfterPlayAllowed =>
       serverQuote?['payment_after_play_allowed'] == true;
 
+  /// Transfer instructions use the accepted server deposit even for room-only
+  /// bookings. Missing/invalid required deposits must never become full payment.
+  double? get serverTransferAmount {
+    final total = serverFinalTotal;
+    if (total == null || !total.isFinite || total < 0) return null;
+    if (!serverDepositRequired) return total;
+    final deposit = serverDeposit;
+    return deposit != null &&
+            deposit.isFinite &&
+            deposit > 0 &&
+            deposit <= total
+        ? deposit
+        : null;
+  }
+
   // Hold Timer fields
   final int remainingSeconds;
   final bool isHoldExpired;

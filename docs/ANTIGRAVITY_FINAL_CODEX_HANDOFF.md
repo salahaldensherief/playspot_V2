@@ -22,6 +22,45 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Room-only deposit correction stage follows5d8cc7df. Actual5d8 Mobile browser AR
+Book a Room action now navigates correctly (bounded button fix ACCEPTED for that
+interaction), ordinary room selected→Thu5Nov01:00→checkout authoritative100,
+deposit20, balance80. BEFORE any confirmation, transfer sheet incorrectly requested
+100 because CheckoutBottomPayBar restricted deposit/postpay logic to nonempty
+activity IDs. Removed that restriction: accepted server deposit controls transfer
+instructions for ordinary AND activity bookings; invalid required deposits fail
+closed into quote retry, never full-amount fallback. No collection occurred.
+Also confirmed interval quote RPC returns final_total/controllers_amount/
+has_peak_rates, while DTO read total/extra_controllers_amount/has_peak; the first
+mismatch fabricated a0 estimate despite100 room subtotal. DTO accepts canonical
+and legacy aliases, requires finite nonnegative total, never guesses missing0.
+Transfer amount label is now Amount to transfer; Wrap fixes actual400px AR/EN
+amount-row overflow found by new widget tests.33 focused tests PASSED, including
+real transfer-sheet widget amount20 for room-only100, both locales, postpay with
+and without activity, quote retry/stale acceptance and estimate regressions.
+Initial widget tests failed on overflow; fixed rather than swallowing errors.
+No new customer booking/transfer/financial acceptance claimed yet. Current
+synthetic recipient configuration is absent, so no real external transfer allowed.
+
+Dashboard16291f4d actual owner B opened custom activity pricing→Mixed→60→saved;
+then removed assignment→saved→IMMEDIATE reopen showed unchecked, confirming the
+post-save refresh fix in the browser. Independent SQL proves activities[], base100,
+deviceNULL/other/no screen/controllers and original image preserved. Existing
+AppMultiImagePicker fails to render its initialUrls (shows0/8 although saved image
+exists); presentation issue OPEN, not lost image data. Room-only booking next,
+then reassign custom activity and verify60 booking / optional removal / history.
+New reviewed Web candidates: Mobile5d8cc7df51767 build129.6s; Dashboard16291f4d51768
+build106.6s, full hashes/manifests under D:/PlaySpotReleaseDelivery/20261104.
+Both local public key/no service-role/no known hosted refs verified. Frozen RC
+unchanged. Cashier receipt/session and branch siblings/refund/shifts/toggle OPEN.
+
+Bridge preservation: actual isolated git root is deepseek-harness/default-workspace/
+isolation/playspot-bridge-ws, master8b5a2b74d28d148cbbda727205ffd13751e2b149 over
+f8760b6. Tracked tree clean;16 untracked bridge_dashboard_demo files copied with
+relative paths and SHA256 manifest outside Git (bridge-untracked-demo-preserved).
+Export source/playspot_bridge is NOT the Git root. No tests rerun,53-pass historical
+claim NOT newly verified; no Bridge merge/execution/hardware operation.
+
 Interactive blocker follow-up (4 November, Cairo): owner reopened the new room
 with every activity unchecked, then assigned2951876b-0b5f-4c72-bd24-a2faa8d21c4c
 LOCAL Room-first Cards UI. Actual save closed; independent SQL confirms one

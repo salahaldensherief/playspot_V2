@@ -52,6 +52,10 @@ class BookingPriceQuoteModel extends BookingPriceQuote {
   });
 
   factory BookingPriceQuoteModel.fromJson(Map<String, dynamic> json) {
+    final total = json['final_total'] ?? json['total'];
+    if (total is! num || !total.isFinite || total < 0) {
+      throw const FormatException('Missing or invalid server quotation total');
+    }
     final rawSegments = json['segments'];
     final segmentsList = <PricingSegment>[];
     if (rawSegments is List) {
@@ -68,11 +72,14 @@ class BookingPriceQuoteModel extends BookingPriceQuote {
       segments: segmentsList,
       roomSubtotal: (json['room_subtotal'] as num?)?.toDouble() ?? 0.0,
       extraControllersAmount:
-          (json['extra_controllers_amount'] as num?)?.toDouble() ?? 0.0,
+          ((json['controllers_amount'] ?? json['extra_controllers_amount'])
+                  as num?)
+              ?.toDouble() ??
+          0.0,
       discountAmount: (json['discount_amount'] as num?)?.toDouble() ?? 0.0,
-      total: (json['total'] as num?)?.toDouble() ?? 0.0,
+      total: total.toDouble(),
       currency: json['currency']?.toString() ?? 'EGP',
-      hasPeak: json['has_peak'] == true,
+      hasPeak: (json['has_peak_rates'] ?? json['has_peak']) == true,
       pricingVersion: (json['pricing_version'] as num?)?.toInt() ?? 1,
     );
   }

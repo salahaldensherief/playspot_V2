@@ -33,67 +33,71 @@ void main() {
     await EasyLocalization.ensureInitialized();
   });
   for (final language in ['ar', 'en']) {
-    testWidgets(
-      'postpay confirmation button bypasses transfer-proof sheet $language',
-      (tester) async {
-        final params = _CheckoutParams(), cubit = _CheckoutCubit();
-        when(() => params.roomActivityIds).thenReturn(const {'room': 'cards'});
-        when(() => cubit.state).thenReturn(
-          const CheckoutState(
-            serverQuote: {
-              'final_total': 60,
-              'payment_after_play_allowed': true,
-              'reservation_deposit': {'required': false, 'amount': 0},
-            },
-          ),
-        );
-        when(
-          () => cubit.processPayment(
-            params,
-            isArabic: language == 'ar',
-            paymentMethod: 'manual_transfer',
-          ),
-        ).thenAnswer((_) async {});
-        await tester.pumpWidget(
-          EasyLocalization(
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            startLocale: Locale(language),
-            saveLocale: false,
-            path: 'assets/lang',
-            assetLoader: const LocalTranslationsLoader(),
-            child: Builder(
-              builder: (context) => ScreenUtilInit(
-                designSize: const Size(360, 800),
-                builder: (context, _) => MaterialApp(
-                  locale: context.locale,
-                  supportedLocales: context.supportedLocales,
-                  localizationsDelegates: context.localizationDelegates,
-                  home: Scaffold(
-                    body: BlocProvider<CheckoutCubit>.value(
-                      value: cubit,
-                      child: CheckoutBottomPayBar(params: params),
+    for (final withActivity in [true, false]) {
+      testWidgets(
+        'postpay confirmation button bypasses transfer-proof sheet $language activity=$withActivity',
+        (tester) async {
+          final params = _CheckoutParams(), cubit = _CheckoutCubit();
+          when(
+            () => params.roomActivityIds,
+          ).thenReturn(withActivity ? const {'room': 'cards'} : const {});
+          when(() => cubit.state).thenReturn(
+            const CheckoutState(
+              serverQuote: {
+                'final_total': 60,
+                'payment_after_play_allowed': true,
+                'reservation_deposit': {'required': false, 'amount': 0},
+              },
+            ),
+          );
+          when(
+            () => cubit.processPayment(
+              params,
+              isArabic: language == 'ar',
+              paymentMethod: 'manual_transfer',
+            ),
+          ).thenAnswer((_) async {});
+          await tester.pumpWidget(
+            EasyLocalization(
+              supportedLocales: const [Locale('ar'), Locale('en')],
+              startLocale: Locale(language),
+              saveLocale: false,
+              path: 'assets/lang',
+              assetLoader: const LocalTranslationsLoader(),
+              child: Builder(
+                builder: (context) => ScreenUtilInit(
+                  designSize: const Size(360, 800),
+                  builder: (context, _) => MaterialApp(
+                    locale: context.locale,
+                    supportedLocales: context.supportedLocales,
+                    localizationsDelegates: context.localizationDelegates,
+                    home: Scaffold(
+                      body: BlocProvider<CheckoutCubit>.value(
+                        value: cubit,
+                        child: CheckoutBottomPayBar(params: params),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await tester.tap(find.byType(AppButton));
-        await tester.pump();
-        verify(
-          () => cubit.processPayment(
-            params,
-            isArabic: language == 'ar',
-            paymentMethod: 'manual_transfer',
-          ),
-        ).called(1);
-        expect(find.byType(BottomSheet), findsNothing);
-        expect(tester.takeException(), isNull);
-      },
-    );
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.byType(AppButton));
+          await tester.pump();
+          verify(
+            () => cubit.processPayment(
+              params,
+              isArabic: language == 'ar',
+              paymentMethod: 'manual_transfer',
+            ),
+          ).called(1);
+          expect(find.byType(BottomSheet), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
     testWidgets(
       'activity choice and agreed-price history narrow $language large text',
       (tester) async {

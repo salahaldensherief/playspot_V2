@@ -842,6 +842,7 @@
   "activityPriceAtCheckout": "راجع السعر النهائي للنشاط في صفحة التأكيد",
   "activityBaseRateNote": "أسعار الساعة الأساسية. عرض السيرفر بيشمل قواعد المواعيد والعروض.",
   "reservationDeposit": "العربون المطلوب للحجز",
+  "transferAmountDue": "المبلغ المطلوب تحويله",
   "selectedActivity": "النشاط المختار",
   "agreedHourlyRate": "سعر ساعة الغرفة المتفق عليه",
   "balanceAfterDeposit": "المتبقي بعد العربون",

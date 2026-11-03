@@ -35,17 +35,14 @@ class CheckoutBottomPayBar extends StatelessWidget {
         final finalPrice =
             state.serverFinalTotal ??
             params.calculateFinalPrice(state.discountAmount);
-        final transferAmount =
-            params.roomActivityIds.isNotEmpty && state.serverDepositRequired
-            ? (state.serverDeposit ?? finalPrice)
-            : finalPrice;
+        final transferAmount = state.serverTransferAmount;
         final paymentAfterPlay =
-            params.roomActivityIds.isNotEmpty &&
-            state.serverPaymentAfterPlayAllowed;
+            state.serverPaymentAfterPlayAllowed && !state.serverDepositRequired;
         final quoteFailed =
-            state.status == CheckoutStatus.failure &&
-            (state.serverFinalTotal == null ||
-                state.priceChangedFailure != null) &&
+            (state.serverFinalTotal != null && transferAmount == null ||
+                state.status == CheckoutStatus.failure &&
+                    (state.serverFinalTotal == null ||
+                        state.priceChangedFailure != null)) &&
             !state.isHoldExpired;
 
         final buttonText = state.status == CheckoutStatus.loading
@@ -57,7 +54,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                       args: [finalPrice.toStringAsFixed(2)],
                     )
                   : AppStrings.payNowWithPrice.tr(
-                      args: [transferAmount.toStringAsFixed(2)],
+                      args: [(transferAmount ?? 0).toStringAsFixed(2)],
                     ));
 
         final bool isButtonEnabled =
@@ -161,7 +158,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                           : 'Vodafone Cash';
                       VodafoneCashBottomSheet.show(
                         context: context,
-                        amount: transferAmount,
+                        amount: transferAmount!,
                         loungeName: params.lounge.name,
                         walletNumber: params.lounge.effectiveWalletNumber ?? '',
                         instaPayAccount: params.lounge.effectiveInstapayHandle,
