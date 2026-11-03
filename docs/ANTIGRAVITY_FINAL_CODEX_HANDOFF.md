@@ -22,6 +22,34 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Security stage (3 November): isolated branch `codex/core-release-consolidation-20261103`
+at D:/PlaySpotWork/mobile-core-consolidation-20261103 starts from573f8392. New
+forward-only `20261103143500_booking_read_branch_authorization.sql` closes the
+membership-only booking-page read and corrects the older list's profile-home-only
+scope. IMPORTANT clarification: the synthetic cashier DOES have B membership,
+but lacks `bookings.view`; this was a granular permission bypass, not proof of
+access without membership. Both privileged readers now require active profile,
+live Auth identity (not banned/deleted), operator scope AND owner/read authority.
+No query/projection, booking or financial rows changed. Existing input signatures,
+function OIDs/security contexts and authenticated execute grants preserved;
+anonymous execute revoked. Unknown function preimages fail closed.
+
+Actual local PostgreSQL17.11 regression:23 scenarios /46 RPC cases passed,
+including allowed owner A/B, explicit cashier grants, revoked permissions,
+inactive/banned/deleted identities, customer/forged override, foreign branch,
+anonymous and service role without identity. Fixtures rolled back; migration
+idempotence and unchanged authorized A response/projections checked. Applied ONLY
+this new delta to existing synthetic56821/56822 stack after preview passed;
+no migration-ledger repair. Real password-authenticated API: owner B list/page200;
+cashier B list/page now403/42501 (live already403). Evidence:
+D:/PlaySpotFilmCapture/P1-branch-20261103/booking-read-{preview,applied}.json and
+D:/PlaySpotFilmCapture/branch-api-results-20261103.json. The historical source
+variant's denial/projection preservation passed, but its authorized SELECT has
+existing timestamp/time mismatch42846 against this fixture; NOT accepted as a
+compatible replacement and NOT replayed. Release stays HOLD. Task A/B remain open;
+next implement verified Room-First gaps and review DeepSeek patches, plus trace
+cashier walk-in42501 without weakening the canonical financial path.
+
 Owner clarification3November: independent UI audit triage AND Room-First/owner-
 created optional activities are outstanding approved implementation assignments,
 not previously completed milestones. Latest attachment515be7a4 permits reviewed
