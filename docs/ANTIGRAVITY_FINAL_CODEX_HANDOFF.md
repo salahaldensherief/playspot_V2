@@ -22,6 +22,33 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Room-First backend stage follows security commit a3481ebf0d27a3fc988edafb211852a074907ad4.
+Reviewed/apply-local-only migrations, in order:
+`20261103152000_owner_scoped_room_activities.sql` adds nullable lounge ownership to
+the EXISTING activity catalogue, owner-scoped create/edit RPC, and cross-lounge
+assignment/move guards. Global catalogue remains super-admin-managed. Custom names
+use stable UUID namespaces so owners can independently choose the same label;
+scope cannot move. No parallel activity/device/booking entity or pricing engine.
+`20261103154000_room_first_checkout_quote.sql` reuses canonical quote persistence,
+fingerprinting, replay, stale-price/deposit protections for room-only requests.
+The existing `activity_quote_id` wire name remains for backwards compatibility;
+new clients send it even without an activity. Old clients omitting it keep the
+existing legacy path (a lost-response retry there still fails closed with55000,
+rather than returning a stored receipt; no invented collection).
+
+Actual PostgreSQL17.11:22 Room-First groups passed (zero-activity non-gaming room,
+room quote100/deposit20, custom Cards60/deposit12, owner/cashier/customer/foreign/
+inactive/Auth-banned denials, cross-branch assignment/move denial, replay conflict,
+base100→110 stale rejection, original100 and activity60 agreements unchanged after
+updates/removing all assignments). Fixtures rolled back. Only the two reviewed
+deltas committed to existing local synthetic stack, no hosted access/ledger repair.
+Existing activity checkout28 groups and financial integration13 groups passed on
+that installed result. Reports D:/PlaySpotFilmCapture/P1-branch-20261103/
+room-first-{preview,applied,activity-regression,financial-regression}.json.
+Dashboard owner-create/edit, zero-activity dialog, scoped DTO/cache work and Mobile
+accepted-quote propagation are being verified separately; no interactive Room-First
+acceptance or new frozen RC claimed. Independent DeepSeek audit remains open.
+
 Security stage (3 November): isolated branch `codex/core-release-consolidation-20261103`
 at D:/PlaySpotWork/mobile-core-consolidation-20261103 starts from573f8392. New
 forward-only `20261103143500_booking_read_branch_authorization.sql` closes the
