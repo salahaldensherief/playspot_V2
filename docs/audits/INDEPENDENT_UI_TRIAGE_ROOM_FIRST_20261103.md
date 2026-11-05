@@ -4,6 +4,15 @@ Local source and synthetic56821/56822 only. Production/release HOLD.
 Original RC artifacts and DeepSeek standalone snapshots/patches preserved.
 This is not a statement that all historical7P1/13P2 items are accepted.
 
+5 November cashier acceptance update: Dashboard24e78730 actual Bookings Details
+and StationControlDrawer each collected one separate synthetic100EGP booking.
+Independent reads reconcile100payment/15commission,10000minor movement/1500commission,
+100 shift entry and one canonical receipt per booking. End play was unpaid; UI
+Paid and no recollection action after successful receipt.13 rollback-only safety
+groups pass (authorization/shift/failure/idempotency). See canonical handover.
+Immediate owner room-state refresh still reproduces stale Available after manual
+start; fix/acceptance in progress. AR missing-destination400x900 still open.
+
 ## Reviewed integration
 
 Mobile baseline573f8392/runtime fbd5b271; backend a3481ebf (read authorization)

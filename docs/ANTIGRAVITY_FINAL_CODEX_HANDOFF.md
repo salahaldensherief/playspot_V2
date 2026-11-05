@@ -22,6 +22,60 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+5 November FINAL CASH COLLECTION continuation: independently rechecked clean
+original worktrees Mobile b686005164d2b60991eda2e695c3f08828414ff5 and Dashboard
+24e787301b40aef149110b0763d2674c182b36fb. Gemini's copied main.dart.js hashes match
+original built Dashboard d4797aa737be03ca754c1a03e57e20253f721c6146d4b10e322c44425c500fbe
+and Mobile b079a28c 91a52108aa1fadbbc4e504245619155600519f13d04c32b5470950a0f4a01c2a.
+No runtime Mobile-source difference b079a28c..b6860051 (docs/backend/tests only):
+do not rebuild unchanged Mobile merely for the HEAD label. Gemini screenshots
+preserved under D:/PlaySpotGeminiContinuation20261105/evidence; no blind integration.
+At resume all local listeners/WSL were stopped. Resumed ONLY documented dedicated
+daemon after registry BasePath check, verified same ID/data-root; resumed56821 relay,
+9 core services/internal network/actual loopback verify PASS. No initialize/reset.
+Browser connection initially timed out; new tab succeeded after bounded recovery.
+
+Checkpoint A: BOTH actual cashier collection paths ACCEPTED on Dashboard24e78730.
+Existing completed/unpaid8ed9db36: Live Operations→Finished Today→Booking Details→
+Confirm Cash uses same canonical BookingCubit→checkout_booking_cash_atomic,
+same owned open shift and durable request key as drawer. One actual UI click;
+DB read confirms paid100, one payment100/commission15, one movement10000minor/
+commission1500, one shift entry100, one canonical receipt. Operation
+b49664e0-1c3d-4e19-be92-7e30ca257f8e, movement19f12f04-8ee9-4062-981f-40963ad71df1.
+Reopening shows PAID and no collection action. No second real collection attempted.
+
+New owner-created synthetic PC4 session8df1923f-cbe5-4810-8cc9-ea87f638f9e6:
+start→in_progress/unpaid100/zero finance; cashier Manage Session→End play→completed/
+unpaid/zero finance; drawer remains open and Record cash collection accessible.
+Actual drawer confirm succeeds after24e78730. Independent read verifies exactly
+one payment/movement/shift entry/receipt100, same branch0d67a040, cashierb4cf216a,
+shiftc6583852; UI Paid and action disappears. No money actually changes hands.
+New cashier-acceptance-safety.mjs runs13 rollback-only groups on this unpaid booking
+before its real UI collection: missing identity/customer/foreign cashier, wrong/
+missing/unknown/closed shift, revoked billing, successful canonical100/commission15,
+lost-ACK replay and changed-payload rejection, full baseline equality after rollback.
+Initial harness allowed wrong shift codes but effective contract is55000
+OWN_OPEN_SHIFT_REQUIRED; corrected expected codes after inspecting existing guard.
+No production financial/schema changes. No financial migration added this stage.
+
+New preserved Dashboard artifact D:/PlaySpotReleaseDelivery/20261105/core-dashboard-
+24e78730-local-assets, Web120.9s, archive SHA256
+7b1dbb4507e89c1c467b5208fd9b5b07950f4b58c1d55099a4c585d41546747f.
+Cashier51775 and owner51776 serve the SAME artifact with loopback56821 CSP.
+Mobile51773 retains exact b079 build. These are review candidates, not frozen RC.
+Evidence outside Git D:/PlaySpotFilmCapture/P1-branch-20261103:
+cash-before/after-details-20261105.json, drawer-ended-unpaid/cash-after-drawer JSON,
+cashier-acceptance-safety-20261105.json13PASS, cashier-{details,drawer}-paid-no-
+recollect-24e78730-20261105.jpg. Existing all original RC/capture assets retained.
+
+Checkpoint B IN PROGRESS: actual owner manual start reproduces stale room summary:
+session feed updates2 but PC4 stays Available and occupancy1/45 until reload.
+Create flow refreshes only bookings; room/stat reads depend on independent realtime.
+Do not mark immediate room-state freshness accepted. Mobile AR400x900 agreed60
+history screenshot exists; missing-destination AR400x900 remains separate pending.
+Next: correct/verify post-mutation room refresh, missing-destination capture,
+remaining targeted P1 acceptance and bounded RC build. Production/Play HOLD.
+
 5 November continuation after fea3d008: Dashboard28618fe4 bundled release build
 PASS147.1s; format1158 files/0changes; new artifact51774, archive SHA256
 2ad7cbbe90a1604b25c0ec819e92b6c2468aece24c40cbccabcabe1ca446a134.
