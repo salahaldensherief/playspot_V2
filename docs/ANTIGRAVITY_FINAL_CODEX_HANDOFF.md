@@ -22,6 +22,18 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Exact new implementation checkpoints: backend d98d6eab (new manual creation
+authorization migration ONLY installed locally); Dashboard28618fe4 (no customer
+pre-hold for manual writer; branch/actor/revision guard and inline failure).
+Dashboard8 final focused tests PASS;4-item final analysis no issues. Earlier
+harness spinner/mock-stream failures are retained in logs, not counted as passes.
+Updated Dashboard Web build/actual authorized session cycle is in progress.
+Mobile b079a28c actual transfer sheet now visibly explains missing destination,
+shows authoritative16 deposit on80 quote, proof≠collection notice, and Submit
+proof is disabled. Screenshot transfer-destination-disabled-en-b079a28c-20261105.jpg.
+No third customer booking or funds were created. Authenticated AR/narrow rerender,
+new Dashboard session/receipt acceptance and final RC freeze remain pending.
+
 Stage C backend correction (5 November, after b079a28c): actual f041 browser
 walk-in creation failed for BOTH cashier and owner. Rollback-only PostgreSQL
 reproduction isolated BOOKING_CREATE_PERMISSION_REQUIRED: manual RPC required
