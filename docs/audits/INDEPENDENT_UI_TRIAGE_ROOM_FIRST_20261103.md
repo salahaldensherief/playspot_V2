@@ -62,13 +62,13 @@ be removed. No fake activity is inserted into legacy rooms/bookings/history.
 
 | Audit | Current disposition / evidence |
 |---|---|
-| P1-1 branch context | Rooms/live overview/shortcuts fixed and earlier real A/B rendering checked. Pricing now rebuilds scoped provider on branch/access revision; Open Time uses selected branch policy and captured session permission. Refund dialog, shift history and remaining sibling consumers STILL require scoped review/acceptance. |
+| P1-1 branch context | Rooms/live overview/shortcuts fixed and earlier real A/B rendering checked. Pricing uses selected branch/access revision; Open Time uses captured session permission. Dashboard d7d706ae/f0415079 now scope topbar, refund dialogs and history/report late responses;47 focused tests pass. Owner B room save/reopen accepted on f041. Other updated sibling interactive acceptance remains open. |
 | P1-2 pricing edit | Confirmed full-row defaults destroyed hidden fields. Preserve roomId/spaceTypeId/isActive/priority; AR/EN edit and stale confirmation tests pass. |
 | P1-3 Open Time fetch failure | Independent review rejects suggested base-price fallback. Fetch failure intentionally fails closed and existing retry exists. Branch-policy and stale authorization corrected; no claim that a failed fetch is a usable session. |
 | P1-4 All Lounges | Reviewed clearFilters resets city AND activity; regression passed. |
 | P1-5 multi-room quote | Confirmed first-room quote consumed as aggregate. Limit that quote to one room and ignore it in multi-room preview; two-room300 vs first-room90 regression passed. Canonical checkout still quotes all requested rooms. |
-| P1-6 request/receipt claim | Adapted proof-attached state, method-aware hints and request CTA. Successful proof attach and failed attach regressions passed; neither means verified funds. |
-| P1-7 hidden activity price/two totals | Show activity-base estimate with final-server notice; distinguish room subtotal from estimate including extras. Models tested; new rendered scheduler acceptance pending. |
+| P1-6 request/receipt claim | f4abadd0 XFile/binary upload + same-booking recovery;34 targeted tests passed. Actual Web recovery of06ffe3f0 displays private image,8 API/accounting groups prove one unpaid booking and zero financial side effects. Blob read also required local CSP correction,3 tests. No actual money or owner approval claimed. |
+| P1-7 hidden activity price/two totals | Activity estimate/final-server notice and separate subtotals retained.24923e21 fixes canonical final_total parsing and ordinary-room deposit. Actual room-only scheduler100 → checkout100/deposit20/balance80 → transfer20 accepted; activity-selected rendered journey pending. |
 | P2-1 hourly placeholder | Reviewed literal hourUnit replaces audited parameterless hour calls. |
 | P2-2 locale | Reviewed date/time/duration/history batch; quick-rebook duration residual still to inspect. |
 | P2-3 status/payment copy | Pending translation corrected; request copy no longer universally equates arrival or proof with confirmation/collection. Real lifecycle acceptance remains separate. |

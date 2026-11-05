@@ -7,7 +7,9 @@ export async function localWebServer(root,{apiPort=56621}={}){
  if(![56621,56821].includes(apiPort))throw new Error('Only explicit isolated API ports are permitted');
  const base=await realpath(root);
  if(basename(base)!=='web'||basename(resolve(base,'..'))!=='build')throw new Error('Serve only a Flutter build/web directory');
- const csp=`default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:${apiPort} ws://127.0.0.1:${apiPort}; img-src 'self' data: blob: http://127.0.0.1:${apiPort}; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob: http://127.0.0.1:${apiPort}; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'`;
+ // Browser XFile reads selected images via a local blob XHR. Permit that memory
+ // source while retaining the explicit loopback API and hosted-egress denial.
+ const csp=`default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: http://127.0.0.1:${apiPort} ws://127.0.0.1:${apiPort}; img-src 'self' data: blob: http://127.0.0.1:${apiPort}; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob: http://127.0.0.1:${apiPort}; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'`;
  return createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',csp);res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405).end();return;}

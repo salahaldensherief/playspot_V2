@@ -46,7 +46,7 @@ void main() {
             isOpen: true,
             openingTime: '00:00',
             closingTime: '23:59',
-              walletNumber: 'LOCAL-ONLY',
+            walletNumber: 'LOCAL-ONLY',
           ),
         );
         when(() => cubit.state).thenReturn(

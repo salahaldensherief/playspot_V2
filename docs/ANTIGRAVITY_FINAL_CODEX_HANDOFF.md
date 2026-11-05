@@ -22,6 +22,37 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Stage A ACCEPTED locally (5 November): Mobile f4abadd004f7efaaa558fb1953ad7bb2fda663a8
+Web with bundled CanvasKit82.9s, actual customer login and recovery of SAME browser
+booking06ffe3f0 through My Bookings→details→Upload Payment Receipt. Synthetic owned
+logo is visible in the private proof viewer. Independent SQL confirms receipt.png
+association, pending/unpaid, total100/deposit20, zero movements/shift entries.
+8 NEW real Auth/Storage/PostgREST + independent SQL groups passed, including
+private download, public denial, cashier overwrite denial, wrong-booking path
+denial, two canonical association retries and identical financial snapshot/one
+booking. No actual transfer, funds attestation or approval. The image is synthetic.
+Screenshot room-first-proof-recovered-en-20261105.jpg and API JSON outside Git.
+
+Second local blocker: XFile browser blob XHR was denied by the local fixture CSP.
+Allow blob: in connect-src of the active local-web-server only; explicit loopback
+API/hosted-egress denial unchanged.3 server/security tests passed. No Storage/RLS
+or hosted configuration changed. Server51770 now imports THIS worktree's reviewed
+module rather than the old preserved checkpoint module. Client artifact remains
+exact f4abadd0. Earlier builds135.2s/118.2s used CDN and cannot load under local
+CSP; preserved logs/artifact, NOT accepted. Correct bundled builds Dashboard92.2s
+and Mobile82.9s. New Dashboard f0415079 on51772, Mobile f4abadd0 on51770; artifact
+manifests under D:/PlaySpotReleaseDelivery/20261105/*-local-assets. Mobile archive
+SHA ad0c070350b1844a82592cf852a8a8efd31361e1b4cca5ecbc80fa9b81fea291.
+Both compiled public-loopback config/no service role/known hosted refs checked.
+No new frozen RC, APK/AAB or device acceptance claimed.
+
+Stage B resumed: actual f041 owner B room reopened with no assignments, assigned
+custom2951876b, saved and immediate reopen showed selected. Activity-pricing dialog
+confirms Mixed override60; base100 and non-gaming equipment/image unchanged in
+independent SQL. Screenshot owner-custom-mixed60-20261105.jpg. Earlier zero-create/
+remove acceptance reused; no repetition. Mobile optional-clear/60-12 confirmation
+and cashier/browser branch siblings are next; not yet declared accepted.
+
 5 November recovery: both active worktrees and all original RC/recovery assets
 preserved; no remote access/push/main/deployment. Same isolated daemon resumed,
 9 core services/internal network/actual loopback bindings56821-56824 verified.

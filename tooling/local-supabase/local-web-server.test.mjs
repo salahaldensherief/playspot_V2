@@ -23,7 +23,7 @@ test('local acceptance server scopes files and blocks hosted subresources by pol
  try {
   assert.equal(server.address().address,'127.0.0.1');const base='http://127.0.0.1:'+server.address().port;
   const page=await fetch(base+'/bookings');assert.equal(page.status,200);assert.equal(await page.text(),'fixture index');
-  const policy=page.headers.get('content-security-policy');assert.match(policy,/connect-src 'self' http:\/\/127\.0\.0\.1:56621 ws:\/\/127\.0\.0\.1:56621;/);assert.ok(!policy.includes('https:'));
+  const policy=page.headers.get('content-security-policy');assert.match(policy,/connect-src 'self' blob: http:\/\/127\.0\.0\.1:56621 ws:\/\/127\.0\.0\.1:56621;/);assert.ok(!policy.includes('https:'));
   assert.equal((await fetch(base+'/.env')).status,403);
   assert.equal((await fetch(base+'/%2e%2e%2fprivate.txt')).status,403);
   assert.equal((await fetch(base+'/missing.js')).status,404);
@@ -39,7 +39,7 @@ test('consolidated server permits only its selected loopback API and rejects arb
  try{
   const page=await fetch('http://127.0.0.1:'+server.address().port+'/');
   const policy=page.headers.get('content-security-policy');
-  assert.match(policy,/connect-src 'self' http:\/\/127\.0\.0\.1:56821 ws:\/\/127\.0\.0\.1:56821;/);
+  assert.match(policy,/connect-src 'self' blob: http:\/\/127\.0\.0\.1:56821 ws:\/\/127\.0\.0\.1:56821;/);
   assert.ok(!policy.includes('56621'));assert.ok(!policy.includes('https:'));
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 });
