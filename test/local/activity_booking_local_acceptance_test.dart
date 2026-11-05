@@ -1,6 +1,7 @@
 // Real local Auth/API through Mobile data sources; not interactive UI E2E.
 import 'dart:convert';
 import 'dart:io';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -167,7 +168,7 @@ void main() {
             .uploadPaymentProof(
               userId: input['customer'],
               bookingId: state['booking'],
-              file: image,
+              file: XFile(image.path),
             );
         expect(proof, isNotNull);
         await source.attachBookingReceipt(

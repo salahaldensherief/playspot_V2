@@ -847,5 +847,7 @@
   "agreedHourlyRate": "سعر ساعة الغرفة المتفق عليه",
   "balanceAfterDeposit": "المتبقي بعد العربون",
   "activityDepositTransferReason": "الحجز ده محتاج عربون تحويل متحقق منه، والباقي بيتحاسب بعد اللعب.",
-  "paymentAfterPlay": "بدون عربون؛ الدفع بعد اللعب"
+  "paymentAfterPlay": "بدون عربون؛ الدفع بعد اللعب",
+  "receiptAttachmentRetryFailed": "تعذّر إرفاق الإيصال. جرّب من هنا، من غير ما تعمل حجز جديد.",
+  "receiptAttachmentPendingNotice": "إرفاق الإيصال مش تأكيد لاستلام الفلوس. حالة الحجز والدفع بتفضل خاضعة للمراجعة."
 }

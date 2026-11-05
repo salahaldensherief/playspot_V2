@@ -264,10 +264,16 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     required String bookingId,
     required String receiptPath,
   }) async {
-    await _client.rpc(
+    final result = await _client.rpc(
       'attach_my_booking_receipt',
       params: {'p_booking_id': bookingId, 'p_receipt_url': receiptPath},
     );
+    if (result is! Map ||
+        result['success'] != true ||
+        result['booking_id'] != bookingId ||
+        result['receipt_url'] != receiptPath) {
+      throw const FormatException('Receipt attachment was not confirmed');
+    }
   }
 
   @override

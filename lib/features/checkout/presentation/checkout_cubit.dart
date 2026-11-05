@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
@@ -431,7 +431,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   Future<void> processPayment(
     CheckoutParams checkoutParams, {
     bool isArabic = false,
-    File? receiptFile,
+    XFile? receiptFile,
     String? paymentMethod,
     String? senderWalletPhone,
     String? senderAccount,

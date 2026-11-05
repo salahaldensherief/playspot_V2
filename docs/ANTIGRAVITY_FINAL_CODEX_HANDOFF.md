@@ -22,6 +22,49 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+5 November recovery: both active worktrees and all original RC/recovery assets
+preserved; no remote access/push/main/deployment. Same isolated daemon resumed,
+9 core services/internal network/actual loopback bindings56821-56824 verified.
+Dashboard branch source checkpoint f0415079dcff514b025eb67f7914a23f61319bbe
+includes selected-branch refund dialog and shift-history generation guards;
+47 recovered targeted tests passed and focused analysis0issues. New Web build
+and browser acceptance pending; original16291 candidate does not contain this.
+
+Payment-proof recovery source stage (follows24923e21): browser picker XFile was
+converted to dart:io File, which cannot read browser blob URLs. Proof pipeline
+now keeps XFile and uploads bytes with explicit MIME to the same private
+user/booking/receipt path. File-size/type/read failures return no success. No
+Storage policy change or new dependency. Native file compatibility tested using
+a real temporary file; this is not Android device acceptance. Attachment response
+must confirm success, matching booking ID and exact receipt path. Existing
+booking details gain attachment retry for unpaid pending/upcoming requests;
+retry performs only Storage + existing attach_my_booking_receipt, never checkout
+or financial collection. Account change/duplicate taps/revoked permission/lost
+attachment ACK are covered. 34 focused tests PASSED; initial test harness errors
+(native XFile name semantics, multipart MIME casing and mock response request)
+were corrected. 11-item analysis had2styleinfos, corrected; final4items0issues.
+Actual updated Web upload/persisted association remains REQUIRED before PASS.
+
+Independent current local read preserves booking06ffe3f0-ea4a-480a-b2f0-2660ecfb2696:
+pending/unpaid, room-only total100/deposit20, receiptNULL, movements0/shift_entries0.
+No duplicate request/collection was produced. It is not deleted or falsely paid.
+The synthetic transfer destination was absent in earlier UI, no real transfer
+occurred; proof upload must never imply receipt of money. Canonical handover
+source/API results are separate from interactive acceptance. Next: commit source,
+build exact revisions, recover the SAME request via real Web UI, verify private
+object/association and unchanged ledgers, then activity60/12 and cashier journey.
+
+Latest Mobile functional checkpoint24923e21843bfce835bbc3fdd220428974a68207:
+room-only deposit/quote field corrections committed,33 targeted tests passed,
+analysis8items then final4changeditems0issues, Web build117.8s. New candidate51769
+under20261104/core-mobile-24923e21; archiveSHA
+b57a2df213347e0e31f46cc1a9dd025d2ab2a95f0ea366467de4012f66ddb230.
+Compiled loopback public key, no service-role or known hosted refs verified.
+Actual transfer-sheet/booking acceptance on THIS build remains in progress.
+Dashboard selected-branch lounge toggle source fix separately tested (1 combined
+guard/widget test with real permissions Cubit;2-item analysis0issues), not yet
+built/browser accepted. Refund/history siblings remain open. No new RC freeze.
+
 Room-only deposit correction stage follows5d8cc7df. Actual5d8 Mobile browser AR
 Book a Room action now navigates correctly (bounded button fix ACCEPTED for that
 interaction), ordinary room selected→Thu5Nov01:00→checkout authoritative100,

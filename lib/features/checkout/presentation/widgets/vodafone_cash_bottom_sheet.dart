@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +29,7 @@ class VodafoneCashBottomSheet extends StatefulWidget {
   final String? initialMethod;
   final Function(
     String paymentMethod,
-    File receiptFile,
+    XFile receiptFile,
     String senderAccount,
     String transactionReference,
   )
@@ -52,7 +51,7 @@ class VodafoneCashBottomSheet extends StatefulWidget {
     required String loungeName,
     required Function(
       String paymentMethod,
-      File receiptFile,
+      XFile receiptFile,
       String senderAccount,
       String transactionReference,
     )
@@ -93,7 +92,8 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
   String _instaPayAccount = '';
   bool _hasVodafoneCash = false;
   bool _hasInstaPay = false;
-  File? _receiptFile;
+  XFile? _receiptFile;
+  Uint8List? _receiptBytes;
   bool _isUploading = false;
 
   @override
@@ -175,12 +175,15 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
 
   Future<void> _pickReceipt(ImageSource source) async {
     try {
-      final compressedFile = await ImagePickerUtils.pickAndCompressImage(
+      final compressedFile = await ImagePickerUtils.pickAndCompressXFile(
         source,
       );
       if (compressedFile != null && mounted) {
+        final bytes = await compressedFile.readAsBytes();
+        if (!mounted) return;
         setState(() {
           _receiptFile = compressedFile;
+          _receiptBytes = bytes;
         });
       }
     } catch (e) {
@@ -476,8 +479,8 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
-                  child: Image.file(
-                    _receiptFile!,
+                  child: Image.memory(
+                    _receiptBytes!,
                     height: 150.h,
                     width: double.infinity,
                     fit: BoxFit.cover,

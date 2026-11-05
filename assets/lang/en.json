@@ -847,5 +847,7 @@
   "agreedHourlyRate": "Agreed room hourly rate",
   "balanceAfterDeposit": "Balance after deposit",
   "activityDepositTransferReason": "This reservation requires a verified transfer deposit; the balance is settled after play.",
-  "paymentAfterPlay": "No deposit; payment after play"
+  "paymentAfterPlay": "No deposit; payment after play",
+  "receiptAttachmentRetryFailed": "The proof could not be attached. Retry here; do not create another booking.",
+  "receiptAttachmentPendingNotice": "Attaching proof does not confirm receipt of payment. Your booking and payment status stay subject to verification."
 }

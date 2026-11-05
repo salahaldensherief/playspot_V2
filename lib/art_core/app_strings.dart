@@ -462,6 +462,10 @@ class AppStrings {
   static const String waitlistCancelled = "waitlistCancelled";
   static const String pendingPayment = "pendingPayment";
   static const String uploadReceipt = "uploadReceipt";
+  static const String receiptAttachmentRetryFailed =
+      'receiptAttachmentRetryFailed';
+  static const String receiptAttachmentPendingNotice =
+      'receiptAttachmentPendingNotice';
   static const String receiptImageSizeLimit = "receiptImageSizeLimit";
   static const String paymentInstructions = "paymentInstructions";
   static const String instaPayDetails = "instaPayDetails";

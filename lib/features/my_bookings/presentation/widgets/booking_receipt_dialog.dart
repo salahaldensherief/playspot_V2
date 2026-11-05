@@ -23,6 +23,7 @@ import '../../domain/usecases/get_booking_timeline_usecase.dart';
 import '../booking_timeline_cubit.dart';
 import 'booking_timeline_widget.dart';
 import 'booking_activity_summary.dart';
+import 'booking_receipt_upload.dart';
 
 class BookingReceiptDialog extends StatefulWidget {
   final BookingModel booking;
@@ -411,6 +412,18 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                   ),
                 ],
 
+                if (!_isLoadingUrl &&
+                    !hasReceiptImage &&
+                    !isCash &&
+                    booking.isUpcoming &&
+                    const ['unpaid', 'pending'].contains(booking.paymentStatus))
+                  BookingReceiptUpload(
+                    bookingId: booking.id,
+                    onAttached: (_) {
+                      setState(() => _isLoadingUrl = true);
+                      _loadReceiptUrl();
+                    },
+                  ),
                 SizedBox(height: 16.h),
 
                 // Details Card

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,7 +34,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() {
-    registerFallbackValue(File('test-payment-proof.jpg'));
+    registerFallbackValue(XFile('test-payment-proof.jpg'));
   });
 
   late MockBookingRepository bookingRepository;
@@ -183,7 +183,7 @@ void main() {
       ).thenAnswer((_) => upload.future);
       final payment = cubit.processPayment(
         params,
-        receiptFile: File('receipt.jpg'),
+        receiptFile: XFile('receipt.jpg'),
         paymentMethod: 'manual_transfer',
       );
       await Future<void>.delayed(Duration.zero);
@@ -200,7 +200,7 @@ void main() {
       final params = MockCheckoutParams();
       when(() => params.roomActivityIds).thenReturn(const {});
       final room = MockRoomModel();
-      final receipt = File('receipt.jpg');
+      final receipt = XFile('receipt.jpg');
 
       when(() => params.holdToken).thenReturn('hold-token');
       when(() => params.rooms).thenReturn([room]);
@@ -351,7 +351,7 @@ void main() {
       await cubit.processPayment(
         params,
         paymentMethod: 'manual_transfer',
-        receiptFile: File('synthetic.jpg'),
+        receiptFile: XFile('synthetic.jpg'),
       );
       expect(cubit.state.status, CheckoutStatus.success);
       expect(cubit.state.paymentProofAttached, isTrue);
