@@ -22,6 +22,27 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Stage B browser checkpoint (5 November, follows d6df4198): actual Dashboard
+f0415079 owner selected authorized branch B, reopened room7d14066d, assigned
+owner-created2951876b and saved Mixed override60 without changing base100,
+non-gaming equipment or image. Actual Mobile f4abadd0 lounge activity filter60,
+clear selection→base100, reselect→real booking schedule→server quote60/deposit12/
+balance48 accepted. Browser created booking45e6d1bd-4097-4ad1-9f43-19d071d6ca59
+with synthetic proof attached, pending/unpaid, zero movements/shift entries.
+Owner then changed override to80 in the actual pricing dialog; reopening confirms
+80. Mobile My Bookings→details still shows selected activity, agreed60/hour and
+total60. Independent SQL confirms immutable snapshot revision2/rate60/deposit12.
+Both browser screenshots and JSON saved in D:/PlaySpotFilmCapture/P1-branch-20261103:
+owner-custom-mixed80-20261105.jpg, room-first-history-agreed60-after80-en-20261105.jpg,
+room-first-after-owner80-20261105.json. This is synthetic local UI acceptance,
+NOT confirmed funds/approval/Production compatibility. Original frozen RC intact.
+
+Confirmed next blocker: transfer sheet showed missing destination `---` while
+allowing proof submission and labeling it Confirm & Pay. No real transfer was
+made. Next focused fix: fail closed for missing selected-method destination and
+use truthful proof-submission wording; then cashier/session/receipt/branch UI.
+Stage C and full audit acceptance remain OPEN; no new frozen RC/APK/AAB yet.
+
 Stage A ACCEPTED locally (5 November): Mobile f4abadd004f7efaaa558fb1953ad7bb2fda663a8
 Web with bundled CanvasKit82.9s, actual customer login and recovery of SAME browser
 booking06ffe3f0 through My Bookings→details→Upload Payment Receipt. Synthetic owned
