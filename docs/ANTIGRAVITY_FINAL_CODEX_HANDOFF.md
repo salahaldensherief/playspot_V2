@@ -22,6 +22,44 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Stage C backend correction (5 November, after b079a28c): actual f041 browser
+walk-in creation failed for BOTH cashier and owner. Rollback-only PostgreSQL
+reproduction isolated BOOKING_CREATE_PERMISSION_REQUIRED: manual RPC required
+bookings_create, absent from current catalogue; existing walk-in trigger instead
+requires canonical bookings.manage. New CLI-created forward migration
+20261105160518_manual_booking_permission_contract.sql aligns the entry guard with
+canonical manage, retains the legacy check and existing stricter trigger, enforces
+active profile/Auth and actual branch membership. Writer suffix, signature, owner,
+grants, SECURITY DEFINER and empty search_path preserved. Unknown preimage aborts.
+18 review groups passed,18 passed before applying ONLY this delta locally; expanded
+FINAL21 groups pass against installed isolated PG17.11. Includes owner A/B, explicitly
+granted/revoked cashier, foreign/room scope, customer/forged grant, inactive/banned/
+deleted Auth, missing identity, unchanged unpaid/no payment/movement/shift entry,
+canonical session start, idempotent migration and retained own/other hold rejection.
+All fixture writes rollback; no permissions persisted, no hosted access or ledger
+history change. Evidence manual-booking-auth-{review,installed,final}-20261105.json
+in D:/PlaySpotFilmCapture/P1-branch-20261103. Final runner command:
+node tooling/dev-stack/manual-booking-authorization.mjs PRIVATE REPORT (local only).
+
+Second proven blocker after that guard: AddBookingDialog acquires a customer
+checkout hold, then invokes the separate existing manual writer with user_id=NULL;
+retained guard rejects its own hold as SLOT_HELD_BY_ANOTHER_USER. Rollback probe
+and final21 groups confirm this; DO NOT weaken hold guard or delete active holds.
+Dashboard correction in progress: remove this incompatible pre-hold from manual
+flow only, retain canonical room locking/conflict checks, capture branch revision/
+actor before confirmation, show failures inside dialog, and hide unauthorized
+quick-create. Current f041 artifact still has the old pre-hold; actual session/
+collection acceptance remains OPEN until reviewed new Dashboard build.
+
+Mobile transfer destination correction044be7bd + test formatb079a28c has new
+bundled release Web build152.7s, format739files/0changes, public local target/no
+service role/hosted refs verified. New local candidate51773 under
+D:/PlaySpotReleaseDelivery/20261105/core-mobile-b079a28c-local-assets; archive SHA
+b73260a7e92225ca5024592b904df4a8be70020db43efe69e901c612c7e25a0b.
+Actual login/Home owner-custom activity→eligible room displays NEW80; schedule→
+server quote80/deposit16/balance64. Missing-destination disabled-state inspection
+still pending. Earlier45e6d1bd remains60; candidate is not a frozen/accepted RC.
+
 Stage C confirmed Mobile transfer instruction defect fixed after04e96ff7:
 missing selected-method destination now disables proof submission and the handler
 also fails closed; readable AR/EN guidance replaces `---`. Valid configured
