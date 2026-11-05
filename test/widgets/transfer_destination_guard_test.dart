@@ -42,7 +42,7 @@ void main() {
       );
       expect(find.text('---'), findsNothing);
       // Even an old callback retained by a caller fails closed at the handler.
-        (button.behavior as TapBehavior).onTap!();
+      (button.behavior as TapBehavior).onTap!();
       expect(submissions, 0);
       expect(tester.takeException(), isNull);
     });
