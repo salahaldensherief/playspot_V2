@@ -22,6 +22,29 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+5 November continuation after fea3d008: Dashboard28618fe4 bundled release build
+PASS147.1s; format1158 files/0changes; new artifact51774, archive SHA256
+2ad7cbbe90a1604b25c0ec819e92b6c2468aece24c40cbccabcabe1ca446a134.
+Actual original owner login→PC4 manual start now succeeds. Synthetic booking
+8ed9db36-9876-42ce-ab1a-477ecd30f1af is100/unpaid; no money movement. Actual cashier
+login→manage→End play succeeds, status completed still unpaid, zero movements.
+Cash collection then failed visibly, with no payment/movement side effects.
+Root cause traced: StationControlDrawer.show's root dialog forwards other shell
+Cubits but omits ShiftCubit; collection throws before sending RPC. Same actor/
+correct shift rollback probe succeeds canonically for10000minor; not a collection.
+Dashboard24e78730 forwards the EXISTING ShiftCubit; no new shift/permission/backend
+financial change. New root-dialog AR/EN tests reproduce old failure2/2, pass2/2
+with fix; combined atomic-checkout regression6 PASS;2-item analysis no issues;
+changed-file format2/0. Initial missing mock room stream harness failure retained.
+New source build and actual receipt/retry acceptance IN PROGRESS, not yet PASS.
+Original RC/artifacts preserved. Evidence in D:/PlaySpotFilmCapture/P1-branch-20261103:
+owner-manual-start-unpaid-28618fe4-20261105.jpg, cashier-completed-unpaid-28618fe4-
+20261105.jpg, owner-manual-28618-first/cashier-end/cashier-collection-attempt JSON,
+station-cashier-scope-before-fix/station-cashier-atomic-final logs.
+The earlier top-page occupancy/room badge lagged immediately after owner create;
+fresh cashier login showed2occupied correctly. Immediate owner room-status freshness
+needs focused follow-up; no claim that all operational displays are accepted.
+
 Exact new implementation checkpoints: backend d98d6eab (new manual creation
 authorization migration ONLY installed locally); Dashboard28618fe4 (no customer
 pre-hold for manual writer; branch/actor/revision guard and inline failure).
