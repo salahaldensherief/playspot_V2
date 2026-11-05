@@ -1,4 +1,6 @@
 {
+  "transferDestinationUnavailable": "بيانات التحويل مش متاحة. تواصل مع الصالة قبل ما تحوّل أي مبلغ.",
+  "submitTransferProof": "إرسال الإثبات",
   "bookingEstimateNotice": "ده تقدير فقط. السعر والخصومات والعربون بيتراجعوا من السيرفر قبل تأكيد الحجز.",
   "estimatedBookingTotal": "تقدير الإجمالي شامل الإضافات",
   "estimatedRoomSubtotal": "تقدير تكلفة الغرف",

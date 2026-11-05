@@ -22,6 +22,19 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+Stage C confirmed Mobile transfer instruction defect fixed after04e96ff7:
+missing selected-method destination now disables proof submission and the handler
+also fails closed; readable AR/EN guidance replaces `---`. Valid configured
+destinations and existing settings retrieval remain supported. Button now says
+Submit proof / إرسال الإثبات and explicitly states proof requires review, rather
+than implying collection. No backend/Storage/pricing change.10 focused widget
+tests passed (8 new AR/EN missing/selected/async destination cases plus2 existing
+room-only100→deposit20 tests); targeted3-item analysis no issues. Logs
+transfer-destination-tests/analysis-20261105.log outside Git. New runtime build
+and missing-destination interactive check still pending; f4abadd0 browser journey
+above deliberately precedes this source correction. Cashier logged in on f041
+home branch A; beginning actual authorized walk-in, no collection submitted yet.
+
 Stage B browser checkpoint (5 November, follows d6df4198): actual Dashboard
 f0415079 owner selected authorized branch B, reopened room7d14066d, assigned
 owner-created2951876b and saved Mixed override60 without changing base100,

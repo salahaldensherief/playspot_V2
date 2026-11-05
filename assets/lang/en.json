@@ -1,4 +1,6 @@
 {
+  "transferDestinationUnavailable": "Transfer details are unavailable. Contact the lounge before sending money.",
+  "submitTransferProof": "Submit proof",
   "bookingEstimateNotice": "Estimate only. The server checks time pricing, discounts and deposit before confirmation.",
   "estimatedBookingTotal": "Estimated total incl. add-ons",
   "estimatedRoomSubtotal": "Estimated room subtotal",

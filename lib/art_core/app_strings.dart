@@ -6,6 +6,9 @@ class AppStrings {
   static const activityBaseRateNote = 'activityBaseRateNote';
   static const reservationDeposit = 'reservationDeposit';
   static const transferAmountDue = 'transferAmountDue';
+  static const transferDestinationUnavailable =
+      'transferDestinationUnavailable';
+  static const submitTransferProof = 'submitTransferProof';
   static const selectedActivity = 'selectedActivity';
   static const agreedHourlyRate = 'agreedHourlyRate';
   static const balanceAfterDeposit = 'balanceAfterDeposit';

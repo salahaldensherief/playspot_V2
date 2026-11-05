@@ -230,7 +230,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
   }
 
   void _handleSubmit() {
-    if (_isUploading) return;
+    if (_isUploading || _activeDestination.isEmpty) return;
 
     final isArabic = context.locale.languageCode == 'ar';
     final senderAccount = _senderAccountController.text.trim();
@@ -376,7 +376,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                         child: AppText(
                           text: _activeDestination.isNotEmpty
                               ? _activeDestination
-                              : '---',
+                              : AppStrings.transferDestinationUnavailable.tr(),
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
                           color: AppColors.neonBlue,
@@ -449,6 +449,13 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
             ),
           ),
           SizedBox(height: 16.h),
+
+          AppText(
+            text: AppStrings.receiptAttachmentPendingNotice.tr(),
+            fontSize: 12.sp,
+            color: AppColors.textSecondary,
+          ),
+          SizedBox(height: 12.h),
 
           AppTextField(
             controller: _senderAccountController,
@@ -601,14 +608,16 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
               SizedBox(width: 12.w),
               Expanded(
                 child: AppButton(
-                  content: ButtonContent(label: AppStrings.confirmAndPay.tr()),
+                  content: ButtonContent(
+                    label: AppStrings.submitTransferProof.tr(),
+                  ),
                   buttonConfig: ButtonConfig(
                     height: 48.h,
                     gradient: AppColors.primaryGradient,
                     borderRadius: 12.r,
                   ),
                   behavior: ButtonBehavior.tap(
-                    isEnabled: !_isUploading,
+                    isEnabled: !_isUploading && _activeDestination.isNotEmpty,
                     onTap: _handleSubmit,
                   ),
                 ),
