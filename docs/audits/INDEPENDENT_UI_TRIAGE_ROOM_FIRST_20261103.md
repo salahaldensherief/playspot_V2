@@ -10,8 +10,13 @@ Independent reads reconcile100payment/15commission,10000minor movement/1500commi
 100 shift entry and one canonical receipt per booking. End play was unpaid; UI
 Paid and no recollection action after successful receipt.13 rollback-only safety
 groups pass (authorization/shift/failure/idempotency). See canonical handover.
-Immediate owner room-state refresh still reproduces stale Available after manual
-start; fix/acceptance in progress. AR missing-destination400x900 still open.
+Dashboard1fa291e4 fixes confirmed manual-create room refresh: real browser on
+9November shows PC4 Occupied and occupancy2/45 without reload.17 focused tests,
+2-item analysis and release Web build passed5November. Active Sessions KPI still
+shows1 while feed2; remains OPEN pending focused trace. AR missing-destination
+400x900 was actually inspected5November: warning visible and Submit proof disabled.
+Evidence: canonical handover and P1-branch-20261103 captures/reports. This does
+not establish Android keyboard/device acceptance or resolve all historical findings.
 
 ## Reviewed integration
 

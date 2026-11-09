@@ -22,6 +22,39 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+9 November ownership recovery: original core worktrees are clean at Mobile
+99d409b2 and Dashboard1fa291e4; Git metadata matches the registered separate
+worktrees. Original dirty D:/playspot_V2 and frozen RC remain untouched.
+Completed interrupted Checkpoint B browser test on preserved Dashboard1fa291e4:
+cashier A created LOCAL ROOM REFRESH ACCEPTANCE 20261109 through real dialog;
+PC4 changed Available→Occupied and occupancy1/45→2/45 without Refresh, logout or
+navigation. Source uses confirmed-create room force refresh and stats read;
+17 focused tests PASS,2-item analysis clean, Web build172.1s, full format1159/0
+are preserved evidence from5November (not rerun or relabelled as new tests).
+Screenshot room-refresh-1fa291e4-20261109.jpg and read-only DB report under
+D:/PlaySpotFilmCapture/P1-branch-20261103. No collection submitted this stage.
+Active Sessions KPI still displayed1 while its feed showed2: confirmed remaining
+consistency defect, not accepted. No claim of websocket/RLS root cause yet.
+The completed AR Mobile400x900 missing-destination capture from5November shows
+the explanatory warning and disabled Submit proof; no proof/booking was submitted.
+Screenshot mobile-ar-missing-destination-disabled-b079a28c-400x900-20261105.jpg.
+
+Bridge takeover: independent root C:/Users/salah/OneDrive/Documents/deepseek-harness/
+default-workspace/isolation/playspot-bridge-ws, master f81f7cfcee3e30f2f2c32c46bb8969af01bfbdfb;
+git-dir=common-dir=.git inside that root, clean index,4 modified tracked files
+and2 new M5.5 files. Preserved all6 pending files+hash manifest+binary tracked
+patch OUTSIDE Git in D:/PlaySpotReleaseDelivery/20261109/bridge-pending-m55-preserved.
+Connectivity fsck exits0 in all3 repositories; dangling recovery objects retained.
+Independently reran actual current Bridge dart test:81/81 PASS and dart analyze:
+no issues. Not evidence of full M5.5 browser/security acceptance. Review confirmed
+operator session sync lacks actor branch/permission checks and command-history/
+audit endpoints lack tenant filtering; fix before extending prototype. Bridge
+remains entirely independent, simulated, no core integration/hardware actions.
+All hosted access/push/deploy/main/Play restrictions remain, Production HOLD.
+Next: fix confirmed Bridge authorization boundaries with negative HTTP tests,
+then complete isolated M5.5 and real Dashboard knowledge catalog; core KPI/native
+acceptance remain explicit gates. No broad feature restart.
+
 5 November FINAL CASH COLLECTION continuation: independently rechecked clean
 original worktrees Mobile b686005164d2b60991eda2e695c3f08828414ff5 and Dashboard
 24e787301b40aef149110b0763d2674c182b36fb. Gemini's copied main.dart.js hashes match
