@@ -22,6 +22,41 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+9 November continued ownership checkpoint (local only): Bridge1c7c4d7 adds
+SQLite lifetime OS writer exclusion. Six SQLite tests include actual second
+process denial, reopen and killed-process recovery. With the additional explicit
+assignment-revision API guard, current full Bridge suite88 PASS; analysis clean.
+Recovered M5.5 UI now compiles,16 widget tests PASS (7 existing+9 Live Operations),
+UI analysis clean. Tests cover AR/EN420px, scope/permission/revocation/capability,
+captured session revision, out-of-order room responses and same-key lost-ACK retry.
+These are UNIT/HTTP/PROCESS tests, not M5.5 browser/physical acceptance. Prototype
+still independent; core knowledge catalog implementation underway, not accepted.
+
+Dashboardfc23eb53 bundled-assets release build PASS402.1s, preserved separately
+at D:/PlaySpotReleaseDelivery/20261109/core-dashboard-fc23eb53-bundled-local-assets,
+loopback51779. Compiled public key/target verified56821; service-role/known hosted
+refs absent. JS SHA256274a9e46ba8eca6e1d6a1dde69d40c79e1fa9821e2c0ff4ec3f164c970400781.
+First191.9s build used CDN CanvasKit and was blocked by local CSP; preserved as a
+failed rendering candidate, not accepted. Corrected bundled artifact renders the
+real authenticated Dashboard with2 sessions/2 occupied. New cashier manual form
+denied creation before submission even after branch selection: no new booking or
+payment; screenshotfc23-manual-permission-guard-20261109.jpg. Investigate actual
+permission/context identity before claiming post-create KPI browser acceptance.
+Do not weaken the guard or recollect either previous paid acceptance booking.
+
+Android release APK PASS358.3s at sourcee52c9c87 (runtime unchangedb079a28c):
+D:/PlaySpotReleaseDelivery/20261109/core-mobile-e52c9c87-local-signed/
+PlaySpot-e52c9c87-LOCAL-ONLY.apk. SHA256
+4202c116cb56d05caf73aebe474c445ad8983245c7cd11a355cd8ac4a96423da.
+aapt:com.playspot.client.local,1.0.0+1,min24,target36,not debuggable.
+apksigner verifies release upload certificate SHA256
+f3092ce67a6e3102eabe68c9ba9271789f88c5ef92b92b4a45ea142d7cd85b83.
+Existing keystore/protected backup hashes match; no key regenerated or disclosed.
+Pixel_10a started without wiping/snapshot save; emulator-5554 remains ADB
+unauthorized. No install/reverse performed. CUA emulator capture also blocked by
+window bounds. ANDROID INTERACTIVE BLOCKED; no claim of device acceptance/AAB.
+Frozen RC, original dirty worktrees, all recovery assets preserved. Production HOLD.
+
 9 November next bounded source stage: Dashboard fc23eb53 refreshes the existing
 DashboardCubit active-session watch after successful manual create, using the
 same captured branch/actor guard as room/stat refresh. The live feed previously
