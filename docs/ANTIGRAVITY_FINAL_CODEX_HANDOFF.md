@@ -22,6 +22,25 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+9 November Bridge628917c checkpoint: real browser actions assigned first device,
+denied second gaming device same room, unassigned/reassigned (revision1→2→3→4),
+and sent one session-scoped safe warning to separate ConsoleWarningSink Agent CLI.
+API/journal executed/deviceReported is simulated, NOT physical verification.
+Real HTTP denied6 authorization/context cases; foreign branch rooms/devices0.
+Browser-disabled synthetic cashier's existing token returned401operator_revoked.
+Own-server stop showed server_unavailable; verified-ready restart preserved2devices,
+20 audit events and1 executed command; old operator session returned to login.
+First readiness probe ECONNREFUSED retained, subsequent actual restart-check PASS.
+
+Visual acceptance NOT complete:3fd3a03 screenshot had blank text under blocked
+external font fallback.628917c bundles existing licensed Tajawal(AR+Latin), no new
+dependency/CSP weakening.22 UI tests PASS25s, targeted analysis clean21.3s; Web
+build and corrected visual acceptance pending. Browser ticket generation/cancel
+verified; automation clipboard/SelectableText retrieval unavailable. Two separate
+API-issued tickets consumed once and replay denied; do not label them browser-ticket
+consumption. Bridge docs23 records exact distinctions and Agent native-hook conflict
+workaround. No core integration, hosted access, hardware or remote mutation.
+
 9 November completed knowledge acceptance: Dashboard6ff8dd2a bundled Web release
 PASS567.2s. Actual local OWNER browser51780 navigates from Live Operations help
 to /lounge-admin/knowledge?topic=sessions; English `server receipt` search and
