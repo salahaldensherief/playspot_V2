@@ -22,6 +22,28 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+9 November completed knowledge acceptance: Dashboard6ff8dd2a bundled Web release
+PASS567.2s. Actual local OWNER browser51780 navigates from Live Operations help
+to /lounge-admin/knowledge?topic=sessions; English `server receipt` search and
+Arabic `إيصال` search render relevant guidance in LTR/RTL. Both screenshots saved
+and Arabic capture shared with owner. Five focused tests, analysis and format
+remain verified unchanged. Cashier role filtering is unit/widget tested, not yet
+authenticated cashier browser acceptance. Details in Dashboard knowledge QA doc.
+Artifactcore-dashboard-6ff8dd2a-bundled-local-assets has JS SHA256
+895bb592822857a1d3d06ea8e415eb6633758e5a35e80ac3184cd221a141363e.
+
+Bridge2836099 fixes real-browser empty-device onboarding and auth/refresh generation
+fencing;21 UI tests PASS, analysis clean, bundled Web release PASS253.8s. Actual
+browser now logs in and generates a ticket. Consumption/agent/assignment acceptance
+still in progress; no completion claim. New protected synthetic cashier(lounge_a)
+and foreign owner(lounge_b) added ONLY to new isolated Bridge registry after stopping
+its verified own process; original registry preserved, SQLite history retained.
+No permissions in core changed. Integration specification in
+docs/architecture/BRIDGE_LIVE_OPERATIONS_INTEGRATION_20261109.md identifies actual
+drawer/action insertion points, signed-authority requirements and OFF-by-default
+failure isolation. DESIGN ONLY, no Bridge code copied into core. All release HOLDs
+and Android unauthorized-device gate remain.
+
 9 November verified next stage: Dashboardfc23eb53 ACTUAL owner browser create
 LOCAL LIVE KPI ACCEPTANCE 20261109 updated KPI2→3, feed2→3 and occupancy2→3/45
 without Refresh/logout/navigation. Read-only isolated DB marker check confirms
