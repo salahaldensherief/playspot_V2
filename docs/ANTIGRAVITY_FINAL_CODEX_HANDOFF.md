@@ -22,6 +22,30 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+9 November verified next stage: Dashboardfc23eb53 ACTUAL owner browser create
+LOCAL LIVE KPI ACCEPTANCE 20261109 updated KPI2→3, feed2→3 and occupancy2→3/45
+without Refresh/logout/navigation. Read-only isolated DB marker check confirms
+booking14a852b8-76cb-4c2f-b341-aa94051ea957 in_progress/unpaid100 and ZERO payments,
+movements, shift entries and receipts. Screenshotfc23-owner-live-kpi-3-without-
+refresh-20261109.jpg; reportlive-kpi-db-20261109.json in P1 evidence directory.
+Cashier denial below is legitimate current fixture access: read-only authenticated
+get_my_permissions confirms bookings.manage/bookings_manage=false, no create
+grant. No permissions changed. Live Operations still offers New Booking then
+form denies: record as UX affordance follow-up, not backend authorization bypass.
+Owner actual path remained authorized and financial guards intact.
+
+Dashboard6ff8dd2a adds real authenticated-shell Knowledge & guidance route/sidebar
+and contextual help,12 localized articles, role-relevant configuration/operations,
+multi-word search/topic filters/empty/clear.5 focused tests PASS,8-target analysis
+clean46.4s, full format1163/0. Web build/browser acceptance PENDING at checkpoint.
+No Bridge behavior integrated into core. Bridge local commits5932d07 (mandatory
+assignment revision) and4ac929e (recovered/tested M5.5 session UI) preserve all
+DeepSeek files;88 server tests/16 UI tests PASS, both analyses clean, Web156.6s
+PASS. New isolated SQLite runtime D:/PlaySpotIsolated20261030/bridge-m55-20261109,
+API8797/UI8090 loopback; HTTP explicitly TEST ONLY, no certificate/trust changes.
+No browser enrollment/agent/physical acceptance claimed yet. All release HOLDs
+and original/frozen recovery assets remain intact.
+
 9 November continued ownership checkpoint (local only): Bridge1c7c4d7 adds
 SQLite lifetime OS writer exclusion. Six SQLite tests include actual second
 process denial, reopen and killed-process recovery. With the additional explicit
