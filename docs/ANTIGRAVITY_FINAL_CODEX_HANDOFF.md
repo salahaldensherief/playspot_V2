@@ -22,6 +22,27 @@ or infer current deployment facts from the historical checkpoints below.
 
 ### Active owner assignment — core consolidation, audit triage and Room-First
 
+9 November next bounded source stage: Dashboard fc23eb53 refreshes the existing
+DashboardCubit active-session watch after successful manual create, using the
+same captured branch/actor guard as room/stat refresh. The live feed previously
+merged the newly confirmed BookingCubit row, while KPI preferred an older separate
+live snapshot: now explicitly refetch that authoritative snapshot; do not replace
+empty server results with arbitrary cached rows. AR/EN manual success/error/
+denied/stale/late and KPI regressions13 PASS;2-item analysis no issues99.7s.
+New Web build/browser count retest pending. Existing1fa artifact remains preserved.
+
+Bridge security checkpoint87a95e2 on codex/m55-security-acceptance-20261109:
+session sync checks branch/manage permission/current room ownership; commands
+retain captured session intent instead of current-session fallback; history/audit
+reads tenant scoped; equal-revision changed intent rejected; multi-branch operator
+disable requires ALL target scopes.85/85 actual Dart tests PASS, analysis clean.
+Review details docs/23-codex-takeover-security.md in independent Bridge root.
+Remaining pending M5.5 UI preserved, not yet compiling or accepted. SQLite writer
+ownership, UI/agent/browser verification and core knowledge catalog remain open.
+Local upload signing key+protected backup match verified; restored ONLY ignored
+android/key.properties with restricted ACL. No key regenerated, no credential
+printed/committed. New local-only signed release APK build IN PROGRESS, not PASS.
+
 9 November ownership recovery: original core worktrees are clean at Mobile
 99d409b2 and Dashboard1fa291e4; Git metadata matches the registered separate
 worktrees. Original dirty D:/playspot_V2 and frozen RC remain untouched.
