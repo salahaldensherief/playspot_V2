@@ -1,8 +1,8 @@
 ---
 project: PlaySpot
-checkpoint_date: 2026-11-03
+checkpoint_date: 2026-11-10
 checkpoint_timezone: Africa/Cairo
-status: partial_emulator_browser_acceptance; owner_branch_context_p1_open; public_rc_and_production_hold
+status: core_browser_acceptance_recorded; bridge_m55_local_review_candidate; android_pending; public_rc_and_production_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -17,6 +17,120 @@ the evidence relevant to the task; inspect actual affected Git state. After EVER
 task update this section/task record proportionally, including exact next action.
 Both repositories' AGENTS.md link here. Do not replace this with a generic summary
 or infer current deployment facts from the historical checkpoints below.
+
+## Exact interrupted checkpoint closed — 10 November 2026 (local only)
+
+This section supersedes pending claims in the historical 9 November entries below.
+Actual repositories inspected clean before work, including top-level/git-dir/common-dir,
+branch, HEAD and staged/unstaged/untracked status. No lost pending code found:
+- Mobile/backend worktree D:/PlaySpotWork/mobile-core-consolidation-20261103,
+  codex/core-release-consolidation-20261103, initial453d75f1282c2c8b7ab3c74c8279a79e2eeba77d.
+  Mobile runtimeb079a28c, backendd98d6eab9992bf1ed646f59ddf11ab16eddce47b unchanged.
+- Dashboard D:/PlaySpotWork/dashboard-branch-isolation-20261103,
+  codex/branch-context-isolation-20261103, initial47f1817b24b59b120475abcd995eadf76abd320e.
+  New docs-onlyf16d21fa records fresh cashier acceptance. Runtime6ff8dd2a retainsfc23eb53.
+- Independent Bridge C:/Users/salah/OneDrive/Documents/deepseek-harness/default-workspace/
+  isolation/playspot-bridge-ws, codex/m55-security-acceptance-20261109.
+  Runtime628917c4c511e5cd00496dcc7c9259066fa8feb5; frozen review docs commit
+  24fd3c31f0e8cf0ad32c4f34031f7b84a0138d09. Its own .git/common-dir remain independent.
+  No new runtime change required; previously recovered DeepSeek files remain preserved
+  in D:/PlaySpotReleaseDelivery/20261109/bridge-pending-m55-preserved.
+
+### Bridge restart/recovery and M5.5 actual acceptance
+
+Resumed the SAME protected SQLite directory at
+D:/PlaySpotIsolated20261030/bridge-m55-20261109/server, no import/reset/rebuild.
+Fresh restart-check preserved2 device identities, assignment revisions,20 audit
+records and1 exact executed/deviceReported command. Separate Agent resumed with
+its existing journal, heartbeat Online in actual browser; previous warning count1,
+resumed warning count0: no duplicate execution. Prior stop/server_unavailable and
+login invalidation evidence retained. Test is ConsoleWarningSink simulation only.
+
+Actual Arabic browser revoked first device; old device credential poll403device_revoked,
+Agent denial and disabled Live Ops action verified. Agent then stopped, journal
+preserved; do NOT silently re-enroll it. Existing separate browser operator revocation
+401operator_revoked evidence reused, not conflated with restart token expiration.
+Foreign synthetic owner saw no previous devices/session and onboarding attempt
+was denied out_of_branch_scope. Assignment/reassignment/second-gaming-device denial
+and empty-first-device onboarding evidence reused, not recreated.
+
+Browser ticket generation/cancel PASS; two separately API-issued tickets consumed
+once and rejected on replay. Consumption of the SAME browser-generated ticket is
+NOT VERIFIED because automation cannot retrieve its SelectableText/clipboard code.
+Manual installer handoff remains a precise acceptance gate. No browser-only claim.
+
+Bundled Tajawal font correction628917c now ACTUALLY rendered and inspected in
+English and Arabic at1280x800, including recovered Live Ops and revocation.
+Captures D:/PlaySpotFilmCapture/M55-20261110/bridge-*.png, shared with owner.
+Earlier blank-text screenshot remains failure evidence, not an accepted capture.
+Narrow prototype header/sidebar clipping is a P2 follow-up; no all-widths claim.
+Explicit Refresh updates heartbeat; no automatic realtime state guarantee invented.
+
+Fresh final checks: playspot_bridge `dart test`88/88 PASS17s; `dart analyze`no issues.
+bridge_dashboard_demo `flutter test --no-pub`22/22 PASS3s (whole suite, not22browser
+or session-only tests); `flutter analyze --no-pub`no issues39.7s.
+Recovered successful exact-source Web build PASS285.5s, --release --no-pub
+--no-web-resources-cdn; not rerun because runtime unchanged. CupertinoIcons font
+warning retained, actual rendered Material icons/text inspected. No CI claim.
+
+Frozen review package D:/PlaySpotReleaseDelivery/20261110/bridge-m55-review-24fd3c3
+contains source ZIP, complete verified Git bundle,8 dependency-ordered binary patches,
+Web artifact, sanitized JSON, tests/build logs, inspected screenshots and SHA256 manifest.
+No live SQLite DB, passwords, tokens or device credentials packaged.
+Web main.dart.js SHA2569ccf6fcdefaf1ecf6cf87abdb041a8f44cc688673fad474502aadcbacf659703.
+Runtime API127.0.0.1:8797 and UI127.0.0.1:8090 return200 after final test restart;
+HTTP TEST ONLY. Revoked Agent remains stopped. Existing runtime scripts stay private.
+
+M5.5 is a local SIMULATED review candidate with the explicit manual/transport gates
+above. No real hardware or core integration. Integration remains DESIGN ONLY in
+this repo docs/architecture/BRIDGE_LIVE_OPERATIONS_INTEGRATION_20261109.md:
+real Dashboard -> Live Operations -> Manage Session for operational controls;
+Device Management for enroll/assign/revoke. Separate security review and explicit
+approval required before integrating; signed canonical session authority/permissions,
+HTTPS/expiry/key rotation and failure isolation are still gates. Bridge never owns
+bookings, sessions, money or collections and must not block the first core release.
+
+### Core independent acceptance / remaining first-release gates
+
+Resumed ONLY existing isolated WSL daemon, same distroPlaySpotAcceptance20261030,
+storageD:/PlaySpotIsolated20261030/wsl, daemonIDa5425fa1-5622-4997-8e86-a80a06cec53d,
+data-root/var/lib/playspot-docker. Existing loopback relay resumed, not a new engine
+or reset. tooling/dev-stack/verify.ps1 PASS9 owned services/network/bindings.
+No Edge policy retry, migration/seed/account/permission changes or hosted connection.
+
+Actual real Dashboard6ff8dd2a at127.0.0.1:51780, API56821, existing synthetic cashier:
+help visible,9 operational articles; owner-only setup/pricing/employee-permission
+articles absent. Expanded receipt guidance visually inspected ArabicRTL/EnglishLTR,
+including own shift/canonical receipt/lost-response reuse. Capturescore-cashier-
+knowledge-ar/en-6ff8dd2a.png in same20261110 evidence directory. Owner contextual
+link/search acceptance already verified. Catalog has12 bilingual articles across
+8 topics, not12topic categories. No new collection performed. Focused5 tests,
+analysis/full format and567.2s core Web build reused unchanged; no financial reruns.
+Dashboard docs/qa/2026-11-09-knowledge-catalog.md records fresh resultf16d21fa.
+
+Preservedfc23eb53 core Live Operations acceptance: manual booking immediately
+occupies room and updates Active Sessions without refresh, branch guarded,
+ZERO fabricated payment/movement/shift receipt. Existing successful synthetic cash
+receipt evidence remains unchanged; never recollect the already paid fixtures.
+Original frozen RC, source/screenshot/APK assets and dirty original worktrees intact.
+
+Fresh D:/Android/Sdk/platform-tools/adb.exe devices -l: NO devices. Android
+interactive acceptance BLOCKED, no trust bypass/AVD security modification.
+Existing local-signed APK D:/PlaySpotReleaseDelivery/20261109/
+core-mobile-e52c9c87-local-signed/PlaySpot-e52c9c87-LOCAL-ONLY.apk remains unchanged;
+com.playspot.client.local is NOT a Google Play/public release. Prior358.3s build
+and signing evidence reused, not rerun or relabelled as current device acceptance.
+
+Next exact actions: owner exposes/authorizes a local Android device/emulator through
+normal ADB prompt, then verify explicit56821 host connectivity, install preserved
+LOCAL APK and execute remaining real customer discovery/booking/history acceptance.
+Manual same-browser Bridge ticket consumption remains independent optional gate.
+No Production/Hosted Staging access even read-only, push/deploy/main/store upload,
+real money or hardware performed. Public RC/Production remains HOLD for actual
+Android acceptance, independently isolated network test backend and established-ID
+AAB, privacy/account deletion gates, verified restorable backup and independent
+hosted schema/function/migration compatibility. Do not infer any of those from
+local test success. No new broad audit or feature development authorized here.
 
 ## Current project snapshot — 3 November 2026 (Africa/Cairo)
 
