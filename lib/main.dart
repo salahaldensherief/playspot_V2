@@ -29,6 +29,7 @@ import 'core/notifications/push_notification_service.dart';
 import 'core/utils/app_bloc_observer.dart';
 
 import 'package:playspot/features/profile/domain/repositories/profile_repository.dart';
+import 'package:playspot/art_core/theme/theme_mode_controller.dart';
 
 import 'core/services/play_spot_live_activity_service.dart';
 
@@ -162,7 +163,47 @@ final _enTheme = ThemeData(
   textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Roboto'),
 );
 
+final _arLightTheme = ThemeData(
+  useMaterial3: false,
+  brightness: Brightness.light,
+  scaffoldBackgroundColor: const Color(0xFFF5F7FA),
+  fontFamily: 'Tajawal',
+  colorScheme: ColorScheme.light(
+    primary: AppColors.primary,
+    secondary: AppColors.neonPurple,
+    surface: Colors.white,
+    error: AppColors.danger,
+    onSurface: const Color(0xFF101722),
+  ),
+  textTheme: ThemeData.light().textTheme.apply(
+    fontFamily: 'Tajawal',
+    bodyColor: const Color(0xFF101722),
+    displayColor: const Color(0xFF101722),
+  ),
+);
+
+final _enLightTheme = ThemeData(
+  useMaterial3: false,
+  brightness: Brightness.light,
+  scaffoldBackgroundColor: const Color(0xFFF5F7FA),
+  fontFamily: 'Roboto',
+  colorScheme: ColorScheme.light(
+    primary: AppColors.primary,
+    secondary: AppColors.neonPurple,
+    surface: Colors.white,
+    error: AppColors.danger,
+    onSurface: const Color(0xFF101722),
+  ),
+  textTheme: ThemeData.light().textTheme.apply(fontFamily: 'Roboto'),
+);
+
 class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    ThemeModeController.instance.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
@@ -170,30 +211,40 @@ class _MyAppState extends State<MyApp> {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          title: 'PlaySpot',
-          locale: context.locale,
-          supportedLocales: context.supportedLocales,
-          localizationsDelegates: [
-            ...context.localizationDelegates,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          theme: context.locale.languageCode == 'ar' ? _arTheme : _enTheme,
-          themeMode: ThemeMode.dark,
-          scrollBehavior: const MaterialScrollBehavior().copyWith(
-            physics: const BouncingScrollPhysics(),
+        return AnimatedBuilder(
+          animation: ThemeModeController.instance,
+          builder: (context, _) => MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            title: 'PlaySpot',
+            locale: context.locale,
+            supportedLocales: context.supportedLocales,
+            localizationsDelegates: [
+              ...context.localizationDelegates,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: context.locale.languageCode == 'ar'
+                ? _arLightTheme
+                : _enLightTheme,
+            darkTheme: context.locale.languageCode == 'ar'
+                ? _arTheme
+                : _enTheme,
+            themeMode: ThemeModeController.instance.mode,
+            scrollBehavior: const MaterialScrollBehavior().copyWith(
+              physics: const BouncingScrollPhysics(),
+            ),
+            routerConfig: _appRouter.router,
+            builder: (context, child) {
+              return NetworkStatusWrapper(
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
           ),
-          routerConfig: _appRouter.router,
-          builder: (context, child) {
-            return NetworkStatusWrapper(
-              child: child ?? const SizedBox.shrink(),
-            );
-          },
         );
       },
     );
   }
 }
+
+

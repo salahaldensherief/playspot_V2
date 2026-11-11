@@ -29,6 +29,7 @@ dependencies:
 
   # UI
   cached_network_image: ^4.0.0
+  shared_preferences: ^2.5.2
   flutter_cache_manager: ^3.4.1
   shimmer: ^4.0.0
   flutter_svg: ^2.0.10
@@ -85,7 +86,6 @@ dependencies:
 
 
 dev_dependencies:
-  shared_preferences: ^2.5.2
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -153,3 +153,4 @@ flutter:
           weight: 800
         - asset: assets/fonts/Tajawal/Tajawal-Black.ttf
           weight: 900
+

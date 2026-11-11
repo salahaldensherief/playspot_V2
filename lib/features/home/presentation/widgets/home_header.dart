@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -147,7 +147,7 @@ class HomeHeader extends StatelessWidget {
                       text: AppStrings.heyUser.tr(args: [displayName]),
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.white,
+                      color: Theme.of(context).colorScheme.onSurface,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -156,7 +156,7 @@ class HomeHeader extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.location_on,
-                          color: AppColors.neonBlue,
+                          color: Theme.of(context).colorScheme.primary,
                           size: 13.sp,
                         ),
                         SizedBox(width: 4.w),
@@ -164,7 +164,7 @@ class HomeHeader extends StatelessWidget {
                           child: AppText(
                             text: currentLocation,
                             fontSize: 12.sp,
-                            color: AppColors.textSecondary,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.bold,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -231,10 +231,10 @@ class HomeHeader extends StatelessWidget {
                 separatorBuilder: (context, index) => SizedBox(width: 8.w),
                 itemBuilder: (context, index) {
                   if (index == 0) {
-                    return _buildCityChip(null, AppStrings.all.tr());
+                    return _buildCityChip(context, null, AppStrings.all.tr());
                   }
                   final city = cities[index - 1];
-                  return _buildCityChip(city['city'], city['city']);
+                  return _buildCityChip(context, city['city'], city['city']);
                 },
               ),
             ),
@@ -260,7 +260,7 @@ class HomeHeader extends StatelessWidget {
                 text: pointsBalance.toString(),
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ],
           ),
@@ -284,7 +284,11 @@ class HomeHeader extends StatelessWidget {
               return Stack(
                 alignment: Alignment.center,
                 children: [
-                  Icon(TablerIcons.bell, color: Colors.white, size: 19.sp),
+                  Icon(
+                    TablerIcons.bell,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    size: 19.sp,
+                  ),
                   if (state.unreadCount > 0)
                     Positioned(
                       right: 8.w,
@@ -292,12 +296,12 @@ class HomeHeader extends StatelessWidget {
                       child: Container(
                         width: 7.w,
                         height: 7.h,
-                        decoration: const BoxDecoration(
-                          color: AppColors.neonBlue,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.neonBlue,
+                              color: Theme.of(context).colorScheme.primary,
                               blurRadius: 4,
                               spreadRadius: 1,
                             ),
@@ -314,7 +318,7 @@ class HomeHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildCityChip(String? cityValue, String label) {
+  Widget _buildCityChip(BuildContext context, String? cityValue, String label) {
     final isSelected = selectedCity == cityValue;
     return GestureDetector(
       onTap: () => onCitySelected(cityValue),
@@ -322,10 +326,14 @@ class HomeHeader extends StatelessWidget {
         duration: const Duration(milliseconds: 250),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.neonBlue10 : AppColors.whiteOverlay,
+          color: isSelected
+              ? Theme.of(context).colorScheme.primaryContainer
+              : Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: isSelected ? AppColors.neonBlue : AppColors.borderSubtle,
+            color: isSelected
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outlineVariant,
             width: 1.5,
           ),
         ),
@@ -334,7 +342,9 @@ class HomeHeader extends StatelessWidget {
             text: label.toUpperCase(),
             fontSize: 10.sp,
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-            color: isSelected ? AppColors.neonBlue : AppColors.textSecondary,
+            color: isSelected
+                ? Theme.of(context).colorScheme.onPrimaryContainer
+                : Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 0.5,
           ),
         ),
@@ -342,3 +352,5 @@ class HomeHeader extends StatelessWidget {
     );
   }
 }
+
+

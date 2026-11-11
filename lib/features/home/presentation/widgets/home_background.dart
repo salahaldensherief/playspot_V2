@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 
 class HomeBackground extends StatelessWidget {
@@ -20,3 +20,4 @@ class HomeBackground extends StatelessWidget {
     );
   }
 }
+

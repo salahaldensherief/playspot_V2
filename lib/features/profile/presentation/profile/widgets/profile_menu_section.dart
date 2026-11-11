@@ -1,11 +1,10 @@
-import 'package:easy_localization/easy_localization.dart';
+﻿import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class ProfileMenuSection extends StatelessWidget {
@@ -105,15 +104,17 @@ class ProfileMenuSection extends StatelessWidget {
             text: title,
             fontSize: 14.sp,
             fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
           ),
           child: Column(children: items),
         ),
@@ -139,14 +140,20 @@ class ProfileMenuSection extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
           decoration: BoxDecoration(
             border: showBorder
-                ? const Border(
-                    bottom: BorderSide(color: AppColors.borderDefault),
+                ? Border(
+                    bottom: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                    ),
                   )
                 : null,
           ),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.neonBlue, size: 22.sp),
+              Icon(
+                icon,
+                color: Theme.of(context).colorScheme.primary,
+                size: 22.sp,
+              ),
               16.horizontalSpace,
               Expanded(
                 child: Column(
@@ -156,14 +163,14 @@ class ProfileMenuSection extends StatelessWidget {
                       text: title,
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                     if (subtitle != null) ...[
                       2.verticalSpace,
                       AppText(
                         text: subtitle,
                         fontSize: 12.sp,
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ],
                   ],
@@ -171,7 +178,7 @@ class ProfileMenuSection extends StatelessWidget {
               ),
               Icon(
                 isRtl ? TablerIcons.chevron_left : TablerIcons.chevron_right,
-                color: AppColors.textSecondary,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 size: 18.sp,
               ),
             ],
@@ -181,3 +188,4 @@ class ProfileMenuSection extends StatelessWidget {
     );
   }
 }
+
