@@ -18,6 +18,46 @@ task update this section/task record proportionally, including exact next action
 Both repositories' AGENTS.md link here. Do not replace this with a generic summary
 or infer current deployment facts from the historical checkpoints below.
 
+## Verified agent integration — 11 November 2026
+
+Active new independent clones D:/PlaySpotWork/integration-20261111/mobile and
+/dashboard, branch codex/verified-integration-20261111. Original dirty worktrees
+remain intact. Verified recovery snapshots in D:/PlaySpotReleaseDelivery/20261111/
+codex-recovery. Independent Git common-dir is .git in each new clone; push disabled.
+
+Source commits Mobileee24358d4b96473860f2ae3175521d22335b63bc and Dashboard
+649a53ec179797f90c84831af0f13d91e17dd624 integrate reviewed DeepSeek changes and
+Antigravity knowledge source with explicit overlap resolution. Full report in
+[agent integration evidence](audits/AGENT_INTEGRATION_20261111.md).
+
+Fresh local Auth succeeds for all5 Lab roles. Owned9-service internal network and
+loopback56821..56824 verified. Lab starter hung at relay detection; direct existing
+Python relay resumed. No reset/seed/migration/financial write executed. Public
+rooms read across branches does not establish operational authorization bypass.
+
+Independent baseline42PASS/26FAIL reproduces reported failing test files.
+Corrected authenticated fixture setup and obsolete hold mocks without weakening
+production permissions. Combined focused85PASS, plus running-session-count1PASS;
+Mobile20PASS. Dashboard analysis clean28.3s; Mobile final clean13.1s after correcting
+duplicate dev dependency. Final full-suite/build outcomes below are authoritative.
+
+Actual integrated OWNER browser accepted dashboard/live/manual help/tour in DarkEN.
+Manual help overlay preserves typed customer name after close. Captures in
+D:/PlaySpotFilmCapture/integration-20261111. Build121.2s preceded session count fix;
+that distinction is explicitly retained in the evidence. No Android acceptance.
+
+Confirmed P1 follow-up: local get_lounge_bookings_page data lacks is_open_time,
+open_time_started_at, closed timestamp and pricing snapshot. Actual Open Time room
+renders fixed expired timer and zero total. Trace reviewed forward-only response
+alignment, validate client compatibility locally, then recapture. No speculative
+client inference or financial writer changes. Upcoming reservations also inflated
+Live Operations Active Sessions; source649a53ec fixes count with focused regression.
+
+Light operations, top-bar clipping, remaining workflows/branches/roles and Mobile
+booking LightMode require acceptance. Tours are in-page guidance with unbound live
+anchors. Agent package claims remain distinct from new integrated acceptance.
+Production/public release HOLD; no hosted access/push/deploy/main/store or Bridge work.
+
 ## Exact interrupted checkpoint closed — 10 November 2026 (local only)
 
 This section supersedes pending claims in the historical 9 November entries below.
@@ -2319,3 +2359,28 @@ Important Mobile paths: `D:\playspot_V2` is local `dev` at `ac9b9da...` and clea
 ## Ready-to-paste Google Antigravity continuation prompt
 
 Continue PlaySpot from `ANTIGRAVITY_FINAL_CODEX_HANDOFF.md` dated 26 October 2026. Discover both repositories and every dirty worktree first; preserve all local branches, generated files, ignored artifacts, database dumps and Docker VHDX backups. Mobile/backend `dev` is `ac9b9da05673b2139d63847525fb8fefd1971d54` after merged PR #89. Dashboard `dev` is `79fccdfe3b1017680165b639027ef93fa4abf496` after merged Preview isolation PR #85; Dashboard financial PRs #83/#84 remain Draft. Production Supabase is `tgpdexoitemmpruepgyt` and must never be modified without separate explicit approval. The distinct `playspot-demo` project `tmqhncduzlavgqoyjcmn` has old migrations and lacks the canonical checkout/movement contract. First establish backup/recoverable full-Auth staging, apply only reviewed missing migrations there, run real signed-in owner/cashier/customer cross-client tests and movement/shift/ledger invariants, then integrate Dashboard Draft work into `dev` if safe. Continue refund, payout and platform-finance work as separate exact-schema-tested Draft changes. Do not deploy production, merge to main, reset/clean/force-push, or claim an unauthenticated preview or compiled APK proves end-to-end readiness. Report exact commits, CI, tests, preview/APK status and blockers in Egyptian Arabic.
+
+## Final recorded verification
+
+Full Dashboard suite at649a53ec completed1448PASS/6SKIP/4FAIL143s. Four failures
+were equipment AR/EN390/1440 golden differences. All four actual images were inspected,
+and every rendered test image SHA256 matched DeepSeek's delivered updated reference.
+Adopted those reviewed references in ee33485a. Focused equipment suite11/11PASS7s.
+No blanket golden regeneration, no claim of a second full-suite execution.
+
+Final exact runtime source649a53ec Web build PASS156.9s. Artifact
+D:/PlaySpotReleaseDelivery/20261111/dashboard-649a53ec/build/web,
+JS SHA256E6A4103CB0A357899C04F33DA8EFD0D45ADAA347B633C41F1E65BFF0BD2ECD2D.
+Switched ONLY the owned static server process to this artifact. Actual reload of
+127.0.0.1:51861/lounge-admin/live-operations confirms Active Sessions2 and occupied2
+with6 total rooms,3available/1maintenance. Final imageowner-live-final-649a53ec.png.
+Existing open-time display defect persists and remains a P1 contract gate.
+Fresh get_lounge_bookings_page response fields were recorded without credentials
+in booking-response-shape.json; its data omits Open Time fields. Source model
+requires is_open_time/open_time_started_at. No financial display inference added.
+
+The integrated Mobile source is WIDGET TEST VERIFIED and analyzer verified only.
+The Dashboard cases listed above are BROWSER VERIFIED in authenticated DarkEN.
+AR/EN Light/Dark operational matrix, cashier operations and Android remain NOT YET
+ACCEPTED. Auth5profiles and lab isolation are independently verified, financial
+scenario claims are pending review/rerun. Core release remains HOLD.
