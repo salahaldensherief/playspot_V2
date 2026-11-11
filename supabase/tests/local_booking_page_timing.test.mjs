@@ -34,7 +34,20 @@ assert.ok(r.status>=400,'Foreign-branch read denied');
 }const anonymous=await api(rpc,null,{p_lounge_id:f.ids.branchA});
 assert.ok(anonymous.status>=400);
 
-const evidence={authorizedOwner:true,openTimeFields:true,immutableSnapshotRate:open.open_time_pricing_snapshot.hourly_rate,authoritativeUtcSchedule:true,serverClock:true,cashierForeignBranchDenied:true,staffForeignBranchDenied:true,anonymousDenied:true,fixedTotal:fixed.total_price,openTotal:open.total_price};
+for (const name of ['get_all_bookings_admin','get_live_bookings_with_items']) {
+  const res=await api('/rest/v1/rpc/'+name,tokens.owner,{p_lounge_id:f.ids.branchA});
+  assert.equal(res.status,200,name);
+  const rows=Array.isArray(res.data)?res.data:res.data.data;
+  const item=rows.map(row=>row.data??row).find(row=>row.id===f.ids.booking2ActiveOpenTime);
+  assert.equal(item.is_open_time,true,name+' Open Time classification');
+  assert.ok(item.open_time_started_at,name+' canonical start');
+  assert.ok(item.server_now_utc,name+' server clock');
+  for(const persona of ['cashier','staff']) {
+    const denied=await api('/rest/v1/rpc/'+name,tokens[persona],{p_lounge_id:f.ids.branchB});
+    assert.ok(denied.status>=400,name+' foreign branch denied');
+  }
+}
+const evidence={allThreeReadRoutesVerified:true,authorizedOwner:true,openTimeFields:true,immutableSnapshotRate:open.open_time_pricing_snapshot.hourly_rate,authoritativeUtcSchedule:true,serverClock:true,cashierForeignBranchDenied:true,staffForeignBranchDenied:true,anonymousDenied:true,fixedTotal:fixed.total_price,openTotal:open.total_price};
 await writeFile(process.env.PLAYSPOT_EVIDENCE_DIR+'/backend-tests.json',JSON.stringify(evidence,null,2));
 console.log(JSON.stringify(evidence));
 
