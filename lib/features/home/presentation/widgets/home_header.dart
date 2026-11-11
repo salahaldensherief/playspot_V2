@@ -97,18 +97,24 @@ class HomeHeader extends StatelessWidget {
     final identity = greeting + 2.h + location;
     final points = _lineHeight(context, '$pointsBalance', 12.sp) + 16.h + 2;
     final firstRow = math.max(identity, math.max(points, 38.h + 2));
-    final search =
-        math.max(
-          18.sp,
-          _lineHeight(
-            context,
-            AppStrings.searchLoungesHint.tr(),
-            12.sp,
-            weight: FontWeight.w400,
+    final searchText =
+        TextPainter(
+          text: TextSpan(
+            text: AppStrings.searchLoungesHint.tr(),
+            style: FontsManager.getStyle(
+              context: context,
+              fontFamily: FontsManager.arabicFontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ) +
-        20.h +
-        2;
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(
+          maxWidth: math.max(1.0, MediaQuery.sizeOf(context).width - 64.w - 32),
+        );
+    final search = math.max(48.0, math.max(22.0, searchText.height) + 20.h);
+    searchText.dispose();
     final content =
         16.h +
         firstRow +
@@ -182,47 +188,36 @@ class HomeHeader extends StatelessWidget {
 
           SizedBox(height: 10.h),
 
-          Row(
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => context.pushNamed(RouterKeys.search),
-                  child: GlassContainer(
-                    borderRadius: AppSizes.r12,
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 10.h,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            TablerIcons.search,
-                            color: AppColors.neonBlue,
-                            size: 18.sp,
-                          ),
-                          SizedBox(width: 8.w),
-                          Expanded(
-                            child: AppText(
-                              text: AppStrings.searchLoungesHint.tr(),
-                              fontSize: 12.sp,
-                              color: AppColors.textSecondary,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Icon(
-                            TablerIcons.adjustments_horizontal,
-                            color: AppColors.textSecondary,
-                            size: 18.sp,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonal(
+              onPressed: () => context.pushNamed(RouterKeys.search),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.searchSurface,
+                foregroundColor: AppColors.searchInk,
+                minimumSize: const Size(48, 48),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
-            ],
+              child: Row(
+                children: [
+                  const Icon(Icons.search_rounded, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AppText(
+                      text: AppStrings.searchLoungesHint.tr(),
+                      fontFamily: FontsManager.arabicFontFamily,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      textAlign: TextAlign.start,
+                      color: AppColors.searchInk,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
 
           // Row 3: City Chips List

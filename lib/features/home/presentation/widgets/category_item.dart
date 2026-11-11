@@ -1,16 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../art_core/theme/app_colors.dart';
-import '../../../../art_core/theme/app_sizes.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../art_core/widgets/text/font_manager.dart';
 
 class CategoryItem extends StatelessWidget {
-  final String name;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback? onTap;
-
   const CategoryItem({
     super.key,
     required this.name,
@@ -19,59 +11,29 @@ class CategoryItem extends StatelessWidget {
     this.onTap,
   });
 
+  final String name;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.r20.r),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          width: 80.w,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GlassContainer(
-                borderRadius: AppSizes.r20.r,
-                height: 75.h,
-                width: 80.w,
-                borderOpacity: isSelected ? 0.3 : 0.05,
-                borderColor: isSelected
-                    ? AppColors.neonBlue
-                    : Colors.white.withValues(alpha: 0.1),
-                color: isSelected
-                    ? AppColors.neonBlue.withValues(alpha: 0.08)
-                    : null,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      icon,
-                      color: isSelected
-                          ? AppColors.neonBlue
-                          : AppColors.textSecondary,
-                      size: 26.sp,
-                    ),
-                    6.verticalSpace,
-                    AppText(
-                      text: name.toUpperCase(),
-                      fontSize: 9.sp,
-                      color: isSelected
-                          ? AppColors.neonBlue
-                          : AppColors.textSecondary,
-                      fontWeight: isSelected
-                          ? FontWeight.w900
-                          : FontWeight.w600,
-                      letterSpacing: 0.5,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+    final colors = Theme.of(context).colorScheme;
+    return FilterChip(
+      selected: isSelected,
+      onSelected: onTap == null ? null : (_) => onTap!(),
+      avatar: isSelected
+          ? null
+          : Icon(icon, size: 18, color: colors.onSurfaceVariant),
+      showCheckmark: true,
+      checkmarkColor: colors.onSecondaryContainer,
+      selectedColor: colors.secondaryContainer,
+      label: AppText(
+        text: name,
+        fontFamily: FontsManager.arabicFontFamily,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: isSelected ? colors.onSecondaryContainer : colors.onSurface,
       ),
     );
   }

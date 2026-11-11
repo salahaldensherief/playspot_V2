@@ -31,26 +31,23 @@ class ActivityCategories extends StatelessWidget {
         if (state.categories.isEmpty) {
           return const SizedBox.shrink();
         }
-        return SizedBox(
-          height: 85.h,
-          child: ListView.separated(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            scrollDirection: Axis.horizontal,
-            itemCount: state.categories.length,
-            separatorBuilder: (context, index) => 12.horizontalSpace,
-            itemBuilder: (context, index) {
-              final category = state.categories[index];
-              final isSelected = state.selectedCategoryIds.contains(
-                category.id,
-              );
-              return CategoryItem(
-                name: category.getName(isArabic),
-                icon: category.icon,
-                isSelected: isSelected,
-                onTap: () =>
-                    context.read<HomeCubit>().toggleCategory(category.id),
-              );
-            },
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Row(
+            children: [
+              for (final category in state.categories)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: CategoryItem(
+                    name: category.getName(isArabic),
+                    icon: category.icon,
+                    isSelected: state.selectedCategoryIds.contains(category.id),
+                    onTap: () =>
+                        context.read<HomeCubit>().toggleCategory(category.id),
+                  ),
+                ),
+            ],
           ),
         );
       },

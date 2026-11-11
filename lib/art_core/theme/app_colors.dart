@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  static const Color searchSurface = Color(0xFFD0F4F2);
+  static const Color searchInk = Color(0xFF12383C);
+
   // ─── Primary - Neon Blue #00D9FF ─────────────────────────────
   static const MaterialColor primary = MaterialColor(0xFF00D9FF, <int, Color>{
     0: Color(0xFFE0FAFF),

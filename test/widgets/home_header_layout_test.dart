@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:playspot/art_core/theme/app_theme.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -81,6 +83,7 @@ void main() {
                     builder: (context) => ScreenUtilInit(
                       designSize: const Size(375, 812),
                       builder: (_, _) => MaterialApp(
+                        theme: AppTheme.darkTheme,
                         locale: context.locale,
                         supportedLocales: context.supportedLocales,
                         localizationsDelegates: context.localizationDelegates,
@@ -123,6 +126,13 @@ void main() {
               tester.widget<SliverAppBar>(find.byType(SliverAppBar)).pinned,
               isTrue,
             );
+            final captures = Platform.environment['PLAYSPOT_HOME_CAPTURES'];
+            if (captures != null && scale == 1 && cities) {
+              await expectLater(
+                find.byType(HomeSliverAppBar),
+                matchesGoldenFile(Uri.file('$captures/home-$language.png')),
+              );
+            }
             await tester.drag(
               find.byType(CustomScrollView),
               const Offset(0, -450),
