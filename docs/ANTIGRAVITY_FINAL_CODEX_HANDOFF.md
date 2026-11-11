@@ -18,6 +18,26 @@ task update this section/task record proportionally, including exact next action
 Both repositories' AGENTS.md link here. Do not replace this with a generic summary
 or infer current deployment facts from the historical checkpoints below.
 
+## P1 timers locally corrected — 11 November 2026
+
+Backend610b784f and Dashboard86718abc implement and verify the complete paginated,
+live and realtime timing contract. Final authenticated AR/EN screenshots confirm
+fixed remaining countdown and increasing Open Time elapsed, with pending final
+billing retained. Focused14Dart PASS and actual authorized/denied local RPC checks
+passed. Web build93.4s PASS; analysis0errors/0warnings,1style info.
+See docs/audits/SESSION_TIMER_CONTRACT_20261111.md and the exact artifact/gallery in
+D:/PlaySpotReleaseDelivery/20261111/timer-fix. Both new forward-only migrations
+applied ONLY locally; grants/security metadata and booking rows preserved by SQL
+projection changes. Imported synthetic timing was repaired once, including an empty
+seed snapshot populated by normal triggers with unchanged agreed100 total and80
+Open Time rate. Existing nonempty snapshots are protected from fixture refresh.
+
+The initial page-only change failed actual browser acceptance because live watching
+uses get_all_bookings_admin. That route and get_live_bookings_with_items were then
+corrected as well and tested. This supersedes the earlier open P1 timing item below.
+All original dirty worktrees, release artifacts and Bridge remain preserved.
+Next resume broader theme/operations acceptance. Production/public release HOLD.
+
 ## Verified agent integration — 11 November 2026
 
 Active new independent clones D:/PlaySpotWork/integration-20261111/mobile and
