@@ -23,7 +23,7 @@ const labAccounts = await loadJson(resolve(PRIVATE_DIR, 'lab-accounts.json'));
 const labFixture = await loadJson(resolve(PRIVATE_DIR, 'lab-fixture.json'));
 const IDS = labFixture.ids;
 const base = status.API_URL;
-assert.ok(['http://127.0.0.1:56821', 'http://127.0.0.1:56921'].includes(base), 'Explicit isolated Lab URL required');
+assert.ok(['http://127.0.0.1:56821', 'http://127.0.0.1:56921', 'http://127.0.0.1:57021', 'http://127.0.0.1:57121'].includes(base), 'Explicit isolated Lab URL required');
 
 async function callApi(path, token, body, method = 'POST') {
   const res = await fetch(base + path, {

@@ -12,13 +12,13 @@ void validateLocalAcceptanceTarget({
   if (uri == null ||
       uri.scheme != 'http' ||
       uri.host != '127.0.0.1' ||
-      !const {56621, 56821}.contains(uri.port) ||
+      !const {56621, 56821, 57021, 57121}.contains(uri.port) ||
       (uri.path.isNotEmpty && uri.path != '/') ||
       uri.hasQuery ||
       uri.hasFragment ||
       uri.userInfo.isNotEmpty) {
     throw StateError(
-      'Local development requires the explicit loopback API on port 56621 or 56821.',
+      'Local development requires the explicit loopback API on an explicitly approved isolated port (56621, 56821, 57021, 57121).',
     );
   }
 }

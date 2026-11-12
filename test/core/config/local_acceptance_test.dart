@@ -23,6 +23,15 @@ void main() {
       ),
       returnsNormally,
     );
+    for (final port in [57021, 57121]) {
+      expect(
+        () => validateLocalAcceptanceTarget(
+          enabled: true,
+          url: 'http://127.0.0.1:$port',
+        ),
+        returnsNormally,
+      );
+    }
     for (final url in [
       '',
       'https://hosted.supabase.co',

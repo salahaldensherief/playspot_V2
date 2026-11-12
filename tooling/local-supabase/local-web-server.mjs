@@ -4,7 +4,7 @@ import {extname,resolve,sep,basename} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.wasm':'application/wasm','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.ttf':'font/ttf','.otf':'font/otf','.css':'text/css','.mp3':'audio/mpeg','.wav':'audio/wav'};
 export async function localWebServer(root,{apiPort=56621}={}){
- if(![56621,56821].includes(apiPort))throw new Error('Only explicit isolated API ports are permitted');
+ if(![56621,56821,57021,57121].includes(apiPort))throw new Error('Only explicit isolated API ports are permitted');
  const base=await realpath(root);
  if(basename(base)!=='web'||basename(resolve(base,'..'))!=='build')throw new Error('Serve only a Flutter build/web directory');
  // Browser XFile reads selected images via a local blob XHR. Permit that memory
