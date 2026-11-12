@@ -32,16 +32,12 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
         final slot = TimeOfDay(hour: hourMod, minute: m);
 
         if (isToday) {
-          var slotDateTime = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            slot.hour,
-            slot.minute,
+          final slotDateTime = const OperationalSlotClock().resolve(
+            businessDate: selectedDate,
+            slot: slot,
+            opensAt: openStr,
+            closesAt: closeStr,
           );
-          if (slot.hour < 6) {
-            slotDateTime = slotDateTime.add(const Duration(days: 1));
-          }
           if (slotDateTime.isBefore(now.add(const Duration(minutes: 5)))) {
             continue;
           }
@@ -88,18 +84,16 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
   bool _isPartOfCurrentSelection(TimeOfDay slot, BookingState state) {
     if (state.startTime == null) return false;
 
-    final startMinutes = state.startTime!.hour * 60 + state.startTime!.minute;
-    final slotMinutes = slot.hour * 60 + slot.minute;
-
-    int normalizedStart = startMinutes;
-    if (startMinutes < (6 * 60)) normalizedStart += (24 * 60);
-
-    int normalizedSlot = slotMinutes;
-    if (slotMinutes < (6 * 60)) normalizedSlot += (24 * 60);
-
-    final normalizedEnd = normalizedStart + state.durationMinutes;
-
-    return normalizedSlot >= normalizedStart && normalizedSlot < normalizedEnd;
+    DateTime resolve(TimeOfDay value) => const OperationalSlotClock().resolve(
+      businessDate: state.selectedDate,
+      slot: value,
+      opensAt: widget.lounge.openingTime,
+      closesAt: widget.lounge.closingTime,
+    );
+    final start = resolve(state.startTime!);
+    final candidate = resolve(slot);
+    return !candidate.isBefore(start) &&
+        candidate.isBefore(start.add(Duration(minutes: state.durationMinutes)));
   }
 
   int _parseHour(String str, int defaultHour) {
