@@ -59,6 +59,7 @@ docker cp "$SOURCE/private/clean-lab-baseline-20261112.dump" "$DB:/tmp/reconcile
 docker exec "$DB" pg_restore -U supabase_admin -d postgres --single-transaction --exit-on-error /tmp/reconciled-synthetic.dump
 # Reviewed missing additive subscription contract, never historical replay.
 docker exec -i "$DB" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < /mnt/d/PlaySpotWork/integration-20261111/mobile/supabase/migrations/20261112160000_bookings_realtime_publication.sql
+docker exec -i "$DB" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < /mnt/d/PlaySpotWork/integration-20261111/mobile/supabase/migrations/20261112203000_open_time_policy_schema_compatibility.sql
 for service in auth rest storage realtime; do docker start "supabase_${service}_$PROJECT" >/dev/null; done
 $CLI status --workdir "$ROOT/project" -o json > "$ROOT/private/status.json" 2> "$ROOT/private/status.log"
 chmod 600 "$ROOT/private/"*
