@@ -11,6 +11,60 @@ separate_demo_supabase_ref: tmqhncduzlavgqoyjcmn
 
 # PlaySpot permanent agent handover
 
+## Interrupted Lab recovery and RC continuation — 12 November 2026
+
+Recovered exact protected clones at Mobile/backend c076add5 and Dashboard61afdbcc;
+preserved pending changes and Antigravity51c95a6 untracked recovery work. Recovery
+copies/patches in D:/PlaySpotReleaseDelivery/20261112/recovery. Current implementation:
+Mobile3abc7d7a (localized appearance through AppText), acceptance helpers52740eb0,
+Dashboard24a46a93 (positive labeled overtime regression), Lab5d9e5e3 (retire unsafe
+reset before I/O, require NEW fixture runtime). All commits local; original dirty
+worktrees, generated macOS edit, screenshots, dumps and Knowledge v2 preserved.
+
+Untouched original full dump remains NOT RESTORABLE: independent single-transaction
+restore reproduced orphan room_status_audit booking FK failure. Derived Antigravity
+baseline restores, but reconstructs3 synthetic missing bookings and supplies
+historical amounts/snapshots; this is NOT original-data recovery or a real-data
+repair method. Both immutable archives/hash/provenance documented in
+[recovery evidence](audits/LAB_RECOVERY_RC_20261112.md).
+
+Safe DATABASE replacement uses NEW networkless containers and NEW volumes, never
+deletes prior history, verifies daemon/storage/hash, rejects existing runtime/storage.
+Two restore→authenticated cashier SQL workflow→fresh replacement cycles PASS:
+all256FKs including managed schemas, enabled triggers, exact90EGP receipt replay,
+one movement/payment/shift entry, unchanged booking pricing snapshot. Third runtime
+clean. Database fixture replacement does not repoint full Supabase services/clients.
+
+Real restored-stack Auth/PostgREST journey on127.0.0.1:56921 PASS:5roles,2branches,
+room-first70EGP quote/booking without activity, session start/end remaining unpaid,
+OpenTime completion, closed-shift/role denials, proof distinct from verified30EGP
+partial deposit, cash90EGP and idempotent retries. Independent ledger reconciliation
+PASS on56822 AND56922. Three timer RPC definitions/signatures/ACL/security contexts
+match source/restored; unauthorized cashier/customer branch reads403/42501.
+
+Daemon/relays stopped during late verification; resumed ONLY documented owned
+daemon after registry storage identity check, sameID/root, no initialization/reset.
+Post-restart application integrity verifier PASS223FKs, zero orphans/disabled
+triggers/checked ledger mismatches;30bookings/38audit/17movements/10payments/11shift
+entries. Repeat read-only timing/permission/reconciliation PASS. Persistent runtime
+session ownership and full-stack replacement acceptance remain explicit limitations.
+
+Fresh full Flutter suites PASS: Mobile726/3skip, Dashboard1464/6skip. Focused4theme+
+11equipment PASS. Mobile full analysis0issues190.3s; Dashboard touched-test analysis
+0issues33.6s. No golden references updated. Mobile releaseWeb PASS259.8s, local56821
+public anon config outsideGit; frozen artifact D:/PlaySpotReleaseDelivery/20261112/
+mobile-theme-verified/web (hash in evidence). Dashboard runtime source unchanged,
+previous accepted timer artifact/source86718abc retained; backend610b784f ancestor.
+
+IAB failed to attach and exposed no tabs: NO NEW interactive UI/screenshots claimed.
+Prior AR/EN captures retained for their dated fixture/source. DeepSeek read-only
+Mobile8c2d2fd6 / Dashboard7d0e9502 NOT integrated pending owner design approval.
+Physical Android/public AAB/hosted compatibility/real backup/Play gates remain HOLD.
+Next: complete full-stack replacement automation without touching existing Labs,
+then owner/cashier/customer interactive acceptance using explicitly selected frozen
+source/backend. No Production/Staging access, push, main change, deployment or store
+action occurred. Backend/database evidence is not visual or hosted acceptance.
+
 This is the ONE canonical living handover for every engineering agent. Its historical
 filename is retained to preserve links and history. Read this current section, then
 the evidence relevant to the task; inspect actual affected Git state. After EVERY
