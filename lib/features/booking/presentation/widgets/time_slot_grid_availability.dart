@@ -6,11 +6,12 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
     String closeStr,
     BookingState state,
   ) {
-    int start = _parseHour(openStr, 10);
-    int end = _parseHour(closeStr, 2);
+    final opening = _parseMinutes(openStr, 10 * 60);
+    final start = ((opening + 14) ~/ 15) * 15;
+    int end = _parseMinutes(closeStr, 2 * 60);
 
-    if (end <= start) {
-      end += 24;
+    if (end <= opening) {
+      end += 24 * 60;
     }
 
     final now = DateTime.now();
@@ -26,33 +27,30 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
     if (isPastDate) return [];
 
     final List<TimeOfDay> list = [];
-    for (int h = start; h < end; h++) {
-      final hourMod = h % 24;
-      for (int m = 0; m < 60; m += 15) {
-        final slot = TimeOfDay(hour: hourMod, minute: m);
+    for (int minute = start; minute + 15 <= end; minute += 15) {
+      final slot = TimeOfDay(hour: (minute ~/ 60) % 24, minute: minute % 60);
 
-        if (isToday) {
-          final slotDateTime = const OperationalSlotClock().resolve(
-            businessDate: selectedDate,
-            slot: slot,
-            opensAt: openStr,
-            closesAt: closeStr,
-          );
-          if (slotDateTime.isBefore(now.add(const Duration(minutes: 5)))) {
-            continue;
-          }
+      if (isToday) {
+        final slotDateTime = const OperationalSlotClock().resolve(
+          businessDate: selectedDate,
+          slot: slot,
+          opensAt: openStr,
+          closesAt: closeStr,
+        );
+        if (slotDateTime.isBefore(now.add(const Duration(minutes: 5)))) {
+          continue;
         }
-
-        // Rule #2: if slotPrices is available and slot price rate <= 0 (unpriced slot), hide it!
-        if (state.slotPrices.isNotEmpty) {
-          final slotPrice = state.getSlotPrice(slot);
-          if (slotPrice != null && !slotPrice.isValidPriced) {
-            continue; // Hide slot!
-          }
-        }
-
-        list.add(slot);
       }
+
+      // Rule #2: if slotPrices is available and slot price rate <= 0 (unpriced slot), hide it!
+      if (state.slotPrices.isNotEmpty) {
+        final slotPrice = state.getSlotPrice(slot);
+        if (slotPrice != null && !slotPrice.isValidPriced) {
+          continue; // Hide slot!
+        }
+      }
+
+      list.add(slot);
     }
     return list;
   }
@@ -96,14 +94,18 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
         candidate.isBefore(start.add(Duration(minutes: state.durationMinutes)));
   }
 
-  int _parseHour(String str, int defaultHour) {
-    if (str.isEmpty) return defaultHour;
-    try {
-      final parts = str.split(':');
-      return int.parse(parts[0]);
-    } catch (_) {
-      return defaultHour;
-    }
+  int _parseMinutes(String str, int fallback) {
+    final parts = str.trim().split(':');
+    final hour = parts.isEmpty ? null : int.tryParse(parts[0]);
+    final minute = parts.length < 2 ? null : int.tryParse(parts[1]);
+    if (hour == null ||
+        minute == null ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59)
+      return fallback;
+    return hour * 60 + minute;
   }
 
   String _formatTime(TimeOfDay time) =>
