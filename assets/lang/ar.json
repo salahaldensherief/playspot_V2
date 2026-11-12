@@ -1,4 +1,8 @@
 {
+"appearance":"المظهر",
+"theme_system":"تلقائي",
+"theme_light":"فاتح",
+"theme_dark":"داكن",
   "transferDestinationUnavailable": "بيانات التحويل مش متاحة. تواصل مع الصالة قبل ما تحوّل أي مبلغ.",
   "submitTransferProof": "إرسال الإثبات",
   "bookingEstimateNotice": "ده تقدير فقط. السعر والخصومات والعربون بيتراجعوا من السيرفر قبل تأكيد الحجز.",

@@ -1,4 +1,9 @@
 class AppStrings {
+  static const appearance = 'appearance';
+  static const themeSystem = 'theme_system';
+  static const themeLight = 'theme_light';
+  static const themeDark = 'theme_dark';
+
   static const activityDepositTransferReason = 'activityDepositTransferReason';
   static const roomActivity = 'roomActivity';
   static const normalRoomBooking = 'normalRoomBooking';

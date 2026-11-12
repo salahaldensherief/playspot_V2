@@ -1,4 +1,8 @@
 {
+"appearance":"Appearance",
+"theme_system":"System",
+"theme_light":"Light",
+"theme_dark":"Dark",
   "transferDestinationUnavailable": "Transfer details are unavailable. Contact the lounge before sending money.",
   "submitTransferProof": "Submit proof",
   "bookingEstimateNotice": "Estimate only. The server checks time pricing, discounts and deposit before confirmation.",
