@@ -64,3 +64,73 @@ read-only except ordinary local login sessions.
 
 Evidence: `D:/PlaySpotReleaseDelivery/20261112`. These results do not verify any
 hosted compatibility, Production recovery or external financial transfer.
+
+## Full Supabase recovery and current frozen clients (13 November)
+
+The DATABASE-only limitation above is superseded only for the two NEW full-service
+projects `playspot-full-rc-20261112-1` and `-2`. Each independently restored the
+checksum-pinned DERIVED synthetic archive and passed real Auth/API/Storage/Realtime
+acceptance. The original damaged archive still fails; no claim of real-data recovery.
+See `docs/audits/FINAL_LOCAL_INTEGRATION_20261113.md` for exact source/evidence/limits.
+
+`create-full-stack.sh 1` / `2` was used in the verified WSL distribution. It requires
+the exact dedicated daemon/root, pinned CLI2.122.0 and NEW directories/resources.
+The two recorded names now exist and MUST NOT be rerun/reset. It rejects reuse,
+saves the fresh managed DB, restores managed schemas into ONLY its new empty DB,
+then applies the two reviewed publication/policy compatibility migrations before
+Auth/REST/Storage/Realtime start. It does not replay the migration directory.
+
+Existing runtime resume (not replacement): first verify registry BasePath remains
+`D:\PlaySpotIsolated20261030\wsl`, daemon ID
+`a5425fa1-5622-4997-8e86-a80a06cec53d`, root `/var/lib/playspot-docker`.
+If that exact daemon is stopped, run the existing `/opt/playspot-acceptance/daemon.sh`
+in this WSL distribution in a persistent hidden Windows process. Do not use Docker
+Desktop or a different context/root as fallback. Existing containers have restart
+policies; inspect them before starting anything. Resume the two existing relays:
+
+```powershell
+wsl -d PlaySpotAcceptance20261030 --exec python3 /opt/playspot-full-rc-20261112-1/loopback_relay.py
+wsl -d PlaySpotAcceptance20261030 --exec python3 /opt/playspot-full-rc-20261112-2/loopback_relay.py
+```
+
+Each relay is a foreground process; keep its owned session alive (or use
+`Start-Process -WindowStyle Hidden` with separate local log files). Do not run twice
+on occupied ports. Check actual `ss -lnt`127.0.0.1 bindings57021..24/57121..24 and
+internal-only Docker networks before accepting clients. Never prune/delete storage.
+To pause, stop ONLY the exact owned relay/Web PIDs after checking command lines;
+container stop is limited to the nine exact project-suffixed container names.
+Do not stop the shared dedicated daemon or run CLI `stop --no-backup`, down/reset,
+volume removal or restore against an existing project. Old Labs stay preserved.
+
+Private account/config/fixture files are in `/opt/<project>/private`; never print,
+commit or move service keys into Flutter. Five synthetic personas retain the same
+restored identities. Default server-auth/verified-phone behavior stays enabled.
+
+Current frozen Web roots and API:
+
+- Mobile `D:/PlaySpotReleaseDelivery/20261112/full-stack/mobile-d1816404/build/web`.
+- Dashboard `D:/PlaySpotReleaseDelivery/20261112/full-stack/dashboard-5b388687/build/web`.
+- Both API `http://127.0.0.1:57121`; private generated public config outside Git.
+- Existing `serve-final-rc.mjs` in that evidence directory binds only localhost,
+  explicit ports51881/51882 and CSP57121. Pass frozen Web root and port; no fixture
+  entry point or hosted fallback. Verify served JS SHA256 against frozen manifest.
+
+Read-only repeatable integrity verification:
+`node tooling/acceptance/verify-full-stack-state.mjs` (also performs ordinary local
+login to exercise branch denials), writes a NEW timestamped evidence file.
+`open-time-policy.test.mjs` uses rollback-only synthetic authorization cases on
+both stacks. Never run tests on an inferred/hosted target.
+
+The API workflow and full-service Dart probe mutate synthetic data and preserve
+their results; do not rerun successful single-use booking/payment fixtures blindly.
+Explicit probe variables: `PLAYSPOT_FULL_STACK_PRIVATE` points to the selected
+local private directory; optional `PLAYSPOT_RECOVERY_SLOT_HOURS` selects fresh
+future fixture time. Full probe:
+`flutter test --no-pub test/local/full_service_recovery_test.dart`.
+`prepare-open-time-ui.mjs` was already used to enable the policy through the
+authorized synthetic OWNER; do not repeat as an implicit policy reset.
+
+New full-service probes are API/client evidence, not completion of the remaining
+same-booking interactive customer→cashier journey. Browser capability was removed
+mid-acceptance; follow the bounded manual procedure in the final report until the
+approved capability returns. Visual approval, Android and Production remain gated.

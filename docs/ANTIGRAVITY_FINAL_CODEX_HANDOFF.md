@@ -1,8 +1,8 @@
 ---
 project: PlaySpot
-checkpoint_date: 2026-11-10
+checkpoint_date: 2026-11-13
 checkpoint_timezone: Africa/Cairo
-status: core_browser_acceptance_recorded; bridge_m55_local_review_candidate; android_pending; public_rc_and_production_hold
+status: two_local_full_stack_recoveries_verified; interactive_rc_partial; visual_and_android_blocked; production_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -10,6 +10,128 @@ separate_demo_supabase_ref: tmqhncduzlavgqoyjcmn
 ---
 
 # PlaySpot permanent agent handover
+
+## Final local integration acceptance — verified continuation, 13 November 2026
+
+Current protected integration branch in both repositories remains
+`codex/verified-integration-20261111`. Backend/Mobile source
+7f8e12c4dc5402b94f4cf12959700aabc21aca8f; Mobile runtime artifact d1816404;
+Dashboard source 5b38868700ad9f10fba4ccd71794c2cc0218d342. No remote changes.
+Preserved Dashboard generated macOS edit and untracked failure images, original
+dirty worktrees, frozen RCs, all dumps and old environments. Historical checkpoints
+below are retained, not assertions about current runtime acceptance.
+
+Two independently restored FULL Supabase stacks PASS real Auth/PostgREST/Storage/
+Realtime/canonical financial API acceptance (57021 and57121). Original damaged
+archive recovery remains FAILED; the restored archive is the reconciled SYNTHETIC
+baseline, not a verified real-data or Production recovery backup. Both independent
+post-restart integrity checks PASS256FKs, zero checked ledger/shift discrepancies,
+booking RLS/publication and anon/foreign-branch denials. Evidence and exact scope:
+[final local acceptance](audits/FINAL_LOCAL_INTEGRATION_20261113.md).
+
+Confirmed release blockers corrected locally:
+- Mobile d823929c operational midnight date; d1816404 closing-minute slot boundaries.
+- Dashboard44b33def branch-scoped Open Time policy;89206129 preserves that policy
+  in LoungeCacheHelper and versions lossy cache keys.
+- Backend3e8ecb04 adds ONLY bookings to existing realtime publication through
+  20261112160000;7f8e12c4 removes nonexistent lounges.updated_at assignment in the
+  existing owner policy RPC through20261112203000. Signature/security/grants retained;
+  owner/foreign-branch/disabled/anonymous/bounds tests16PASS. Only NEW local stacks
+  changed. The authorized synthetic owner enabled Open Time in cycle2 through RPC,
+  preserving rounding15/minimum30/maximum360; no client bypass.
+- Dashboard5b388687 labels the loaded completed-booking sum as booking VALUE,
+  not shift REVENUE: genuine UI showed40EGP while the session was still unpaid.
+  No prices, ledger rules, permissions or collection logic changed. EN/AR2PASS;
+  touched analysis0issues. New releaseWeb build PASS179.8s, not yet browser-rendered.
+
+Genuine authenticated browser evidence on the integrated full2 backend57121:
+Mobile customer completed profile normally, reached Home/room/quote70EGP, sent a
+room-first cash booking request11cb58ab, and Dashboard approved it unpaid. This same
+booking has NOT completed the entire UI start/end/collection journey. A separate
+earlier API-probe70EGP booking was ended/collected through UI. On latest rendered
+Dashboard89206129 the cashier started Open Time on PC2; active count3→4 and elapsed
+time increased. UI End and Calculate returned room available/count3, booking497263d4
+completed/unpaid40EGP. Separate cash confirmation changed it to paid; read-only DB
+evidence confirms exactly one4000minor movement, payment40 and matching shift40,
+also retained after daemon restart. UI cash replay was NOT re-exercised; API replay
+passed in both independent cycles. Actual AR/Dark screenshots show elapsed and
+ended/unpaid states; do not claim the later paid state has a new screenshot.
+
+Final full suites: Mobile729PASS/4SKIP; Dashboard1470PASS/6SKIP at89206129, followed
+by2PASS for the small financial-label fix at5b388687. No golden references changed.
+Full analysis: Mobile0errors/warnings+3style infos; Dashboard0errors/warnings+1style
+info. The label change's touched analysis0issues. Both Web builds PASS; exact source,
+hashes and paths in report. Browser tooling was REMOVED during continued acceptance;
+no alternate unapproved automation used, no new same-booking UI E2E completion
+claimed. Full-service helpers/SQL/financial evidence are not visual acceptance.
+ADB devices returned an EMPTY list on13November; no Android security/trust changes.
+
+Manual login preparation: old Desktop account file did NOT match the restored
+cycle2 synthetic credentials; it was preserved unchanged. Wrote existing owner/
+cashier/customer credentials (no account creation/reset) to a NEW NTFS-protected
+local directory outside Git/OneDrive:
+`D:/PlaySpotReleaseSecrets/rc-full-stack-20261113-accounts/LOCAL-RC-TEST-ACCOUNTS.txt`.
+Only current Windows user/System/Administrators have inherited file access. No keys
+or passwords printed. Use Mobile51881, Dashboard51882, backend57121, not old URLs.
+Whole-tree no-write format checks report pre-existing drift Mobile7files/Dashboard10;
+touched files are formatted, no unrelated mass formatting performed.
+
+Verdicts: LOCAL FUNCTIONAL RC BLOCKED (same-booking UI journey + financial amount
+presentation still unknown in live map/manage summary); VISUAL DESIGN APPROVAL
+BLOCKED (owner unapproved, final Light/Dark EN/AR matrix incomplete); ANDROID
+ACCEPTANCE BLOCKED (no device); PRODUCTION RELEASE HOLD (real restorable backup,
+hosted compatibility/migration reconciliation, distribution/privacy/Play gates).
+Exact next action: restore approved browser capability or owner-driven manual
+acceptance using51881/51882 on57121, complete ONE fresh customer booking through
+cashier lifecycle/receipt, verify canonical totals in its read contract, then finish
+Light/Dark EN/AR and Knowledge contextual-help/tour acceptance. Do not bypass phone,
+shift/branch/room conflicts, silently reset fixtures, merge DeepSeek visuals or
+re-run already successful single-use fixtures. No hosted access/push/deployment.
+
+### Earlier working checkpoint (retained, superseded above)
+
+New independent full Supabase stacks playspot-full-rc-20261112-1 (57021..57024)
+and -2 (57121..57124) restored the pinned DERIVED synthetic baseline. Original
+damaged dump untouched, still FAILED original recovery. Dedicated daemon/disk
+identity unchanged, NEW internal networks/volumes, actual loopback relay bindings,
+no hosted access/migrations. Auth/API/Storage/Realtime were tested on both: five
+roles, room-first quotation/booking, canonical session/collection and replay, real
+proof PNG upload/download, and real Postgres-change in_progress/completed events.
+Initial service probes exposed missing publication and one missed first event after
+hot configuration; final corrected probes PASS on both, initial failures retained.
+New startup applies the reviewed publication change BEFORE starting consumers.
+
+Backend3e8ecb04 adds unique forward-only20261112160000_bookings_realtime_publication:
+adds ONLY public.bookings to existing Supabase publication, requires RLS enabled,
+does not change SELECT policies/grants. Applied ONLY to the two NEW test stacks.
+Exhaustive256FKs per stack, enabled triggers, payment/movement/shift reconciliation,
+zero occupied-without-active, anon bookings denied, cashier/customer wrong-branch
+403/42501, three timing RPC signatures/ACL/body hashes match across both stacks.
+Evidence D:/PlaySpotReleaseDelivery/20261112/full-stack, integrity.json.
+
+Mobile0124a56c / Dashboard1d6fbc00 explicitly allow ONLY additional loopback57021/57121
+for local opt-in, preserving public-key and hosted protections. Real browser now
+works: previous51773 had no listening server. Frozen builds on51871/51872 share57121.
+Customer signed in and completed profile through UI; no auth/phone guard bypass or
+admin profile edit. Real room-first70EGP cash request11cb58ab-65cb-4ad1-a884-5fb003b48356
+submitted in Mobile and approved from Dashboard, remained unpaid. Earlier test
+session e7d67fcd was ended and separately collected70 from actual Dashboard UI.
+Exact receipt/ledger reconciliation and remaining journey acceptance continue.
+
+Confirmed UI blockers fixed with tests: Mobiled823929c makes slot rendering use
+existing OperationalSlotClock, preventing past midnight from being shown as tomorrow
+for a midnight-opening venue; focused8PASS. Dashboard44b33def reads Open Time policy
+from operational branch instead of profile home lounge; disabled/stale branch cases
+tested, targeted18PASS. Final Web builds/full regressions and actual post-fix captures
+are being collected. Do not mark this active checkpoint complete prematurely.
+
+Original9 skips: Mobile3 require explicit local fixtures/config; Dashboard4 require
+explicit financial/activity fixtures/stage and2 legacy opt-in tests target Production
+and MUST remain off here. New full-service test defaults skipped without explicit
+fresh local target, but was explicitly executed and passed on each new stack.
+DeepSeek visual revisions remain read-only/unapproved/unmerged. Android and
+Production/public release HOLD. Next finish the same actual UI booking/session
+journey, verify revised controls/rendering and record final source/artifact hashes.
 
 ## Interrupted Lab recovery and RC continuation — 12 November 2026
 
