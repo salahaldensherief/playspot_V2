@@ -1,8 +1,8 @@
 ---
 project: PlaySpot
-checkpoint_date: 2026-11-13
+checkpoint_date: 2026-12-01
 checkpoint_timezone: Africa/Cairo
-status: two_local_full_stack_recoveries_verified; interactive_rc_partial; visual_and_android_blocked; production_hold
+status: p0_local_stack_pass; p1_financial_read_contract_implemented_and_tested_local; p1_same_booking_e2e_blocked_by_active_session_guard; visual_and_android_blocked; production_hold
 mobile_remote_dev: 50cc1ce2829704a4fc96c4fb41709e029229f434
 dashboard_remote_dev: 11d0c740341c6aad529e2b9ddb5da86be4f70d8e
 production_supabase_ref: tgpdexoitemmpruepgyt
@@ -10,6 +10,41 @@ separate_demo_supabase_ref: tmqhncduzlavgqoyjcmn
 ---
 
 # PlaySpot permanent agent handover
+
+## RC continuation checkpoint — 30 November–1 December 2026 (Antigravity)
+
+Protected integration branch in both clones remains `codex/verified-integration-20261111`.
+No hosted access, push, deployment, main merge, store action, or reset/recreation of existing labs occurred.
+Pre-existing Dashboard dirty paths (`macos/Flutter/GeneratedPluginRegistrant.swift`, `test/features/bookings/failures/`) and all prior `20261112` delivery artifacts were preserved untouched.
+
+### Source commits and new local artifacts
+- Backend/Mobile source (`mobile`): `102baf150ca7ba8447943f8e9638e47afa93e5ec` — additive local-only migration `supabase/migrations/20261130150000_booking_financial_amounts_read_contract.sql` adding `private.booking_financial_amounts(uuid)` (revoked from `PUBLIC`, `anon`, `authenticated`) and merging `financial_amounts_confirmed`, `net_collected_minor`, `gross_collected_minor`, `total_refunded_minor`, and `balance_due_minor` into `get_lounge_bookings_page`, `get_all_bookings_admin`, and `get_live_bookings_with_items` without changing signatures, security contexts, branch guards, or grants.
+- Dashboard source (`dashboard`): `e79fa15647393004f7a2054a985d7cc3430c0bea` — parses server-confirmed financial amounts on `Booking`/`BookingModel` (never inferring collected cash from `payment_status`, `status`, or `total_price`) and displays confirmed collected, refunded, and balance-due amounts (plus loading and `"Not confirmed"` fallbacks) across `SessionFinancialSummary`, `RoomOccupancyActiveSection`, and `BookingDetailsFinancialSummary`.
+- New local Dashboard Web artifact (served on `127.0.0.1:51883` against isolated API `57121`): `D:/PlaySpotReleaseDelivery/20261130/rc-e2e/dashboard-financial-amounts/build/web` (`main.dart.js` SHA256 `DA89D419957B29435475D7949BD833BA784970D76AFF269B79FE444C43E01EC2`).
+- Screenshots & evidence directory: `D:/PlaySpotReleaseDelivery/20261130/rc-e2e/screenshots/`.
+
+### Checklist status & actual verified results
+- **P0 — Local services & frozen artifacts: PASS (TESTED / VERIFIED LOCAL)**
+  - Verified WSL registry `PlaySpotAcceptance20261030` BasePath `D:\PlaySpotIsolated20261030\wsl`, dedicated daemon ID `a5425fa1-5622-4997-8e86-a80a06cec53d`, root `/var/lib/playspot-docker`, all 9 containers up/healthy on both `playspot-full-rc-20261112-1` and `-2`, loopback relays listening strictly on `127.0.0.1:57021..57024` and `57121..57124`.
+  - Verified frozen Mobile `51881` SHA256 `38703D531CE30788EE910856BE7AD6FD8626A17895C13E2C110D8674959DE7C1` (`Match=True`) and frozen Dashboard `51882` SHA256 `B24A3753D84900B71490166BED142B0127198B910A484D5D446DB3E600A93694` (`Match=True`), both with strict local CSP `connect-src 'self' http://127.0.0.1:57121 ws://127.0.0.1:57121`.
+  - `node tooling/acceptance/verify-full-stack-state.mjs` PASS on both cycles (`256` FKs, `0` disabled triggers, `0` payment/shift mismatches, `0` occupied-without-active, `booking_rls: true`, `booking_published: true`, anon denied, wrong-branch `403 / 42501`, contract hashes identical across stacks 1 and 2).
+- **P1 (#1) — One same-booking interactive money journey: BLOCKED**
+  - On frozen Mobile `51881` (`127.0.0.1:57121`), authenticated synthetic customer `playspot.lab.customer.20261110@example.invalid` navigated to `PlaySpot Lab — Nasr City Branch`, selected available `Billiards Table 4`, received backend quote `90.00 EGP` (`create_booking_quote`, `calculate_reservation_deposit` no-deposit cash allowed), created hold `2c8bfef9-731e-44b3-ae6e-2f46a7d44675`, and clicked `Confirm & Send Booking Request (Cash)`.
+  - `create_booking_from_hold_v2` returned HTTP `400` (`P0001`: `CUSTOMER_ACTIVE_SESSION_EXISTS: finish or cancel your active session before booking another room`) because this synthetic customer owns 3 seeded `in_progress` fixture bookings (`e1000000-...001`, `...003`, `...005`).
+  - Per handover rule ("Honor existing occupancy; do not reset stale fixtures or terminate unrelated sessions to force it"), the rejection was preserved and not bypassed.
+- **P1 (#2) — Amount-collected / amount-due presentation gap: IMPLEMENTED + TESTED (LOCAL)**
+  - Applied `20261130150000_booking_financial_amounts_read_contract.sql` locally to stacks 1 & 2 and re-verified `verify-full-stack-state.mjs` PASS.
+  - Verified ACL: `has_function_privilege('anon'|'authenticated', 'private.booking_financial_amounts(uuid)', 'EXECUTE')` = `false` for both.
+  - Verified live rows on `57121`/`57122`: settled cash (`497263d4`: `4000/0`), unpaid (`11cb58ab`: `0/7000`), verified partial deposit (`e1000000-...0005`: `3000/7000`), and legacy unconfirmed paid without payment/movement rows (`e1000000-...0006`: `financial_amounts_confirmed: false`, `null/null`).
+  - Rollback-only SQL verified partial refund (`net: 5000`, `refunded: 2000`, `due: 2000`), full refund (`net: 0`, `refunded: 7000`, `due: 0`), and running open-time (`net: 0`, `due: null`).
+  - Dashboard `flutter test --no-pub test/features/bookings/financial_amounts_presentation_test.dart test/features/bookings/completed_booking_value_metric_test.dart` -> **7/7 PASS**; `flutter analyze --no-pub` on 7 touched files -> 0 errors/warnings (1 pre-existing style info in `booking_json_parser.dart:15`); touched files formatted (`dart format`).
+  - Live Chrome render on `http://127.0.0.1:51883` (`08-dashboard-live-ops-en-dark.png`) confirmed `VIP PS5 Room 1` displays `Booking total: 100.00 EGP`, `Collected: 0.00 EGP`, `Amount due: 100.00 EGP`, and `Displayed completed bookings value` (`0 EGP`), and `Manage Session` on `PS5 Room 5` rendered `Collected: 30.00 EGP` and `Amount due: 70.00 EGP`.
+- **P2 — Authenticated browser matrix & Visual Design Approval: BLOCKED**
+  - Visual inspection of `07-dashboard-live-ops-after.png` and `08-dashboard-live-ops-en-dark.png` exposed pre-existing Dark-mode contrast defects in the Dashboard top bar (white user label on white top bar, dark text on dark green shift action buttons). Owner visual approval remains pending; full EN/AR Light/Dark matrix remains incomplete.
+- **P2 — Android device acceptance: BLOCKED**
+  - `D:\Android\Sdk\platform-tools\adb.exe devices -l` returned an empty list (no authorized device connected).
+- **Verdicts:** `LOCAL FUNCTIONAL RC: BLOCKED` | `VISUAL DESIGN APPROVAL: BLOCKED` | `ANDROID ACCEPTANCE: BLOCKED` | `PRODUCTION RELEASE: HOLD`.
+- **Smallest next action:** (1) Owner decides whether to authorize a fresh clean synthetic customer account (with 0 `in_progress` sessions) or explicitly authorize closing the 3 seeded overtime sessions in local stack `-2` to complete the same-booking customer→cashier→receipt E2E journey; (2) fix the observed Dashboard Dark-mode top-bar/shift-bar contrast defect and finish the EN/AR Light/Dark capture matrix for owner approval; (3) connect and authorize a physical Android device for `.local` APK testing if not deferred.
 
 ## Final local integration acceptance — verified continuation, 13 November 2026
 
