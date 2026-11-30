@@ -13,6 +13,118 @@ separate_demo_supabase_ref: tmqhncduzlavgqoyjcmn
 
 ## Final local integration acceptance — verified continuation, 13 November 2026
 
+## Required execution plan for the next engineer (30 November 2026)
+
+Continue from the exact source/artifacts below. Read the detailed evidence in
+`docs/audits/FINAL_LOCAL_INTEGRATION_20261113.md`; do not repeat already passing
+full suites or rebuild/recover existing stacks without a concrete reason.
+Do not turn an attempted action into a PASS. For every item, write PASS only when
+its stated evidence exists; otherwise record BLOCKED with the exact cause and the
+smallest next action. Preserve screenshots, SQL reports, logs, credentials and
+unknown work. No Production/Hosted Staging, push, deployment, main, store, real
+money, or auth/device security bypass.
+
+### P0 — Resume local services and validate exact frozen artifacts
+
+- Verify the existing dedicated WSL distribution storage path, daemon ID/root,
+  named project containers, internal networks and actual loopback listeners. Resume
+  only the already-owned daemon/relays if stopped. Never initialize/recreate/reset,
+  prune, remove volumes, overwrite backups, or fall back to Docker Desktop.
+- Confirm Mobile51881 and Dashboard51882 serve the recorded Web artifacts, and both
+  CSP/config point only to isolated API57121. Compare served JS hashes to
+  `frozen-artifacts-final.json`; inspect app identity and role without exposing keys.
+- DONE means both apps load against the same synthetic stack and SHA/CSP checks
+  pass. If infrastructure is stopped or tool/browser approval is unavailable,
+  record BLOCKED and preserve storage; do not claim client E2E.
+
+### P1 — Complete one same-booking interactive money journey
+
+- Use the existing synthetic customer/owner/cashier accounts at the private path
+  documented below. Perform ordinary sign-in and verified-profile rules. Create
+  ONE currently eligible room-first booking (activity is optional), using an
+  available room/time and backend quote. Record booking ID and quote from UI.
+- Approve as authorized owner/cashier, verify the same booking appears in correct
+  branch and room availability/active count changes. Start/manage/end via Dashboard;
+  capture fixed-session and Open-Time clock evidence where eligible. Session end
+  must leave it unpaid until separate canonical collection.
+- Collect the server-authoritative amount through the UI once. Verify receipt,
+  `payments`, `private.booking_money_movements`, `shift_payments`, booking totals
+  and commission/reconciliation for THAT booking. Retry the identical logical
+  operation only when the UI supports the same idempotency request safely; prove
+  one movement, no duplicate. Never use a real payment or force old fixtures into
+  an inconsistent state.
+- DONE means a single booking ID is traceable from customer quote through approved
+  booking, session completion, receipt and reconciled ledgers, with screenshots and
+  read-only DB evidence. The previous 11cb58ab request is historical and is NOT
+  proof of this full journey. The Open-Time `497263d4` scenario is separately
+  proven through cashier UI + DB, not through Mobile customer creation.
+- If denied by existing permission, verified-phone, shift or occupancy controls,
+  preserve the rejection and report the precise blocker; do not bypass it.
+
+### P1 — Close the amount-collected / amount-due presentation gap
+
+- Trace authoritative net-collected and balance-due fields in the actual canonical
+  booking read RPC, including refunds/reversals, discounts, deposits and partial
+  cash. Determine whether the current Dashboard record truly returns those values.
+- If fields exist, map and render them as distinct server values, including unknown
+  and loading states. If absent, propose/test a coordinated additive local-only read
+  contract with RLS, grants, branch scope and financial invariants. Never calculate
+  collections from proof status, session status or quoted total. Verify before/after
+  in map, Manage Session and receipt/history without changing collection writes.
+- DONE means partial/deposit/full/refund cases reconcile across UI and ledgers and
+  no unknown amount is presented as paid. Add focused local regression coverage.
+
+### P2 — Finish authenticated browser acceptance and owner visual review
+
+- Capture actual latest served revision in Arabic/English and Light/Dark for Mobile
+  discovery, room details, quote, booking/history and Dashboard Live Operations,
+  Bookings, Manage Session and Knowledge help/tour. Include source SHA, backend,
+  role, locale, theme and viewport for each screenshot. Cover loading/error/empty,
+  long names, branch switching and cashier/owner permission boundaries where safe.
+- Verify a tour/help link opens the right topic and does not erase in-progress form
+  state. Visual QA must inspect rendered screenshots, not AX text alone. DeepSeek's
+  design remains unapproved: implement no redesign absent owner approval.
+- DONE means manifest covers the agreed critical matrix, actual images are reviewed,
+  operational defects are fixed/tested, and the owner explicitly accepts design.
+  Otherwise Visual Approval remains BLOCKED.
+
+### P2 — Android device acceptance
+
+- Recheck `adb devices` for an owner-authorized connected device. If empty, request
+  owner to connect/unlock/authorize it; do not alter ADB trust/security settings.
+- Install only the clearly labelled `com.playspot.client.local` test build using
+  the documented local connection path. Test auth, discovery, booking, session,
+  payment-state display, offline/resume, safe insets and keyboard/RTL on device.
+- DONE means device ID/OS/app build and actual screenshots/log outcomes are recorded.
+  Local `.local` identity is not the Play release identity/AAB.
+
+### P3 — Release blockers and final status
+
+- Reconcile all nine skips against actual runner logs; retain Production-hardcoded
+  suites OFF. Run targeted tests after fixes; rerun complete suites only at final
+  combined gate. Record any format drift as existing until deliberately fixed.
+- Production remains HOLD until an independently restorable real backup is verified,
+  hosted compatibility/migration ledger and ordering are reviewed through an
+  authorized route, financial/refund/deposit/shift contracts are approved, privacy
+  and account deletion are ready, and distribution/signing/Play checks are complete.
+  This work plan itself grants no hosted access or release permission.
+- Each handover update must include actual date, source SHA, exact command/result,
+  evidence link/path and status: IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED or
+  ACCEPTED. Explicitly list incomplete items. Overall RC is DONE only when P0/P1
+  pass, visual approval is recorded, Android acceptance is complete or explicitly
+  deferred by owner, and no known release-blocking defect remains. Otherwise keep
+  LOCAL FUNCTIONAL RC BLOCKED and PRODUCTION HOLD.
+
+### Safe synthetic access and run locations
+
+Mobile: `http://127.0.0.1:51881/`; Dashboard:
+`http://127.0.0.1:51882/login`; backend is isolated loopback57121. Existing synthetic
+owner/cashier/customer credentials are in
+`D:/PlaySpotReleaseSecrets/rc-full-stack-20261113-accounts/LOCAL-RC-TEST-ACCOUNTS.txt`.
+Never paste passwords into chat/logs/Git. Local RC data only.
+
+### Last verified checkpoint (do not reinterpret as completion)
+
 Current protected integration branch in both repositories remains
 `codex/verified-integration-20261111`. Backend/Mobile source
 7f8e12c4dc5402b94f4cf12959700aabc21aca8f; Mobile runtime artifact d1816404;
@@ -2580,3 +2692,103 @@ The Dashboard cases listed above are BROWSER VERIFIED in authenticated DarkEN.
 AR/EN Light/Dark operational matrix, cashier operations and Android remain NOT YET
 ACCEPTED. Auth5profiles and lab isolation are independently verified, financial
 scenario claims are pending review/rerun. Core release remains HOLD.
+
+---
+
+## DESIGN HANDOFF ADDENDUM — 30 NOVEMBER 2026 (ISOLATED LOUNGE CARD COMPOSITION REVIEW)
+
+**Status:** `PROTOTYPED` + `VISUALLY VERIFIED` in an isolated Flutter preview.  It is
+`AWAITING OWNER APPROVAL`; it is **not implemented in the integrated Mobile app**.
+Production and the release remain HOLD.
+
+### Scope and owner-protected decisions
+
+- The scope was one evidence-based Lounge Card composition proposal, not a whole-app
+  redesign.  The owner-protected three-tab floating glass Bottom Navigation with its cyan
+  active state is preserved and was not edited.
+- The original Lounge Card remains a refinement target: full-cover lounge media, cyan frame,
+  glass treatment, gaming character, discovery grid, heart and operating-status badge all
+  remain recognizable.  No Concept A/B or HTML mockup was put forward as an implementation.
+- The accepted visual-research package remains frozen at
+  `D:\PlaySpotDesign\design-research-review-20261116` (56 tracked research files verified
+  unchanged).  The composition contract deliberately used the already accepted Airbnb,
+  Playtomic, Xbox, Wego, Fever and KiberPride findings; no new broad research cycle was run.
+
+### Isolated deliverable and exact sources
+
+Workspace: `D:\PlaySpotDesign\composition-20261116`
+
+- Contract: `COMPOSITION_CONTRACT.md` defines hierarchy before style values: image/name are
+  primary; rating average plus review count and start price plus unit are comparison-level;
+  location, distance and equipment are supporting; the open/closed badge is only an
+  operational state, never room availability or a booking promise.
+- Isolated proposal widget:
+  `preview\lib\art_core\widgets\cards\composition_lounge_card.dart`.
+- Isolated fixture preview:
+  `preview\lib\composition_preview.dart`; nullable rating-state model:
+  `preview\lib\composition_rating.dart`; focused test suite:
+  `preview\test\composition_test.dart`.
+- The baseline Original and earlier V2 sources are copied into the preview only for comparison.
+  They were not changed.  The protected original bottom-nav source fingerprint and the three
+  pre-existing card source fingerprints were also checked by the delivery verifier.
+
+### What the single proposal changes, and why
+
+1. **Title:** reserves two readable lines instead of the original one-line clip.  This fixes
+   long Arabic/English lounge names and keeps the two-column metadata aligned.  Trade-off:
+   short names leave a small deliberate quiet area; card height remains the V2 234px height.
+2. **Rating:** remains visible in every state and occupies its own comparison line.  Verified
+   zero is shown as `0.0 (0 تقييم)` / `0.0 (0 ratings)` with a neutral star; positive fixture
+   data carries average and count; unavailable data is explicitly `التقييم غير متاح` / `Rating
+   unavailable`, never converted to zero.  The visible fallback fixes V2's ambiguous state
+   without inventing a review value.
+3. **Price:** the start value, EGP and time unit are grouped in one readable line rather than
+   using a large button-like price pill.  This retains the cyan PlaySpot price accent while
+   recovering information space and avoiding a false action affordance.
+4. **Reading region:** the existing local glass layer has a stable dark content backing.  It
+   keeps text readable over bright, dark, busy and poor-quality media in both themes.  The
+   trade-off is that the lower media zone is more subdued; the full-cover image and cyan/glass
+   identity remain visible.
+
+All records are explicitly labelled synthetic in the preview.  Four distinct local fixture
+images exercise bright, dark, busy and lower-quality media; names, ratings, price shapes,
+locale, theme and operational state vary.  These fixtures are visual test data, not customer
+ratings, live availability or product assets.
+
+### Verified evidence
+
+- Flutter web build: successful (`buildHash`
+  `b0df362f2f4573dc5939d334f94448f5ff76d8d1cdec414acfee3b2d5e12f678`).
+- Focused widget suite: **9/9 passed**.  It covers zero, positive and unavailable rating
+  states plus Arabic/English at 360px and 390px in Light/Dark, asserts card text constraints,
+  and reports no rendered exception.  Log:
+  `D:\PlaySpotDesign\composition-20261116\evidence\delivery-tests.log`.
+- Chrome/Playwright capture: **24 real Flutter-web captures**: Original/V2/proposal ×
+  Arabic/English × Light/Dark × 360/390.  Capture manifest:
+  `evidence\final-render-matrix.json`; capture log:
+  `evidence\delivery-capture.log`.
+- Reviewable rendered evidence:
+  `screenshots\comparison-ar-dark-390.png`, `screenshots\proposal-theme-matrix.png`,
+  `screenshots\proposal-rating-states.png`, and `REVIEW.html`.
+- `node verify-delivery.mjs` on 30 November confirmed 24 captures, four distinct fixture
+  hashes, all 9 tests, unchanged 56 research files, and protected repository baselines.
+  Integration Mobile was clean at `23754ed65d9bd2e51aed66765cc1150acb1bab82`.
+  Integration Dashboard remained baseline-matched at
+  `5b38868700ad9f10fba4ccd71794c2cc0218d342`; its pre-existing dirty set is
+  `macos/Flutter/GeneratedPluginRegistrant.swift` plus
+  `test/features/bookings/failures/` (17 paths), untouched by this work.
+
+### Data-contract boundary for a future approved implementation
+
+The design preview uses a separate nullable `RatingEvidence` fixture because the present
+mobile decoder can collapse a missing `rating` into `0`.  A future approved production change
+must trace the actual lounge RPC/DTO fields for both average and review count and preserve the
+three states (verified zero, positive, unavailable).  It must not infer missing data as zero,
+invent values, or modify booking, financial, permissions, pricing or availability contracts.
+
+### Required next decision
+
+The owner must approve/revise this **one** Lounge Card composition before any Home Header,
+Search, Activity Discovery, Profile, Room Details, Dashboard redesign, or integrated Flutter
+UI changes begin.  No integration commit, push, deployment, hosted-database access, backend
+contract change or production change was made by this design work.
