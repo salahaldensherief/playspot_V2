@@ -230,6 +230,8 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                   ),
                   SizedBox(width: 12.w),
                   BlocBuilder<ActiveSessionCubit, ActiveSessionState>(
+                    buildWhen: (prev, curr) =>
+                        prev.extendStatus != curr.extendStatus,
                     builder: (context, state) {
                       final isLoading =
                           state.extendStatus == ActionStatus.loading;

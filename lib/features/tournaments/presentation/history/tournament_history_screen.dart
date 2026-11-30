@@ -51,6 +51,10 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
       ),
       body: SafeArea(
         child: BlocBuilder<TournamentHistoryCubit, TournamentHistoryState>(
+          buildWhen: (prev, curr) =>
+              prev.status != curr.status ||
+              prev.participations != curr.participations ||
+              prev.errorMessage != curr.errorMessage,
           builder: (context, state) {
             if (state.status == TournamentHistoryStatus.loading) {
               return const Center(child: AppLoader(size: 40));

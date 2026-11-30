@@ -49,6 +49,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       body: AppRefreshIndicator(
         onRefresh: () => context.read<FavoritesCubit>().getFavoriteLounges(),
         child: BlocBuilder<FavoritesCubit, FavoritesState>(
+          buildWhen: (prev, curr) =>
+              prev.status != curr.status ||
+              prev.favoriteLounges != curr.favoriteLounges,
           builder: (context, state) {
             if (state.status == FavoritesStatus.loading) {
               return const AppLoader(size: 40);

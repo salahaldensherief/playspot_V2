@@ -95,6 +95,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<LocaleCubit, Locale>(
+      buildWhen: (prev, curr) => prev != curr,
       builder: (context, locale) {
         _updateBoardingDataIfNeeded(locale);
         final boardingData = _boardingData;

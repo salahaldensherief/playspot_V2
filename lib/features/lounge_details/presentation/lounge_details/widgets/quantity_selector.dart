@@ -13,6 +13,8 @@ class QuantitySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<LoungeDetailsCubit, LoungeDetailsState>(
+      buildWhen: (prev, curr) =>
+          prev.selectedExtras[extraId] != curr.selectedExtras[extraId],
       builder: (context, state) {
         final qty = state.selectedExtras[extraId] ?? 0;
         return Row(
