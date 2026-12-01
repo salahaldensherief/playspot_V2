@@ -43,20 +43,27 @@ class LoyaltyLevelCard extends StatelessWidget {
           margin: EdgeInsets.symmetric(vertical: 12.h),
           padding: EdgeInsets.all(20.w),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                levelColor.withValues(alpha: colors.isDark ? 0.3 : 0.12),
-                colors.surface,
-              ],
+            gradient: const LinearGradient(
+              colors: [Color(0xFF111827), Color(0xFF1E293B), Color(0xFF0F172A)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(24.r),
+            borderRadius: BorderRadius.circular(22.r),
             border: Border.all(
-              color: levelColor.withValues(alpha: colors.isDark ? 0.5 : 0.35),
-              width: 1.5,
+              color: colors.isDark
+                  ? colors.borderStrong
+                  : const Color(0xFF1F2937),
+              width: 1.0,
             ),
-            boxShadow: colors.cardShadow,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(
+                  alpha: colors.isDark ? 0.35 : 0.16,
+                ),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,29 +71,29 @@ class LoyaltyLevelCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Level Badge
+                  // Metallic Tier Pill
                   Container(
                     padding: EdgeInsets.symmetric(
                       horizontal: 12.w,
-                      vertical: 6.h,
+                      vertical: 5.h,
                     ),
                     decoration: BoxDecoration(
-                      color: levelColor.withValues(
-                        alpha: colors.isDark ? 0.2 : 0.14,
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.18),
                       ),
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: levelColor),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(levelIcon, color: levelColor, size: 16.sp),
+                        Icon(levelIcon, color: levelColor, size: 15.sp),
                         SizedBox(width: 6.w),
                         AppText(
                           text: ProfileRewardLabels.level(currentLevel),
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.bold,
-                          color: levelColor,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
                         ),
                       ],
                     ),
@@ -97,13 +104,13 @@ class LoyaltyLevelCard extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 10.w,
-                        vertical: 6.h,
+                        vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.warningSoft,
-                        borderRadius: BorderRadius.circular(20.r),
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(999),
                         border: Border.all(
-                          color: colors.warning.withValues(alpha: 0.4),
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
@@ -111,16 +118,16 @@ class LoyaltyLevelCard extends StatelessWidget {
                         children: [
                           Icon(
                             TablerIcons.bolt,
-                            color: colors.warning,
-                            size: 14.sp,
+                            color: const Color(0xFFFBBF24),
+                            size: 13.sp,
                           ),
                           SizedBox(width: 4.w),
                           AppText(
                             text:
                                 "${multiplier}x ${AppStrings.multiplier.tr()}",
-                            fontSize: 12.sp,
+                            fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
-                            color: colors.warning,
+                            color: const Color(0xFFFBBF24),
                           ),
                         ],
                       ),
@@ -134,19 +141,19 @@ class LoyaltyLevelCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Icon(Icons.stars, color: levelColor, size: 30.sp),
+                  Icon(Icons.stars_rounded, color: levelColor, size: 28.sp),
                   SizedBox(width: 8.w),
                   AppText(
                     text: points.toString(),
-                    fontSize: 32.sp,
+                    fontSize: 30.sp,
                     fontWeight: FontWeight.bold,
-                    color: colors.ink,
+                    color: Colors.white,
                   ),
                   SizedBox(width: 6.w),
                   AppText(
                     text: AppStrings.points.tr(),
                     fontSize: 14.sp,
-                    color: colors.inkSecondary,
+                    color: const Color(0xFF94A3B8),
                   ),
                 ],
               ),
@@ -162,26 +169,24 @@ class LoyaltyLevelCard extends StatelessWidget {
                       AppText(
                         text: AppStrings.nextLevelPoints.tr(),
                         fontSize: 12.sp,
-                        color: colors.inkSecondary,
+                        color: const Color(0xFF94A3B8),
                       ),
                       AppText(
                         text: "${(progressRatio * 100).toInt()}%",
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
-                        color: levelColor,
+                        color: Colors.white,
                       ),
                     ],
                   ),
                   SizedBox(height: 6.h),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8.r),
+                    borderRadius: BorderRadius.circular(999),
                     child: LinearProgressIndicator(
                       value: progressRatio,
-                      minHeight: 8.h,
-                      backgroundColor: colors.isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : colors.surfaceSunken,
-                      valueColor: AlwaysStoppedAnimation<Color>(levelColor),
+                      minHeight: 7.h,
+                      backgroundColor: Colors.white.withValues(alpha: 0.14),
+                      valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
                     ),
                   ),
                   SizedBox(height: 8.h),
@@ -191,7 +196,7 @@ class LoyaltyLevelCard extends StatelessWidget {
                         args: [remainingPoints.toString()],
                       ),
                       fontSize: 11.sp,
-                      color: colors.inkSecondary,
+                      color: const Color(0xFF94A3B8),
                     ),
                 ],
               ),

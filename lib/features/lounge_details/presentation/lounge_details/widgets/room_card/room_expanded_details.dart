@@ -1,6 +1,7 @@
 import '../../room_card_presentation.dart';
 import 'room_theme_extension.dart';
 import 'package:flutter/material.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/features/lounge_details/data/models/room_model.dart';
 import 'room_constants.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -16,7 +17,6 @@ class RoomExpandedDetails extends StatelessWidget {
   final bool isArabic;
   final bool isExpanded;
   final RoomCardPresentation data;
-  Color get themeColor => room.themeColor;
   const RoomExpandedDetails({
     super.key,
     required this.room,
@@ -27,15 +27,17 @@ class RoomExpandedDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final accent = room.archetypeAccent(colors);
     final features = room.getFeatures(isArabic);
     final configuration =
         (isExpanded || data.isSelected) &&
         (room.supportsPlayModePricing || room.extraControllerPrice > 0);
     final sections = <Widget>[
       if (configuration)
-        RoomSelectionConfiguration(room: room, themeColor: themeColor),
+        RoomSelectionConfiguration(room: room, themeColor: accent),
       if (features.isNotEmpty)
-        RoomFeaturesDetails(features: features, color: themeColor),
+        RoomFeaturesDetails(features: features, color: accent),
       if (room.activityNames.isNotEmpty)
         RoomActivitiesDetails(
           activities: room.activityOptions.isEmpty
@@ -48,12 +50,16 @@ class RoomExpandedDetails extends StatelessWidget {
                           ' ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}',
                     )
                     .toList(),
-          color: themeColor,
+          color: accent,
         ),
       if (room.activityOptions.isNotEmpty)
-        AppText(text: AppStrings.activityBaseRateNote.tr(), fontSize: 12),
+        AppText(
+          text: AppStrings.activityBaseRateNote.tr(),
+          fontSize: 12,
+          color: colors.inkSecondary,
+        ),
       if (room.images.isNotEmpty)
-        RoomGalleryButton(room: room, themeColor: themeColor),
+        RoomGalleryButton(room: room, themeColor: accent),
     ];
     if (sections.isEmpty) return const SizedBox.shrink();
     return AnimatedCrossFade(
@@ -63,7 +69,7 @@ class RoomExpandedDetails extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Divider(color: Colors.white12),
+            Divider(color: colors.border),
             for (final section in sections)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),

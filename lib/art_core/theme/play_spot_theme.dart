@@ -55,51 +55,51 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
         (theme.brightness == Brightness.dark ? dark : light);
   }
 
-  /// Preserves the signature PlaySpot Dark gaming aesthetic.
+  /// Obsidian Modern Dark Mode — aligned with PlaySpot Figma Design System.
   static const dark = PlaySpotColors(
-    canvas: Color(0xFF0A0A0F),
-    surface: Color(0xFF1A1A24),
-    surfaceRaised: Color(0xFF222232),
-    surfaceSunken: Color(0xFF14141D),
-    border: Color(0x1AFFFFFF),
-    borderStrong: Color(0x33FFFFFF),
-    ink: Color(0xFFFFFFFF),
-    inkSecondary: Color(0xFF9CA3AF),
-    inkMuted: Color(0xFF6B7280),
-    accent: Color(0xFF00D9FF),
-    accentSoft: Color(0x1A00D4FF),
-    secondaryAccent: Color(0xFFA855F7),
-    secondaryAccentSoft: Color(0x1AA855F7),
+    canvas: Color(0xFF0B0F17),
+    surface: Color(0xFF121826),
+    surfaceRaised: Color(0xFF1B2335),
+    surfaceSunken: Color(0xFF0F1522),
+    border: Color(0xFF242F45),
+    borderStrong: Color(0xFF33415C),
+    ink: Color(0xFFF8FAFC),
+    inkSecondary: Color(0xFF94A3B8),
+    inkMuted: Color(0xFF64748B),
+    accent: Color(0xFF3B82F6),
+    accentSoft: Color(0xFF172554),
+    secondaryAccent: Color(0xFF60A5FA),
+    secondaryAccentSoft: Color(0x1F3B82F6),
     coral: Color(0xFFF43F5E),
     coralSoft: Color(0x26F43F5E),
-    success: Color(0xFF22C55E),
-    warning: Color(0xFFFBBF24),
+    success: Color(0xFF10B981),
+    warning: Color(0xFFF59E0B),
     danger: Color(0xFFEF4444),
-    onAccent: Color(0xFF0A0A0F),
+    onAccent: Color(0xFFFFFFFF),
   );
 
-  /// Neo-Arcade Royal Light Mode — unified with PlaySpot Dashboard.
-  /// Soft pearl-indigo canvas, pure white elevated cards, Electric Indigo +
-  /// Vivid Violet brand accents, and Vibrant Coral for high-energy booking pops.
+  /// Minimal Modern Light Mode — aligned with PlaySpot Figma Design System.
+  /// Crisp neutral canvas (#F8F9FB), pure white surfaces, deep charcoal ink,
+  /// and one disciplined Royal Cobalt brand accent (#2563EB).
   static const light = PlaySpotColors(
-    canvas: Color(0xFFF4F6FC),
+    canvas: Color(0xFFF8F9FB),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFEEF2F9),
-    border: Color(0xFFE2E8F4),
-    borderStrong: Color(0xFFC7D2E5),
-    ink: Color(0xFF0F172A),
-    inkSecondary: Color(0xFF475569),
-    inkMuted: Color(0xFF64748B),
-    accent: Color(0xFF4F46E5),
-    accentSoft: Color(0xFFEEF2FF),
-    secondaryAccent: Color(0xFF7C3AED),
-    secondaryAccentSoft: Color(0xFFF5F3FF),
+    surfaceSunken: Color(0xFFF1F3F6),
+    border: Color(0xFFE5E7EB),
+    borderStrong: Color(0xFFD1D5DB),
+    ink: Color(0xFF111827),
+    inkSecondary: Color(0xFF4B5563),
+    inkMuted: Color(0xFF6B7280),
+    accent: Color(0xFF2563EB),
+    accentSoft: Color(0xFFEFF6FF),
+    secondaryAccent: Color(0xFF1D4ED8),
+    secondaryAccentSoft: Color(0xFFDBEAFE),
     coral: Color(0xFFF43F5E),
     coralSoft: Color(0xFFFFF1F2),
     success: Color(0xFF047857),
     warning: Color(0xFFB45309),
-    danger: Color(0xFFBE123C),
+    danger: Color(0xFFDC2626),
     onAccent: Color(0xFFFFFFFF),
   );
 
@@ -129,8 +129,8 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     begin: AlignmentDirectional.centerStart,
     end: AlignmentDirectional.centerEnd,
     colors: isDark
-        ? const [Color(0xFF00D9FF), Color(0xFFA855F7)]
-        : const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+        ? const [Color(0xFF3B82F6), Color(0xFF2563EB)]
+        : const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
   );
 
   LinearGradient get coralGradient => const LinearGradient(
@@ -143,38 +143,38 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: isDark
-        ? const [Color(0xFF2A0845), Color(0xFF1B003A), Color(0xFF003853)]
-        : const [Color(0xFF4338CA), Color(0xFF6D28D9), Color(0xFF4F46E5)],
+        ? const [Color(0xFF121826), Color(0xFF1B2335), Color(0xFF0F172A)]
+        : const [Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF1D4ED8)],
   );
 
   List<BoxShadow> get cardShadow => isDark
       ? const []
       : [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.07),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
           BoxShadow(
             color: const Color(0xFF0F172A).withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
           ),
         ];
 
   List<BoxShadow> get accentButtonShadow => isDark
       ? [
           BoxShadow(
-            color: accent.withValues(alpha: 0.35),
-            blurRadius: 16,
+            color: accent.withValues(alpha: 0.28),
+            blurRadius: 14,
             offset: const Offset(0, 4),
           ),
         ]
       : [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.28),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF2563EB).withValues(alpha: 0.22),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ];
 

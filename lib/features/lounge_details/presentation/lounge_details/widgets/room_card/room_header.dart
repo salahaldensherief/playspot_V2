@@ -24,17 +24,31 @@ class RoomHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final effectiveAccent = colors.isDark ? themeColor : colors.accent;
+    final effectiveAccent = themeColor;
+    final softBg = room.archetypeSoftBg(colors);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(room.icon, color: effectiveAccent, size: 20),
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: isAvailable ? softBg : colors.surfaceSunken,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            room.icon,
+            color: isAvailable ? effectiveAccent : colors.inkMuted,
+            size: 18,
+          ),
+        ),
         10.horizontalSpace,
         Expanded(
           child: AppText(
             text: room.getDisplayTitle(isArabic),
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
+            fontSize: 14.5,
+            fontWeight: FontWeight.w800,
             color: isAvailable ? colors.ink : colors.inkSecondary,
             maxLines: isExpanded ? 5 : 2,
             overflow: TextOverflow.ellipsis,
@@ -43,9 +57,7 @@ class RoomHeader extends StatelessWidget {
         if (room.hasExpandableDetails)
           Icon(
             isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-            color: colors.isDark
-                ? effectiveAccent.withValues(alpha: 0.5)
-                : colors.inkSecondary,
+            color: colors.inkSecondary,
             size: 18,
           ),
       ],

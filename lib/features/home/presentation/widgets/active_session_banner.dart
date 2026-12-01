@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/time/app_clock.dart';
@@ -66,34 +65,27 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
           child: GestureDetector(
             onTap: () => context.pushNamed(RouterKeys.activeSession),
             child: Container(
-              padding: EdgeInsets.all(12.w),
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
               decoration: BoxDecoration(
-                gradient: colors.isDark
-                    ? LinearGradient(
-                        colors: [
-                          AppColors.neonBlue.withValues(alpha: 0.15),
-                          AppColors.cardBackground,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      )
-                    : colors.primaryGradient,
-                borderRadius: BorderRadius.circular(AppSizes.r16),
+                color: colors.isDark
+                    ? colors.surfaceRaised
+                    : const Color(0xFF111827),
+                borderRadius: BorderRadius.circular(22.r),
                 border: Border.all(
                   color: colors.isDark
-                      ? AppColors.neonBlue.withValues(alpha: 0.4)
-                      : colors.accent.withValues(alpha: 0.25),
-                  width: 1.5,
+                      ? colors.borderStrong
+                      : const Color(0xFF1F2937),
+                  width: 1.0,
                 ),
-                boxShadow: colors.isDark
-                    ? [
-                        BoxShadow(
-                          color: AppColors.neonBlue.withValues(alpha: 0.1),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : colors.accentButtonShadow,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withValues(
+                      alpha: colors.isDark ? 0.35 : 0.14,
+                    ),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
               child: AppClock(
                 child: Row(
@@ -117,20 +109,20 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                                   final scale =
                                       1.0 + (_pulseController.value * 0.4);
                                   final opacity =
-                                      1.0 - (_pulseController.value * 0.6);
+                                      1.0 - (_pulseController.value * 0.55);
                                   return Container(
                                     width: 8.w,
                                     height: 8.h,
                                     decoration: BoxDecoration(
-                                      color: Colors.greenAccent.withValues(
-                                        alpha: opacity,
-                                      ),
+                                      color: const Color(
+                                        0xFF10B981,
+                                      ).withValues(alpha: opacity),
                                       shape: BoxShape.circle,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.greenAccent.withValues(
-                                            alpha: opacity * 0.8,
-                                          ),
+                                          color: const Color(
+                                            0xFF10B981,
+                                          ).withValues(alpha: opacity * 0.7),
                                           blurRadius: 6 * scale,
                                           spreadRadius: 2 * scale,
                                         ),
@@ -144,17 +136,17 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                                 text: AppStrings.liveNow.tr(),
                                 fontSize: 10.sp,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.greenAccent,
+                                color: const Color(0xFF34D399),
                               ),
                             ],
                           ),
-                          SizedBox(height: 4.h),
+                          SizedBox(height: 3.h),
                           AppText(
                             text:
                                 '${session.loungeName} - ${session.deviceName}',
                             fontSize: 13.sp,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -174,21 +166,19 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                         vertical: 8.h,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.isDark
-                            ? AppColors.neonBlue
-                            : Colors.white,
-                        borderRadius: BorderRadius.circular(AppSizes.r8),
+                        color: colors.isDark ? colors.accent : Colors.white,
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           AppText(
                             text: AppStrings.joinNow.tr(),
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w700,
                             color: colors.isDark
-                                ? AppColors.black
-                                : colors.accent,
+                                ? Colors.white
+                                : const Color(0xFF111827),
                           ),
                           SizedBox(width: 4.w),
                           Icon(
@@ -196,9 +186,9 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                                 ? TablerIcons.arrow_left
                                 : TablerIcons.arrow_right,
                             color: colors.isDark
-                                ? AppColors.black
-                                : colors.accent,
-                            size: 14.sp,
+                                ? Colors.white
+                                : const Color(0xFF111827),
+                            size: 13.sp,
                           ),
                         ],
                       ),
@@ -281,7 +271,7 @@ class _SessionCircularProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final ringColor = colors.isDark ? AppColors.neonBlue : Colors.white;
+    final ringColor = colors.isDark ? colors.accent : Colors.white;
     final icon = Center(
       child: Icon(
         TablerIcons.device_gamepad_2,

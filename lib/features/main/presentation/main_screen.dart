@@ -11,8 +11,6 @@ import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
@@ -255,62 +253,46 @@ class _MainScreenState extends State<MainScreen> {
     final isDark = colors.isDark;
 
     return Container(
-      margin: 24.horizontalPadding,
+      margin: 20.horizontalPadding,
       height:
-          72.h +
-          20.h * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
+          64.h +
+          14.h * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(34.r),
+        borderRadius: BorderRadius.circular(999),
         boxShadow: isDark
             ? [
                 BoxShadow(
-                  color: Colors.black.withAlpha((255 * 0.4).round()),
-                  blurRadius: 25,
+                  color: Colors.black.withValues(alpha: 0.45),
+                  blurRadius: 24,
                   offset: const Offset(0, 10),
                 ),
               ]
             : [
                 BoxShadow(
-                  color: const Color(0xFF4F46E5).withValues(alpha: 0.14),
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.10),
                   blurRadius: 24,
-                  offset: const Offset(0, 10),
+                  offset: const Offset(0, 8),
                 ),
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-                  blurRadius: 8,
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                  blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
               ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(34.r),
+        borderRadius: BorderRadius.circular(999),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withAlpha((255 * 0.03).round())
-                  : colors.surface.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(34.r),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withAlpha((255 * 0.08).round())
-                    : colors.border,
-                width: 1.0,
-              ),
-              gradient: isDark
-                  ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withAlpha((255 * 0.08).round()),
-                        Colors.white.withAlpha((255 * 0.01).round()),
-                      ],
-                    )
-                  : null,
+              color: colors.surface.withValues(alpha: isDark ? 0.94 : 0.96),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: colors.border, width: 1.0),
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _buildNavItem(0, TablerIcons.home, AppStrings.home.tr()),
                 _buildNavItem(
@@ -331,6 +313,7 @@ class _MainScreenState extends State<MainScreen> {
     final colors = PlaySpotColors.of(context);
     final isDark = colors.isDark;
     final bool isSelected = _selectedIndex == index;
+    final activeBg = isDark ? colors.accent : colors.ink;
 
     return Expanded(
       child: Semantics(
@@ -338,65 +321,41 @@ class _MainScreenState extends State<MainScreen> {
         selected: isSelected,
         label: label,
         child: InkWell(
+          borderRadius: BorderRadius.circular(999),
           onTap: () => _onItemTapped(index),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                width: 50.w,
-                duration: const Duration(milliseconds: 300),
-                padding: 8.allPadding,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppSizes.r12),
-                  color: isSelected
-                      ? (isDark
-                            ? AppColors.neonBlue.withAlpha((255 * 0.12).round())
-                            : colors.accentSoft)
-                      : Colors.transparent,
-                  boxShadow: isSelected && isDark
-                      ? [
-                          BoxShadow(
-                            color: AppColors.neonBlue.withAlpha(
-                              (255 * 0.3).round(),
-                            ),
-                            blurRadius: 15,
-                            spreadRadius: 1,
-                          ),
-                        ]
-                      : const [],
-                ),
-                child: Icon(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            height: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              color: isSelected ? activeBg : Colors.transparent,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
                   icon,
-                  color: isSelected
-                      ? colors.accent
-                      : (isDark
-                            ? Colors.white.withAlpha((255 * 0.4).round())
-                            : colors.inkMuted),
-                  size: 20.sp,
+                  color: isSelected ? Colors.white : colors.inkSecondary,
+                  size: 19.sp,
                 ),
-              ),
-              4.verticalSpace,
-              AppText(
-                text: label,
-                style: TextStyle(
-                  color: isSelected ? colors.accent : colors.inkMuted,
-                  fontSize: 11.sp,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  shadows: isSelected && isDark
-                      ? [
-                          Shadow(
-                            color: AppColors.neonBlue.withAlpha(
-                              (255 * 0.6).round(),
-                            ),
-                            blurRadius: 10,
-                          ),
-                        ]
-                      : null,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+                if (isSelected) ...[
+                  SizedBox(width: 6.w),
+                  Flexible(
+                    child: AppText(
+                      text: label,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

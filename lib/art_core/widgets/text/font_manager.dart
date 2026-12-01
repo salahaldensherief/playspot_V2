@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../theme/play_spot_theme.dart';
 
 class FontsManager {
-  static const String englishFontFamily = "Orbitron";
+  static const String englishFontFamily = 'Tajawal';
 
   /// Bundled Arabic family, available without network access.
   static const String arabicFontFamily = 'Tajawal';
