@@ -4,12 +4,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -45,10 +47,9 @@ class BookingConfirmedDialog extends StatelessWidget {
                 color: colors.successSoft,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.check_circle_rounded,
-                color: colors.success,
-                size: 48.sp,
+              child: PlaySpotSvgIcon(
+                PlaySpotIcons.bookingCal,
+                size: 52.sp,
               ),
             ),
             SizedBox(height: 16.h),

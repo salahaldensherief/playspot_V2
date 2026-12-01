@@ -4,9 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../../art_core/app_strings.dart';
+import '../../../../../art_core/theme/play_spot_icons.dart';
 import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../../art_core/widgets/layout/app_state_view.dart';
+import '../../../../../art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/tournament_entity.dart';
 
@@ -72,16 +74,15 @@ class TournamentPrizesTab extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(12.w),
+            padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
-              color: colors.gold.withValues(alpha: 0.18),
+              color: colors.gold.withValues(alpha: 0.14),
               shape: BoxShape.circle,
-              border: Border.all(color: colors.gold.withValues(alpha: 0.6)),
+              border: Border.all(color: colors.gold.withValues(alpha: 0.5)),
             ),
-            child: Icon(
-              TablerIcons.trophy,
-              color: colors.gold,
-              size: 30.sp,
+            child: PlaySpotSvgIcon(
+              PlaySpotIcons.trophy,
+              size: 34.sp,
             ),
           ),
           SizedBox(width: 16.w),
@@ -124,13 +125,11 @@ class TournamentPrizesTab extends StatelessWidget {
         ? const Color(0xFFB45309)
         : colors.accent;
 
-    final IconData rankIcon = isFirst
-        ? TablerIcons.crown
-        : isSecond
-        ? TablerIcons.medal
-        : isThird
-        ? TablerIcons.award
-        : TablerIcons.trophy;
+    final String rankSvg = isFirst
+        ? PlaySpotIcons.vipCrown
+        : isSecond || isThird
+        ? PlaySpotIcons.medalCrown
+        : PlaySpotIcons.trophy;
 
     final String rankLabel = isFirst
         ? AppStrings.firstPlace.tr()
@@ -151,15 +150,15 @@ class TournamentPrizesTab extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(10.w),
+            padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: cardAccentColor.withValues(alpha: 0.14),
+              color: cardAccentColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
-                color: cardAccentColor.withValues(alpha: 0.35),
+                color: cardAccentColor.withValues(alpha: 0.3),
               ),
             ),
-            child: Icon(rankIcon, color: cardAccentColor, size: 24.sp),
+            child: PlaySpotSvgIcon(rankSvg, size: 28.sp),
           ),
           SizedBox(width: 16.w),
           Expanded(

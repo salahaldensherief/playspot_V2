@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
@@ -11,6 +12,7 @@ import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class FawryCodeBottomSheet extends StatelessWidget {
@@ -72,10 +74,9 @@ class FawryCodeBottomSheet extends StatelessWidget {
               color: colors.warningSoft,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              TablerIcons.building_bank,
-              color: colors.warning,
-              size: 32.sp,
+            child: PlaySpotSvgIcon(
+              PlaySpotIcons.walletPay,
+              size: 38.sp,
             ),
           ),
           SizedBox(height: 12.h),

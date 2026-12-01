@@ -1,11 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../../art_core/app_strings.dart';
+import '../../../../../art_core/theme/play_spot_icons.dart';
 import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/cards/play_spot_surface_card.dart';
+import '../../../../../art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/tournament_entity.dart';
 
@@ -45,10 +46,9 @@ class TournamentRulesCard extends StatelessWidget {
                     color: colors.accent.withValues(alpha: 0.25),
                   ),
                 ),
-                child: Icon(
-                  TablerIcons.gavel,
-                  color: colors.accent,
-                  size: 20.sp,
+                child: PlaySpotSvgIcon(
+                  PlaySpotIcons.shieldVerified,
+                  size: 22.sp,
                 ),
               ),
               SizedBox(width: 12.w),

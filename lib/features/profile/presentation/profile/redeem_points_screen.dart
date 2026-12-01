@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
@@ -17,6 +18,7 @@ import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/auth/presentation/sign_up/signup_cubit.dart';
@@ -220,9 +222,9 @@ class RedeemPointsScreen extends StatelessWidget {
     bool isArabic,
   ) {
     final canAfford = currentBalance >= option.pointsCost;
-    final rewardIcon = option.rewardType == 'free_hour'
-        ? Icons.timer_outlined
-        : Icons.confirmation_number_outlined;
+    final rewardSvg = option.rewardType == 'free_hour'
+        ? PlaySpotIcons.liveTimer
+        : PlaySpotIcons.voucherStub;
 
     return PlaySpotSurfaceCard(
       borderRadius: 20,
@@ -276,10 +278,9 @@ class RedeemPointsScreen extends StatelessWidget {
                           color: colors.accent.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: Icon(
-                        rewardIcon,
-                        color: colors.accent,
-                        size: 24.sp,
+                      child: PlaySpotSvgIcon(
+                        rewardSvg,
+                        size: 28.sp,
                       ),
                     ),
                     SizedBox(width: 16.w),

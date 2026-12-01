@@ -1,7 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class BracketRoundHeader extends StatelessWidget {
@@ -71,10 +73,9 @@ class BracketEmptyState extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          Icons.account_tree_outlined,
+        const PlaySpotSvgIcon(
+          PlaySpotIcons.bracket,
           size: 56,
-          color: colors.inkMuted,
         ),
         const SizedBox(height: 16),
         AppText(

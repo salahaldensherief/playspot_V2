@@ -5,10 +5,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../art_core/app_strings.dart';
+import '../../../../art_core/theme/play_spot_icons.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
+import '../../../../art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../domain/entities/tournament_entity.dart';
 import 'tournament_status_badge.dart';
@@ -141,10 +143,9 @@ class TournamentCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          TablerIcons.device_gamepad_2,
-                          color: colors.onDarkSurface,
-                          size: 14.sp,
+                        PlaySpotSvgIcon(
+                          PlaySpotIcons.gamepad,
+                          size: 16.sp,
                         ),
                         SizedBox(width: 6.w),
                         ConstrainedBox(
@@ -186,10 +187,9 @@ class TournamentCard extends StatelessWidget {
                       tournament.loungeName != null) ...[
                     Row(
                       children: [
-                        Icon(
-                          TablerIcons.map_pin,
-                          color: colors.accent,
-                          size: 14.sp,
+                        PlaySpotSvgIcon(
+                          PlaySpotIcons.loungePin,
+                          size: 16.sp,
                         ),
                         SizedBox(width: 6.w),
                         Expanded(
@@ -317,10 +317,9 @@ class TournamentCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              TablerIcons.trophy,
-              size: 44.sp,
-              color: colors.gold,
+            PlaySpotSvgIcon(
+              PlaySpotIcons.trophy,
+              size: 52.sp,
             ),
             SizedBox(height: 8.h),
             AppText(

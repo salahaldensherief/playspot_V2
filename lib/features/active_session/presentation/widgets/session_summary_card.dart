@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/badges/play_spot_status_pill.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
@@ -12,6 +13,7 @@ import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 import '../../domain/entities/active_session.dart';
@@ -45,10 +47,9 @@ class SessionSummaryCard extends StatelessWidget {
                 width: 2,
               ),
             ),
-            child: Icon(
-              Icons.sports_esports_rounded,
-              color: colors.success,
-              size: 54.sp,
+            child: PlaySpotSvgIcon(
+              PlaySpotIcons.gamepad,
+              size: 56.sp,
             ),
           ),
           SizedBox(height: 16.h),
