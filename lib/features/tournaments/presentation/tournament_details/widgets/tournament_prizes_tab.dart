@@ -27,30 +27,59 @@ class TournamentPrizesTab extends StatelessWidget {
       );
     }
 
+    final sorted = [...prizes]
+      ..sort((a, b) => a.placement.compareTo(b.placement));
+    final topThree = sorted.take(3).toList();
+    final rest = sorted.skip(3).toList();
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.all(16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildPrizePoolHeader(colors, prizes),
-          SizedBox(height: 20.h),
-          AppText(
-            text: AppStrings.tournamentPrizes.tr(),
-            color: colors.ink,
-            fontSize: 16.sp,
-            fontWeight: FontWeight.bold,
+          _buildPrizePoolHeader(colors, sorted),
+          SizedBox(height: 16.h),
+
+          // 3-Column Prize Podium Card — 1:1 with Design Board 51885
+          PlaySpotSurfaceCard(
+            padding: EdgeInsets.all(14.w),
+            borderRadius: 18,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  text: AppStrings.tournamentPrizes.tr(),
+                  color: colors.ink,
+                  fontSize: 14.5.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+                SizedBox(height: 12.h),
+                Row(
+                  children: [
+                    for (int i = 0; i < topThree.length; i++) ...[
+                      if (i > 0) SizedBox(width: 8.w),
+                      Expanded(
+                        child: _buildPodiumTile(colors, topThree[i]),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
           ),
-          SizedBox(height: 12.h),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: prizes.length,
-            separatorBuilder: (context, index) => SizedBox(height: 12.h),
-            itemBuilder: (context, index) {
-              return _buildPrizeCard(colors, prizes[index]);
-            },
-          ),
+
+          if (rest.isNotEmpty) ...[
+            SizedBox(height: 14.h),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: rest.length,
+              separatorBuilder: (context, index) => SizedBox(height: 10.h),
+              itemBuilder: (context, index) =>
+                  _buildExtraPrizeRow(colors, rest[index]),
+            ),
+          ],
         ],
       ),
     );
@@ -64,11 +93,11 @@ class TournamentPrizesTab extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(18.w),
       decoration: BoxDecoration(
         gradient: colors.metallicHeaderGradient,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: colors.gold.withValues(alpha: 0.45)),
+        border: Border.all(color: colors.gold.withValues(alpha: 0.4)),
         boxShadow: colors.cardShadow,
       ),
       child: Row(
@@ -76,16 +105,13 @@ class TournamentPrizesTab extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
-              color: colors.gold.withValues(alpha: 0.14),
+              color: colors.gold.withValues(alpha: 0.16),
               shape: BoxShape.circle,
-              border: Border.all(color: colors.gold.withValues(alpha: 0.5)),
+              border: Border.all(color: colors.gold.withValues(alpha: 0.45)),
             ),
-            child: PlaySpotSvgIcon(
-              PlaySpotIcons.trophy,
-              size: 34.sp,
-            ),
+            child: PlaySpotSvgIcon(PlaySpotIcons.trophy, size: 32.sp),
           ),
-          SizedBox(width: 16.w),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,16 +119,16 @@ class TournamentPrizesTab extends StatelessWidget {
                 AppText(
                   text: AppStrings.tournamentPrizes.tr(),
                   color: colors.onDarkMuted,
-                  fontSize: 12.sp,
+                  fontSize: 11.5.sp,
                   fontWeight: FontWeight.w600,
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: 3.h),
                 AppText(
                   text:
                       '${totalAmount.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
-                  color: colors.onDarkSurface,
+                  color: const Color(0xFFFBBF24),
                   fontSize: 22.sp,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w900,
                 ),
               ],
             ),
@@ -112,26 +138,11 @@ class TournamentPrizesTab extends StatelessWidget {
     );
   }
 
-  Widget _buildPrizeCard(PlaySpotColors colors, TournamentPrizeEntity prize) {
-    final bool isFirst = prize.placement == 1;
-    final bool isSecond = prize.placement == 2;
-    final bool isThird = prize.placement == 3;
-
-    final Color cardAccentColor = isFirst
-        ? colors.gold
-        : isSecond
-        ? colors.inkSecondary
-        : isThird
-        ? const Color(0xFFB45309)
-        : colors.accent;
-
-    final String rankSvg = isFirst
-        ? PlaySpotIcons.vipCrown
-        : isSecond || isThird
-        ? PlaySpotIcons.medalCrown
-        : PlaySpotIcons.trophy;
-
-    final String rankLabel = isFirst
+  Widget _buildPodiumTile(PlaySpotColors colors, TournamentPrizeEntity prize) {
+    final isFirst = prize.placement == 1;
+    final isSecond = prize.placement == 2;
+    final isThird = prize.placement == 3;
+    final rankLabel = isFirst
         ? AppStrings.firstPlace.tr()
         : isSecond
         ? AppStrings.secondPlace.tr()
@@ -139,54 +150,81 @@ class TournamentPrizesTab extends StatelessWidget {
         ? AppStrings.thirdPlace.tr()
         : '#${prize.placement}';
 
-    final description = prize.description;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        color: isFirst ? colors.goldSoft : colors.surfaceSunken,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(
+          color: isFirst ? colors.gold.withValues(alpha: 0.45) : colors.border,
+        ),
+      ),
+      child: Column(
+        children: [
+          PlaySpotSvgIcon(
+            isFirst ? PlaySpotIcons.vipCrown : PlaySpotIcons.medalCrown,
+            size: 26.sp,
+          ),
+          SizedBox(height: 6.h),
+          AppText(
+            text: rankLabel,
+            color: isFirst ? colors.warning : colors.inkSecondary,
+            fontSize: 11.sp,
+            fontWeight: FontWeight.w700,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 3.h),
+          AppText(
+            text: '${prize.amount.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
+            color: colors.ink,
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w800,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
 
+  Widget _buildExtraPrizeRow(
+    PlaySpotColors colors,
+    TournamentPrizeEntity prize,
+  ) {
+    final desc = prize.description;
     return PlaySpotSurfaceCard(
-      padding: EdgeInsets.all(16.w),
-      borderRadius: 16,
-      borderColor: isFirst
-          ? colors.gold.withValues(alpha: 0.55)
-          : colors.border,
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      borderRadius: 14,
       child: Row(
         children: [
-          Container(
-            padding: EdgeInsets.all(8.w),
-            decoration: BoxDecoration(
-              color: cardAccentColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: cardAccentColor.withValues(alpha: 0.3),
-              ),
-            ),
-            child: PlaySpotSvgIcon(rankSvg, size: 28.sp),
-          ),
-          SizedBox(width: 16.w),
+          PlaySpotSvgIcon(PlaySpotIcons.trophy, size: 22.sp),
+          SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppText(
-                  text: rankLabel,
-                  color: cardAccentColor,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.bold,
+                  text: '#${prize.placement}',
+                  color: colors.ink,
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w700,
                 ),
-                if (description != null && description.isNotEmpty) ...[
-                  SizedBox(height: 2.h),
+                if (desc != null && desc.isNotEmpty)
                   AppText(
-                    text: description,
+                    text: desc,
                     color: colors.inkSecondary,
                     fontSize: 12.sp,
                   ),
-                ],
               ],
             ),
           ),
           AppText(
             text: '${prize.amount.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
-            color: colors.ink,
-            fontSize: 16.sp,
-            fontWeight: FontWeight.bold,
+            color: colors.accent,
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w800,
           ),
         ],
       ),

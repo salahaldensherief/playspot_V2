@@ -16,6 +16,7 @@ import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'edit_profile_cubit.dart';
 import 'edit_profile_state.dart';
@@ -67,11 +68,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: Column(
             children: [
               const _AvatarSection(),
-              30.verticalSpace,
-              _FormSection(),
-              40.verticalSpace,
+              24.verticalSpace,
+              PlaySpotSurfaceCard(
+                padding: EdgeInsets.all(16.w),
+                borderRadius: 20.r,
+                child: _FormSection(),
+              ),
+              24.verticalSpace,
               const _SaveButton(),
-              20.verticalSpace,
+              16.verticalSpace,
               const _DeleteAccountButton(),
               const SafeBottomSpacer(),
             ],
@@ -160,9 +165,14 @@ class _SaveButton extends StatelessWidget {
           buttonConfig: ButtonConfig.gradient(
             gradient: colors.primaryGradient,
             glowColor: colors.accent,
-            borderRadius: 15.r,
+            borderRadius: 999,
             width: double.infinity,
-            height: 50.h,
+            height: 52.h,
+            textStyle: TextStyle(
+              color: colors.onAccent,
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           behavior: TapBehavior(
             isLoading: isLoading,

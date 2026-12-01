@@ -171,7 +171,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                           : 'Vodafone Cash';
                       VodafoneCashBottomSheet.show(
                         context: context,
-                        amount: transferAmount!,
+                        amount: transferAmount ?? 0,
                         loungeName: params.lounge.name,
                         walletNumber: params.lounge.effectiveWalletNumber ?? '',
                         instaPayAccount: params.lounge.effectiveInstapayHandle,
@@ -198,8 +198,8 @@ class CheckoutBottomPayBar extends StatelessWidget {
                   },
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 55.h,
-                  borderRadius: 15.r,
+                  height: 52.h,
+                  borderRadius: 999,
                   gradient: state.isHoldExpired ? null : colors.primaryGradient,
                   backgroundColor: state.isHoldExpired
                       ? colors.surfaceSunken

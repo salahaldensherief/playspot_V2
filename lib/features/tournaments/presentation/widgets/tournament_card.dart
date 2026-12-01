@@ -1,15 +1,12 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/play_spot_icons.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
-import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../domain/entities/tournament_entity.dart';
@@ -18,316 +15,341 @@ import 'tournament_status_badge.dart';
 class TournamentCard extends StatelessWidget {
   final TournamentEntity tournament;
   final VoidCallback onTap;
+  final bool isFeatured;
 
   const TournamentCard({
     super.key,
     required this.tournament,
     required this.onTap,
+    this.isFeatured = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
+    if (isFeatured) {
+      return _buildFeaturedMetallicCard(context, colors);
+    }
+    return _buildStandardEditorialCard(context, colors);
+  }
+
+  String _subtitle(BuildContext context) {
+    final parts = <String>[];
+    if (tournament.loungeName?.trim().isNotEmpty == true) {
+      parts.add(tournament.loungeName!.trim());
+    }
+    if (tournament.cityName?.trim().isNotEmpty == true) {
+      parts.add(tournament.cityName!.trim());
+    }
+    if (tournament.startDate case final startDate?) {
+      parts.add(
+        DateFormat.MMMd(context.locale.toString()).format(startDate),
+      );
+    }
+    return parts.join(' · ');
+  }
+
+  String _ctaLabel() {
+    switch (tournament.status) {
+      case TournamentStatus.registrationOpen:
+      case TournamentStatus.published:
+        return AppStrings.registerForTournament.tr();
+      case TournamentStatus.checkInOpen:
+        return AppStrings.checkIn.tr();
+      case TournamentStatus.inProgress:
+      case TournamentStatus.drawCompleted:
+        return AppStrings.tournamentBracket.tr();
+      default:
+        return AppStrings.tournamentDetails.tr();
+    }
+  }
+
+  /// Screen 01 Featured Championship Metallic Card — 1:1 with Design Board 51885
+  Widget _buildFeaturedMetallicCard(
+    BuildContext context,
+    PlaySpotColors colors,
+  ) {
     final double capacityProgress = tournament.bracketSize > 0
         ? (tournament.registeredParticipantsCount / tournament.bracketSize)
             .clamp(0.0, 1.0)
         : 0.0;
-    final isFull = capacityProgress >= 1.0;
-    final isLive = tournament.status == TournamentStatus.inProgress;
+    final spotsLeft =
+        (tournament.bracketSize - tournament.registeredParticipantsCount)
+            .clamp(0, tournament.bracketSize);
+    final feeText = tournament.entryFee > 0
+        ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
+        : AppStrings.freeEntry.tr();
+    final sub = _subtitle(context);
 
     return Padding(
-      padding: EdgeInsets.only(bottom: 16.h),
-      child: PlaySpotSurfaceCard(
-        borderRadius: 20,
-        borderColor: isLive
-            ? colors.coral.withValues(alpha: 0.45)
-            : colors.border,
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Cover Banner Image Header
-            Stack(
+      padding: EdgeInsets.only(bottom: 14.h),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20.r),
+          child: Container(
+            padding: EdgeInsets.all(18.w),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  Color(0xFF111827),
+                  Color(0xFF1E293B),
+                  Color(0xFF0F172A),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(color: const Color(0xFF242F45)),
+              boxShadow: colors.cardShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(19.r),
-                  ),
-                  child: tournament.imageUrl?.isNotEmpty == true
-                      ? CachedNetworkImage(
-                          imageUrl: tournament.imageUrl ?? '',
-                          height: 148.h,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 600,
-                          memCacheHeight: 296,
-                          placeholder: (context, url) => Container(
-                            height: 148.h,
-                            color: colors.surfaceSunken,
-                            child: Center(
-                              child: AppLoader(
-                                size: 28,
-                                strokeWidth: 2,
-                                color: colors.accent,
-                              ),
-                            ),
-                          ),
-                          errorWidget: (context, url, error) =>
-                              _buildPlaceholderBanner(colors),
-                        )
-                      : _buildPlaceholderBanner(colors),
-                ),
-
-                // Scrim Overlay for Media Contrast
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(19.r),
+                // Top pills: Status + Game/Trophy
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TournamentStatusBadge(
+                      status: tournament.status,
+                      compact: true,
+                      onDarkMedia: true,
+                    ),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 4.h,
                       ),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          const Color(0xFF0F172A).withValues(alpha: 0.2),
-                          const Color(0xFF0F172A).withValues(alpha: 0.82),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PlaySpotSvgIcon(PlaySpotIcons.trophy, size: 14.sp),
+                          SizedBox(width: 5.w),
+                          AppText(
+                            text: tournament.game,
+                            color: const Color(0xFFFBBF24),
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w800,
+                            maxLines: 1,
+                          ),
                         ],
                       ),
                     ),
-                  ),
+                  ],
                 ),
+                SizedBox(height: 12.h),
 
-                // Status Badge (Top Start)
-                PositionedDirectional(
-                  top: 12.h,
-                  start: 12.w,
-                  child: TournamentStatusBadge(
-                    status: tournament.status,
-                    compact: true,
-                    onDarkMedia: true,
-                  ),
+                // Title & Venue/Date
+                AppText(
+                  text: tournament.title,
+                  color: colors.onDarkSurface,
+                  fontSize: 17.5.sp,
+                  fontWeight: FontWeight.w800,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-
-                // Entry Fee / Free Badge (Top End)
-                PositionedDirectional(
-                  top: 12.h,
-                  end: 12.w,
-                  child: PlaySpotStatusPill(
-                    label: tournament.entryFee > 0
-                        ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
-                        : AppStrings.freeEntry.tr(),
-                    foregroundColor: const Color(0xFFFCD34D),
-                    backgroundColor: const Color(0xCC0F172A),
-                    borderColor: const Color(0xFFF59E0B).withValues(alpha: 0.55),
-                    icon: TablerIcons.ticket,
-                    fontSize: 11,
-                  ),
-                ),
-
-                // Game Name Tag (Bottom Start)
-                PositionedDirectional(
-                  bottom: 12.h,
-                  start: 12.w,
-                  child: Container(
-                    padding: EdgeInsetsDirectional.symmetric(
-                      horizontal: 10.w,
-                      vertical: 5.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xCC0F172A),
-                      borderRadius: BorderRadius.circular(10.r),
-                      border: Border.all(
-                        color: colors.onDarkSurface.withValues(alpha: 0.2),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        PlaySpotSvgIcon(
-                          PlaySpotIcons.gamepad,
-                          size: 16.sp,
-                        ),
-                        SizedBox(width: 6.w),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: 180.w),
-                          child: AppText(
-                            text: tournament.game,
-                            color: colors.onDarkSurface,
-                            fontSize: 11.5.sp,
-                            fontWeight: FontWeight.w700,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            // 2. Card Body Content
-            Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                if (sub.isNotEmpty) ...[
+                  SizedBox(height: 4.h),
                   AppText(
-                    text: tournament.title,
-                    color: colors.ink,
-                    fontSize: 16.5.sp,
-                    fontWeight: FontWeight.bold,
-                    height: 1.25,
-                    maxLines: 2,
+                    text: sub,
+                    color: colors.onDarkMuted,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w500,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 8.h),
+                ],
+                SizedBox(height: 14.h),
 
-                  if (tournament.cityName != null ||
-                      tournament.loungeName != null) ...[
-                    Row(
-                      children: [
-                        PlaySpotSvgIcon(
-                          PlaySpotIcons.loungePin,
-                          size: 16.sp,
-                        ),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: AppText(
-                            text:
-                                '${tournament.cityName ?? ''}${tournament.cityName != null && tournament.loungeName != null ? ' • ' : ''}${tournament.loungeName ?? ''}',
-                            color: colors.inkSecondary,
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w500,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                  ],
-
-                  if (tournament.startDate case final startDate?) ...[
-                    Row(
-                      children: [
-                        Icon(
-                          TablerIcons.calendar_event,
-                          color: colors.inkMuted,
-                          size: 14.sp,
-                        ),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: AppText(
-                            text: DateFormat.yMMMd(
-                              context.locale.toString(),
-                            ).format(startDate),
-                            color: colors.inkSecondary,
-                            fontSize: 12.sp,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12.h),
-                  ],
-
-                  // Capacity Progress Row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            TablerIcons.users,
-                            size: 14.sp,
-                            color: colors.inkMuted,
-                          ),
-                          SizedBox(width: 4.w),
-                          AppText(
-                            text: AppStrings.participantsCapacity.tr(
-                              args: [
-                                '${tournament.registeredParticipantsCount}',
-                                '${tournament.bracketSize}',
-                              ],
-                            ),
-                            color: colors.inkSecondary,
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
+                // Capacity + Progress Track
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    AppText(
+                      text: AppStrings.participantsCapacity.tr(
+                        args: [
+                          '${tournament.registeredParticipantsCount}',
+                          '${tournament.bracketSize}',
                         ],
                       ),
-                      PlaySpotStatusPill(
-                        label: '${(capacityProgress * 100).toInt()}%',
-                        foregroundColor: isFull
-                            ? colors.warning
-                            : colors.accent,
-                        backgroundColor: isFull
-                            ? colors.warningSoft
-                            : colors.accentSoft,
-                        fontSize: 11,
+                      color: colors.onDarkMuted,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    AppText(
+                      text: '$spotsLeft ${AppStrings.remainingSeats.tr()}',
+                      color: colors.onDarkSurface,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 6.h),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: Stack(
+                    children: [
+                      Container(
+                        height: 6.h,
+                        color: Colors.white.withValues(alpha: 0.14),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: capacityProgress,
+                        child: Container(
+                          height: 6.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3B82F6),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 8.h),
+                ),
+                SizedBox(height: 14.h),
 
-                  // Clean Progress Bar
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999.r),
-                    child: Stack(
+                // Bottom row: Entry Fee + Royal Cobalt Pill CTA
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          height: 6.h,
-                          color: colors.surfaceSunken,
+                        AppText(
+                          text: AppStrings.entryFee.tr().toUpperCase(),
+                          color: colors.onDarkMuted,
+                          fontSize: 9.5.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
                         ),
-                        FractionallySizedBox(
-                          widthFactor: capacityProgress,
-                          child: Container(
-                            height: 6.h,
-                            decoration: BoxDecoration(
-                              gradient: isFull
-                                  ? LinearGradient(
-                                      colors: [colors.warning, colors.gold],
-                                    )
-                                  : colors.primaryGradient,
-                            ),
-                          ),
+                        SizedBox(height: 2.h),
+                        AppText(
+                          text: feeText,
+                          color: colors.onDarkSurface,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w800,
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 9.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2563EB),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: AppText(
+                        text: '${_ctaLabel()} →',
+                        color: Colors.white,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildPlaceholderBanner(PlaySpotColors colors) {
-    return Container(
-      height: 148.h,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: colors.metallicHeaderGradient,
-      ),
-      child: Center(
+  /// Screen 01 Clean Editorial Card — 1:1 with Design Board 51885
+  Widget _buildStandardEditorialCard(
+    BuildContext context,
+    PlaySpotColors colors,
+  ) {
+    final feeText = tournament.entryFee > 0
+        ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
+        : AppStrings.freeEntry.tr();
+    final sub = _subtitle(context);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: 12.h),
+      child: PlaySpotSurfaceCard(
+        borderRadius: 18,
+        padding: EdgeInsets.all(15.w),
+        onTap: onTap,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PlaySpotSvgIcon(
-              PlaySpotIcons.trophy,
-              size: 52.sp,
+            // Top Pills Row
+            Row(
+              children: [
+                TournamentStatusBadge(status: tournament.status, compact: true),
+                SizedBox(width: 6.w),
+                Flexible(
+                  child: PlaySpotStatusPill(
+                    label: tournament.game,
+                    foregroundColor: colors.inkSecondary,
+                    backgroundColor: colors.surfaceSunken,
+                    borderColor: colors.border,
+                    fontSize: 10.5,
+                  ),
+                ),
+                const Spacer(),
+                PlaySpotStatusPill(
+                  label: feeText,
+                  foregroundColor: colors.warning,
+                  backgroundColor: colors.warningSoft,
+                  fontSize: 10.5,
+                ),
+              ],
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 10.h),
+
+            // Title & Venue Subtitle
             AppText(
-              text: tournament.game.toUpperCase(),
-              color: colors.onDarkSurface.withValues(alpha: 0.9),
-              fontSize: 12.sp,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
+              text: tournament.title,
+              color: colors.ink,
+              fontSize: 15.5.sp,
+              fontWeight: FontWeight.w800,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (sub.isNotEmpty) ...[
+              SizedBox(height: 4.h),
+              AppText(
+                text: sub,
+                color: colors.inkSecondary,
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+            SizedBox(height: 12.h),
+
+            // Bottom Capacity + Action Pill
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                AppText(
+                  text: AppStrings.participantsCapacity.tr(
+                    args: [
+                      '${tournament.registeredParticipantsCount}',
+                      '${tournament.bracketSize}',
+                    ],
+                  ),
+                  color: colors.inkMuted,
+                  fontSize: 11.5.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+                PlaySpotStatusPill(
+                  label: '${_ctaLabel()} →',
+                  foregroundColor: colors.accent,
+                  backgroundColor: colors.accentSoft,
+                  fontSize: 11,
+                ),
+              ],
             ),
           ],
         ),

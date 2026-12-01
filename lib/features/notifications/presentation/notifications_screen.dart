@@ -175,79 +175,64 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final colors = PlaySpotColors.of(context);
     return Scaffold(
       backgroundColor: colors.canvas,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0.8, -0.8),
-            radius: 1.5,
-            colors: [
-              colors.accent.withValues(alpha: 0.05),
-              colors.canvas,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildAppBar(context),
-              Expanded(
-                child: BlocListener<NotificationsCubit, NotificationsState>(
-                  listenWhen: (previous, current) =>
-                      previous.status != current.status &&
-                      current.status == NotificationsStatus.error,
-                  listener: (context, state) {
-                    if (state.errorMessage != null &&
-                        state.errorMessage!.isNotEmpty) {
-                      GameHudToast.show(
-                        context,
-                        state.errorMessage!,
-                        type: ToastType.error,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildAppBar(context),
+            Expanded(
+              child: BlocListener<NotificationsCubit, NotificationsState>(
+                listenWhen: (previous, current) =>
+                    previous.status != current.status &&
+                    current.status == NotificationsStatus.error,
+                listener: (context, state) {
+                  final err = state.errorMessage;
+                  if (err != null && err.isNotEmpty) {
+                    GameHudToast.show(context, err, type: ToastType.error);
+                  }
+                },
+                child: BlocBuilder<NotificationsCubit, NotificationsState>(
+                  buildWhen: (previous, current) =>
+                      previous.status != current.status ||
+                      previous.notifications != current.notifications ||
+                      previous.isLoadingMore != current.isLoadingMore ||
+                      previous.hasMore != current.hasMore,
+                  builder: (context, state) {
+                    if (state.status == NotificationsStatus.loading &&
+                        state.notifications.isEmpty) {
+                      return Center(
+                        child: AppLoader(size: 32, color: colors.accent),
                       );
                     }
-                  },
-                  child: BlocBuilder<NotificationsCubit, NotificationsState>(
-                    buildWhen: (previous, current) =>
-                        previous.status != current.status ||
-                        previous.notifications != current.notifications ||
-                        previous.isLoadingMore != current.isLoadingMore ||
-                        previous.hasMore != current.hasMore,
-                    builder: (context, state) {
-                      if (state.status == NotificationsStatus.loading &&
-                          state.notifications.isEmpty) {
-                        return const Center(
-                          child: AppLoader(size: 32, color: AppColors.neonBlue),
-                        );
-                      }
 
-                      return AppRefreshIndicator(
-                        onRefresh: _onRefresh,
-                        child: state.notifications.isEmpty
-                            ? SingleChildScrollView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                child: SizedBox(
-                                  height:
-                                      MediaQuery.of(context).size.height * 0.7,
-                                  child: _buildEmptyState(),
-                                ),
-                              )
-                            : ListView.builder(
-                                controller: _scrollController,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                padding: 16.allPadding,
-                                itemCount:
-                                    state.notifications.length +
-                                    (state.isLoadingMore ? 1 : 0) +
-                                    1,
-                                itemBuilder: (context, index) {
-                                  if (index < state.notifications.length) {
-                                    final notification =
-                                        state.notifications[index];
-                                    return NotificationItem(
-                                      notification: notification,
-                                      onTap: () =>
-                                          _handleNotificationTap(notification),
-                                    );
-                                  }
+                    return AppRefreshIndicator(
+                      onRefresh: _onRefresh,
+                      child: state.notifications.isEmpty
+                          ? SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: SizedBox(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.7,
+                                child: _buildEmptyState(),
+                              ),
+                            )
+                          : ListView.builder(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: 16.allPadding,
+                              itemCount:
+                                  state.notifications.length +
+                                  (state.isLoadingMore ? 1 : 0) +
+                                  1,
+                              itemBuilder: (context, index) {
+                                if (index < state.notifications.length) {
+                                  final notification =
+                                      state.notifications[index];
+                                  return NotificationItem(
+                                    notification: notification,
+                                    onTap: () =>
+                                        _handleNotificationTap(notification),
+                                  );
+                                }
 
                                   if (index == state.notifications.length &&
                                       state.isLoadingMore) {
@@ -255,11 +240,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                       padding: EdgeInsets.symmetric(
                                         vertical: 16.h,
                                       ),
-                                      child: const Center(
+                                      child: Center(
                                         child: AppLoader(
                                           size: 24,
                                           strokeWidth: 2.5,
-                                          color: AppColors.neonBlue,
+                                          color: colors.accent,
                                         ),
                                       ),
                                     );
@@ -276,7 +261,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ],
           ),
         ),
-      ),
     );
   }
 

@@ -15,6 +15,7 @@ import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/layout/app_refresh_indicator.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
+import '../../domain/entities/tournament_entity.dart';
 import 'tournament_history_cubit.dart';
 import 'tournament_history_state.dart';
 
@@ -40,6 +41,7 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
       backgroundColor: colors.canvas,
       appBar: AppBar(
         backgroundColor: colors.canvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: const BackButtonWidget(),
         title: AppText(
@@ -47,7 +49,7 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
           style: TextStyle(
             color: colors.ink,
             fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
           ),
         ),
         centerTitle: true,
@@ -93,133 +95,223 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
               );
             }
 
+            final totalCount = state.participations.length;
+            final checkedInCount = state.participations
+                .where(
+                  (p) =>
+                      p.participant.checkedIn ||
+                      p.participant.status == ParticipantStatus.confirmed,
+                )
+                .length;
+            final completedCount = state.participations
+                .where(
+                  (p) => p.tournament?.status == TournamentStatus.completed,
+                )
+                .length;
+
             return AppRefreshIndicator(
               onRefresh: () async {
                 await context.read<TournamentHistoryCubit>().loadHistory();
               },
-              child: ListView.separated(
+              child: ListView(
                 padding: EdgeInsets.all(16.w),
-                itemCount: state.participations.length,
-                separatorBuilder: (context, index) => SizedBox(height: 12.h),
-                itemBuilder: (context, index) {
-                  final item = state.participations[index];
-                  final participant = item.participant;
-                  final tournament = item.tournament;
-
-                  final String tournamentTitle =
-                      tournament?.title ?? AppStrings.tournaments.tr();
-                  final String loungeName = tournament?.loungeName ?? '-';
-                  final String gameName = tournament?.game ?? '-';
-                  final DateTime? date =
-                      participant.createdAt ?? tournament?.startDate;
-                  final String formattedDate = date != null
-                      ? DateFormat('yyyy-MM-dd').format(date)
-                      : '-';
-
-                  return PlaySpotSurfaceCard(
-                    padding: EdgeInsets.all(16.w),
-                    borderRadius: 16,
-                    onTap: () {
-                      if (tournament != null) {
-                        context.pushNamed(
-                          RouterKeys.tournamentDetails,
-                          pathParameters: {'id': tournament.id},
-                        );
-                      }
-                    },
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: AppText(
-                                text: tournamentTitle,
+                children: [
+                  // 3-Column Stats Trio — 1:1 with Screen 04 of Design Board 51885
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PlaySpotSurfaceCard(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 12.h,
+                          ),
+                          borderRadius: 16,
+                          child: Column(
+                            children: [
+                              AppText(
+                                text: '$totalCount',
                                 color: colors.ink,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16.sp,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w800,
                               ),
-                            ),
-                            SizedBox(width: 8.w),
-                            PlaySpotStatusPill(
-                              label: participant.paymentStatus
-                                  .toLocalizedName(),
-                              foregroundColor: colors.accent,
-                              backgroundColor: colors.accentSoft,
-                              fontSize: 11,
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 8.h),
-                        Row(
-                          children: [
-                            Icon(
-                              TablerIcons.device_gamepad,
-                              size: 14.sp,
-                              color: colors.inkMuted,
-                            ),
-                            SizedBox(width: 4.w),
-                            Flexible(
-                              child: AppText(
-                                text: gameName,
-                                color: colors.inkSecondary,
-                                fontSize: 13.sp,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            SizedBox(width: 16.w),
-                            Icon(
-                              TablerIcons.building,
-                              size: 14.sp,
-                              color: colors.inkMuted,
-                            ),
-                            SizedBox(width: 4.w),
-                            Flexible(
-                              child: AppText(
-                                text: loungeName,
-                                color: colors.inkSecondary,
-                                fontSize: 13.sp,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 8.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(
-                              child: AppText(
-                                text:
-                                    '${AppStrings.bookingDate.tr()}: $formattedDate',
+                              SizedBox(height: 2.h),
+                              AppText(
+                                text: AppStrings.tournaments.tr(),
                                 color: colors.inkMuted,
-                                fontSize: 12.sp,
+                                fontSize: 10.5.sp,
+                                fontWeight: FontWeight.w600,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            SizedBox(width: 8.w),
-                            PlaySpotStatusPill(
-                              label: participant.status.toLocalizedName(),
-                              foregroundColor: colors.success,
-                              backgroundColor: colors.successSoft,
-                              fontSize: 11,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  );
-                },
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: PlaySpotSurfaceCard(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 12.h,
+                          ),
+                          borderRadius: 16,
+                          child: Column(
+                            children: [
+                              AppText(
+                                text: '$checkedInCount',
+                                color: colors.warning,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              SizedBox(height: 2.h),
+                              AppText(
+                                text: AppStrings.confirmed.tr(),
+                                color: colors.inkMuted,
+                                fontSize: 10.5.sp,
+                                fontWeight: FontWeight.w600,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: PlaySpotSurfaceCard(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 12.h,
+                          ),
+                          borderRadius: 16,
+                          child: Column(
+                            children: [
+                              AppText(
+                                text: '$completedCount',
+                                color: colors.success,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              SizedBox(height: 2.h),
+                              AppText(
+                                text: AppStrings.tournamentCompleted.tr(),
+                                color: colors.inkMuted,
+                                fontSize: 10.5.sp,
+                                fontWeight: FontWeight.w600,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 14.h),
+
+                  // Result Cards
+                  for (final item in state.participations) ...[
+                    _buildHistoryCard(context, colors, item),
+                    SizedBox(height: 12.h),
+                  ],
+                ],
               ),
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildHistoryCard(
+    BuildContext context,
+    PlaySpotColors colors,
+    dynamic item,
+  ) {
+    final participant = item.participant;
+    final tournament = item.tournament;
+    final String tournamentTitle =
+        tournament?.title ?? AppStrings.tournaments.tr();
+    final String loungeName = tournament?.loungeName ?? '';
+    final String gameName = tournament?.game ?? '';
+    final DateTime? date = participant.createdAt ?? tournament?.startDate;
+    final String formattedDate = date != null
+        ? DateFormat.yMMMd(context.locale.toString()).format(date)
+        : '—';
+    final meta = [
+      if (loungeName.isNotEmpty) loungeName,
+      if (gameName.isNotEmpty) gameName,
+    ].join(' · ');
+
+    return PlaySpotSurfaceCard(
+      padding: EdgeInsets.all(15.w),
+      borderRadius: 18,
+      onTap: () {
+        if (tournament != null) {
+          context.pushNamed(
+            RouterKeys.tournamentDetails,
+            pathParameters: {'id': tournament.id},
+          );
+        }
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              PlaySpotStatusPill(
+                label: participant.status.toLocalizedName(),
+                foregroundColor: colors.success,
+                backgroundColor: colors.successSoft,
+                fontSize: 10.5,
+              ),
+              AppText(
+                text: formattedDate,
+                color: colors.inkMuted,
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ],
+          ),
+          SizedBox(height: 10.h),
+          AppText(
+            text: tournamentTitle,
+            color: colors.ink,
+            fontWeight: FontWeight.w800,
+            fontSize: 15.5.sp,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          if (meta.isNotEmpty) ...[
+            SizedBox(height: 3.h),
+            AppText(
+              text: meta,
+              color: colors.inkSecondary,
+              fontSize: 12.sp,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          SizedBox(height: 10.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              PlaySpotStatusPill(
+                label: participant.paymentStatus.toLocalizedName(),
+                foregroundColor: colors.accent,
+                backgroundColor: colors.accentSoft,
+                fontSize: 10.5,
+              ),
+              AppText(
+                text: '${AppStrings.tournamentBracket.tr()} →',
+                color: colors.accent,
+                fontSize: 11.5.sp,
+                fontWeight: FontWeight.w700,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

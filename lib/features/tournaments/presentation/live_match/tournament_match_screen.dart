@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/back_button_widget.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
@@ -58,6 +59,14 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
     super.dispose();
   }
 
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return 'P';
+    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
+    return (parts.first.substring(0, 1) + parts[1].substring(0, 1))
+        .toUpperCase();
+  }
+
   Future<void> _pickProofImage(ImageSource source) async {
     try {
       final XFile? picked = await _picker.pickImage(
@@ -88,8 +97,8 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
       builder: (dialogContext) => Dialog(
         backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-          side: BorderSide(color: colors.danger.withValues(alpha: 0.5)),
+          borderRadius: BorderRadius.circular(18.r),
+          side: BorderSide(color: colors.danger.withValues(alpha: 0.4)),
         ),
         child: SingleChildScrollView(
           child: Padding(
@@ -106,7 +115,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                     fontSize: 16.sp,
                   ),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 14.h),
                 AppText(
                   text: AppStrings.disputeReason.tr(),
                   style: TextStyle(
@@ -118,10 +127,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                 TextField(
                   controller: _disputeReasonController,
                   maxLines: 3,
-                  style: TextStyle(
-                    color: colors.ink,
-                    fontSize: 13.sp,
-                  ),
+                  style: TextStyle(color: colors.ink, fontSize: 13.sp),
                   decoration: InputDecoration(
                     hintText: AppStrings.enterDisputeReason.tr(),
                     hintStyle: TextStyle(
@@ -134,17 +140,9 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                       borderRadius: BorderRadius.circular(12.r),
                       borderSide: BorderSide(color: colors.border),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: BorderSide(color: colors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: BorderSide(color: colors.accent),
-                    ),
                   ),
                 ),
-                SizedBox(height: 20.h),
+                SizedBox(height: 18.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -154,6 +152,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                         borderColor: colors.borderStrong,
                         isOutlined: true,
                         width: 90.w,
+                        borderRadius: 999,
                         textStyle: TextStyle(
                           color: colors.inkSecondary,
                           fontWeight: FontWeight.w600,
@@ -170,6 +169,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                       buttonConfig: ButtonConfig(
                         backgroundColor: colors.danger,
                         width: 120.w,
+                        borderRadius: 999,
                         textStyle: TextStyle(
                           color: colors.onAccent,
                           fontWeight: FontWeight.w700,
@@ -262,10 +262,18 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
           );
         }
 
+        final isEditable =
+            match.status == MatchStatus.inProgress ||
+            match.status == MatchStatus.scheduled;
+        final isLive = match.status == MatchStatus.inProgress;
+        final p1Name = match.player1Name ?? AppStrings.player1.tr();
+        final p2Name = match.player2Name ?? AppStrings.player2.tr();
+
         return Scaffold(
           backgroundColor: colors.canvas,
           appBar: AppBar(
             backgroundColor: colors.canvas,
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
             leading: const BackButtonWidget(),
             title: AppText(
@@ -273,17 +281,77 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
               style: TextStyle(
                 color: colors.ink,
                 fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
               ),
             ),
             centerTitle: true,
+            actions: [
+              if (isLive)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(end: 14.w),
+                  child: Center(
+                    child: PlaySpotStatusPill(
+                      label: AppStrings.liveNow.tr(),
+                      foregroundColor: colors.danger,
+                      backgroundColor: colors.dangerSoft,
+                      showDot: true,
+                      fontSize: 10.5,
+                    ),
+                  ),
+                ),
+            ],
           ),
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(20.w),
+              padding: EdgeInsets.all(16.w),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // 1. Assigned Station & Countdown Strip (1:1 with Screen 03 of 51885)
+                  if (match.stationNumber != null) ...[
+                    PlaySpotSurfaceCard(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 12.h,
+                      ),
+                      borderRadius: 16,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AppText(
+                                text: AppStrings.roomStation.tr().toUpperCase(),
+                                color: colors.inkMuted,
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                              ),
+                              SizedBox(height: 2.h),
+                              AppText(
+                                text: '#${match.stationNumber}',
+                                color: colors.ink,
+                                fontSize: 14.5.sp,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ],
+                          ),
+                          PlaySpotStatusPill(
+                            label: isLive
+                                ? AppStrings.liveNow.tr()
+                                : AppStrings.matchDetails.tr(),
+                            foregroundColor: colors.accent,
+                            backgroundColor: colors.accentSoft,
+                            icon: TablerIcons.device_tv,
+                            fontSize: 11,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 14.h),
+                  ],
+
                   if (match.status == MatchStatus.pendingConfirmation &&
                       match.confirmationDeadline != null) ...[
                     MatchCountdownTimer(
@@ -292,269 +360,282 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                         context.read<TournamentMatchCubit>().confirmResult();
                       },
                     ),
-                    SizedBox(height: 20.h),
+                    SizedBox(height: 14.h),
                   ],
 
-                  if (match.stationNumber != null) ...[
-                    PlaySpotSurfaceCard(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 8.h,
-                      ),
-                      borderRadius: 999,
-                      borderColor: colors.accent.withValues(alpha: 0.35),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            TablerIcons.device_tv,
-                            color: colors.accent,
-                            size: 18.sp,
-                          ),
-                          SizedBox(width: 8.w),
-                          AppText(
-                            text:
-                                '${AppStrings.roomStation.tr()}: ${match.stationNumber}',
-                            style: TextStyle(
-                              color: colors.ink,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13.sp,
-                            ),
-                          ),
+                  // 2. Metallic Dark VS Scoreboard Card (1:1 with Screen 03 of 51885)
+                  Container(
+                    padding: EdgeInsets.all(18.w),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: AlignmentDirectional.topStart,
+                        end: AlignmentDirectional.bottomEnd,
+                        colors: [
+                          Color(0xFF111827),
+                          Color(0xFF1E293B),
+                          Color(0xFF0F172A),
                         ],
                       ),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(color: const Color(0xFF242F45)),
+                      boxShadow: colors.cardShadow,
                     ),
-                    SizedBox(height: 24.h),
-                  ],
-
-                  // Players Scoreboard Card
-                  PlaySpotSurfaceCard(
-                    padding: EdgeInsets.all(20.w),
-                    borderRadius: 20,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    child: Column(
                       children: [
-                        Expanded(
-                          child: _buildPlayerScoreColumn(
-                            colors: colors,
-                            name: match.player1Name ?? AppStrings.player1.tr(),
-                            score: state.player1Score,
-                            onIncrement: () => context
-                                .read<TournamentMatchCubit>()
-                                .updatePlayer1Score(state.player1Score + 1),
-                            onDecrement: () => context
-                                .read<TournamentMatchCubit>()
-                                .updatePlayer1Score(
-                                  (state.player1Score - 1).clamp(0, 999),
-                                ),
-                            isEditable:
-                                match.status == MatchStatus.inProgress ||
-                                match.status == MatchStatus.scheduled,
-                          ),
+                        AppText(
+                          text: AppStrings.matchDetails.tr().toUpperCase(),
+                          color: colors.onDarkMuted,
+                          fontSize: 10.5.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
                         ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12.w),
-                          child: AppText(
-                            text: AppStrings.vs.tr(),
-                            style: TextStyle(
-                              color: colors.accent,
-                              fontSize: 22.sp,
-                              fontWeight: FontWeight.bold,
+                        SizedBox(height: 14.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildScoreboardPlayer(
+                                colors: colors,
+                                name: p1Name,
+                                avatarColor: const Color(0xFF2563EB),
+                                isEditable: isEditable,
+                                onDecrement: () => context
+                                    .read<TournamentMatchCubit>()
+                                    .updatePlayer1Score(
+                                      (state.player1Score - 1).clamp(0, 999),
+                                    ),
+                                onIncrement: () => context
+                                    .read<TournamentMatchCubit>()
+                                    .updatePlayer1Score(state.player1Score + 1),
+                              ),
                             ),
-                          ),
-                        ),
-                        Expanded(
-                          child: _buildPlayerScoreColumn(
-                            colors: colors,
-                            name: match.player2Name ?? AppStrings.player2.tr(),
-                            score: state.player2Score,
-                            onIncrement: () => context
-                                .read<TournamentMatchCubit>()
-                                .updatePlayer2Score(state.player2Score + 1),
-                            onDecrement: () => context
-                                .read<TournamentMatchCubit>()
-                                .updatePlayer2Score(
-                                  (state.player2Score - 1).clamp(0, 999),
-                                ),
-                            isEditable:
-                                match.status == MatchStatus.inProgress ||
-                                match.status == MatchStatus.scheduled,
-                          ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 10.w),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  AppText(
+                                    text: '${state.player1Score}',
+                                    color: colors.onDarkSurface,
+                                    fontSize: 32.sp,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 6.w,
+                                    ),
+                                    child: AppText(
+                                      text: ':',
+                                      color: colors.onDarkMuted,
+                                      fontSize: 28.sp,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  AppText(
+                                    text: '${state.player2Score}',
+                                    color: colors.onDarkSurface,
+                                    fontSize: 32.sp,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: _buildScoreboardPlayer(
+                                colors: colors,
+                                name: p2Name,
+                                avatarColor: const Color(0xFF334155),
+                                isEditable: isEditable,
+                                onDecrement: () => context
+                                    .read<TournamentMatchCubit>()
+                                    .updatePlayer2Score(
+                                      (state.player2Score - 1).clamp(0, 999),
+                                    ),
+                                onIncrement: () => context
+                                    .read<TournamentMatchCubit>()
+                                    .updatePlayer2Score(state.player2Score + 1),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 16.h),
 
-                  // Proof Screenshot Section
-                  if (match.status == MatchStatus.inProgress ||
-                      match.status == MatchStatus.scheduled) ...[
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AppText(
-                        text: AppStrings.uploadMatchProof.tr(),
-                        style: TextStyle(
-                          color: colors.ink,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
+                  // 3. Report Match Result & Scoreboard Proof Card (1:1 with Screen 03 of 51885)
+                  if (isEditable)
+                    PlaySpotSurfaceCard(
+                      padding: EdgeInsets.all(16.w),
+                      borderRadius: 18,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppText(
+                            text: AppStrings.uploadMatchProof.tr(),
+                            color: colors.ink,
+                            fontSize: 14.5.sp,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          SizedBox(height: 12.h),
+
+                          if (state.proofFile case final proofFile?) ...[
+                            Stack(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  child: Image.file(
+                                    proofFile,
+                                    height: 180.h,
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                PositionedDirectional(
+                                  top: 8.h,
+                                  end: 8.w,
+                                  child: CircleAvatar(
+                                    backgroundColor: const Color(0xCC0F172A),
+                                    child: IconButton(
+                                      icon: Icon(
+                                        Icons.close,
+                                        color: colors.onDarkSurface,
+                                        size: 18.sp,
+                                      ),
+                                      onPressed: () => context
+                                          .read<TournamentMatchCubit>()
+                                          .setProofFile(null),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ] else ...[
+                            Container(
+                              padding: EdgeInsets.all(18.w),
+                              decoration: BoxDecoration(
+                                color: colors.canvas,
+                                borderRadius: BorderRadius.circular(14.r),
+                                border: Border.all(
+                                  color: colors.borderStrong,
+                                  width: 1.3,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    TablerIcons.camera_plus,
+                                    color: colors.accent,
+                                    size: 28.sp,
+                                  ),
+                                  SizedBox(height: 8.h),
+                                  AppText(
+                                    text: AppStrings.uploadMatchProof.tr(),
+                                    color: colors.ink,
+                                    fontSize: 13.sp,
+                                    fontWeight: FontWeight.w700,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: 12.h),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      InkWell(
+                                        onTap: () => _pickProofImage(
+                                          ImageSource.camera,
+                                        ),
+                                        borderRadius: BorderRadius.circular(999),
+                                        child: PlaySpotStatusPill(
+                                          label: AppStrings.camera.tr(),
+                                          foregroundColor: colors.accent,
+                                          backgroundColor: colors.accentSoft,
+                                          icon: TablerIcons.camera,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      SizedBox(width: 10.w),
+                                      InkWell(
+                                        onTap: () => _pickProofImage(
+                                          ImageSource.gallery,
+                                        ),
+                                        borderRadius: BorderRadius.circular(999),
+                                        child: PlaySpotStatusPill(
+                                          label: AppStrings.gallery.tr(),
+                                          foregroundColor: colors.inkSecondary,
+                                          backgroundColor: colors.surfaceSunken,
+                                          borderColor: colors.border,
+                                          icon: TablerIcons.photo,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+
+                          SizedBox(height: 16.h),
+                          AppButton(
+                            buttonConfig: ButtonConfig.gradient(
+                              gradient: colors.primaryGradient,
+                              glowColor: colors.accent,
+                              width: double.infinity,
+                              borderRadius: 999,
+                              height: 46.h,
+                            ),
+                            content: ButtonContent(
+                              label: AppStrings.submitResult.tr(),
+                            ),
+                            behavior: TapBehavior(
+                              isLoading: state.isSubmittingResult,
+                              onTap: () => context
+                                  .read<TournamentMatchCubit>()
+                                  .submitResult(),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    SizedBox(height: 8.h),
 
-                    if (state.proofFile case final proofFile?) ...[
-                      Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12.r),
-                            child: Image.file(
-                              proofFile,
-                              height: 180.h,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          PositionedDirectional(
-                            top: 8.h,
-                            end: 8.w,
-                            child: CircleAvatar(
-                              backgroundColor:
-                                  const Color(0xFF0F172A).withValues(alpha: 0.75),
-                              child: IconButton(
-                                icon: Icon(
-                                  Icons.close,
-                                  color: colors.onDarkSurface,
-                                  size: 18.sp,
-                                ),
-                                onPressed: () => context
-                                    .read<TournamentMatchCubit>()
-                                    .setProofFile(null),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ] else ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: PlaySpotSurfaceCard(
-                              padding: EdgeInsets.symmetric(vertical: 20.h),
-                              borderRadius: 12,
-                              backgroundColor: colors.surfaceSunken,
-                              elevated: false,
-                              onTap: () => _pickProofImage(ImageSource.gallery),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    TablerIcons.photo,
-                                    color: colors.accent,
-                                    size: 28.sp,
-                                  ),
-                                  SizedBox(height: 6.h),
-                                  AppText(
-                                    text: AppStrings.gallery.tr(),
-                                    style: TextStyle(
-                                      color: colors.inkSecondary,
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: PlaySpotSurfaceCard(
-                              padding: EdgeInsets.symmetric(vertical: 20.h),
-                              borderRadius: 12,
-                              backgroundColor: colors.surfaceSunken,
-                              elevated: false,
-                              onTap: () => _pickProofImage(ImageSource.camera),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    TablerIcons.camera,
-                                    color: colors.accent,
-                                    size: 28.sp,
-                                  ),
-                                  SizedBox(height: 6.h),
-                                  AppText(
-                                    text: AppStrings.camera.tr(),
-                                    style: TextStyle(
-                                      color: colors.inkSecondary,
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    SizedBox(height: 28.h),
-
+                  if (match.status == MatchStatus.pendingConfirmation) ...[
                     AppButton(
                       buttonConfig: ButtonConfig.gradient(
                         gradient: colors.primaryGradient,
                         glowColor: colors.accent,
                         width: double.infinity,
+                        borderRadius: 999,
+                        height: 46.h,
                       ),
                       content: ButtonContent(
-                        label: AppStrings.submitResult.tr(),
+                        label: AppStrings.confirmResult.tr(),
                       ),
                       behavior: TapBehavior(
-                        isLoading: state.isSubmittingResult,
-                        onTap: () =>
-                            context.read<TournamentMatchCubit>().submitResult(),
+                        isLoading: state.isConfirmingResult,
+                        onTap: () => context
+                            .read<TournamentMatchCubit>()
+                            .confirmResult(),
                       ),
                     ),
-                  ],
-
-                  if (match.status == MatchStatus.pendingConfirmation) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AppButton(
-                            buttonConfig: ButtonConfig.gradient(
-                              gradient: colors.primaryGradient,
-                              glowColor: colors.accent,
-                            ),
-                            content: ButtonContent(
-                              label: AppStrings.confirmResult.tr(),
-                            ),
-                            behavior: TapBehavior(
-                              isLoading: state.isConfirmingResult,
-                              onTap: () => context
-                                  .read<TournamentMatchCubit>()
-                                  .confirmResult(),
-                            ),
-                          ),
+                    SizedBox(height: 10.h),
+                    AppButton(
+                      buttonConfig: ButtonConfig(
+                        backgroundColor: colors.dangerSoft,
+                        width: double.infinity,
+                        borderRadius: 999,
+                        height: 44.h,
+                        textStyle: TextStyle(
+                          color: colors.danger,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.5.sp,
                         ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: AppButton(
-                            buttonConfig: ButtonConfig(
-                              backgroundColor: colors.danger,
-                              textStyle: TextStyle(
-                                color: colors.onAccent,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14.sp,
-                              ),
-                            ),
-                            content: ButtonContent(
-                              label: AppStrings.disputeResult.tr(),
-                            ),
-                            behavior: TapBehavior(
-                              isLoading: state.isSubmittingDispute,
-                              onTap: _showDisputeDialog,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
+                      content: ButtonContent(
+                        label: AppStrings.disputeResult.tr(),
+                      ),
+                      behavior: TapBehavior(
+                        isLoading: state.isSubmittingDispute,
+                        onTap: _showDisputeDialog,
+                      ),
                     ),
                   ],
                 ],
@@ -566,75 +647,75 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
     );
   }
 
-  Widget _buildPlayerScoreColumn({
+  Widget _buildScoreboardPlayer({
     required PlaySpotColors colors,
     required String name,
-    required int score,
-    required VoidCallback onIncrement,
-    required VoidCallback onDecrement,
+    required Color avatarColor,
     required bool isEditable,
+    required VoidCallback onDecrement,
+    required VoidCallback onIncrement,
   }) {
     return Column(
       children: [
+        Container(
+          width: 48.w,
+          height: 48.w,
+          decoration: BoxDecoration(
+            color: avatarColor,
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: AppText(
+            text: _initials(name),
+            color: Colors.white,
+            fontSize: 15.sp,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        SizedBox(height: 8.h),
         AppText(
           text: name,
-          style: TextStyle(
-            color: colors.ink,
-            fontWeight: FontWeight.bold,
-            fontSize: 15.sp,
-          ),
+          color: colors.onDarkSurface,
+          fontSize: 12.5.sp,
+          fontWeight: FontWeight.w700,
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        SizedBox(height: 12.h),
-        Container(
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: colors.surfaceSunken,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: colors.accent.withValues(alpha: 0.28),
-            ),
-          ),
-          child: Column(
+        if (isEditable) ...[
+          SizedBox(height: 8.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AppText(
-                text: '$score',
-                style: TextStyle(
-                  color: colors.accent,
-                  fontSize: 28.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              if (isEditable) ...[
-                SizedBox(height: 8.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        TablerIcons.minus,
-                        color: colors.inkSecondary,
-                        size: 20.sp,
-                      ),
-                      onPressed: onDecrement,
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        TablerIcons.plus,
-                        color: colors.accent,
-                        size: 20.sp,
-                      ),
-                      onPressed: onIncrement,
-                    ),
-                  ],
-                ),
-              ],
+              _miniStepBtn(TablerIcons.minus, onDecrement),
+              SizedBox(width: 8.w),
+              _miniStepBtn(TablerIcons.plus, onIncrement, highlight: true),
             ],
           ),
-        ),
+        ],
       ],
+    );
+  }
+
+  Widget _miniStepBtn(
+    IconData icon,
+    VoidCallback onTap, {
+    bool highlight = false,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        width: 28.w,
+        height: 28.w,
+        decoration: BoxDecoration(
+          color: highlight
+              ? const Color(0xFF2563EB)
+              : Colors.white.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: Colors.white, size: 15.sp),
+      ),
     );
   }
 }

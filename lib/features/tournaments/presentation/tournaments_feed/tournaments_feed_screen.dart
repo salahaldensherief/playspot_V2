@@ -18,7 +18,6 @@ import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/layout/app_refresh_indicator.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
-import '../../../../art_core/widgets/text_field/app_text_field.dart';
 import '../widgets/tournament_card.dart';
 import 'tournaments_feed_cubit.dart';
 import 'tournaments_feed_state.dart';
@@ -60,56 +59,20 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
       backgroundColor: colors.canvas,
       appBar: AppBar(
         backgroundColor: colors.canvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: const BackButtonWidget(),
         title: AppText(
           text: AppStrings.tournaments.tr(),
           style: TextStyle(
             color: colors.ink,
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w700,
+            fontSize: 19.sp,
+            fontWeight: FontWeight.w800,
           ),
         ),
         actions: [
-          BlocSelector<TournamentsFeedCubit, TournamentsFeedState, String?>(
-            selector: (state) => state.selectedStatus,
-            builder: (context, selectedStatus) => PopupMenuButton<String>(
-              tooltip: AppStrings.filterByStatus.tr(),
-              icon: Icon(
-                Icons.filter_list,
-                color: selectedStatus == null
-                    ? colors.inkSecondary
-                    : colors.accent,
-              ),
-              color: colors.surface,
-              onSelected: (status) => context
-                  .read<TournamentsFeedCubit>()
-                  .filterByStatus(status == 'All' ? null : status),
-              itemBuilder: (context) => _statusFilters.map((status) {
-                final selected = (selectedStatus ?? 'All') == status;
-                return PopupMenuItem<String>(
-                  value: status,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AppText(
-                          text: _getLocalizedStatus(status),
-                          color: selected ? colors.accent : colors.ink,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                      ),
-                      if (selected)
-                        Icon(Icons.check, color: colors.accent, size: 18.sp),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
           Padding(
-            padding: EdgeInsetsDirectional.only(end: 12.w),
+            padding: EdgeInsetsDirectional.only(end: 14.w),
             child: Center(
               child: Tooltip(
                 message: AppStrings.myTournamentHistory.tr(),
@@ -122,16 +85,15 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                     width: 40.w,
                     height: 40.w,
                     decoration: BoxDecoration(
-                      color: colors.accentSoft,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(
-                        color: colors.accent.withValues(alpha: 0.25),
-                      ),
+                      border: Border.all(color: colors.border),
+                      boxShadow: colors.cardShadow,
                     ),
                     child: Center(
                       child: Icon(
                         TablerIcons.history,
-                        color: colors.accent,
+                        color: colors.ink,
                         size: 20.sp,
                       ),
                     ),
@@ -146,23 +108,23 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Location Prompt Banner
+            // Location Banner
             BlocSelector<TournamentsFeedCubit, TournamentsFeedState, bool>(
               selector: (state) => state.isLocationDisabled,
               builder: (context, isLocationDisabled) {
                 if (!isLocationDisabled) return const SizedBox.shrink();
                 return Container(
                   width: double.infinity,
-                  margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+                  margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
                   padding: EdgeInsets.symmetric(
                     horizontal: 12.w,
                     vertical: 10.h,
                   ),
                   decoration: BoxDecoration(
                     color: colors.accentSoft,
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(14.r),
                     border: Border.all(
-                      color: colors.accent.withValues(alpha: 0.3),
+                      color: colors.accent.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Row(
@@ -170,7 +132,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                       Icon(
                         TablerIcons.location_off,
                         color: colors.accent,
-                        size: 20.sp,
+                        size: 18.sp,
                       ),
                       SizedBox(width: 10.w),
                       Expanded(
@@ -190,65 +152,87 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
               },
             ),
 
-            // Search Input
+            // Full-Pill Search Bar (1:1 with Design Board 51885)
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-              child: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _searchController,
-                builder: (context, value, child) {
-                  return AppTextField(
-                    controller: _searchController,
-                    hint: AppStrings.searchTournamentsHint.tr(),
-                    prefixIcon: TablerIcons.search,
-                    suffixIcon: value.text.isNotEmpty
-                        ? IconButton(
-                            icon: Icon(
-                              Icons.clear,
-                              color: colors.inkSecondary,
-                              size: 18.sp,
-                            ),
-                            onPressed: () {
-                              _searchController.clear();
-                              context
-                                  .read<TournamentsFeedCubit>()
-                                  .onSearchChanged('');
-                            },
-                          )
-                        : null,
-                    onChanged: context
-                        .read<TournamentsFeedCubit>()
-                        .onSearchChanged,
-                  );
-                },
+              padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 10.h),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: colors.border),
+                  boxShadow: colors.cardShadow,
+                ),
+                child: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _searchController,
+                  builder: (context, value, child) {
+                    return TextField(
+                      controller: _searchController,
+                      onChanged: context
+                          .read<TournamentsFeedCubit>()
+                          .onSearchChanged,
+                      style: TextStyle(
+                        color: colors.ink,
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: AppStrings.searchTournamentsHint.tr(),
+                        hintStyle: TextStyle(
+                          color: colors.inkMuted,
+                          fontSize: 13.5.sp,
+                        ),
+                        prefixIcon: Icon(
+                          TablerIcons.search,
+                          color: colors.inkMuted,
+                          size: 18.sp,
+                        ),
+                        suffixIcon: value.text.isNotEmpty
+                            ? IconButton(
+                                icon: Icon(
+                                  Icons.clear,
+                                  color: colors.inkSecondary,
+                                  size: 18.sp,
+                                ),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  context
+                                      .read<TournamentsFeedCubit>()
+                                      .onSearchChanged('');
+                                },
+                              )
+                            : null,
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
 
-            // Game Filter Pills
-            BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
-              buildWhen: (before, after) =>
-                  before.availableGames != after.availableGames ||
-                  before.selectedGame != after.selectedGame,
-              builder: (context, state) {
-                if (state.availableGames.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                final List<String?> games = [null, ...state.availableGames];
+            // Status Filter Pills Row (1:1 with Design Board 51885)
+            BlocSelector<TournamentsFeedCubit, TournamentsFeedState, String?>(
+              selector: (state) => state.selectedStatus,
+              builder: (context, selectedStatus) {
                 return SizedBox(
-                  height: 44.h,
+                  height: 38.h,
                   child: ListView.separated(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     scrollDirection: Axis.horizontal,
-                    itemCount: games.length,
+                    itemCount: _statusFilters.length,
                     separatorBuilder: (context, index) => SizedBox(width: 8.w),
                     itemBuilder: (context, index) {
-                      final game = games[index];
-                      final isSelected = state.selectedGame == game;
+                      final status = _statusFilters[index];
+                      final isSelected = (selectedStatus ?? 'All') == status;
                       return PlaySpotFilterPill(
-                        label: game ?? AppStrings.all.tr(),
+                        label: _getLocalizedStatus(status),
                         selected: isSelected,
                         onTap: () {
-                          context.read<TournamentsFeedCubit>().filterByGame(
-                            game,
+                          context.read<TournamentsFeedCubit>().filterByStatus(
+                            status == 'All' ? null : status,
                           );
                         },
                       );
@@ -257,7 +241,45 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                 );
               },
             ),
-            SizedBox(height: 8.h),
+
+            // Game Filter Pills (when available)
+            BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
+              buildWhen: (before, after) =>
+                  before.availableGames != after.availableGames ||
+                  before.selectedGame != after.selectedGame,
+              builder: (context, state) {
+                if (state.availableGames.isEmpty) {
+                  return SizedBox(height: 8.h);
+                }
+                final List<String?> games = [null, ...state.availableGames];
+                return Padding(
+                  padding: EdgeInsets.only(top: 8.h, bottom: 4.h),
+                  child: SizedBox(
+                    height: 36.h,
+                    child: ListView.separated(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: games.length,
+                      separatorBuilder: (context, index) =>
+                          SizedBox(width: 8.w),
+                      itemBuilder: (context, index) {
+                        final game = games[index];
+                        final isSelected = state.selectedGame == game;
+                        return PlaySpotFilterPill(
+                          label: game ?? AppStrings.all.tr(),
+                          selected: isSelected,
+                          onTap: () {
+                            context.read<TournamentsFeedCubit>().filterByGame(
+                              game,
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
 
             // Results Count & Clear Filters
             BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
@@ -275,7 +297,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                   : Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
                         16.w,
-                        2.h,
+                        4.h,
                         16.w,
                         4.h,
                       ),
@@ -324,7 +346,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                     ),
             ),
 
-            // Tournaments List / Loader / Empty / Error
+            // Feed List
             Expanded(
               child: BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
                 buildWhen: (previous, current) =>
@@ -380,15 +402,13 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                           .loadTournaments(isRefresh: true);
                     },
                     child: ListView.builder(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 8.h,
-                      ),
+                      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
                       itemCount: state.tournaments.length,
                       itemBuilder: (context, index) {
                         final tournament = state.tournaments[index];
                         return TournamentCard(
                           tournament: tournament,
+                          isFeatured: index == 0,
                           onTap: () {
                             context.pushNamed(
                               RouterKeys.tournamentDetails,

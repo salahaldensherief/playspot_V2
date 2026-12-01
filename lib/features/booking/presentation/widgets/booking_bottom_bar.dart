@@ -209,7 +209,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                       ),
                       buttonConfig: ButtonConfig(
                         gradient: colors.primaryGradient,
-                        borderRadius: 15.r,
+                        borderRadius: 999,
                         height: 50.h,
                         backgroundColor: colors.accent,
                       ),

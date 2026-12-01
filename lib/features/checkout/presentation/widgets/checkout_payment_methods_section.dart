@@ -26,6 +26,7 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
           previous.cashDisabledReason != current.cashDisabledReason,
       builder: (context, state) {
         final colors = PlaySpotColors.of(context);
+        final disabledReason = state.cashDisabledReason;
         return Column(
           children: [
             _PaymentMethodCard(
@@ -52,14 +53,14 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
                 title: AppStrings.cashAtLounge.tr(),
                 subtitle: state.isCashEnabled
                     ? AppStrings.cashAtLoungeSubtitle.tr()
-                    : (state.cashDisabledReason?.isNotEmpty == true
-                          ? state.cashDisabledReason!.tr()
+                    : (disabledReason != null && disabledReason.isNotEmpty
+                          ? disabledReason.tr()
                           : AppStrings.cashDisabledFirstTime.tr()),
                 icon: TablerIcons.cash,
                 iconColor: state.isCashEnabled
                     ? colors.success
                     : colors.inkSecondary,
-                disabledReason: state.cashDisabledReason,
+                disabledReason: disabledReason,
               ),
             ],
           ],
@@ -107,6 +108,8 @@ class _PaymentMethodCard extends StatelessWidget {
     final effectivePadding =
         padding ??
         (imagePath != null ? EdgeInsets.all(4.w) : EdgeInsets.all(10.w));
+    final firstImage = imagePath;
+    final secondImage = secondImagePath;
 
     return InkWell(
       onTap: isEnabled
@@ -116,23 +119,25 @@ class _PaymentMethodCard extends StatelessWidget {
               final reason = disabledReason;
               GameHudToast.show(
                 context,
-                reason?.isNotEmpty == true
-                    ? reason!.tr()
+                reason != null && reason.isNotEmpty
+                    ? reason.tr()
                     : AppStrings.cashDisabledFirstTime.tr(),
                 type: ToastType.warning,
               );
             },
-      borderRadius: BorderRadius.circular(16.r),
+      borderRadius: BorderRadius.circular(18.r),
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
         opacity: isEnabled ? 1.0 : 0.5,
         child: Container(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
             color: isSelected
-                ? iconColor.withValues(alpha: colors.isDark ? 0.12 : 0.07)
+                ? (iconColor == colors.accent
+                      ? colors.accentSoft
+                      : iconColor.withValues(alpha: colors.isDark ? 0.14 : 0.08))
                 : colors.surface,
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
               color: isSelected ? iconColor : colors.border,
               width: isSelected ? 1.5 : 1.0,
@@ -141,12 +146,13 @@ class _PaymentMethodCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (secondImagePath != null) ...[
+              if (firstImage != null && secondImage != null) ...[
                 Container(
                   padding: EdgeInsets.all(4.w),
                   decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.15),
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: colors.border),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -154,7 +160,7 @@ class _PaymentMethodCard extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8.r),
                         child: Image.asset(
-                          imagePath!,
+                          firstImage,
                           width: 26.w,
                           height: 26.w,
                           fit: BoxFit.cover,
@@ -170,7 +176,7 @@ class _PaymentMethodCard extends StatelessWidget {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(4.r),
                           child: Image.asset(
-                            secondImagePath!,
+                            secondImage,
                             width: 22.w,
                             height: 22.w,
                             fit: BoxFit.contain,
@@ -193,9 +199,9 @@ class _PaymentMethodCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(
                       imageBorderRadius ?? 8.r,
                     ),
-                    child: imagePath != null
+                    child: firstImage != null
                         ? Image.asset(
-                            imagePath!,
+                            firstImage,
                             width: double.infinity,
                             height: double.infinity,
                             fit: imageFit,
@@ -206,20 +212,20 @@ class _PaymentMethodCard extends StatelessWidget {
                   ),
                 ),
               ],
-              SizedBox(width: 14.w),
+              SizedBox(width: 12.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
                       text: title,
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 14.5.sp,
+                      fontWeight: FontWeight.w800,
                       color: isEnabled ? colors.ink : colors.inkSecondary,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 3.h),
                     AppText(
                       text: subtitle,
                       fontSize: 12.sp,
@@ -231,16 +237,24 @@ class _PaymentMethodCard extends StatelessWidget {
               ),
               SizedBox(width: 10.w),
               Container(
-                width: 22.r,
-                height: 22.r,
+                width: 22.w,
+                height: 22.w,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
+                  color: isSelected ? iconColor : Colors.transparent,
                   border: Border.all(
-                    color: isSelected ? iconColor : colors.inkMuted,
-                    width: isSelected ? 6.r : 1.5.r,
+                    color: isSelected ? iconColor : colors.border,
+                    width: 1.5,
                   ),
-                  color: isSelected ? Colors.white : Colors.transparent,
                 ),
+                child: isSelected
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: 14.sp,
+                        color: colors.onAccent,
+                      )
+                    : null,
               ),
             ],
           ),
