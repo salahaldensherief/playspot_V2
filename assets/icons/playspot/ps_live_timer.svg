@@ -1,6 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="12" cy="13.5" r="7.5" fill="currentColor" fill-opacity="0.13"/>
-      <circle cx="12" cy="13.5" r="7.5"/>
-      <path d="M9.5 3h5M12 3v3M12 13.5V9.8M12 13.5l2.8 1.6"/>
-      <path d="m18 7.5 1.5-1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <linearGradient id="tm-dark" x1="8" y1="10" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="tm-ring" x1="12" y1="14" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="19" y="5" width="10" height="4" rx="2" fill="#3B82F6"/>
+  <circle cx="24" cy="27" r="16" fill="url(#tm-dark)"/>
+  <circle cx="24" cy="27" r="12" stroke="url(#tm-ring)" stroke-width="2.8" stroke-dasharray="56 20"/>
+  <path d="M24 20V27L29 30" stroke="#F8FAFC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="38" cy="13" r="4" fill="#10B981"/>
 </svg>
