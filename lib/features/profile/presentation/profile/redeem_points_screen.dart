@@ -3,25 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
-import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
-import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/art_core/widgets/layout/app_loader.dart';
-import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
+import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
+import 'package:playspot/art_core/widgets/layout/app_loader.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
+import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/auth/presentation/sign_up/signup_cubit.dart';
-import 'package:playspot/features/profile/data/models/redemption_option_model.dart';
 import 'package:playspot/features/profile/data/models/claim_referral_result.dart';
-import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/router/router_keys.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/features/profile/data/models/redemption_option_model.dart';
+
 import 'profile_cubit.dart';
 import 'profile_state.dart';
 import 'widgets/loyalty_level_card.dart';
@@ -34,6 +35,7 @@ class RedeemPointsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
+    final colors = PlaySpotColors.of(context);
     return BlocListener<ProfileCubit, ProfileState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
@@ -41,7 +43,7 @@ class RedeemPointsScreen extends StatelessWidget {
           final lastVoucher = state.myVouchers.isNotEmpty
               ? state.myVouchers.last
               : null;
-          final code = lastVoucher?['code'] ?? "";
+          final code = lastVoucher?['code']?.toString() ?? '';
 
           AppDialog.show(
             context,
@@ -63,7 +65,7 @@ class RedeemPointsScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: PlaySpotColors.of(context).canvas,
+        backgroundColor: colors.canvas,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -79,7 +81,7 @@ class RedeemPointsScreen extends StatelessWidget {
           title: AppText(
             text: AppStrings.loyaltyDashboard.tr(),
             style: TextStyle(
-              color: PlaySpotColors.of(context).ink,
+              color: colors.ink,
               fontWeight: FontWeight.bold,
               fontSize: 20.sp,
             ),
@@ -97,40 +99,9 @@ class RedeemPointsScreen extends StatelessWidget {
             }
 
             if (state.status == ProfileStatus.error && state.user == null) {
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.w),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline_rounded,
-                        color: AppColors.danger,
-                        size: 50.sp,
-                      ),
-                      SizedBox(height: 16.h),
-                      AppText(
-                        text:
-                            state.errorMessage ??
-                            AppStrings.somethingWentWrong.tr(),
-                        fontSize: 16.sp,
-                        color: Colors.white,
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 20.h),
-                      AppButton(
-                        buttonConfig: ButtonConfig(
-                          gradient: AppColors.primaryGradient,
-                        ),
-                        content: ButtonContent(label: AppStrings.retry.tr()),
-                        behavior: ButtonBehavior.tap(
-                          onTap: () =>
-                              context.read<ProfileCubit>().getUserData(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              return AppStateView.error(
+                title: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
+                onRetry: () => context.read<ProfileCubit>().getUserData(),
               );
             }
 
@@ -139,35 +110,30 @@ class RedeemPointsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Loyalty Status Header Card
                   const LoyaltyLevelCard(),
                   SizedBox(height: 16.h),
 
-                  // Referral & Invitations Section
                   const ReferralCard(),
                   SizedBox(height: 20.h),
 
-                  // Loyalty Missions Section
                   const LoyaltyMissionsSection(),
                   SizedBox(height: 20.h),
 
-                  // Redeemable Rewards Header
                   AppText(
                     text: AppStrings.redeemPoints.tr(),
                     fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: colors.ink,
                   ),
                   SizedBox(height: 12.h),
 
-                  // Rewards List
                   if (state.redemptionOptions.isEmpty)
                     Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 20.h),
                         child: AppText(
                           text: AppStrings.noRewardsAvailable.tr(),
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                       ),
                     )
@@ -178,6 +144,7 @@ class RedeemPointsScreen extends StatelessWidget {
                           padding: EdgeInsets.only(bottom: 16.h),
                           child: _buildRedemptionCard(
                             context,
+                            colors,
                             option,
                             state.pointsBalance,
                             isArabic,
@@ -247,6 +214,7 @@ class RedeemPointsScreen extends StatelessWidget {
 
   Widget _buildRedemptionCard(
     BuildContext context,
+    PlaySpotColors colors,
     RedemptionOptionModel option,
     int currentBalance,
     bool isArabic,
@@ -256,23 +224,20 @@ class RedeemPointsScreen extends StatelessWidget {
         ? Icons.timer_outlined
         : Icons.confirmation_number_outlined;
 
-    return GlassContainer(
-      borderRadius: 24.r,
+    return PlaySpotSurfaceCard(
+      borderRadius: 20,
       child: Stack(
         children: [
-          Positioned(
+          PositionedDirectional(
             top: 0,
-            right: isArabic ? null : 0,
-            left: isArabic ? 0 : null,
+            end: 0,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(isArabic ? 0 : 20.r),
-                  bottomRight: Radius.circular(isArabic ? 20.r : 0),
-                  topRight: Radius.circular(isArabic ? 0 : 24.r),
-                  topLeft: Radius.circular(isArabic ? 24.r : 0),
+                color: colors.warningSoft,
+                borderRadius: BorderRadiusDirectional.only(
+                  bottomStart: Radius.circular(16.r),
+                  topEnd: Radius.circular(19.r),
                 ),
               ),
               child: Row(
@@ -280,15 +245,15 @@ class RedeemPointsScreen extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.stars_rounded,
-                    color: AppColors.warning,
+                    color: colors.warning,
                     size: 14.sp,
                   ),
                   SizedBox(width: 4.w),
                   AppText(
-                    text: "${option.pointsCost}",
+                    text: '${option.pointsCost}',
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.warning,
+                    color: colors.warning,
                   ),
                 ],
               ),
@@ -305,15 +270,15 @@ class RedeemPointsScreen extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
-                        color: AppColors.neonBlue.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(16.r),
+                        color: colors.accentSoft,
+                        borderRadius: BorderRadius.circular(14.r),
                         border: Border.all(
-                          color: AppColors.neonBlue.withValues(alpha: 0.2),
+                          color: colors.accent.withValues(alpha: 0.25),
                         ),
                       ),
                       child: Icon(
                         rewardIcon,
-                        color: AppColors.neonBlue,
+                        color: colors.accent,
                         size: 24.sp,
                       ),
                     ),
@@ -324,9 +289,9 @@ class RedeemPointsScreen extends StatelessWidget {
                         children: [
                           AppText(
                             text: option.getTitle(isArabic),
-                            fontSize: 18.sp,
+                            fontSize: 17.sp,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: colors.ink,
                           ),
                           SizedBox(height: 2.h),
                           AppText(
@@ -339,7 +304,7 @@ class RedeemPointsScreen extends StatelessWidget {
                                   ),
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                           ),
                         ],
                       ),
@@ -350,14 +315,14 @@ class RedeemPointsScreen extends StatelessWidget {
                 AppText(
                   text: option.getDescription(isArabic),
                   fontSize: 13.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   height: 1.5,
                 ),
                 SizedBox(height: 20.h),
                 AppButton(
                   buttonConfig: ButtonConfig(
                     height: 48.h,
-                    gradient: canAfford ? AppColors.primaryGradient : null,
+                    gradient: canAfford ? colors.primaryGradient : null,
                   ),
                   content: ButtonContent(label: AppStrings.redeem.tr()),
                   behavior: ButtonBehavior.tap(

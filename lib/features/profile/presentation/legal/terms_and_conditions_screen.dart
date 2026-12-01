@@ -3,10 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/profile/data/datasources/remote/support_remote_data_source.dart';
@@ -200,12 +199,14 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
   }
 
   Widget _buildPolicyList(List<Map<String, String>> items, IconData icon) {
+    final colors = PlaySpotColors.of(context);
     if (items.isEmpty) {
       return Center(
         child: Padding(
           padding: EdgeInsets.all(20.w),
           child: AppText(
             text: AppStrings.policyContentUnavailable.tr(),
+            color: colors.inkSecondary,
             textAlign: TextAlign.center,
           ),
         ),
@@ -217,47 +218,45 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
         children: items.map((item) {
           return Padding(
             padding: EdgeInsets.only(bottom: 16.h),
-            child: GlassContainer(
+            child: PlaySpotSurfaceCard(
               borderRadius: 20,
-              child: Padding(
-                padding: EdgeInsets.all(18.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.w),
-                          decoration: BoxDecoration(
-                            color: AppColors.neonBlue.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Icon(
-                            icon,
-                            color: AppColors.neonBlue,
-                            size: 20.sp,
-                          ),
+              padding: EdgeInsets.all(18.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.w),
+                        decoration: BoxDecoration(
+                          color: colors.accentSoft,
+                          borderRadius: BorderRadius.circular(10.r),
                         ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: AppText(
-                            text: item['t'] ?? '',
-                            fontSize: 15.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                        child: Icon(
+                          icon,
+                          color: colors.accent,
+                          size: 20.sp,
                         ),
-                      ],
-                    ),
-                    SizedBox(height: 12.h),
-                    AppText(
-                      text: item['c'] ?? '',
-                      fontSize: 13.5.sp,
-                      color: AppColors.textSecondary,
-                      height: 1.5,
-                    ),
-                  ],
-                ),
+                      ),
+                      SizedBox(width: 12.w),
+                      Expanded(
+                        child: AppText(
+                          text: item['t'] ?? '',
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.bold,
+                          color: colors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 12.h),
+                  AppText(
+                    text: item['c'] ?? '',
+                    fontSize: 13.5.sp,
+                    color: colors.inkSecondary,
+                    height: 1.5,
+                  ),
+                ],
               ),
             ),
           );

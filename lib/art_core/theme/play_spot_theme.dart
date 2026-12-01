@@ -108,7 +108,11 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   Color get info => accent;
   Color get purple => secondaryAccent;
   Color get cyan => isDark ? const Color(0xFF06B6D4) : const Color(0xFF0891B2);
-  Color get gold => isDark ? const Color(0xFFFFD700) : const Color(0xFFD97706);
+  Color get gold => isDark ? const Color(0xFFF59E0B) : const Color(0xFFD97706);
+  Color get goldSoft =>
+      isDark ? const Color(0x26F59E0B) : const Color(0xFFFEF3C7);
+  Color get onDarkSurface => const Color(0xFFF8FAFC);
+  Color get onDarkMuted => const Color(0xFF94A3B8);
 
   Color get successSoft =>
       isDark ? success.withValues(alpha: 0.16) : const Color(0xFFECFDF5);
@@ -119,6 +123,14 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   Color get infoSoft =>
       isDark ? accent.withValues(alpha: 0.16) : accentSoft;
   Color get purpleSoft => secondaryAccentSoft;
+
+  LinearGradient get metallicHeaderGradient => LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: isDark
+        ? const [Color(0xFF172033), Color(0xFF121826)]
+        : const [Color(0xFF1E293B), Color(0xFF0F172A)],
+  );
 
   Color get shimmerBase =>
       isDark ? const Color(0xFF1A1A24) : const Color(0xFFE6ECF7);

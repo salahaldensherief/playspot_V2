@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../art_core/app_strings.dart';
 
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../domain/entities/tournament_entity.dart';
 import 'bracket_layout.dart';
 import 'bracket_match_node.dart';
@@ -138,7 +138,9 @@ class TournamentBracketView extends StatelessWidget {
                         topOffset: topOffset,
                         centerColX: centerColX,
                         finalCenterY: finalCenterY,
-                        lineColor: AppColors.neonBlue.withValues(alpha: 0.4),
+                        lineColor: PlaySpotColors.of(context)
+                            .accent
+                            .withValues(alpha: 0.38),
                       ),
                     ),
                   ),
@@ -154,9 +156,10 @@ class TournamentBracketView extends StatelessWidget {
                       child: AppText(
                         text: AppStrings.thirdPlace.tr(),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.warning,
+                        style: TextStyle(
+                          color: PlaySpotColors.of(context).warning,
                           fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),

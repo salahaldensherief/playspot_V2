@@ -4,17 +4,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
-import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
+import '../../../../art_core/widgets/buttons/back_button_widget.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
-import '../../../../art_core/widgets/buttons/back_button_widget.dart';
+import '../../../../art_core/widgets/chips/play_spot_filter_pill.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/layout/app_refresh_indicator.dart';
+import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../../../art_core/widgets/text_field/app_text_field.dart';
 import '../widgets/tournament_card.dart';
@@ -92,13 +94,14 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                       Expanded(
                         child: AppText(
                           text: _getLocalizedStatus(status),
-                          color: selected
-                              ? AppColors.neonBlue
-                              : AppColors.textPrimary,
+                          color: selected ? colors.accent : colors.ink,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                         ),
                       ),
                       if (selected)
-                        const Icon(Icons.check, color: AppColors.neonBlue),
+                        Icon(Icons.check, color: colors.accent, size: 18.sp),
                     ],
                   ),
                 );
@@ -109,15 +112,15 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
             icon: Container(
               padding: EdgeInsets.all(6.w),
               decoration: BoxDecoration(
-                color: AppColors.neonBlue.withValues(alpha: 0.15),
+                color: colors.accentSoft,
                 borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(
-                  color: AppColors.neonBlue.withValues(alpha: 0.3),
+                  color: colors.accent.withValues(alpha: 0.25),
                 ),
               ),
               child: Icon(
                 TablerIcons.history,
-                color: AppColors.neonBlue,
+                color: colors.accent,
                 size: 18.sp,
               ),
             ),
@@ -146,17 +149,17 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                     vertical: 10.h,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.neonPurple.withValues(alpha: 0.15),
+                    color: colors.accentSoft,
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: AppColors.neonPurple.withValues(alpha: 0.4),
+                      color: colors.accent.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         TablerIcons.location_off,
-                        color: AppColors.neonPurple,
+                        color: colors.accent,
                         size: 20.sp,
                       ),
                       SizedBox(width: 10.w),
@@ -165,7 +168,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                           text: AppStrings.enableLocationForNearbyTournaments
                               .tr(),
                           style: TextStyle(
-                            color: AppColors.textPrimary,
+                            color: colors.ink,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w500,
                           ),
@@ -177,7 +180,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
               },
             ),
 
-            // Search Input with ValueListenableBuilder for clear icon
+            // Search Input
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
               child: ValueListenableBuilder<TextEditingValue>(
@@ -191,7 +194,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                         ? IconButton(
                             icon: Icon(
                               Icons.clear,
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                               size: 18.sp,
                             ),
                             onPressed: () {
@@ -210,6 +213,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
               ),
             ),
 
+            // Game Filter Pills
             BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
               buildWhen: (before, after) =>
                   before.availableGames != after.availableGames ||
@@ -220,7 +224,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                 }
                 final List<String?> games = [null, ...state.availableGames];
                 return SizedBox(
-                  height: 50.h,
+                  height: 44.h,
                   child: ListView.separated(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     scrollDirection: Axis.horizontal,
@@ -228,42 +232,15 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                     separatorBuilder: (context, index) => SizedBox(width: 8.w),
                     itemBuilder: (context, index) {
                       final game = games[index];
-                      final selectedGame = state.selectedGame;
-                      final isSelected = selectedGame == game;
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(24.r),
+                      final isSelected = state.selectedGame == game;
+                      return PlaySpotFilterPill(
+                        label: game ?? AppStrings.all.tr(),
+                        selected: isSelected,
                         onTap: () {
                           context.read<TournamentsFeedCubit>().filterByGame(
                             game,
                           );
                         },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.neonBlue.withValues(alpha: .14)
-                                : AppColors.cardBackground,
-                            borderRadius: BorderRadius.circular(24.r),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.neonBlue
-                                  : AppColors.borderDefault,
-                            ),
-                          ),
-                          child: Center(
-                            child: AppText(
-                              text: game ?? AppStrings.all.tr(),
-                              style: TextStyle(
-                                color: isSelected
-                                    ? AppColors.neonBlue
-                                    : AppColors.textSecondary,
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
                       );
                     },
                   ),
@@ -272,8 +249,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
             ),
             SizedBox(height: 8.h),
 
-            SizedBox(height: 8.h),
-
+            // Results Count & Clear Filters
             BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
               buildWhen: (before, after) =>
                   before.tournaments != after.tournaments ||
@@ -302,7 +278,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                                   'count': '${state.tournaments.length}',
                                 },
                               ),
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w600,
                             ),
@@ -310,15 +286,27 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                           if (state.selectedGame != null ||
                               state.selectedStatus != null ||
                               state.searchQuery.isNotEmpty)
-                            TextButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                context
-                                    .read<TournamentsFeedCubit>()
-                                    .clearFilters();
-                              },
-                              child: AppText(
-                                text: AppStrings.clearTournamentFilters.tr(),
+                            AppButton(
+                              content: ButtonContent(
+                                label: AppStrings.clearTournamentFilters.tr(),
+                              ),
+                              behavior: TapBehavior(
+                                onTap: () {
+                                  _searchController.clear();
+                                  context
+                                      .read<TournamentsFeedCubit>()
+                                      .clearFilters();
+                                },
+                              ),
+                              buttonConfig: ButtonConfig(
+                                width: 112.w,
+                                height: 34.h,
+                                backgroundColor: Colors.transparent,
+                                textStyle: TextStyle(
+                                  color: colors.accent,
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                         ],
@@ -326,7 +314,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                     ),
             ),
 
-            // Tournaments List / Shimmer / Empty / Error
+            // Tournaments List / Loader / Empty / Error
             Expanded(
               child: BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
                 buildWhen: (previous, current) =>
@@ -336,54 +324,20 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                 builder: (context, state) {
                   if (state.status == TournamentsFeedStatus.loading &&
                       state.tournaments.isEmpty) {
-                    return const AppLoader(size: 40);
+                    return const Center(child: AppLoader(size: 40));
                   }
 
                   if (state.status == TournamentsFeedStatus.failure &&
                       state.tournaments.isEmpty) {
-                    return Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(24.w),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              TablerIcons.alert_circle,
-                              size: 48.sp,
-                              color: AppColors.danger,
-                            ),
-                            SizedBox(height: 12.h),
-                            AppText(
-                              text:
-                                  state.errorMessage ??
-                                  AppStrings.somethingWentWrong.tr(),
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 14.sp,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(height: 16.h),
-                            AppButton(
-                              buttonConfig: ButtonConfig(
-                                backgroundColor: Colors.transparent,
-                                borderColor: AppColors.neonBlue,
-                                isOutlined: true,
-                              ),
-                              content: ButtonContent(
-                                label: AppStrings.retry.tr(),
-                              ),
-                              behavior: TapBehavior(
-                                onTap: () {
-                                  context
-                                      .read<TournamentsFeedCubit>()
-                                      .loadTournaments(isRefresh: true);
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    return AppStateView.error(
+                      title:
+                          state.errorMessage ??
+                          AppStrings.somethingWentWrong.tr(),
+                      onRetry: () {
+                        context.read<TournamentsFeedCubit>().loadTournaments(
+                          isRefresh: true,
+                        );
+                      },
                     );
                   }
 
@@ -398,26 +352,9 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                           children: [
                             SizedBox(
                               height: constraints.maxHeight,
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      TablerIcons.trophy_off,
-                                      size: 48.sp,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                    SizedBox(height: 12.h),
-                                    AppText(
-                                      text: AppStrings.noTournamentsFound.tr(),
-                                      style: TextStyle(
-                                        color: AppColors.textPrimary,
-                                        fontSize: 16.sp,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              child: AppStateView.empty(
+                                title: AppStrings.noTournamentsFound,
+                                icon: TablerIcons.trophy_off,
                               ),
                             ),
                           ],

@@ -1,10 +1,10 @@
-// bracket_match_node.dart
-import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
+
 import '../../domain/entities/tournament_entity.dart';
 
 class BracketMatchNode extends StatefulWidget {
@@ -23,8 +23,9 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final match = widget.match;
-    final bool hasWinner = match.winnerId != null && match.winnerId!.isNotEmpty;
+    final bool hasWinner = match.winnerId?.isNotEmpty == true;
     final bool p1IsWinner = hasWinner && match.winnerId == match.player1Id;
     final bool p2IsWinner = hasWinner && match.winnerId == match.player2Id;
     final bool p1IsLoser = hasWinner && match.player1Id != null && !p1IsWinner;
@@ -34,12 +35,10 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
     return GestureDetector(
       onLongPress: widget.onTap,
       child: Column(
-        // spaceBetween بيثبّت الصورة الأولى في أعلى الصندوق والتانية في أسفله بالظبط
-        // (بدل ما تتمركز حرة وتختلف مكانها حسب ارتفاع كتلة VS)
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Player 1 (Top)
           _buildAvatarWidget(
+            colors: colors,
             name: match.player1Name,
             avatar: match.player1Avatar,
             score: match.player1Score,
@@ -53,39 +52,29 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
               });
             },
           ),
-          // VS / LIVE indicator
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  isInProgress
-                      ? AppColors.neonPurple.withValues(alpha: 0.4)
-                      : AppColors.neonBlue.withValues(alpha: 0.2),
-                  isInProgress
-                      ? AppColors.neonBlue.withValues(alpha: 0.4)
-                      : AppColors.neonPurple.withValues(alpha: 0.2),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(4),
+              color: isInProgress ? colors.coralSoft : colors.accentSoft,
+              borderRadius: BorderRadius.circular(5),
               border: Border.all(
                 color: isInProgress
-                    ? AppColors.neonPurple
-                    : AppColors.neonBlue.withValues(alpha: 0.5),
+                    ? colors.coral
+                    : colors.accent.withValues(alpha: 0.45),
                 width: 1,
               ),
             ),
             child: AppText(
-              text: isInProgress ? 'LIVE' : 'VS',
+              text: isInProgress ? AppStrings.liveNow.tr() : AppStrings.vs.tr(),
               style: TextStyle(
-                color: isInProgress ? AppColors.neonPurple : AppColors.neonBlue,
+                color: isInProgress ? colors.coral : colors.accent,
                 fontSize: 7,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          // Player 2 (Bottom)
           _buildAvatarWidget(
+            colors: colors,
             name: match.player2Name,
             avatar: match.player2Avatar,
             score: match.player2Score,
@@ -105,6 +94,7 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
   }
 
   Widget _buildAvatarWidget({
+    required PlaySpotColors colors,
     required String? name,
     required String? avatar,
     required int? score,
@@ -118,10 +108,10 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
         name ?? (widget.match.isBye ? AppStrings.bye : AppStrings.player).tr();
 
     final Color borderColor = isWinner
-        ? AppColors.success
+        ? colors.success
         : isLoser
-        ? AppColors.danger
-        : AppColors.neonBlue;
+        ? colors.danger
+        : colors.accent;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -130,14 +120,14 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
         GestureDetector(
           onTap: onTap,
           child: Stack(
-            alignment: Alignment.topRight,
+            alignment: AlignmentDirectional.topEnd,
             children: [
               Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.cardBackground,
+                  color: colors.surface,
                   border: Border.all(
                     color: borderColor,
                     width: isWinner || isLoser ? 2.5 : 1.5,
@@ -151,16 +141,16 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
                             avatar,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
-                                _defaultAvatar(),
+                                _defaultAvatar(colors),
                           )
-                        : _defaultAvatar(),
+                        : _defaultAvatar(colors),
                   ),
                 ),
               ),
               if (score != null)
-                Positioned(
+                PositionedDirectional(
                   bottom: 0,
-                  right: 0,
+                  end: 0,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 4,
@@ -168,17 +158,17 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
                     ),
                     decoration: BoxDecoration(
                       color: isWinner
-                          ? AppColors.success
+                          ? colors.success
                           : isLoser
-                          ? AppColors.danger
-                          : AppColors.neonBlue,
+                          ? colors.danger
+                          : colors.accent,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.black, width: 0.8),
+                      border: Border.all(color: colors.surface, width: 1),
                     ),
                     child: AppText(
                       text: '$score',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colors.onAccent,
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                       ),
@@ -198,24 +188,25 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
                 constraints: const BoxConstraints(maxWidth: 100),
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(5),
                   border: Border.all(
                     color: isWinner
-                        ? AppColors.success
+                        ? colors.success
                         : isLoser
-                        ? AppColors.danger
-                        : AppColors.textSecondary.withValues(alpha: 0.5),
+                        ? colors.danger
+                        : colors.borderStrong,
                   ),
+                  boxShadow: colors.cardShadow,
                 ),
                 child: AppText(
                   text: displayName,
                   style: TextStyle(
                     color: isWinner
-                        ? AppColors.success
+                        ? colors.success
                         : isLoser
-                        ? AppColors.danger
-                        : AppColors.textSecondary,
+                        ? colors.danger
+                        : colors.ink,
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                   ),
@@ -230,13 +221,13 @@ class _BracketMatchNodeState extends State<BracketMatchNode> {
     );
   }
 
-  Widget _defaultAvatar() {
+  Widget _defaultAvatar(PlaySpotColors colors) {
     return Container(
-      color: AppColors.mutedBackground,
-      child: const Icon(
+      color: colors.surfaceSunken,
+      child: Icon(
         TablerIcons.user,
         size: 22,
-        color: AppColors.textSecondary,
+        color: colors.inkSecondary,
       ),
     );
   }

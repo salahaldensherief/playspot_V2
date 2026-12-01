@@ -5,9 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/bottom_sheets/manual_payment_bottom_sheet.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/back_button_widget.dart';
@@ -15,9 +17,10 @@ import '../../../../art_core/widgets/buttons/directions_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
+import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../art_core/widgets/layout/app_dialog.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../domain/entities/tournament_entity.dart';
 import '../bracket/tournament_bracket_view.dart';
@@ -58,14 +61,18 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocConsumer<TournamentDetailsCubit, TournamentDetailsState>(
+      listenWhen: (previous, current) =>
+          previous.errorMessage != current.errorMessage ||
+          previous.successMessage != current.successMessage,
       listener: (context, state) {
         final errorMsg = state.errorMessage;
         if (errorMsg != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: AppText(text: errorMsg, color: Colors.white),
-              backgroundColor: AppColors.danger,
+              content: AppText(text: errorMsg, color: colors.onAccent),
+              backgroundColor: colors.danger,
             ),
           );
         }
@@ -79,8 +86,8 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: AppText(text: successMsg.tr(), color: Colors.white),
-                backgroundColor: AppColors.success,
+                content: AppText(text: successMsg.tr(), color: colors.onAccent),
+                backgroundColor: colors.success,
               ),
             );
           }
@@ -89,73 +96,47 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
       builder: (context, state) {
         if (state.status == TournamentDetailsStatus.loading &&
             state.tournament == null) {
-          return const Scaffold(
-            backgroundColor: AppColors.scaffoldBackground,
-            body: AppLoader(size: 40),
+          return Scaffold(
+            backgroundColor: colors.canvas,
+            body: const Center(child: AppLoader(size: 40)),
           );
         }
 
         if (state.status == TournamentDetailsStatus.failure &&
             state.tournament == null) {
           return Scaffold(
-            backgroundColor: AppColors.scaffoldBackground,
+            backgroundColor: colors.canvas,
             appBar: AppBar(
-              backgroundColor: AppColors.scaffoldBackground,
+              backgroundColor: colors.canvas,
+              elevation: 0,
               leading: const BackButtonWidget(),
             ),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    TablerIcons.alert_circle,
-                    size: 48.sp,
-                    color: AppColors.danger,
-                  ),
-                  SizedBox(height: 12.h),
-                  AppText(
-                    text:
-                        state.errorMessage ??
-                        AppStrings.somethingWentWrong.tr(),
-                    color: AppColors.textSecondary,
-                  ),
-                  SizedBox(height: 16.h),
-                  AppButton(
-                    buttonConfig: ButtonConfig(
-                      backgroundColor: Colors.transparent,
-                      borderColor: AppColors.neonBlue,
-                      isOutlined: true,
-                    ),
-                    content: ButtonContent(label: AppStrings.retry.tr()),
-                    behavior: TapBehavior(
-                      onTap: () => context.read<TournamentDetailsCubit>().init(
-                        widget.tournamentId,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            body: AppStateView.error(
+              title: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
+              onRetry: () => context
+                  .read<TournamentDetailsCubit>()
+                  .init(widget.tournamentId),
             ),
           );
         }
 
         final tournament = state.tournament;
         if (tournament == null) {
-          return const Scaffold(
-            backgroundColor: AppColors.scaffoldBackground,
-            body: SizedBox.shrink(),
+          return Scaffold(
+            backgroundColor: colors.canvas,
+            body: const SizedBox.shrink(),
           );
         }
 
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: colors.canvas,
           body: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
-              // Hero Header with Cover Image
               SliverAppBar(
                 expandedHeight: 220.h,
                 pinned: true,
-                backgroundColor: AppColors.scaffoldBackground,
+                backgroundColor: colors.canvas,
+                elevation: 0,
                 leading: const BackButtonWidget(),
                 actions: [
                   if (state.userParticipant != null &&
@@ -170,34 +151,16 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                         horizontal: 12.w,
                         vertical: 10.h,
                       ),
-                      child: GlassContainer(
-                        borderRadius: 8.r,
-                        blur: 8,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.w,
-                          vertical: 6.h,
-                        ),
-                        borderColor: AppColors.successBorder,
-                        color: AppColors.success.withValues(alpha: 0.15),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              TablerIcons.circle_check,
-                              color: AppColors.success,
-                              size: 14.sp,
-                            ),
-                            SizedBox(width: 4.w),
-                            AppText(
-                              text: state.userParticipant?.checkedIn == true
-                                  ? AppStrings.checkedIn.tr()
-                                  : AppStrings.confirmed.tr(),
-                              color: AppColors.success,
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ],
-                        ),
+                      child: PlaySpotStatusPill(
+                        label: state.userParticipant?.checkedIn == true
+                            ? AppStrings.checkedIn.tr()
+                            : AppStrings.confirmed.tr(),
+                        foregroundColor: const Color(0xFF6EE7B7),
+                        backgroundColor: const Color(0xCC0F172A),
+                        borderColor: const Color(0xFF10B981)
+                            .withValues(alpha: 0.6),
+                        icon: TablerIcons.circle_check,
+                        fontSize: 11,
                       ),
                     ),
                 ],
@@ -211,21 +174,31 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                           fit: BoxFit.cover,
                           memCacheWidth: 800,
                           memCacheHeight: 500,
-                          placeholder: (context, url) =>
-                              Container(color: AppColors.mutedBackground),
-                          errorWidget: (context, url, error) =>
-                              Container(color: AppColors.mutedBackground),
+                          placeholder: (context, url) => Container(
+                            decoration: BoxDecoration(
+                              gradient: colors.metallicHeaderGradient,
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            decoration: BoxDecoration(
+                              gradient: colors.metallicHeaderGradient,
+                            ),
+                          ),
                         )
                       else
-                        Container(color: AppColors.mutedBackground),
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: colors.metallicHeaderGradient,
+                          ),
+                        ),
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Colors.black.withValues(alpha: 0.4),
-                              AppColors.scaffoldBackground,
+                              const Color(0xFF0F172A).withValues(alpha: 0.3),
+                              const Color(0xFF0F172A).withValues(alpha: 0.88),
                             ],
                           ),
                         ),
@@ -237,11 +210,14 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TournamentStatusBadge(status: tournament.status),
+                            TournamentStatusBadge(
+                              status: tournament.status,
+                              onDarkMedia: true,
+                            ),
                             SizedBox(height: 8.h),
                             AppText(
                               text: tournament.title,
-                              color: AppColors.textPrimary,
+                              color: colors.onDarkSurface,
                               fontSize: 20.sp,
                               fontWeight: FontWeight.bold,
                             ),
@@ -252,17 +228,25 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                   ),
                 ),
               ),
-
-              // Sticky Tab Bar
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _SliverTabBarDelegate(
-                  TabBar(
+                  backgroundColor: colors.canvas,
+                  borderColor: colors.border,
+                  tabBar: TabBar(
                     controller: _tabController,
-                    indicatorColor: AppColors.neonBlue,
+                    indicatorColor: colors.accent,
                     indicatorWeight: 3,
-                    labelColor: AppColors.neonBlue,
-                    unselectedLabelColor: AppColors.textSecondary,
+                    labelColor: colors.accent,
+                    unselectedLabelColor: colors.inkSecondary,
+                    labelStyle: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    unselectedLabelStyle: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
                     tabs: [
                       Tab(text: AppStrings.tournamentRules.tr()),
                       Tab(text: AppStrings.tournamentPrizes.tr()),
@@ -275,7 +259,6 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
             body: TabBarView(
               controller: _tabController,
               children: [
-                // Tab 1: Rules & Details
                 SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   padding: EdgeInsets.all(16.w),
@@ -287,7 +270,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                       TournamentParticipantsCard(tournament: tournament),
                       SizedBox(height: 16.h),
                       TournamentRulesCard(tournament: tournament),
-                      if (_buildActionButtons(context, state)
+                      if (_buildActionButtons(context, state, colors)
                           case final actionButtons?) ...[
                         SizedBox(height: 20.h),
                         actionButtons,
@@ -295,11 +278,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                     ],
                   ),
                 ),
-
-                // Tab 2: Prizes
                 TournamentPrizesTab(prizes: state.prizes),
-
-                // Tab 3: Bracket
                 Padding(
                   padding: EdgeInsets.only(top: 16.h),
                   child: TournamentBracketView(
@@ -326,6 +305,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
   Widget? _buildActionButtons(
     BuildContext context,
     TournamentDetailsState state,
+    PlaySpotColors colors,
   ) {
     final tournament = state.tournament;
     final participant = state.userParticipant;
@@ -346,26 +326,28 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
             participant.status == ParticipantStatus.noShow)) {
       if (tournament.status == TournamentStatus.registrationOpen &&
           !isRegistrationClosed) {
-        return GlassContainer(
+        return PlaySpotSurfaceCard(
           padding: EdgeInsets.all(16.w),
-          borderRadius: 16.r,
-          borderColor: AppColors.borderDefault,
-          color: AppColors.cardBackground.withValues(alpha: 0.5),
+          borderRadius: 16,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlassContainer(
+              Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
-                borderRadius: 8.r,
-                borderColor: AppColors.danger.withValues(alpha: 0.3),
-                color: AppColors.danger.withValues(alpha: 0.12),
+                decoration: BoxDecoration(
+                  color: colors.dangerSoft,
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(
+                    color: colors.danger.withValues(alpha: 0.3),
+                  ),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       TablerIcons.info_circle,
-                      color: AppColors.danger,
+                      color: colors.danger,
                       size: 16.sp,
                     ),
                     SizedBox(width: 8.w),
@@ -373,7 +355,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                       text: participant.status == ParticipantStatus.withdrawn
                           ? AppStrings.withdrawSuccess.tr()
                           : participant.status.name.tr(),
-                      color: AppColors.danger,
+                      color: colors.danger,
                       fontWeight: FontWeight.bold,
                       fontSize: 13.sp,
                     ),
@@ -383,8 +365,8 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
               SizedBox(height: 12.h),
               AppButton(
                 buttonConfig: ButtonConfig.gradient(
-                  gradient: AppColors.primaryGradient,
-                  glowColor: AppColors.neonBlueAlt,
+                  gradient: colors.primaryGradient,
+                  glowColor: colors.accent,
                   width: double.infinity,
                 ),
                 content: ButtonContent(
@@ -401,17 +383,15 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
           ),
         );
       } else {
-        return GlassContainer(
+        return PlaySpotSurfaceCard(
           padding: EdgeInsets.all(16.w),
-          borderRadius: 16.r,
-          borderColor: AppColors.borderDefault,
-          color: AppColors.cardBackground.withValues(alpha: 0.5),
+          borderRadius: 16,
           child: Center(
             child: AppText(
               text: participant.status == ParticipantStatus.withdrawn
                   ? AppStrings.withdrawSuccess.tr()
                   : participant.status.name.tr(),
-              color: AppColors.danger,
+              color: colors.danger,
               fontWeight: FontWeight.bold,
               fontSize: 14.sp,
             ),
@@ -421,18 +401,16 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
     }
 
     if (state.canCheckIn) {
-      return GlassContainer(
+      return PlaySpotSurfaceCard(
         padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
+        borderRadius: 16,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             AppButton(
               buttonConfig: ButtonConfig.gradient(
-                gradient: AppColors.primaryGradient,
-                glowColor: AppColors.neonBlueAlt,
+                gradient: colors.primaryGradient,
+                glowColor: colors.accent,
                 width: double.infinity,
               ),
               content: ButtonContent(label: AppStrings.checkIn.tr()),
@@ -446,7 +424,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
               children: [
                 Expanded(child: _buildDirectionsButton(context, tournament)),
                 SizedBox(width: 8.w),
-                Expanded(child: _buildWithdrawButton(context, state)),
+                Expanded(child: _buildWithdrawButton(context, state, colors)),
               ],
             ),
           ],
@@ -455,11 +433,9 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
     }
 
     if (participant != null && participant.checkedIn) {
-      return GlassContainer(
+      return PlaySpotSurfaceCard(
         padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
+        borderRadius: 16,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -468,13 +444,13 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
               children: [
                 Icon(
                   TablerIcons.circle_check,
-                  color: AppColors.success,
+                  color: colors.success,
                   size: 20.sp,
                 ),
                 SizedBox(width: 8.w),
                 AppText(
                   text: AppStrings.checkedIn.tr(),
-                  color: AppColors.success,
+                  color: colors.success,
                   fontWeight: FontWeight.bold,
                   fontSize: 15.sp,
                 ),
@@ -485,7 +461,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
               children: [
                 Expanded(child: _buildDirectionsButton(context, tournament)),
                 SizedBox(width: 8.w),
-                Expanded(child: _buildWithdrawButton(context, state)),
+                Expanded(child: _buildWithdrawButton(context, state, colors)),
               ],
             ),
           ],
@@ -495,25 +471,27 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
 
     if (participant != null &&
         participant.paymentStatus == PaymentStatus.rejected) {
-      return GlassContainer(
+      return PlaySpotSurfaceCard(
         padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
+        borderRadius: 16,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GlassContainer(
+            Container(
               width: double.infinity,
               padding: EdgeInsets.all(12.w),
-              borderRadius: 12.r,
-              borderColor: AppColors.danger,
-              color: AppColors.danger.withValues(alpha: 0.15),
+              decoration: BoxDecoration(
+                color: colors.dangerSoft,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: colors.danger.withValues(alpha: 0.4),
+                ),
+              ),
               child: Column(
                 children: [
                   AppText(
                     text: AppStrings.paymentRejected.tr(),
-                    color: AppColors.danger,
+                    color: colors.danger,
                     fontWeight: FontWeight.bold,
                     fontSize: 14.sp,
                   ),
@@ -522,7 +500,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                     SizedBox(height: 4.h),
                     AppText(
                       text: AppStrings.paymentRejectedReason.tr(args: [reason]),
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       fontSize: 12.sp,
                       textAlign: TextAlign.center,
                     ),
@@ -533,8 +511,8 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
             SizedBox(height: 12.h),
             AppButton(
               buttonConfig: ButtonConfig.gradient(
-                gradient: AppColors.primaryGradient,
-                glowColor: AppColors.neonBlueAlt,
+                gradient: colors.primaryGradient,
+                glowColor: colors.accent,
                 width: double.infinity,
               ),
               content: ButtonContent(label: AppStrings.uploadReceipt.tr()),
@@ -551,33 +529,35 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
 
     if (participant != null &&
         participant.paymentStatus == PaymentStatus.pending) {
-      return GlassContainer(
+      return PlaySpotSurfaceCard(
         padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
+        borderRadius: 16,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GlassContainer(
+            Container(
               width: double.infinity,
               padding: EdgeInsets.all(12.w),
-              borderRadius: 12.r,
-              borderColor: AppColors.warning,
-              color: AppColors.warning.withValues(alpha: 0.12),
+              decoration: BoxDecoration(
+                color: colors.warningSoft,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: colors.warning.withValues(alpha: 0.4),
+                ),
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     TablerIcons.clock,
-                    color: AppColors.warning,
+                    color: colors.warning,
                     size: 18.sp,
                   ),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: AppText(
                       text: AppStrings.manualTransfer.tr(),
-                      color: AppColors.warning,
+                      color: colors.warning,
                       fontWeight: FontWeight.bold,
                       fontSize: 13.sp,
                     ),
@@ -590,7 +570,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
               children: [
                 Expanded(child: _buildDirectionsButton(context, tournament)),
                 SizedBox(width: 8.w),
-                Expanded(child: _buildWithdrawButton(context, state)),
+                Expanded(child: _buildWithdrawButton(context, state, colors)),
               ],
             ),
           ],
@@ -601,15 +581,13 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
     if (participant == null &&
         tournament.status == TournamentStatus.registrationOpen &&
         !isRegistrationClosed) {
-      return GlassContainer(
+      return PlaySpotSurfaceCard(
         padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
+        borderRadius: 16,
         child: AppButton(
           buttonConfig: ButtonConfig.gradient(
-            gradient: AppColors.primaryGradient,
-            glowColor: AppColors.neonBlueAlt,
+            gradient: colors.primaryGradient,
+            glowColor: colors.accent,
             width: double.infinity,
           ),
           content: ButtonContent(label: AppStrings.registerForTournament.tr()),
@@ -645,13 +623,19 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
   Widget _buildWithdrawButton(
     BuildContext context,
     TournamentDetailsState state,
+    PlaySpotColors colors,
   ) {
     return AppButton(
       buttonConfig: ButtonConfig(
         backgroundColor: Colors.transparent,
-        borderColor: AppColors.danger.withValues(alpha: 0.5),
+        borderColor: colors.danger.withValues(alpha: 0.5),
         isOutlined: true,
         height: 45.h,
+        textStyle: TextStyle(
+          color: colors.danger,
+          fontWeight: FontWeight.w700,
+          fontSize: 13.sp,
+        ),
       ),
       content: ButtonContent(label: AppStrings.withdrawFromTournament.tr()),
       behavior: TapBehavior(
@@ -672,7 +656,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
       backgroundColor: Colors.transparent,
       builder: (modalContext) => ManualPaymentBottomSheet(
         amount: tournament.entryFee,
-        loungeName: tournament.loungeName ?? 'PlaySpot',
+        loungeName: tournament.loungeName ?? AppStrings.playSpot,
         onConfirm: (method, receiptFile, senderAccount, transactionReference) {
           context.read<TournamentDetailsCubit>().submitPayment(
             paymentMethod: method,
@@ -712,15 +696,21 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
 }
 
 class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar _tabBar;
+  final TabBar tabBar;
+  final Color backgroundColor;
+  final Color borderColor;
 
-  _SliverTabBarDelegate(this._tabBar);
+  _SliverTabBarDelegate({
+    required this.tabBar,
+    required this.backgroundColor,
+    required this.borderColor,
+  });
 
   @override
-  double get minExtent => _tabBar.preferredSize.height;
+  double get minExtent => tabBar.preferredSize.height;
 
   @override
-  double get maxExtent => _tabBar.preferredSize.height;
+  double get maxExtent => tabBar.preferredSize.height;
 
   @override
   Widget build(
@@ -728,9 +718,17 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return Container(color: AppColors.scaffoldBackground, child: _tabBar);
+    return Container(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        border: Border(bottom: BorderSide(color: borderColor)),
+      ),
+      child: tabBar,
+    );
   }
 
   @override
-  bool shouldRebuild(_SliverTabBarDelegate oldDelegate) => false;
+  bool shouldRebuild(_SliverTabBarDelegate oldDelegate) =>
+      backgroundColor != oldDelegate.backgroundColor ||
+      borderColor != oldDelegate.borderColor;
 }

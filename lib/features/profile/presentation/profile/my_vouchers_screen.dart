@@ -6,18 +6,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/badges/play_spot_status_pill.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
-import 'package:playspot/art_core/widgets/layout/app_loader.dart';
-import 'profile_cubit.dart';
-import 'profile_state.dart';
-import 'profile_reward_labels.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
+
+import 'profile_cubit.dart';
+import 'profile_reward_labels.dart';
+import 'profile_state.dart';
 
 class MyVouchersScreen extends StatelessWidget {
   const MyVouchersScreen({super.key});
@@ -73,7 +74,7 @@ class MyVouchersScreen extends StatelessWidget {
               previous.status != current.status,
           builder: (context, state) {
             if (state.status == ProfileStatus.loading) {
-              return const AppLoader(size: 40);
+              return const Center(child: AppLoader(size: 40));
             }
 
             final vouchers = state.myVouchers;
@@ -82,14 +83,17 @@ class MyVouchersScreen extends StatelessWidget {
               children: [
                 _buildVoucherList(
                   context,
+                  colors,
                   vouchers.where((v) => v['status'] == 'active').toList(),
                 ),
                 _buildVoucherList(
                   context,
+                  colors,
                   vouchers.where((v) => v['status'] == 'used').toList(),
                 ),
                 _buildVoucherList(
                   context,
+                  colors,
                   vouchers.where((v) => v['status'] == 'expired').toList(),
                 ),
               ],
@@ -102,10 +106,11 @@ class MyVouchersScreen extends StatelessWidget {
 
   Widget _buildVoucherList(
     BuildContext context,
+    PlaySpotColors colors,
     List<Map<String, dynamic>> vouchers,
   ) {
     if (vouchers.isEmpty) {
-      return AppStateView.empty(title: AppStrings.noVouchers.tr());
+      return AppStateView.empty(title: AppStrings.noVouchers);
     }
 
     return ListView.separated(
@@ -121,132 +126,107 @@ class MyVouchersScreen extends StatelessWidget {
         final isInactive = isExpired || isUsed;
         final String code = voucher['code']?.toString() ?? '';
 
-        return GlassContainer(
+        return PlaySpotSurfaceCard(
           borderRadius: 20,
-          child: Padding(
-            padding: EdgeInsets.all(16.w),
-            child: Opacity(
-              opacity: isInactive ? 0.5 : 1.0,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Top Row: Reward Title & Expiry countdown
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: AppText(
-                          text: _getRewardText(voucher),
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (!isInactive) ...[
-                        SizedBox(width: 8.w),
-                        _buildExpiryCountdown(voucher['expires_at']),
-                      ],
-                    ],
-                  ),
-                  SizedBox(height: 12.h),
-
-                  // Voucher Code Banner with Copy Action
-                  GestureDetector(
-                    onTap: () => _copyCode(context, code),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 10.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.neonBlue.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(
-                          color: AppColors.neonBlue.withValues(alpha: 0.4),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.local_offer_outlined,
-                            color: AppColors.neonBlue,
-                            size: 18.sp,
-                          ),
-                          SizedBox(width: 8.w),
-                          Expanded(
-                            child: AppText(
-                              text: code,
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.neonBlue,
-                              letterSpacing: 1.0,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          SizedBox(width: 8.w),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8.w,
-                              vertical: 4.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.neonBlue.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(8.r),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.copy_rounded,
-                                  color: AppColors.neonBlue,
-                                  size: 13.sp,
-                                ),
-                                SizedBox(width: 4.w),
-                                AppText(
-                                  text: AppStrings.copyCode.tr(),
-                                  fontSize: 11.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.neonBlue,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+          padding: EdgeInsets.all(16.w),
+          child: Opacity(
+            opacity: isInactive ? 0.55 : 1.0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: AppText(
+                        text: _getRewardText(voucher),
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        color: colors.ink,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ),
-
-                  SizedBox(height: 10.h),
-
-                  // Expiry Date Footer
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 12.sp,
-                        color: AppColors.textSecondary,
-                      ),
-                      SizedBox(width: 4.w),
-                      Expanded(
-                        child: AppText(
-                          text: ProfileRewardLabels.date(
-                            voucher,
-                            context.locale.toString(),
-                          ),
-                          fontSize: 12.sp,
-                          color: AppColors.textSecondary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                    if (!isInactive) ...[
+                      SizedBox(width: 8.w),
+                      _buildExpiryCountdown(colors, voucher['expires_at']),
                     ],
+                  ],
+                ),
+                SizedBox(height: 12.h),
+
+                GestureDetector(
+                  onTap: () => _copyCode(context, code),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 10.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.accentSoft,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: colors.accent.withValues(alpha: 0.35),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.local_offer_outlined,
+                          color: colors.accent,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: AppText(
+                            text: code,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.bold,
+                            color: colors.accent,
+                            letterSpacing: 1.0,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        PlaySpotStatusPill(
+                          label: AppStrings.copyCode.tr(),
+                          foregroundColor: colors.accent,
+                          backgroundColor: colors.surface,
+                          icon: Icons.copy_rounded,
+                          fontSize: 11,
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+
+                SizedBox(height: 10.h),
+
+                Row(
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: 12.sp,
+                      color: colors.inkMuted,
+                    ),
+                    SizedBox(width: 4.w),
+                    Expanded(
+                      child: AppText(
+                        text: ProfileRewardLabels.date(
+                          voucher,
+                          context.locale.toString(),
+                        ),
+                        fontSize: 12.sp,
+                        color: colors.inkSecondary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         );
@@ -273,7 +253,7 @@ class MyVouchersScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildExpiryCountdown(Object? expiresAt) {
+  Widget _buildExpiryCountdown(PlaySpotColors colors, Object? expiresAt) {
     final expiry = DateTime.tryParse(expiresAt?.toString() ?? '');
     if (expiry == null) return const SizedBox.shrink();
     final daysLeft = (expiry.difference(DateTime.now()).inSeconds / 86400)
@@ -281,23 +261,14 @@ class MyVouchersScreen extends StatelessWidget {
         .clamp(0, 999999);
     final isUrgent = daysLeft < 5;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.timer_outlined,
-          size: 14.sp,
-          color: isUrgent ? AppColors.danger : AppColors.textSecondary,
-        ),
-        SizedBox(width: 4.w),
-        AppText(
-          text: 'profile_rewards.days_left'.tr(
-            namedArgs: {'count': daysLeft.toString()},
-          ),
-          fontSize: 11.sp,
-          color: isUrgent ? AppColors.danger : AppColors.textSecondary,
-        ),
-      ],
+    return PlaySpotStatusPill(
+      label: 'profile_rewards.days_left'.tr(
+        namedArgs: {'count': daysLeft.toString()},
+      ),
+      foregroundColor: isUrgent ? colors.danger : colors.inkSecondary,
+      backgroundColor: isUrgent ? colors.dangerSoft : colors.surfaceSunken,
+      icon: Icons.timer_outlined,
+      fontSize: 11,
     );
   }
 }

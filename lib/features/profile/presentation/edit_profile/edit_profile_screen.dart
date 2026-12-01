@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
@@ -156,12 +155,11 @@ class _SaveButton extends StatelessWidget {
       selector: (state) => state.status == EditProfileStatus.loading,
       builder: (context, isLoading) {
         final cubit = context.read<EditProfileCubit>();
+        final colors = PlaySpotColors.of(context);
         return AppButton(
           buttonConfig: ButtonConfig.gradient(
-            gradient: const LinearGradient(
-              colors: [AppColors.neonBlue, AppColors.neonPurple],
-            ),
-            glowColor: AppColors.neonBlue,
+            gradient: colors.primaryGradient,
+            glowColor: colors.accent,
             borderRadius: 15.r,
             width: double.infinity,
             height: 50.h,
@@ -182,6 +180,7 @@ class _DeleteAccountButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return AppButton(
       content: ButtonContent(label: AppStrings.deleteAccount.tr()),
       behavior: ButtonBehavior.tap(
@@ -190,7 +189,14 @@ class _DeleteAccountButton extends StatelessWidget {
       buttonConfig: ButtonConfig(
         height: 44.h,
         backgroundColor: Colors.transparent,
+        borderColor: colors.danger.withValues(alpha: 0.35),
+        isOutlined: true,
         borderRadius: 12.r,
+        textStyle: TextStyle(
+          color: colors.danger,
+          fontSize: 13.5.sp,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

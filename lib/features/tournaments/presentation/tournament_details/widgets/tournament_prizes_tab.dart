@@ -2,9 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
-import '../../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../../art_core/widgets/cards/play_spot_surface_card.dart';
+import '../../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/tournament_entity.dart';
 
@@ -15,24 +17,11 @@ class TournamentPrizesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     if (prizes.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              TablerIcons.trophy_off,
-              size: 48.sp,
-              color: AppColors.textSecondary.withValues(alpha: 0.5),
-            ),
-            SizedBox(height: 12.h),
-            AppText(
-              text: AppStrings.noResults.tr(),
-              color: AppColors.textSecondary,
-              fontSize: 14.sp,
-            ),
-          ],
-        ),
+      return AppStateView.empty(
+        title: AppStrings.noResults,
+        icon: TablerIcons.trophy_off,
       );
     }
 
@@ -42,11 +31,11 @@ class TournamentPrizesTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildPrizePoolHeader(prizes),
+          _buildPrizePoolHeader(colors, prizes),
           SizedBox(height: 20.h),
           AppText(
             text: AppStrings.tournamentPrizes.tr(),
-            color: AppColors.textPrimary,
+            color: colors.ink,
             fontSize: 16.sp,
             fontWeight: FontWeight.bold,
           ),
@@ -57,7 +46,7 @@ class TournamentPrizesTab extends StatelessWidget {
             itemCount: prizes.length,
             separatorBuilder: (context, index) => SizedBox(height: 12.h),
             itemBuilder: (context, index) {
-              return _buildPrizeCard(prizes[index]);
+              return _buildPrizeCard(colors, prizes[index]);
             },
           ),
         ],
@@ -65,28 +54,34 @@ class TournamentPrizesTab extends StatelessWidget {
     );
   }
 
-  Widget _buildPrizePoolHeader(List<TournamentPrizeEntity> prizes) {
+  Widget _buildPrizePoolHeader(
+    PlaySpotColors colors,
+    List<TournamentPrizeEntity> prizes,
+  ) {
     final totalAmount = prizes.fold(0.0, (sum, p) => sum + p.amount);
 
-    return GlassContainer(
+    return Container(
       width: double.infinity,
       padding: EdgeInsets.all(20.w),
-      borderRadius: 16.r,
-      blur: 14,
-      borderColor: AppColors.warning.withValues(alpha: 0.6),
-      color: AppColors.warning.withValues(alpha: 0.1),
+      decoration: BoxDecoration(
+        gradient: colors.metallicHeaderGradient,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: colors.gold.withValues(alpha: 0.45)),
+        boxShadow: colors.cardShadow,
+      ),
       child: Row(
         children: [
-          GlassContainer(
+          Container(
             padding: EdgeInsets.all(12.w),
-            borderRadius: 50.r,
-            blur: 8,
-            borderColor: AppColors.warning,
-            color: AppColors.warning.withValues(alpha: 0.2),
+            decoration: BoxDecoration(
+              color: colors.gold.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+              border: Border.all(color: colors.gold.withValues(alpha: 0.6)),
+            ),
             child: Icon(
               TablerIcons.trophy,
-              color: AppColors.warning,
-              size: 32.sp,
+              color: colors.gold,
+              size: 30.sp,
             ),
           ),
           SizedBox(width: 16.w),
@@ -96,7 +91,7 @@ class TournamentPrizesTab extends StatelessWidget {
               children: [
                 AppText(
                   text: AppStrings.tournamentPrizes.tr(),
-                  color: AppColors.textSecondary,
+                  color: colors.onDarkMuted,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
                 ),
@@ -104,7 +99,7 @@ class TournamentPrizesTab extends StatelessWidget {
                 AppText(
                   text:
                       '${totalAmount.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
-                  color: AppColors.warning,
+                  color: colors.onDarkSurface,
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -116,18 +111,18 @@ class TournamentPrizesTab extends StatelessWidget {
     );
   }
 
-  Widget _buildPrizeCard(TournamentPrizeEntity prize) {
+  Widget _buildPrizeCard(PlaySpotColors colors, TournamentPrizeEntity prize) {
     final bool isFirst = prize.placement == 1;
     final bool isSecond = prize.placement == 2;
     final bool isThird = prize.placement == 3;
 
     final Color cardAccentColor = isFirst
-        ? AppColors.warning
+        ? colors.gold
         : isSecond
-        ? const Color(0xFFCBD5E1)
+        ? colors.inkSecondary
         : isThird
-        ? const Color(0xFFCD7F32)
-        : AppColors.neonBlue;
+        ? const Color(0xFFB45309)
+        : colors.accent;
 
     final IconData rankIcon = isFirst
         ? TablerIcons.crown
@@ -145,20 +140,25 @@ class TournamentPrizesTab extends StatelessWidget {
         ? AppStrings.thirdPlace.tr()
         : '#${prize.placement}';
 
-    return GlassContainer(
+    final description = prize.description;
+
+    return PlaySpotSurfaceCard(
       padding: EdgeInsets.all(16.w),
-      borderRadius: 16.r,
-      blur: 12,
-      borderColor: cardAccentColor.withValues(alpha: isFirst ? 0.8 : 0.4),
-      color: cardAccentColor.withValues(alpha: 0.08),
+      borderRadius: 16,
+      borderColor: isFirst
+          ? colors.gold.withValues(alpha: 0.55)
+          : colors.border,
       child: Row(
         children: [
-          GlassContainer(
+          Container(
             padding: EdgeInsets.all(10.w),
-            borderRadius: 12.r,
-            blur: 6,
-            borderColor: cardAccentColor.withValues(alpha: 0.5),
-            color: cardAccentColor.withValues(alpha: 0.15),
+            decoration: BoxDecoration(
+              color: cardAccentColor.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(
+                color: cardAccentColor.withValues(alpha: 0.35),
+              ),
+            ),
             child: Icon(rankIcon, color: cardAccentColor, size: 24.sp),
           ),
           SizedBox(width: 16.w),
@@ -172,12 +172,11 @@ class TournamentPrizesTab extends StatelessWidget {
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
                 ),
-                if (prize.description != null &&
-                    prize.description!.isNotEmpty) ...[
+                if (description != null && description.isNotEmpty) ...[
                   SizedBox(height: 2.h),
                   AppText(
-                    text: prize.description!,
-                    color: AppColors.textSecondary,
+                    text: description,
+                    color: colors.inkSecondary,
                     fontSize: 12.sp,
                   ),
                 ],
@@ -186,7 +185,7 @@ class TournamentPrizesTab extends StatelessWidget {
           ),
           AppText(
             text: '${prize.amount.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
-            color: AppColors.textPrimary,
+            color: colors.ink,
             fontSize: 16.sp,
             fontWeight: FontWeight.bold,
           ),

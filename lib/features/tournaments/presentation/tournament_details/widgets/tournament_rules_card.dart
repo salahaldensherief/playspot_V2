@@ -2,9 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
-import '../../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/tournament_entity.dart';
 
@@ -15,8 +16,10 @@ class TournamentRulesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rulesText = tournament.rules != null && tournament.rules!.isNotEmpty
-        ? tournament.rules!
+    final colors = PlaySpotColors.of(context);
+    final rawRules = tournament.rules;
+    final rulesText = rawRules != null && rawRules.isNotEmpty
+        ? rawRules
         : (tournament.description ?? AppStrings.noRulesProvided.tr());
 
     final lines = rulesText
@@ -25,34 +28,33 @@ class TournamentRulesCard extends StatelessWidget {
         .where((l) => l.isNotEmpty)
         .toList();
 
-    return GlassContainer(
-      width: double.infinity,
+    return PlaySpotSurfaceCard(
       padding: EdgeInsets.all(16.w),
-      borderRadius: 16.r,
-      blur: 12,
-      borderColor: AppColors.neonBlue.withValues(alpha: 0.3),
-      color: AppColors.cardBackground.withValues(alpha: 0.5),
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              GlassContainer(
+              Container(
                 padding: EdgeInsets.all(8.w),
-                borderRadius: 10.r,
-                blur: 6,
-                borderColor: AppColors.neonBlue.withValues(alpha: 0.3),
-                color: AppColors.neonBlue.withValues(alpha: 0.15),
+                decoration: BoxDecoration(
+                  color: colors.accentSoft,
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(
+                    color: colors.accent.withValues(alpha: 0.25),
+                  ),
+                ),
                 child: Icon(
                   TablerIcons.gavel,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 20.sp,
                 ),
               ),
               SizedBox(width: 12.w),
               AppText(
                 text: AppStrings.tournamentRules.tr(),
-                color: AppColors.neonBlue,
+                color: colors.ink,
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
               ),
@@ -73,17 +75,20 @@ class TournamentRulesCard extends StatelessWidget {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    GlassContainer(
+                    Container(
                       width: 24.w,
                       height: 24.w,
-                      borderRadius: 12.r,
-                      blur: 4,
-                      borderColor: AppColors.neonBlue.withValues(alpha: 0.4),
-                      color: AppColors.neonBlue.withValues(alpha: 0.15),
+                      decoration: BoxDecoration(
+                        color: colors.accentSoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: colors.accent.withValues(alpha: 0.3),
+                        ),
+                      ),
                       child: Center(
                         child: AppText(
                           text: '${index + 1}',
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -95,7 +100,7 @@ class TournamentRulesCard extends StatelessWidget {
                         padding: EdgeInsets.only(top: 2.h),
                         child: AppText(
                           text: lineText,
-                          color: AppColors.textPrimary,
+                          color: colors.inkSecondary,
                           fontSize: 13.sp,
                           height: 1.4,
                         ),
@@ -106,15 +111,17 @@ class TournamentRulesCard extends StatelessWidget {
               },
             )
           else
-            GlassContainer(
+            Container(
+              width: double.infinity,
               padding: EdgeInsets.all(12.w),
-              borderRadius: 12.r,
-              blur: 6,
-              borderColor: AppColors.neonBlue.withValues(alpha: 0.3),
-              color: AppColors.mutedBackground.withValues(alpha: 0.4),
+              decoration: BoxDecoration(
+                color: colors.surfaceSunken,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: colors.border),
+              ),
               child: AppText(
                 text: rulesText,
-                color: AppColors.textPrimary,
+                color: colors.inkSecondary,
                 fontSize: 14.sp,
                 height: 1.5,
               ),

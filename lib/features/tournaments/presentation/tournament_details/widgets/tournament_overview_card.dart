@@ -2,9 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
-import '../../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../../art_core/widgets/badges/play_spot_status_pill.dart';
+import '../../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/tournament_entity.dart';
 import 'tournament_info_tile.dart';
@@ -16,40 +18,42 @@ class TournamentOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final entryFeeText = tournament.entryFee > 0
         ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
         : AppStrings.freeEntry.tr();
 
     final isPaid = tournament.entryFee > 0;
-    final feeColor = isPaid ? AppColors.warning : AppColors.success;
+    final feeColor = isPaid ? colors.warning : colors.success;
+    final feeSoft = isPaid ? colors.warningSoft : colors.successSoft;
 
-    return GlassContainer(
+    return PlaySpotSurfaceCard(
       padding: EdgeInsets.all(16.w),
-      borderRadius: 16.r,
-      blur: 12,
-      borderColor: AppColors.neonPurple.withValues(alpha: 0.3),
-      color: AppColors.cardBackground.withValues(alpha: 0.5),
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              GlassContainer(
+              Container(
                 padding: EdgeInsets.all(8.w),
-                borderRadius: 10.r,
-                blur: 6,
-                borderColor: AppColors.purple.withValues(alpha: 0.3),
-                color: AppColors.purple.withValues(alpha: 0.15),
+                decoration: BoxDecoration(
+                  color: colors.accentSoft,
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(
+                    color: colors.accent.withValues(alpha: 0.25),
+                  ),
+                ),
                 child: Icon(
                   TablerIcons.info_circle,
-                  color: AppColors.neonPurple,
+                  color: colors.accent,
                   size: 20.sp,
                 ),
               ),
               SizedBox(width: 12.w),
               AppText(
                 text: AppStrings.tournamentDetails.tr(),
-                color: AppColors.textPrimary,
+                color: colors.ink,
                 fontSize: 15.sp,
                 fontWeight: FontWeight.bold,
               ),
@@ -61,30 +65,28 @@ class TournamentOverviewCard extends StatelessWidget {
             label: AppStrings.filterByGame.tr(),
             value: tournament.game,
           ),
-          if (tournament.loungeName != null) ...[
+          if (tournament.loungeName case final loungeName?) ...[
             SizedBox(height: 10.h),
             TournamentInfoTile(
               icon: TablerIcons.building,
               label: AppStrings.loungeVenue.tr(),
-              value: tournament.loungeName!,
+              value: loungeName,
             ),
           ],
-          if (tournament.cityName != null) ...[
+          if (tournament.cityName case final cityName?) ...[
             SizedBox(height: 10.h),
             TournamentInfoTile(
               icon: TablerIcons.map_pin,
               label: AppStrings.city.tr(),
-              value: tournament.cityName!,
+              value: cityName,
             ),
           ],
-          if (tournament.startDate != null) ...[
+          if (tournament.startDate case final startDate?) ...[
             SizedBox(height: 10.h),
             TournamentInfoTile(
               icon: TablerIcons.calendar_event,
               label: AppStrings.tournamentDate.tr(),
-              value: DateFormat(
-                'yyyy-MM-dd HH:mm',
-              ).format(tournament.startDate!),
+              value: DateFormat('yyyy-MM-dd HH:mm').format(startDate),
             ),
           ],
           SizedBox(height: 10.h),
@@ -93,18 +95,11 @@ class TournamentOverviewCard extends StatelessWidget {
             label: AppStrings.entryFee.tr(),
             value: entryFeeText,
             iconColor: feeColor,
-            customValueWidget: GlassContainer(
-              borderRadius: 6.r,
-              blur: 6,
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-              borderColor: feeColor.withValues(alpha: 0.4),
-              color: feeColor.withValues(alpha: 0.15),
-              child: AppText(
-                text: entryFeeText,
-                color: feeColor,
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
+            customValueWidget: PlaySpotStatusPill(
+              label: entryFeeText,
+              foregroundColor: feeColor,
+              backgroundColor: feeSoft,
+              fontSize: 12,
             ),
           ),
         ],

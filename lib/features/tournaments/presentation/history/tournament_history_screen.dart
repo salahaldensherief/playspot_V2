@@ -4,15 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
-import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/buttons/back_button_widget.dart';
+import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
-import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/layout/app_refresh_indicator.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import 'tournament_history_cubit.dart';
 import 'tournament_history_state.dart';
@@ -71,37 +72,23 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
             }
 
             if (state.participations.isEmpty) {
-              return AppRefreshIndicator(
-                onRefresh: () async {
-                  await context.read<TournamentHistoryCubit>().loadHistory();
-                },
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    SizedBox(height: 120.h),
-                    Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            TablerIcons.trophy_off,
-                            size: 64.sp,
-                            color: AppColors.textSecondary.withValues(
-                              alpha: 0.5,
-                            ),
-                          ),
-                          SizedBox(height: 16.h),
-                          AppText(
-                            text: AppStrings.noResults.tr(),
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 16.sp,
-                            ),
-                          ),
-                        ],
+              return LayoutBuilder(
+                builder: (context, constraints) => AppRefreshIndicator(
+                  onRefresh: () async {
+                    await context.read<TournamentHistoryCubit>().loadHistory();
+                  },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      SizedBox(
+                        height: constraints.maxHeight,
+                        child: AppStateView.empty(
+                          title: AppStrings.noResults,
+                          icon: TablerIcons.trophy_off,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               );
             }
@@ -129,7 +116,9 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                       ? DateFormat('yyyy-MM-dd').format(date)
                       : '-';
 
-                  return InkWell(
+                  return PlaySpotSurfaceCard(
+                    padding: EdgeInsets.all(16.w),
+                    borderRadius: 16,
                     onTap: () {
                       if (tournament != null) {
                         context.pushNamed(
@@ -138,114 +127,92 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                         );
                       }
                     },
-                    borderRadius: BorderRadius.circular(16.r),
-                    child: GlassContainer(
-                      padding: EdgeInsets.all(16.w),
-                      borderRadius: 16,
-                      blur: 10,
-                      borderColor: AppColors.neonPurple.withValues(alpha: 0.35),
-                      color: AppColors.cardBackground.withValues(alpha: 0.5),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: AppText(
-                                  text: tournamentTitle,
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16.sp,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              SizedBox(width: 8.w),
-                              GlassContainer(
-                                borderRadius: 20,
-                                blur: 8,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 10.w,
-                                  vertical: 4.h,
-                                ),
-                                borderColor: AppColors.neonBlue.withValues(
-                                  alpha: 0.4,
-                                ),
-                                color: AppColors.neonBlue.withValues(
-                                  alpha: 0.15,
-                                ),
-                                child: AppText(
-                                  text: participant.paymentStatus
-                                      .toLocalizedName(),
-                                  color: AppColors.neonBlue,
-                                  fontSize: 11.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 8.h),
-                          Row(
-                            children: [
-                              Icon(
-                                TablerIcons.device_gamepad,
-                                size: 14.sp,
-                                color: AppColors.textSecondary,
-                              ),
-                              SizedBox(width: 4.w),
-                              Flexible(
-                                child: AppText(
-                                  text: gameName,
-                                  color: AppColors.textSecondary,
-                                  fontSize: 13.sp,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              SizedBox(width: 16.w),
-                              Icon(
-                                TablerIcons.building,
-                                size: 14.sp,
-                                color: AppColors.textSecondary,
-                              ),
-                              SizedBox(width: 4.w),
-                              Flexible(
-                                child: AppText(
-                                  text: loungeName,
-                                  color: AppColors.textSecondary,
-                                  fontSize: 13.sp,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 8.h),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Flexible(
-                                child: AppText(
-                                  text:
-                                      '${AppStrings.bookingDate.tr()}: $formattedDate',
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12.sp,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              SizedBox(width: 8.w),
-                              AppText(
-                                text: participant.status.toLocalizedName(),
-                                color: AppColors.success,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: AppText(
+                                text: tournamentTitle,
+                                color: colors.ink,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 12.sp,
+                                fontSize: 16.sp,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                            SizedBox(width: 8.w),
+                            PlaySpotStatusPill(
+                              label: participant.paymentStatus
+                                  .toLocalizedName(),
+                              foregroundColor: colors.accent,
+                              backgroundColor: colors.accentSoft,
+                              fontSize: 11,
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8.h),
+                        Row(
+                          children: [
+                            Icon(
+                              TablerIcons.device_gamepad,
+                              size: 14.sp,
+                              color: colors.inkMuted,
+                            ),
+                            SizedBox(width: 4.w),
+                            Flexible(
+                              child: AppText(
+                                text: gameName,
+                                color: colors.inkSecondary,
+                                fontSize: 13.sp,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            SizedBox(width: 16.w),
+                            Icon(
+                              TablerIcons.building,
+                              size: 14.sp,
+                              color: colors.inkMuted,
+                            ),
+                            SizedBox(width: 4.w),
+                            Flexible(
+                              child: AppText(
+                                text: loungeName,
+                                color: colors.inkSecondary,
+                                fontSize: 13.sp,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: AppText(
+                                text:
+                                    '${AppStrings.bookingDate.tr()}: $formattedDate',
+                                color: colors.inkMuted,
+                                fontSize: 12.sp,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            PlaySpotStatusPill(
+                              label: participant.status.toLocalizedName(),
+                              foregroundColor: colors.success,
+                              backgroundColor: colors.successSoft,
+                              fontSize: 11,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   );
                 },
