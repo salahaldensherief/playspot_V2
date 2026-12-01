@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
 import 'package:playspot/art_core/widgets/images/app_images.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/home/data/models/lounge_model.dart';
+
 import 'lounge_gallery_action.dart';
 
 class LoungeHeroHeader extends StatelessWidget {
@@ -27,6 +30,13 @@ class LoungeHeroHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     final hasImage = lounge.galleryImages.isNotEmpty;
+    final localeCode = context.locale.languageCode;
+    final opensStr = lounge.opensAt.toAppTimeString(locale: localeCode).trim();
+    final closesStr =
+        lounge.closesAt.toAppTimeString(locale: localeCode).trim();
+    final hasHours = opensStr.isNotEmpty && closesStr.isNotEmpty;
+    final location = lounge.location?.trim() ?? '';
+
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -42,38 +52,53 @@ class LoungeHeroHeader extends StatelessWidget {
         else
           DecoratedBox(
             decoration: BoxDecoration(
-              gradient: colors.isDark
-                  ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF1A1B2E), Color(0xFF0E101A)],
-                    )
-                  : colors.primaryGradient,
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: colors.isDark
+                    ? const [Color(0xFF172033), Color(0xFF0F172A)]
+                    : const [
+                        Color(0xFF1E3A8A),
+                        Color(0xFF1E293B),
+                        Color(0xFF0F172A),
+                      ],
+              ),
             ),
             child: Center(
-              child: Icon(
-                Icons.sports_esports_rounded,
-                size: 72,
-                color: Colors.white.withValues(alpha: 0.16),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 24),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.onDarkSurface.withValues(alpha: 0.1),
+                    border: Border.all(
+                      color: colors.onDarkSurface.withValues(alpha: 0.18),
+                    ),
+                  ),
+                  child: const PlaySpotSvgIcon(
+                    PlaySpotIcons.gamepad,
+                    size: 46,
+                  ),
+                ),
               ),
             ),
           ),
-        if (hasImage || colors.isDark)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0, 0.45, 0.8, 1],
-                colors: [
-                  Colors.black.withValues(alpha: 0.45),
-                  Colors.black.withValues(alpha: 0.12),
-                  Colors.black.withValues(alpha: 0.55),
-                  Colors.black.withValues(alpha: 0.82),
-                ],
-              ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: const [0, 0.45, 0.8, 1],
+              colors: [
+                Colors.black.withValues(alpha: hasImage ? 0.4 : 0.15),
+                Colors.transparent,
+                Colors.black.withValues(alpha: 0.45),
+                Colors.black.withValues(alpha: 0.78),
+              ],
             ),
           ),
+        ),
         if (hasImage && _photoActionVisible(context))
           PositionedDirectional(
             top: MediaQuery.paddingOf(context).top + 12,
@@ -86,7 +111,7 @@ class LoungeHeroHeader extends StatelessWidget {
         Align(
           alignment: Alignment.bottomCenter,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: SizedBox(
               width: double.infinity,
               child: Column(
@@ -95,32 +120,34 @@ class LoungeHeroHeader extends StatelessWidget {
                 children: [
                   AppText(
                     text: lounge.name,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onDarkSurface,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if ((lounge.location ?? '').trim().isNotEmpty) ...[
+                  if (location.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     AppText(
-                      text: lounge.location!,
-                      fontSize: 12,
-                      color: Colors.white.withValues(alpha: 0.85),
+                      text: location,
+                      fontSize: 12.5,
+                      color: colors.onDarkSurface.withValues(alpha: 0.85),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                  const SizedBox(height: 4),
-                  AppText(
-                    text:
-                        '${AppStrings.openHours.tr()} ${lounge.opensAt.toAppTimeString(locale: context.locale.languageCode)} – ${lounge.closesAt.toAppTimeString(locale: context.locale.languageCode)}',
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.92),
-                    fontWeight: FontWeight.w600,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (hasHours) ...[
+                    const SizedBox(height: 4),
+                    AppText(
+                      text:
+                          '${AppStrings.openHours.tr()} $opensStr – $closesStr',
+                      fontSize: 12,
+                      color: colors.onDarkSurface.withValues(alpha: 0.9),
+                      fontWeight: FontWeight.w600,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
               ),
             ),

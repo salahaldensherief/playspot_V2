@@ -1,12 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
-import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/chips/play_spot_filter_pill.dart';
 import 'package:playspot/art_core/widgets/shimmer/category_shimmer.dart';
-import 'package:playspot/art_core/widgets/text/app_text.dart';
+
 import '../lounge_details_cubit.dart';
 import '../lounge_details_state.dart';
 
@@ -17,8 +16,8 @@ class CategorySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverToBoxAdapter(
       child: Container(
-        height: 56 * MediaQuery.textScalerOf(context).scale(1),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        height: 52 * MediaQuery.textScalerOf(context).scale(1),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: BlocBuilder<LoungeDetailsCubit, LoungeDetailsState>(
           buildWhen: (previous, current) =>
               previous.status != current.status ||
@@ -38,7 +37,7 @@ class CategorySelector extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               itemCount: itemCount,
               separatorBuilder: (context, index) =>
-                  SizedBox(width: AppSizes.w12),
+                  SizedBox(width: AppSizes.w8),
               itemBuilder: (context, index) {
                 final bool isAll = index == 0;
                 final String id = isAll
@@ -56,42 +55,11 @@ class CategorySelector extends StatelessWidget {
                         state.discoverySelectionCleared ||
                         state.lounge?.discoveryActivityIds == null);
 
-                final colors = PlaySpotColors.of(context);
-                return Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(AppSizes.r25),
-                    onTap: () =>
-                        context.read<LoungeDetailsCubit>().setCategory(id),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      constraints: BoxConstraints(minHeight: 48.h),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSizes.w16,
-                        vertical: 8.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected ? colors.accentSoft : colors.surface,
-                        borderRadius: BorderRadius.circular(AppSizes.r25),
-                        border: Border.all(
-                          color: isSelected ? colors.accent : colors.border,
-                          width: isSelected ? 1.5 : 1,
-                        ),
-                      ),
-                      child: Center(
-                        child: AppText(
-                          text: name.toUpperCase(),
-                          fontSize: 13.sp,
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.w500,
-                          color: isSelected
-                              ? colors.accent
-                              : colors.inkSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
+                return PlaySpotFilterPill(
+                  label: name,
+                  selected: isSelected,
+                  onTap: () =>
+                      context.read<LoungeDetailsCubit>().setCategory(id),
                 );
               },
             );

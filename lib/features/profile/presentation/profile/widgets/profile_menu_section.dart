@@ -5,7 +5,9 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class ProfileMenuSection extends StatelessWidget {
@@ -20,6 +22,7 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuItem(
             context: context,
             icon: TablerIcons.trophy,
+            svgAsset: PlaySpotIcons.trophy,
             title: AppStrings.tournaments.tr(),
             onTap: () => context.pushNamed(RouterKeys.tournaments),
             showBorder: true,
@@ -27,6 +30,7 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuItem(
             context: context,
             icon: TablerIcons.history,
+            svgAsset: PlaySpotIcons.bracket,
             title: AppStrings.myTournamentHistory.tr(),
             onTap: () => context.pushNamed(RouterKeys.tournamentHistory),
             showBorder: true,
@@ -34,6 +38,7 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuItem(
             context: context,
             icon: TablerIcons.heart,
+            svgAsset: PlaySpotIcons.heartLounge,
             title: AppStrings.favorite.tr(),
             onTap: () => context.pushNamed(RouterKeys.favorites),
             showBorder: false,
@@ -44,6 +49,7 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuItem(
             context: context,
             icon: TablerIcons.stars,
+            svgAsset: PlaySpotIcons.medalCrown,
             title: AppStrings.redeemPoints.tr(),
             onTap: () => context.pushNamed(RouterKeys.redeemPoints),
             showBorder: true,
@@ -51,6 +57,7 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuItem(
             context: context,
             icon: TablerIcons.history,
+            svgAsset: PlaySpotIcons.liveTimer,
             title: AppStrings.pointsHistory.tr(),
             onTap: () => context.pushNamed(RouterKeys.pointsHistory),
             showBorder: true,
@@ -58,6 +65,7 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuItem(
             context: context,
             icon: TablerIcons.ticket,
+            svgAsset: PlaySpotIcons.voucherStub,
             title: AppStrings.myRewards.tr(),
             onTap: () => context.pushNamed(RouterKeys.myVouchers),
             showBorder: false,
@@ -82,6 +90,7 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuItem(
             context: context,
             icon: TablerIcons.file_text,
+            svgAsset: PlaySpotIcons.shieldVerified,
             title: AppStrings.termsOfService.tr(),
             onTap: () => context.pushNamed(RouterKeys.termsAndConditions),
             showBorder: false,
@@ -126,35 +135,32 @@ class ProfileMenuSection extends StatelessWidget {
   Widget _buildMenuItem({
     required BuildContext context,
     required IconData icon,
+    String? svgAsset,
     required String title,
     String? subtitle,
     required VoidCallback onTap,
     required bool showBorder,
   }) {
     final isRtl = context.locale.languageCode == 'ar';
+    final colors = PlaySpotColors.of(context);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
           decoration: BoxDecoration(
             border: showBorder
-                ? Border(
-                    bottom: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  )
+                ? Border(bottom: BorderSide(color: colors.border))
                 : null,
           ),
           child: Row(
             children: [
-              Icon(
-                icon,
-                color: Theme.of(context).colorScheme.primary,
-                size: 22.sp,
-              ),
+              if (svgAsset != null)
+                PlaySpotSvgIcon(svgAsset, size: 24.sp)
+              else
+                Icon(icon, color: colors.accent, size: 22.sp),
               16.horizontalSpace,
               Expanded(
                 child: Column(
