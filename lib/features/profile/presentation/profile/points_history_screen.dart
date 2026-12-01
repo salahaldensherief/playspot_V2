@@ -143,26 +143,41 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
       buildWhen: (previous, current) =>
           previous.pointsBalance != current.pointsBalance,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         return Container(
           width: double.infinity,
           margin: EdgeInsets.all(20.w),
-          padding: EdgeInsets.all(20.w),
+          padding: EdgeInsets.all(22.w),
           decoration: BoxDecoration(
-            gradient: AppColors.primaryGradient,
-            borderRadius: BorderRadius.circular(20.r),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF111827), Color(0xFF1E293B), Color(0xFF0F172A)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22.r),
+            border: Border.all(
+              color: colors.isDark
+                  ? colors.borderStrong
+                  : const Color(0xFF1F2937),
+            ),
           ),
           child: Column(
             children: [
               AppText(
                 text: AppStrings.yourBalance.tr(),
-                color: Colors.white70,
-                fontSize: 14.sp,
+                color: const Color(0xFF94A3B8),
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
               ),
               SizedBox(height: 6.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.stars, color: Colors.white, size: 28.sp),
+                  Icon(
+                    Icons.stars_rounded,
+                    color: const Color(0xFFF59E0B),
+                    size: 28.sp,
+                  ),
                   SizedBox(width: 8.w),
                   AppText(
                     text: state.pointsBalance.toString(),
@@ -183,9 +198,11 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
     BuildContext context,
     Map<String, dynamic> item,
   ) {
+    final colors = PlaySpotColors.of(context);
     final points = (item['points'] as num?)?.toInt() ?? 0;
     final isPositive = points >= 0;
     final isArabic = context.locale.languageCode == 'ar';
+    final statusColor = isPositive ? colors.success : colors.danger;
 
     final type = (item['type'] ?? item['transaction_type'] ?? '').toString();
     final localizedDescription =
@@ -212,15 +229,14 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
             Container(
               padding: EdgeInsets.all(10.w),
               decoration: BoxDecoration(
-                color: (isPositive ? AppColors.success : AppColors.danger)
-                    .withValues(alpha: 0.15),
+                color: isPositive ? colors.successSoft : colors.dangerSoft,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isPositive
                     ? Icons.add_circle_outline
                     : Icons.remove_circle_outline,
-                color: isPositive ? AppColors.success : AppColors.danger,
+                color: statusColor,
                 size: 22.sp,
               ),
             ),
@@ -232,8 +248,8 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
                   AppText(
                     text: description,
                     fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    color: colors.ink,
                   ),
                   if (createdAt != null) ...[
                     SizedBox(height: 4.h),
@@ -242,7 +258,7 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
                         context.locale.toString(),
                       ).add_jm().format(createdAt.toLocal()),
                       fontSize: 11.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                   ],
                 ],

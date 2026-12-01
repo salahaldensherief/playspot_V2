@@ -182,13 +182,13 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               text: AppStrings.sendSupportTicket.tr(),
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
             ),
             SizedBox(height: 6.h),
             AppText(
               text: AppStrings.supportFormIntro.tr(),
               fontSize: 13.sp,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
             ),
             SizedBox(height: 18.h),
             _buildSupportForm(categories),
@@ -198,7 +198,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 text: AppStrings.faqTitle.tr(),
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.ink,
               ),
               SizedBox(height: 14.h),
               _buildFaqSection(),
@@ -298,6 +298,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     required String title,
     required VoidCallback onTap,
   }) {
+    final colors = PlaySpotColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: GlassContainer(
@@ -309,7 +310,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               Container(
                 padding: EdgeInsets.all(10.w),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
+                  color: color.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, color: color, size: 22.sp),
@@ -319,7 +320,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 text: title,
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.ink,
                 textAlign: TextAlign.center,
                 maxLines: 2,
               ),
@@ -331,6 +332,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   }
 
   Widget _buildSupportForm(List<String> categories) {
+    final colors = PlaySpotColors.of(context);
     return GlassContainer(
       borderRadius: 20,
       child: Padding(
@@ -344,24 +346,24 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 text: AppStrings.selectIssueCategory.tr(),
                 fontSize: 13.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
               ),
               SizedBox(height: 8.h),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 14.w),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
+                  color: colors.surfaceSunken,
                   borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: AppColors.borderDefault),
+                  border: Border.all(color: colors.border),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: _selectedCategory,
                     isExpanded: true,
-                    dropdownColor: AppColors.cardBackground,
-                    icon: const Icon(
+                    dropdownColor: colors.surface,
+                    icon: Icon(
                       Icons.arrow_drop_down,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
                     items: categories.map((catKey) {
                       return DropdownMenuItem<String>(
@@ -369,7 +371,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                         child: AppText(
                           text: catKey.tr(),
                           fontSize: 14.sp,
-                          color: Colors.white,
+                          color: colors.ink,
                         ),
                       );
                     }).toList(),
@@ -403,7 +405,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 ),
                 buttonConfig: ButtonConfig(
                   height: 48.h,
-                  gradient: AppColors.primaryGradient,
+                  gradient: colors.primaryGradient,
                   borderRadius: 12.r,
                 ),
                 behavior: ButtonBehavior.tap(
@@ -419,6 +421,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   }
 
   Widget _buildFaqSection() {
+    final colors = PlaySpotColors.of(context);
     return Column(
       children: _faqs.map((faq) {
         return Padding(
@@ -432,13 +435,13 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   horizontal: 16.w,
                   vertical: 4.h,
                 ),
-                iconColor: AppColors.neonBlue,
-                collapsedIconColor: AppColors.textSecondary,
+                iconColor: colors.accent,
+                collapsedIconColor: colors.inkSecondary,
                 title: AppText(
                   text: faq['q'] ?? '',
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: colors.ink,
                 ),
                 children: [
                   Padding(
@@ -446,7 +449,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                     child: AppText(
                       text: faq['a'] ?? '',
                       fontSize: 13.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       height: 1.5,
                     ),
                   ),

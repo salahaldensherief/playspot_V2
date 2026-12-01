@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/profile/data/models/loyalty_mission_model.dart';
@@ -16,6 +16,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<ProfileCubit, ProfileState>(
       buildWhen: (previous, current) =>
           previous.loyaltyMissions != current.loyaltyMissions ||
@@ -30,7 +31,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
               children: [
                 Icon(
                   TablerIcons.target,
-                  color: AppColors.neonPurple,
+                  color: colors.accent,
                   size: 22.sp,
                 ),
                 SizedBox(width: 8.w),
@@ -38,7 +39,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                   text: AppStrings.loyaltyMissions.tr(),
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: colors.ink,
                 ),
               ],
             ),
@@ -64,6 +65,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return GlassContainer(
       borderRadius: 16.r,
       child: Container(
@@ -71,20 +73,20 @@ class LoyaltyMissionsSection extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 16.w),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
-          color: AppColors.cardBackground.withValues(alpha: 0.5),
+          color: colors.surface,
         ),
         child: Column(
           children: [
             Icon(
               TablerIcons.target_off,
-              color: AppColors.textSecondary,
+              color: colors.inkMuted,
               size: 40.sp,
             ),
             SizedBox(height: 8.h),
             AppText(
               text: AppStrings.noActiveMissions.tr(),
               fontSize: 14.sp,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
               textAlign: TextAlign.center,
             ),
           ],
@@ -94,6 +96,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
   }
 
   Widget _buildMissionCard(BuildContext context, LoyaltyMissionModel mission) {
+    final colors = PlaySpotColors.of(context);
     final isArabic = context.locale.languageCode == 'ar';
     final title = mission.getDisplayTitle(isArabic);
     final description = mission.getDisplayDescription(isArabic);
@@ -103,7 +106,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
         : (mission.isCompleted ? 1.0 : 0.0);
 
     final statusText = _getStatusText(mission);
-    final statusColor = _getStatusColor(mission);
+    final statusColor = _getStatusColor(mission, colors);
 
     return GlassContainer(
       borderRadius: 16.r,
@@ -111,8 +114,8 @@ class LoyaltyMissionsSection extends StatelessWidget {
         padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: statusColor.withValues(alpha: 0.3)),
-          color: AppColors.cardBackground.withValues(alpha: 0.6),
+          border: Border.all(color: statusColor.withValues(alpha: 0.28)),
+          color: colors.surface,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +126,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.all(10.w),
                   decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.15),
+                    color: statusColor.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Icon(
@@ -143,7 +146,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                         text: title,
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: colors.ink,
                         maxLines: 2,
                         showAllTextOnTap: true,
                       ),
@@ -152,7 +155,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                         AppText(
                           text: description,
                           fontSize: 12.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           maxLines: 2,
                           showAllTextOnTap: true,
                         ),
@@ -168,22 +171,22 @@ class LoyaltyMissionsSection extends StatelessWidget {
                     vertical: 4.h,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.15),
+                    color: colors.warningSoft,
                     borderRadius: BorderRadius.circular(20.r),
                     border: Border.all(
-                      color: AppColors.warning.withValues(alpha: 0.3),
+                      color: colors.warning.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.stars, color: AppColors.warning, size: 14.sp),
+                      Icon(Icons.stars, color: colors.warning, size: 14.sp),
                       SizedBox(width: 4.w),
                       AppText(
                         text: "+${mission.pointsReward}",
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.warning,
+                        color: colors.warning,
                       ),
                     ],
                   ),
@@ -200,7 +203,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progressRatio,
                       minHeight: 8.h,
-                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      backgroundColor: colors.surfaceSunken,
                       valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                     ),
                   ),
@@ -209,7 +212,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.1),
+                    color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: AppText(
@@ -240,15 +243,15 @@ class LoyaltyMissionsSection extends StatelessWidget {
     return AppStrings.notStarted.tr();
   }
 
-  Color _getStatusColor(LoyaltyMissionModel mission) {
+  Color _getStatusColor(LoyaltyMissionModel mission, PlaySpotColors colors) {
     if (mission.isCompleted ||
         (mission.currentProgress >= mission.targetProgress &&
             mission.targetProgress > 0)) {
-      return AppColors.success;
+      return colors.success;
     }
     if (mission.currentProgress > 0) {
-      return AppColors.neonBlue;
+      return colors.accent;
     }
-    return AppColors.neonPurple;
+    return colors.inkSecondary;
   }
 }
