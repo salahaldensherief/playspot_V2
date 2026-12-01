@@ -247,11 +247,22 @@ class TournamentCard extends StatelessWidget {
                         color: const Color(0xFF2563EB),
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: AppText(
-                        text: '${_ctaLabel()} →',
-                        color: Colors.white,
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w700,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppText(
+                            text: _ctaLabel(),
+                            color: Colors.white,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          SizedBox(width: 5.w),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: Colors.white,
+                            size: 14.sp,
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -287,18 +298,27 @@ class TournamentCard extends StatelessWidget {
             // Top Pills Row
             Row(
               children: [
-                TournamentStatusBadge(status: tournament.status, compact: true),
-                SizedBox(width: 6.w),
-                Flexible(
-                  child: PlaySpotStatusPill(
-                    label: tournament.game,
-                    foregroundColor: colors.inkSecondary,
-                    backgroundColor: colors.surfaceSunken,
-                    borderColor: colors.border,
-                    fontSize: 10.5,
+                Expanded(
+                  child: Row(
+                    children: [
+                      TournamentStatusBadge(
+                        status: tournament.status,
+                        compact: true,
+                      ),
+                      SizedBox(width: 6.w),
+                      Flexible(
+                        child: PlaySpotStatusPill(
+                          label: tournament.game,
+                          foregroundColor: colors.inkSecondary,
+                          backgroundColor: colors.surfaceSunken,
+                          borderColor: colors.border,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const Spacer(),
+                SizedBox(width: 8.w),
                 PlaySpotStatusPill(
                   label: feeText,
                   foregroundColor: colors.warning,
@@ -347,7 +367,8 @@ class TournamentCard extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
                 PlaySpotStatusPill(
-                  label: '${_ctaLabel()} →',
+                  label: _ctaLabel(),
+                  trailingIcon: Icons.arrow_forward_rounded,
                   foregroundColor: colors.accent,
                   backgroundColor: colors.accentSoft,
                   fontSize: 11,

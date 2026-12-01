@@ -11,6 +11,7 @@ class PlaySpotStatusPill extends StatelessWidget {
   final Color backgroundColor;
   final Color? borderColor;
   final IconData? icon;
+  final IconData? trailingIcon;
   final bool showDot;
   final double fontSize;
 
@@ -21,6 +22,7 @@ class PlaySpotStatusPill extends StatelessWidget {
     required this.backgroundColor,
     this.borderColor,
     this.icon,
+    this.trailingIcon,
     this.showDot = false,
     this.fontSize = 11,
   });
@@ -46,13 +48,20 @@ class PlaySpotStatusPill extends StatelessWidget {
             Icon(icon, size: 12.sp, color: foregroundColor),
             SizedBox(width: 4.w),
           ],
-          AppText(
-            text: label,
-            fontSize: fontSize.sp,
-            fontWeight: FontWeight.w700,
-            color: foregroundColor,
-            maxLines: 1,
+          Flexible(
+            child: AppText(
+              text: label,
+              fontSize: fontSize.sp,
+              fontWeight: FontWeight.w700,
+              color: foregroundColor,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
+          if (trailingIcon != null) ...[
+            SizedBox(width: 4.w),
+            Icon(trailingIcon, size: 13.sp, color: foregroundColor),
+          ],
         ],
       ),
     );

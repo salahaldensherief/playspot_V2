@@ -303,11 +303,22 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                 backgroundColor: colors.accentSoft,
                 fontSize: 10.5,
               ),
-              AppText(
-                text: '${AppStrings.tournamentBracket.tr()} →',
-                color: colors.accent,
-                fontSize: 11.5.sp,
-                fontWeight: FontWeight.w700,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppText(
+                    text: AppStrings.tournamentBracket.tr(),
+                    color: colors.accent,
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  SizedBox(width: 4.w),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    color: colors.accent,
+                    size: 13.sp,
+                  ),
+                ],
               ),
             ],
           ),
