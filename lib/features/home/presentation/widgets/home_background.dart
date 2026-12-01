@@ -7,13 +7,16 @@ class HomeBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
+    if (!colors.isDark) {
+      return ColoredBox(color: colors.canvas);
+    }
     return Container(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           center: const Alignment(-0.8, -0.8),
           radius: 1.5,
           colors: [
-            colors.accent.withValues(alpha: colors.isDark ? 0.04 : 0.06),
+            colors.accent.withValues(alpha: 0.04),
             colors.canvas,
           ],
         ),

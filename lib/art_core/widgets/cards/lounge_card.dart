@@ -49,6 +49,7 @@ class _LoungeCardState extends State<LoungeCard> {
         curve: Curves.easeOutCubic,
         child: Container(
           decoration: BoxDecoration(
+            color: colors.isDark ? null : colors.surface,
             borderRadius: BorderRadius.circular(AppSizes.r16),
             border: Border.all(
               color: colors.isDark
@@ -68,101 +69,167 @@ class _LoungeCardState extends State<LoungeCard> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppSizes.r16),
-            child: Stack(
-              children: [
-                // 1. Full-Cover Image
-                Positioned.fill(
-                  child: Hero(
-                    tag: widget.heroTag ?? 'lounge_image_${lounge.id}',
-                    child: _buildImageWidget(lounge.imageUrl),
-                  ),
-                ),
-
-                // 2. Gradient Overlay for readability
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppColors.withOpacity(Colors.black, 0.25),
-                          Colors.transparent,
-                          AppColors.withOpacity(Colors.black, 0.55),
-                          AppColors.withOpacity(Colors.black, 0.92),
-                        ],
-                        stops: const [0.0, 0.25, 0.6, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // 3. Top Badges
-                // Favorite Button (Top Start)
-                Positioned.directional(
-                  textDirection: Directionality.of(context),
-                  top: AppSizes.s8,
-                  start: AppSizes.w8,
-                  child: LoungeFavoriteButton(loungeId: lounge.id),
-                ),
-
-                // Status Badge (Top End)
-                Positioned.directional(
-                  textDirection: Directionality.of(context),
-                  top: AppSizes.s8,
-                  end: AppSizes.w8,
-                  child: LoungeStatusBadge(isOpen: lounge.isOpen),
-                ),
-
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_hasDiscount) _buildSavingsStrip(context),
-
-                      GlassContainer(
-                        borderRadius: AppSizes.r16,
-                        color: Colors.black.withValues(alpha: 0.35),
-                        borderColor: Colors.white.withValues(alpha: 0.14),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 5.h,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              AppText(
-                                text: lounge.name,
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.white,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              2.verticalSpace,
-                              // Rating & Combined Location/Distance Row
-                              _buildRatingAndLocation(),
-                              4.verticalSpace,
-                              // Amenities HUD & Price Pill
-                              _buildAmenitiesAndPrice(),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            child: colors.isDark
+                ? _buildDarkCardLayout(context, lounge)
+                : _buildLightCardLayout(context, lounge, colors),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildLightCardLayout(
+    BuildContext context,
+    LoungeModel lounge,
+    PlaySpotColors colors,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Hero(
+                tag: widget.heroTag ?? 'lounge_image_${lounge.id}',
+                child: _buildImageWidget(lounge.imageUrl, colors),
+              ),
+              Positioned.directional(
+                textDirection: Directionality.of(context),
+                top: AppSizes.s8,
+                start: AppSizes.w8,
+                child: LoungeFavoriteButton(loungeId: lounge.id),
+              ),
+              Positioned.directional(
+                textDirection: Directionality.of(context),
+                top: AppSizes.s8,
+                end: AppSizes.w8,
+                child: LoungeStatusBadge(isOpen: lounge.isOpen),
+              ),
+              if (_hasDiscount)
+                Positioned.directional(
+                  textDirection: Directionality.of(context),
+                  bottom: 0,
+                  start: 0,
+                  child: _buildSavingsStrip(context),
+                ),
+            ],
+          ),
+        ),
+        Container(
+          color: colors.surface,
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppText(
+                text: lounge.name,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.bold,
+                color: colors.ink,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              3.verticalSpace,
+              _buildRatingAndLocation(colors),
+              6.verticalSpace,
+              _buildAmenitiesAndPrice(colors),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDarkCardLayout(BuildContext context, LoungeModel lounge) {
+    final colors = PlaySpotColors.of(context);
+    return Stack(
+      children: [
+        // 1. Full-Cover Image
+        Positioned.fill(
+          child: Hero(
+            tag: widget.heroTag ?? 'lounge_image_${lounge.id}',
+            child: _buildImageWidget(lounge.imageUrl, colors),
+          ),
+        ),
+
+        // 2. Gradient Overlay for readability
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.withOpacity(Colors.black, 0.25),
+                  Colors.transparent,
+                  AppColors.withOpacity(Colors.black, 0.55),
+                  AppColors.withOpacity(Colors.black, 0.92),
+                ],
+                stops: const [0.0, 0.25, 0.6, 1.0],
+              ),
+            ),
+          ),
+        ),
+
+        // 3. Top Badges
+        Positioned.directional(
+          textDirection: Directionality.of(context),
+          top: AppSizes.s8,
+          start: AppSizes.w8,
+          child: LoungeFavoriteButton(loungeId: lounge.id),
+        ),
+        Positioned.directional(
+          textDirection: Directionality.of(context),
+          top: AppSizes.s8,
+          end: AppSizes.w8,
+          child: LoungeStatusBadge(isOpen: lounge.isOpen),
+        ),
+
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_hasDiscount) _buildSavingsStrip(context),
+
+              GlassContainer(
+                borderRadius: AppSizes.r16,
+                color: Colors.black.withValues(alpha: 0.35),
+                borderColor: Colors.white.withValues(alpha: 0.14),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 8.w,
+                    vertical: 5.h,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppText(
+                        text: lounge.name,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.white,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      2.verticalSpace,
+                      _buildRatingAndLocation(colors),
+                      4.verticalSpace,
+                      _buildAmenitiesAndPrice(colors),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -201,7 +268,7 @@ class _LoungeCardState extends State<LoungeCard> {
     );
   }
 
-  Widget _buildRatingAndLocation() {
+  Widget _buildRatingAndLocation(PlaySpotColors colors) {
     final lounge = widget.lounge;
     final isArabic = context.locale.languageCode == 'ar';
 
@@ -214,6 +281,11 @@ class _LoungeCardState extends State<LoungeCard> {
         : (lounge.location ?? '');
 
     final String distanceText = lounge.getFormattedDistance(isArabic: isArabic);
+    final ratingColor = colors.isDark ? AppColors.warning : colors.warning;
+    final accentColor = colors.isDark ? AppColors.neonBlue : colors.accent;
+    final locationColor = colors.isDark
+        ? AppColors.withOpacity(AppColors.white, 0.8)
+        : colors.inkSecondary;
 
     return Row(
       children: [
@@ -221,13 +293,13 @@ class _LoungeCardState extends State<LoungeCard> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.star_rounded, color: AppColors.warning, size: 12.sp),
+            Icon(Icons.star_rounded, color: ratingColor, size: 12.sp),
             2.horizontalSpace,
             AppText(
               text: ratingDisplay,
               fontSize: 9.sp,
               fontWeight: FontWeight.bold,
-              color: AppColors.warning,
+              color: ratingColor,
             ),
           ],
         ),
@@ -240,7 +312,7 @@ class _LoungeCardState extends State<LoungeCard> {
               children: [
                 Icon(
                   Icons.location_on_rounded,
-                  color: AppColors.neonBlue,
+                  color: accentColor,
                   size: 11.sp,
                 ),
                 2.horizontalSpace,
@@ -249,7 +321,7 @@ class _LoungeCardState extends State<LoungeCard> {
                     child: AppText(
                       text: locationText,
                       fontSize: 9.sp,
-                      color: AppColors.withOpacity(AppColors.white, 0.8),
+                      color: locationColor,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.end,
@@ -261,7 +333,7 @@ class _LoungeCardState extends State<LoungeCard> {
                       child: AppText(
                         text: "•",
                         fontSize: 8.sp,
-                        color: AppColors.withOpacity(AppColors.white, 0.4),
+                        color: colors.inkMuted,
                       ),
                     ),
                 ],
@@ -270,7 +342,7 @@ class _LoungeCardState extends State<LoungeCard> {
                     text: distanceText,
                     fontSize: 9.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.neonBlue,
+                    color: accentColor,
                     maxLines: 1,
                   ),
               ],
@@ -280,7 +352,7 @@ class _LoungeCardState extends State<LoungeCard> {
     );
   }
 
-  Widget _buildAmenitiesAndPrice() {
+  Widget _buildAmenitiesAndPrice(PlaySpotColors colors) {
     final lounge = widget.lounge;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -303,30 +375,34 @@ class _LoungeCardState extends State<LoungeCard> {
           ],
         ),
         // Price Tag Pill
-        _buildPriceInfo(),
+        _buildPriceInfo(colors),
       ],
     );
   }
 
-  Widget _buildPriceInfo() {
+  Widget _buildPriceInfo(PlaySpotColors colors) {
     final lounge = widget.lounge;
     final bool hasDiscount =
         lounge.isDiscountActive && lounge.discountPercentage > 0;
     final double discountedPrice = hasDiscount
         ? lounge.pricePerHour * (1 - (lounge.discountPercentage / 100))
         : lounge.pricePerHour;
+    final accentColor = colors.isDark ? AppColors.neonBlue : colors.accent;
+    final successColor = colors.isDark ? AppColors.success : colors.success;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
       decoration: BoxDecoration(
         color: hasDiscount
-            ? AppColors.withOpacity(AppColors.success, 0.18)
-            : AppColors.withOpacity(AppColors.neonBlue, 0.18),
+            ? successColor.withValues(alpha: colors.isDark ? 0.18 : 0.12)
+            : (colors.isDark
+                ? AppColors.withOpacity(AppColors.neonBlue, 0.18)
+                : colors.accentSoft),
         borderRadius: BorderRadius.circular(AppSizes.r6),
         border: Border.all(
           color: hasDiscount
-              ? AppColors.withOpacity(AppColors.success, 0.5)
-              : AppColors.withOpacity(AppColors.neonBlue, 0.4),
+              ? successColor.withValues(alpha: colors.isDark ? 0.5 : 0.3)
+              : accentColor.withValues(alpha: colors.isDark ? 0.4 : 0.25),
           width: 0.8,
         ),
       ),
@@ -336,14 +412,18 @@ class _LoungeCardState extends State<LoungeCard> {
           AppText(
             text: "${AppStrings.from.tr()} ",
             fontSize: 7.sp,
-            color: AppColors.withOpacity(AppColors.white, 0.7),
+            color: colors.isDark
+                ? AppColors.withOpacity(AppColors.white, 0.7)
+                : colors.inkSecondary,
           ),
           if (hasDiscount) ...[
             AppText(
               text: "${lounge.pricePerHour.toInt()}",
               style: TextStyle(
                 fontSize: 8.sp,
-                color: AppColors.withOpacity(AppColors.white, 0.5),
+                color: colors.isDark
+                    ? AppColors.withOpacity(AppColors.white, 0.5)
+                    : colors.inkMuted,
                 decoration: TextDecoration.lineThrough,
               ),
             ),
@@ -353,12 +433,12 @@ class _LoungeCardState extends State<LoungeCard> {
             text: "${discountedPrice.toInt()}",
             fontSize: 11.sp,
             fontWeight: FontWeight.w900,
-            color: hasDiscount ? AppColors.success : AppColors.neonBlue,
+            color: hasDiscount ? successColor : accentColor,
           ),
           AppText(
             text: " ${AppStrings.egp.tr()}",
             fontSize: 7.sp,
-            color: hasDiscount ? AppColors.success : AppColors.neonBlue,
+            color: hasDiscount ? successColor : accentColor,
             fontWeight: FontWeight.bold,
           ),
         ],
@@ -366,11 +446,11 @@ class _LoungeCardState extends State<LoungeCard> {
     );
   }
 
-  Widget _buildImageWidget(String? rawUrl) {
+  Widget _buildImageWidget(String? rawUrl, PlaySpotColors colors) {
     if (rawUrl == null ||
         rawUrl.trim().isEmpty ||
         !rawUrl.trim().startsWith('http')) {
-      return _buildImagePlaceholder();
+      return _buildImagePlaceholder(colors);
     }
     return CachedNetworkImage(
       imageUrl: "$rawUrl?width=400&quality=80",
@@ -378,21 +458,33 @@ class _LoungeCardState extends State<LoungeCard> {
       memCacheWidth: 350,
       memCacheHeight: 430,
       placeholder: (context, url) => Container(
-        color: AppColors.mutedBackground,
+        color: colors.surfaceSunken,
         child: const Center(child: AppLoader(size: 24, strokeWidth: 2)),
       ),
-      errorWidget: (context, url, error) => _buildImagePlaceholder(),
+      errorWidget: (context, url, error) => _buildImagePlaceholder(colors),
     );
   }
 
-  Widget _buildImagePlaceholder() {
+  Widget _buildImagePlaceholder(PlaySpotColors colors) {
     return Container(
-      color: AppColors.cardBackground,
+      decoration: BoxDecoration(
+        color: colors.isDark ? AppColors.cardBackground : null,
+        gradient: colors.isDark
+            ? null
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  colors.accentSoft,
+                  colors.surfaceSunken,
+                ],
+              ),
+      ),
       child: Center(
         child: Icon(
           Icons.sports_esports_outlined,
           size: 38.sp,
-          color: AppColors.withOpacity(AppColors.neonBlue, 0.35),
+          color: colors.accent.withValues(alpha: colors.isDark ? 0.35 : 0.45),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app_strings.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import '../text/app_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
@@ -59,18 +60,28 @@ class _LoungeStatusBadgeState extends State<LoungeStatusBadge>
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
-    final color = widget.isOpen ? AppColors.success : AppColors.roomBooked;
+    final colors = PlaySpotColors.of(context);
+    final color = widget.isOpen
+        ? (colors.isDark ? AppColors.success : colors.success)
+        : (colors.isDark ? AppColors.roomBooked : colors.danger);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: colors.isDark
+            ? color.withValues(alpha: 0.15)
+            : colors.surface.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
+        border: Border.all(
+          color: color.withValues(alpha: colors.isDark ? 0.5 : 0.35),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: color.withValues(alpha: 0.2),
+            color: colors.isDark
+                ? color.withValues(alpha: 0.2)
+                : Colors.black.withValues(alpha: 0.08),
             blurRadius: 8,
-            spreadRadius: 1,
+            spreadRadius: 0,
           ),
         ],
       ),

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../domain/entities/active_session.dart';
 import '../../domain/entities/order_item.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/cards/order_summary_card.dart';
 import '../../../../art_core/widgets/layout/dashed_divider.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
@@ -16,6 +16,7 @@ class BillingBreakdownWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     if (session.isOpenTime &&
         (session.status == 'active' || session.status == 'in_progress')) {
       final policy = session.openTimePricingSnapshot;
@@ -34,11 +35,12 @@ class BillingBreakdownWidget extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(
-                color: AppColors.neonBlue.withValues(alpha: 0.4),
+                color: colors.accent.withValues(alpha: 0.35),
               ),
+              boxShadow: colors.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +48,7 @@ class BillingBreakdownWidget extends StatelessWidget {
                 AppText(
                   text: AppStrings.openTimeElapsed.tr(),
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                 ),
                 SizedBox(height: 8.h),
                 if (rate is num)
@@ -70,17 +72,17 @@ class BillingBreakdownWidget extends StatelessWidget {
                 SizedBox(height: 8.h),
                 AppText(
                   text: AppStrings.openTimeBillPending.tr(),
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
                 SizedBox(height: 4.h),
                 AppText(
                   text: AppStrings.openTimeAmountDuePending.tr(),
-                  color: AppColors.warning,
+                  color: colors.warning,
                 ),
                 SizedBox(height: 4.h),
                 AppText(
                   text: AppStrings.openTimeCollectionUnconfirmed.tr(),
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
                 if (activeOrders.isNotEmpty) ...[
                   SizedBox(height: 8.h),
@@ -91,7 +93,7 @@ class BillingBreakdownWidget extends StatelessWidget {
                       },
                     ),
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: colors.ink,
                   ),
                 ],
               ],
@@ -101,16 +103,10 @@ class BillingBreakdownWidget extends StatelessWidget {
             SizedBox(height: 16.h),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: AppColors.borderDefault, width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.withOpacity(AppColors.black, 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: colors.border, width: 1.2),
+                boxShadow: colors.cardShadow,
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -127,7 +123,7 @@ class BillingBreakdownWidget extends StatelessWidget {
                               Icon(
                                 Icons.fastfood_outlined,
                                 size: 16.sp,
-                                color: AppColors.warning,
+                                color: colors.warning,
                               ),
                               SizedBox(width: 8.w),
                               Expanded(
@@ -135,7 +131,7 @@ class BillingBreakdownWidget extends StatelessWidget {
                                   text: AppStrings.canteenMenu.tr(),
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: colors.ink,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -148,17 +144,17 @@ class BillingBreakdownWidget extends StatelessWidget {
                             vertical: 4.h,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.neonBlue.withValues(alpha: 0.15),
+                            color: colors.accentSoft,
                             borderRadius: BorderRadius.circular(8.r),
                             border: Border.all(
-                              color: AppColors.neonBlue.withValues(alpha: 0.4),
+                              color: colors.accent.withValues(alpha: 0.35),
                             ),
                           ),
                           child: AppText(
                             text: AppStrings.inProgress.tr(),
                             fontSize: 11.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                           ),
                         ),
                       ],
@@ -173,7 +169,7 @@ class BillingBreakdownWidget extends StatelessWidget {
                     child: Column(
                       children: [
                         for (final item in activeOrders)
-                          _buildCanteenOrderRow(context, item),
+                          _buildCanteenOrderRow(context, item, colors),
                       ],
                     ),
                   ),
@@ -188,10 +184,10 @@ class BillingBreakdownWidget extends StatelessWidget {
                       vertical: 14.h,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.neonBlue.withValues(alpha: 0.12),
+                      color: colors.accentSoft,
                       border: Border(
                         top: BorderSide(
-                          color: AppColors.neonBlue.withValues(alpha: 0.3),
+                          color: colors.accent.withValues(alpha: 0.25),
                           width: 1.2,
                         ),
                       ),
@@ -210,7 +206,7 @@ class BillingBreakdownWidget extends StatelessWidget {
                             ),
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -231,7 +227,7 @@ class BillingBreakdownWidget extends StatelessWidget {
         'label': AppStrings.extensions.tr(),
         'value':
             "${session.extensionsPrice.toStringAsFixed(2)} ${AppStrings.egp.tr()}",
-        'color': AppColors.neonBlue,
+        'color': colors.accent,
       });
     }
 
@@ -265,7 +261,7 @@ class BillingBreakdownWidget extends StatelessWidget {
       statusText: session.status == 'active' || session.status == 'in_progress'
           ? null
           : AppStrings.completed.tr(),
-      statusColor: AppColors.success,
+      statusColor: colors.success,
       baseCostLabel: AppStrings.baseCost.tr(),
       baseCostAmount: session.basePrice,
       sessionDetailsRows: sessionRows,
@@ -274,7 +270,11 @@ class BillingBreakdownWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildCanteenOrderRow(BuildContext context, OrderItem order) {
+  Widget _buildCanteenOrderRow(
+    BuildContext context,
+    OrderItem order,
+    PlaySpotColors colors,
+  ) {
     final isCancelled = order.isCancelled;
     bool isArabic = false;
     try {
@@ -300,14 +300,14 @@ class BillingBreakdownWidget extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.5.h),
             decoration: BoxDecoration(
-              color: AppColors.neonBlue.withValues(alpha: 0.15),
+              color: colors.accentSoft,
               borderRadius: BorderRadius.circular(6.r),
             ),
             child: AppText(
               text: "${order.quantity}×",
               fontSize: 11.sp,
               fontWeight: FontWeight.bold,
-              color: AppColors.neonBlue,
+              color: colors.accent,
             ),
           ),
           SizedBox(width: 8.w),
@@ -316,65 +316,65 @@ class BillingBreakdownWidget extends StatelessWidget {
               text: displayName,
               fontSize: 12.5.sp,
               maxLines: 1,
-              color: isCancelled ? AppColors.textSecondary : Colors.white,
+              color: isCancelled ? colors.inkSecondary : colors.ink,
               overflow: TextOverflow.ellipsis,
             ),
           ),
           if (order.status != null && order.status!.isNotEmpty) ...[
             SizedBox(width: 4.w),
-            _buildOrderStatusBadge(order.status!),
+            _buildOrderStatusBadge(order.status!, colors),
           ],
           SizedBox(width: 6.w),
           AppText(
             text: "${order.total.toStringAsFixed(2)} $currency",
             fontSize: 12.5.sp,
             fontWeight: FontWeight.w600,
-            color: isCancelled ? AppColors.textSecondary : Colors.white,
+            color: isCancelled ? colors.inkSecondary : colors.ink,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildOrderStatusBadge(String status) {
+  Widget _buildOrderStatusBadge(String status, PlaySpotColors colors) {
     String label;
     Color color;
     switch (status.toLowerCase()) {
       case 'preparing':
         label = AppStrings.orderStatusPreparing.tr();
-        color = AppColors.neonBlue;
+        color = colors.accent;
         break;
       case 'delivered':
         label = AppStrings.orderStatusDelivered.tr();
-        color = AppColors.success;
+        color = colors.success;
         break;
       case 'completed':
         label = AppStrings.orderStatusCompleted.tr();
-        color = AppColors.success;
+        color = colors.success;
         break;
       case 'paid':
         label = AppStrings.paid.tr();
-        color = AppColors.success;
+        color = colors.success;
         break;
       case 'unpaid':
         label = AppStrings.unpaid.tr();
-        color = AppColors.warning;
+        color = colors.warning;
         break;
       case 'queued':
         label = AppStrings.orderStatusQueued.tr();
-        color = AppColors.neonBlue;
+        color = colors.accent;
         break;
       case 'cancelled':
         label = AppStrings.orderStatusCancelled.tr();
-        color = AppColors.danger;
+        color = colors.danger;
         break;
       case 'pending':
         label = AppStrings.orderStatusPending.tr();
-        color = AppColors.warning;
+        color = colors.warning;
         break;
       default:
         label = status.trim();
-        color = AppColors.textSecondary;
+        color = colors.inkSecondary;
         break;
     }
     return Container(
