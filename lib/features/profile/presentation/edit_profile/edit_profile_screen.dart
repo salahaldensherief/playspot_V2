@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
@@ -47,7 +48,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _handleStateChange,
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: PlaySpotColors.of(context).canvas,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -55,7 +56,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           title: AppText(
             text: AppStrings.editProfile.tr(),
             style: TextStyle(
-              color: Colors.white,
+              color: PlaySpotColors.of(context).ink,
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
             ),

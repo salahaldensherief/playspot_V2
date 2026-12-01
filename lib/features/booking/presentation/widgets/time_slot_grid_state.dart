@@ -71,21 +71,26 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
             ? _calculateMaxContinuousFreeHours(selectedStart, slots, state)
             : 0.0;
 
+        final colors = PlaySpotColors.of(context);
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
-              color: AppColors.neonBlue.withValues(alpha: 0.3),
+              color: colors.isDark
+                  ? colors.accent.withValues(alpha: 0.3)
+                  : colors.border,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.neonBlue.withValues(alpha: 0.05),
-                blurRadius: 15,
-                spreadRadius: 1,
-              ),
-            ],
+            boxShadow: colors.isDark
+                ? [
+                    BoxShadow(
+                      color: AppColors.neonBlue.withValues(alpha: 0.05),
+                      blurRadius: 15,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : colors.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,17 +178,17 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
                     vertical: 10.h,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.black,
+                    color: colors.surfaceSunken,
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: AppColors.neonBlue.withValues(alpha: 0.6),
+                      color: colors.accent.withValues(alpha: 0.45),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         Icons.check_circle_rounded,
-                        color: AppColors.success,
+                        color: colors.success,
                         size: 20.sp,
                       ),
                       SizedBox(width: 8.w),
@@ -196,14 +201,14 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
                                   "${AppStrings.startTime.tr()}: ${_formatTime(selectedStart)}",
                               fontSize: 12.sp,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.white,
+                              color: colors.ink,
                             ),
                             SizedBox(height: 2.h),
                             AppText(
                               text:
                                   "${AppStrings.available.tr()} ${AppStrings.hourPlural.tr(args: [maxFreeHours.toStringAsFixed(1)])}",
                               fontSize: 10.sp,
-                              color: AppColors.success,
+                              color: colors.success,
                               fontWeight: FontWeight.w600,
                             ),
                           ],
@@ -221,6 +226,7 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
   }
 
   Widget _buildShiftFilterChip(int index, String label) {
+    final colors = PlaySpotColors.of(context);
     final isSelected = _shiftFilter == index;
     return Expanded(
       child: GestureDetector(
@@ -229,20 +235,18 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
           duration: const Duration(milliseconds: 200),
           padding: EdgeInsets.symmetric(vertical: 6.h),
           decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.neonBlue.withValues(alpha: 0.2)
-                : Colors.black26,
+            color: isSelected ? colors.accentSoft : colors.surfaceSunken,
             borderRadius: BorderRadius.circular(8.r),
             border: Border.all(
-              color: isSelected ? AppColors.neonBlue : AppColors.borderDefault,
+              color: isSelected ? colors.accent : colors.border,
             ),
           ),
           child: Center(
             child: AppText(
               text: label,
               fontSize: 10.sp,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? AppColors.neonBlue : AppColors.textSecondary,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              color: isSelected ? colors.accent : colors.inkSecondary,
             ),
           ),
         ),
@@ -251,23 +255,24 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
   }
 
   Widget _buildFullyBookedOrPastBanner(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.12),
+        color: colors.warningSoft,
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+        border: Border.all(color: colors.warning.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, color: AppColors.warning, size: 20.sp),
+          Icon(Icons.info_outline, color: colors.warning, size: 20.sp),
           SizedBox(width: 10.w),
           Expanded(
             child: AppText(
               text: AppStrings.allSlotsBookedOrPast.tr(),
               fontSize: 12.sp,
-              color: AppColors.warning,
+              color: colors.warning,
               fontWeight: FontWeight.w600,
             ),
           ),

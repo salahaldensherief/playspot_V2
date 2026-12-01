@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
@@ -37,8 +38,9 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -55,7 +57,7 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
           text: AppStrings.pointsHistory.tr(),
           fontSize: 20.sp,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: colors.ink,
         ),
       ),
       body: Column(

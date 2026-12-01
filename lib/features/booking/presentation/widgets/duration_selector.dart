@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../booking_cubit.dart';
 import '../booking_state.dart';
@@ -15,6 +15,7 @@ class DurationSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final bookingCubit = context.read<BookingCubit>();
     final isArabic = context.locale.languageCode == 'ar';
+    final colors = PlaySpotColors.of(context);
 
     return BlocBuilder<BookingCubit, BookingState>(
       buildWhen: (previous, current) =>
@@ -29,13 +30,14 @@ class DurationSelector extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(16.w),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
               color: !canIncrease && state.startTime != null
-                  ? AppColors.warning.withValues(alpha: 0.5)
-                  : AppColors.borderDefault,
+                  ? colors.warning.withValues(alpha: 0.5)
+                  : colors.border,
             ),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             children: [
@@ -46,8 +48,8 @@ class DurationSelector extends StatelessWidget {
                     icon: Icon(
                       Icons.remove_circle_outline,
                       color: canDecrease
-                          ? AppColors.textSecondary
-                          : AppColors.textSecondary.withValues(alpha: 0.2),
+                          ? colors.inkSecondary
+                          : colors.inkMuted.withValues(alpha: 0.3),
                       size: 28.sp,
                     ),
                     onPressed: canDecrease
@@ -61,7 +63,7 @@ class DurationSelector extends StatelessWidget {
                         text: state.getFormattedDuration(isArabic),
                         fontSize: 22.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.neonBlue,
+                        color: colors.accent,
                       ),
                     ],
                   ),
@@ -70,8 +72,8 @@ class DurationSelector extends StatelessWidget {
                     icon: Icon(
                       Icons.add_circle_outline,
                       color: canIncrease
-                          ? AppColors.neonBlue
-                          : AppColors.textSecondary.withValues(alpha: 0.2),
+                          ? colors.accent
+                          : colors.inkMuted.withValues(alpha: 0.3),
                       size: 28.sp,
                     ),
                     onPressed: canIncrease
@@ -87,14 +89,14 @@ class DurationSelector extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.info_outline,
-                      color: AppColors.warning,
+                      color: colors.warning,
                       size: 12.sp,
                     ),
                     SizedBox(width: 4.w),
                     AppText(
                       text: AppStrings.maxDurationBeforeNextBooking.tr(),
                       fontSize: 10.sp,
-                      color: AppColors.warning,
+                      color: colors.warning,
                       fontWeight: FontWeight.w600,
                     ),
                   ],

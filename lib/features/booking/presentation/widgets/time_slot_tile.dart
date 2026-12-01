@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
@@ -28,14 +28,18 @@ class TimeSlotTile extends StatelessWidget {
     this.hourlyRate,
     required this.onTap,
   });
-  Color get _accent => booked
-      ? AppColors.danger
+
+  Color _accent(PlaySpotColors colors) => booked
+      ? colors.danger
       : peak
-      ? AppColors.warning
-      : AppColors.neonBlue;
+      ? colors.warning
+      : colors.accent;
+
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? AppColors.black : AppColors.white;
+    final colors = PlaySpotColors.of(context);
+    final accent = _accent(colors);
+    final foreground = selected ? colors.onAccent : colors.ink;
     final status = booked
         ? (waitlisted ? AppStrings.notifyMe.tr() : AppStrings.booked.tr())
         : selected
@@ -55,11 +59,13 @@ class TimeSlotTile extends StatelessWidget {
           borderRadius: 14,
           padding: const EdgeInsets.all(8),
           backgroundColor: selected
-              ? AppColors.neonBlue
-              : _accent.withValues(alpha: inRange ? 0.2 : 0.08),
+              ? colors.accent
+              : colors.isDark
+              ? accent.withValues(alpha: inRange ? 0.2 : 0.08)
+              : (inRange ? colors.accentSoft : colors.surfaceSunken),
           borderColor: selected
-              ? AppColors.white
-              : _accent.withValues(alpha: 0.5),
+              ? colors.accent
+              : accent.withValues(alpha: colors.isDark ? 0.5 : 0.35),
         ),
         content: ButtonContent(
           body: Column(
@@ -72,7 +78,7 @@ class TimeSlotTile extends StatelessWidget {
                     ? Icons.notifications_none_rounded
                     : Icons.schedule_rounded,
                 size: 18,
-                color: selected ? foreground : _accent,
+                color: selected ? foreground : accent,
               ),
               const SizedBox(height: 6),
               AppText(
@@ -88,13 +94,13 @@ class TimeSlotTile extends StatelessWidget {
                   text:
                       '${hourlyRate?.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()} / ${AppStrings.perHour.tr()}',
                   fontSize: 10,
-                  color: foreground,
+                  color: selected ? foreground : colors.inkSecondary,
                   textAlign: TextAlign.center,
                 ),
               AppText(
                 text: status,
                 fontSize: 10,
-                color: selected ? foreground : _accent,
+                color: selected ? foreground : accent,
                 textAlign: TextAlign.center,
               ),
             ],

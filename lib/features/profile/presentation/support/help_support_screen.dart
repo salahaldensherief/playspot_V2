@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
@@ -135,8 +136,9 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       AppStrings.issueCategoryOther,
     ];
 
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -145,7 +147,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           text: AppStrings.helpSupportTitle.tr(),
           fontSize: 20.sp,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: colors.ink,
         ),
       ),
       body: SingleChildScrollView(
@@ -170,7 +172,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 text: AppStrings.supportContactUs.tr(),
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.ink,
               ),
               SizedBox(height: 14.h),
               _buildContactActions(),

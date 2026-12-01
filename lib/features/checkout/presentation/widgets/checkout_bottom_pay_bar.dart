@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -62,9 +62,22 @@ class CheckoutBottomPayBar extends StatelessWidget {
             !state.isHoldExpired &&
             (state.serverFinalTotal != null || quoteFailed);
 
+        final colors = PlaySpotColors.of(context);
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-          color: AppColors.scaffoldBackground,
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(top: BorderSide(color: colors.border)),
+            boxShadow: colors.isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 12,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -77,7 +90,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                         AppText(
                           text: AppStrings.totalPrice.tr(),
                           fontSize: 12.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                         if (params.roomActivityIds.isNotEmpty &&
                             state.serverFinalTotal == null)
@@ -89,7 +102,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                           PriceWidget(
                             price: finalPrice,
                             fontSize: 18.sp,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                           ),
                       ],
                     ),
@@ -105,15 +118,15 @@ class CheckoutBottomPayBar extends StatelessWidget {
                           AppText(
                             text: AppStrings.remainingTime.tr(),
                             fontSize: 12.sp,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                           ),
                           AppText(
                             text: remaining,
                             fontSize: 16.sp,
                             fontWeight: FontWeight.bold,
                             color: state.isHoldExpired
-                                ? AppColors.danger
-                                : AppColors.warning,
+                                ? colors.danger
+                                : colors.warning,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.end,
@@ -187,14 +200,10 @@ class CheckoutBottomPayBar extends StatelessWidget {
                 buttonConfig: ButtonConfig(
                   height: 55.h,
                   borderRadius: 15.r,
-                  gradient: state.isHoldExpired
-                      ? null
-                      : const LinearGradient(
-                          colors: [AppColors.neonBlue, AppColors.neonPurple],
-                        ),
+                  gradient: state.isHoldExpired ? null : colors.primaryGradient,
                   backgroundColor: state.isHoldExpired
-                      ? AppColors.textSecondary.withValues(alpha: 0.3)
-                      : AppColors.transparent,
+                      ? colors.surfaceSunken
+                      : Colors.transparent,
                 ),
               ),
               const SafeBottomSpacer(extraPadding: 40),

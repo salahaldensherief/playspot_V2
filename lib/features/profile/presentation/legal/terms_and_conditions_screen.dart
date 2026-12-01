@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -121,8 +122,9 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -131,29 +133,36 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
           text: AppStrings.termsOfService.tr(),
           fontSize: 20.sp,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: colors.ink,
         ),
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(50.h),
           child: Container(
             margin: EdgeInsets.symmetric(horizontal: 16.w),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: AppColors.borderDefault),
+              border: Border.all(color: colors.border),
+              boxShadow: colors.cardShadow,
             ),
             child: TabBar(
               controller: _tabController,
               indicator: BoxDecoration(
                 borderRadius: BorderRadius.circular(12.r),
-                gradient: AppColors.primaryGradient,
+                gradient: colors.primaryGradient,
               ),
               indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: Colors.black,
-              unselectedLabelColor: AppColors.textSecondary,
+              labelColor: colors.onAccent,
+              unselectedLabelColor: colors.inkSecondary,
               labelStyle: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
+                fontFamily: 'Tajawal',
+              ),
+              unselectedLabelStyle: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Tajawal',
               ),
               tabs: [
                 Tab(text: AppStrings.termsTab.tr()),

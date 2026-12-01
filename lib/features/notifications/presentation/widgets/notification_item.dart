@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import '../../data/models/notification_model.dart';
@@ -19,6 +19,7 @@ class NotificationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final lang = context.locale.languageCode;
     final displayTitle = notification.getTitle(lang);
     final displayBody = notification.getBody(lang);
@@ -30,12 +31,15 @@ class NotificationItem extends StatelessWidget {
         child: GlassContainer(
           borderRadius: 20,
           borderOpacity: notification.isRead ? 0.05 : 0.2,
+          borderColor: !colors.isDark && !notification.isRead
+              ? colors.accent.withValues(alpha: 0.35)
+              : null,
           child: Padding(
             padding: EdgeInsets.all(16.w),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildIconContainer(),
+                _buildIconContainer(colors),
                 SizedBox(width: 16.w),
                 Expanded(
                   child: Column(
@@ -52,7 +56,7 @@ class NotificationItem extends StatelessWidget {
                               fontWeight: notification.isRead
                                   ? FontWeight.w600
                                   : FontWeight.bold,
-                              color: Colors.white,
+                              color: colors.ink,
                               overflow: TextOverflow.visible,
                             ),
                           ),
@@ -65,12 +69,14 @@ class NotificationItem extends StatelessWidget {
                               child: Container(
                                 width: 8.w,
                                 height: 8.h,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.neonBlue,
+                                decoration: BoxDecoration(
+                                  color: colors.accent,
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: AppColors.neonBlue,
+                                      color: colors.accent.withValues(
+                                        alpha: 0.5,
+                                      ),
                                       blurRadius: 6,
                                       spreadRadius: 1,
                                     ),
@@ -84,7 +90,7 @@ class NotificationItem extends StatelessWidget {
                       AppText(
                         text: displayBody,
                         fontSize: 13.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                         height: 1.4,
                         overflow: TextOverflow.visible,
                       ),
@@ -94,7 +100,7 @@ class NotificationItem extends StatelessWidget {
                           'dd MMM, hh:mm a',
                         ).format(notification.createdAt),
                         fontSize: 11.sp,
-                        color: AppColors.textSecondary.withValues(alpha: 0.6),
+                        color: colors.inkMuted,
                       ),
                     ],
                   ),
@@ -107,7 +113,7 @@ class NotificationItem extends StatelessWidget {
     );
   }
 
-  Widget _buildIconContainer() {
+  Widget _buildIconContainer(PlaySpotColors colors) {
     IconData iconData;
     Color iconColor;
 
@@ -115,45 +121,45 @@ class NotificationItem extends StatelessWidget {
       case NotificationType.booking:
         iconData = TablerIcons.calendar_check;
         if (notification.status == 'pending') {
-          iconColor = AppColors.warning;
+          iconColor = colors.warning;
           iconData = TablerIcons.calendar_time;
         } else if (notification.status == 'upcoming') {
-          iconColor = AppColors.success;
+          iconColor = colors.success;
           iconData = TablerIcons.calendar_check;
         } else if (notification.status == 'cancelled') {
-          iconColor = AppColors.danger;
+          iconColor = colors.danger;
           iconData = TablerIcons.calendar_x;
         } else {
-          iconColor = AppColors.neonBlue;
+          iconColor = colors.accent;
         }
         break;
       case NotificationType.offer:
         iconData = TablerIcons.discount_2;
-        iconColor = AppColors.neonPurple;
+        iconColor = colors.secondaryAccent;
         break;
       case NotificationType.loyalty:
         iconData = TablerIcons.stars;
-        iconColor = AppColors.warning;
+        iconColor = colors.warning;
         break;
       case NotificationType.tournament:
         iconData = TablerIcons.trophy;
-        iconColor = AppColors.neonPurple;
+        iconColor = colors.secondaryAccent;
         break;
       case NotificationType.canteen:
         iconData = TablerIcons.cup;
-        iconColor = AppColors.neonBlue;
+        iconColor = colors.accent;
         break;
       case NotificationType.staff:
         iconData = TablerIcons.user_check;
-        iconColor = AppColors.success;
+        iconColor = colors.success;
         break;
       case NotificationType.system:
         iconData = TablerIcons.info_circle;
-        iconColor = Colors.white;
+        iconColor = colors.ink;
         break;
       case NotificationType.kyc:
         iconData = TablerIcons.shield_check;
-        iconColor = AppColors.neonBlue;
+        iconColor = colors.accent;
         break;
     }
 

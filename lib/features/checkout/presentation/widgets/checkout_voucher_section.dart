@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -44,6 +44,7 @@ class CheckoutVoucherSection extends StatelessWidget {
               previous.discountAmount != current.discountAmount ||
               previous.status != current.status,
           builder: (context, checkoutState) {
+            final colors = PlaySpotColors.of(context);
             final isVoucherApplied = checkoutState.selectedVoucher != null;
 
             return Column(
@@ -56,7 +57,7 @@ class CheckoutVoucherSection extends StatelessWidget {
                       text: AppStrings.promoCode.tr(),
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.white,
+                      color: colors.ink,
                     ),
                     if (isVoucherApplied)
                       AppButton(
@@ -72,6 +73,11 @@ class CheckoutVoucherSection extends StatelessWidget {
                           height: 32.h,
                           backgroundColor: Colors.transparent,
                           borderRadius: 8.r,
+                          textStyle: TextStyle(
+                            color: colors.danger,
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                   ],
@@ -98,19 +104,19 @@ class CheckoutVoucherSection extends StatelessWidget {
                         content: ButtonContent(label: AppStrings.redeem.tr()),
                         buttonConfig: ButtonConfig(
                           gradient: voucherController.text.trim().isNotEmpty
-                              ? AppColors.primaryGradient
+                              ? colors.primaryGradient
                               : null,
-                          backgroundColor: AppColors.cardBackground,
+                          backgroundColor: colors.surface,
                           borderColor: voucherController.text.trim().isNotEmpty
-                              ? AppColors.neonBlue
-                              : AppColors.borderDefault,
+                              ? colors.accent
+                              : colors.border,
                           borderRadius: 14.r,
                           width: 110.w,
                           height: 52.h,
                           textStyle: TextStyle(
                             color: voucherController.text.trim().isNotEmpty
-                                ? Colors.black
-                                : AppColors.neonBlue,
+                                ? colors.onAccent
+                                : colors.accent,
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
                           ),
@@ -151,6 +157,7 @@ class _AppliedVoucherCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return GlassContainer(
       borderRadius: 15,
       child: Padding(
@@ -160,12 +167,12 @@ class _AppliedVoucherCard extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.15),
+                color: colors.successSoft,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.confirmation_number_outlined,
-                color: AppColors.success,
+                color: colors.success,
                 size: 20.sp,
               ),
             ),
@@ -178,7 +185,7 @@ class _AppliedVoucherCard extends StatelessWidget {
                     text: voucher['code'] ?? '',
                     fontSize: 15.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: colors.ink,
                   ),
                   SizedBox(height: 2.h),
                   AppText(
@@ -189,12 +196,12 @@ class _AppliedVoucherCard extends StatelessWidget {
                         : AppStrings.voucherApplied.tr(),
                     fontSize: 12.5.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.success,
+                    color: colors.success,
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.check_circle_rounded, color: AppColors.success),
+            Icon(Icons.check_circle_rounded, color: colors.success),
           ],
         ),
       ),

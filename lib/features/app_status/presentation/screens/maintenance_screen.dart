@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
@@ -55,10 +56,11 @@ class MaintenanceScreen extends StatelessWidget {
 
     final expectedTime = statusEntity?.expectedEndTime;
 
+    final colors = PlaySpotColors.of(context);
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
@@ -68,7 +70,7 @@ class MaintenanceScreen extends StatelessWidget {
                 const Spacer(),
                 LogoWidget(
                   animate: false,
-                  iconColor: AppColors.primary,
+                  iconColor: colors.accent,
                   fontSize: 32.sp,
                   width: 32.w,
                   height: 32.h,
@@ -79,9 +81,9 @@ class MaintenanceScreen extends StatelessWidget {
                   height: 110.r,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.cardBackground,
+                    color: colors.surface,
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.6),
+                      color: colors.accent.withValues(alpha: 0.6),
                       width: 2.w,
                     ),
                     boxShadow: [

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text/price_widget.dart';
@@ -51,12 +51,14 @@ class BookingSessionSummary extends StatelessWidget {
             ? state.priceQuote
             : null;
 
+        final colors = PlaySpotColors.of(context);
         return Container(
           padding: 16.allPadding,
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(AppSizes.r16),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,15 +67,17 @@ class BookingSessionSummary extends StatelessWidget {
                 text: AppStrings.sessionDetails.tr(),
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.white,
+                color: colors.ink,
               ),
               16.verticalSpace,
               _buildSummaryRow(
+                colors,
                 AppStrings.selectTime.tr(),
                 _formatTimeRange(startTime, endTime, isArabic),
               ),
               8.verticalSpace,
               _buildSummaryRow(
+                colors,
                 AppStrings.playMode.tr(),
                 state.playMode == PlayMode.single
                     ? AppStrings.singlePlay.tr()
@@ -82,24 +86,26 @@ class BookingSessionSummary extends StatelessWidget {
               if (state.extraControllersCount > 0) ...[
                 8.verticalSpace,
                 _buildSummaryRow(
+                  colors,
                   AppStrings.extraControllers.tr(),
                   "+${state.extraControllersCount}",
                 ),
               ],
               8.verticalSpace,
               _buildSummaryRow(
+                colors,
                 AppStrings.duration.tr(),
                 state.getFormattedDuration(isArabic),
               ),
 
               // Segments Breakdown Section (If server returns segments crossing different rates)
               if (priceQuote != null && priceQuote.segments.isNotEmpty) ...[
-                const Divider(color: AppColors.borderDefault, height: 20),
+                Divider(color: colors.border, height: 20),
                 Row(
                   children: [
                     Icon(
                       Icons.pie_chart_outline_rounded,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       size: 14.sp,
                     ),
                     SizedBox(width: 6.w),
@@ -107,17 +113,17 @@ class BookingSessionSummary extends StatelessWidget {
                       text: AppStrings.pricingSegmentsBreakdown.tr(),
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white70,
+                      color: colors.inkSecondary,
                     ),
                   ],
                 ),
                 SizedBox(height: 8.h),
                 ...priceQuote.segments.map(
-                  (seg) => _buildSegmentRow(seg, isArabic),
+                  (seg) => _buildSegmentRow(colors, seg, isArabic),
                 ),
               ],
 
-              const Divider(color: AppColors.borderDefault, height: 24),
+              Divider(color: colors.border, height: 24),
               if (offerInfo.hasOffer) ...[
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -127,14 +133,14 @@ class BookingSessionSummary extends StatelessWidget {
                           offerInfo.discountLabel ??
                           AppStrings.activeOffer.tr(),
                       fontSize: 12.sp,
-                      color: AppColors.success,
+                      color: colors.success,
                       fontWeight: FontWeight.bold,
                     ),
                     AppText(
                       text:
                           "-${roomDiscountAmount.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
                       fontSize: 12.sp,
-                      color: AppColors.success,
+                      color: colors.success,
                       fontWeight: FontWeight.bold,
                     ),
                   ],
@@ -148,7 +154,7 @@ class BookingSessionSummary extends StatelessWidget {
                     text: AppStrings.estimatedRoomSubtotal.tr(),
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.white,
+                    color: colors.ink,
                   ),
                   Row(
                     children: [
@@ -157,9 +163,7 @@ class BookingSessionSummary extends StatelessWidget {
                           text:
                               "${origRoomSubtotal.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
                           style: TextStyle(
-                            color: AppColors.textSecondary.withValues(
-                              alpha: 0.5,
-                            ),
+                            color: colors.inkMuted,
                             fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
                             decoration: TextDecoration.lineThrough,
@@ -171,8 +175,8 @@ class BookingSessionSummary extends StatelessWidget {
                         price: discRoomSubtotal,
                         fontSize: 18.sp,
                         color: offerInfo.hasOffer
-                            ? AppColors.success
-                            : AppColors.neonBlue,
+                            ? colors.success
+                            : colors.accent,
                       ),
                     ],
                   ),
@@ -182,6 +186,7 @@ class BookingSessionSummary extends StatelessWidget {
               AppText(
                 text: AppStrings.bookingEstimateNotice.tr(),
                 fontSize: 12,
+                color: colors.inkSecondary,
               ),
             ],
           ),
@@ -190,7 +195,11 @@ class BookingSessionSummary extends StatelessWidget {
     );
   }
 
-  Widget _buildSegmentRow(PricingSegment seg, bool isArabic) {
+  Widget _buildSegmentRow(
+    PlaySpotColors colors,
+    PricingSegment seg,
+    bool isArabic,
+  ) {
     final fromTime = seg.from.length >= 5 ? seg.from.substring(0, 5) : seg.from;
     final toTime = seg.to.length >= 5 ? seg.to.substring(0, 5) : seg.to;
     final isPeak = seg.isPeak;
@@ -203,7 +212,7 @@ class BookingSessionSummary extends StatelessWidget {
             isPeak
                 ? Icons.local_fire_department_rounded
                 : Icons.schedule_rounded,
-            color: isPeak ? AppColors.warning : AppColors.neonBlue,
+            color: isPeak ? colors.warning : colors.accent,
             size: 13.sp,
           ),
           SizedBox(width: 6.w),
@@ -211,30 +220,30 @@ class BookingSessionSummary extends StatelessWidget {
             text:
                 "$fromTime - $toTime ${isPeak ? "(${AppStrings.peak.tr()})" : ''}",
             fontSize: 11.sp,
-            color: Colors.white70,
+            color: colors.inkSecondary,
           ),
           const Spacer(),
           AppText(
             text: "${seg.amount.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
             fontSize: 11.sp,
             fontWeight: FontWeight.bold,
-            color: isPeak ? AppColors.warning : Colors.white,
+            color: isPeak ? colors.warning : colors.ink,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryRow(String label, String value) {
+  Widget _buildSummaryRow(PlaySpotColors colors, String label, String value) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        AppText(text: label, fontSize: 13.sp, color: AppColors.textSecondary),
+        AppText(text: label, fontSize: 13.sp, color: colors.inkSecondary),
         AppText(
           text: value,
           fontSize: 13.sp,
           fontWeight: FontWeight.bold,
-          color: AppColors.white,
+          color: colors.ink,
         ),
       ],
     );

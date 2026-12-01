@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -62,7 +63,7 @@ class RedeemPointsScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: PlaySpotColors.of(context).canvas,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -77,9 +78,10 @@ class RedeemPointsScreen extends StatelessWidget {
           ),
           title: AppText(
             text: AppStrings.loyaltyDashboard.tr(),
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: PlaySpotColors.of(context).ink,
               fontWeight: FontWeight.bold,
+              fontSize: 20.sp,
             ),
           ),
         ),

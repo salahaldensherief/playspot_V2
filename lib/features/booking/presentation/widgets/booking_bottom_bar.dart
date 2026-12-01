@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -52,6 +52,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
         final offerInfo = state.getOfferInfo(widget.params, isArabic);
         final totalPrice = (subtotals['totalPrice'] as num?)?.toDouble() ?? 0.0;
 
+        final colors = PlaySpotColors.of(context);
         return Container(
           padding: EdgeInsets.only(
             left: 16.w,
@@ -60,12 +61,15 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
             bottom: 12.h,
           ),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surface,
+            border: Border(top: BorderSide(color: colors.border)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 10,
-                offset: const Offset(0, -5),
+                color: Colors.black.withValues(
+                  alpha: colors.isDark ? 0.3 : 0.06,
+                ),
+                blurRadius: 12,
+                offset: const Offset(0, -4),
               ),
             ],
           ),
@@ -82,7 +86,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                         AppText(
                           text: AppStrings.estimatedBookingTotal.tr(),
                           fontSize: 12.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                         Row(
                           children: [
@@ -91,9 +95,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                                 text:
                                     "${(subtotals['originalTotalPrice'] ?? subtotals['originalRoomSubtotal'] ?? 0.0).toInt()} ${AppStrings.egp.tr()}",
                                 style: TextStyle(
-                                  color: AppColors.textSecondary.withValues(
-                                    alpha: 0.5,
-                                  ),
+                                  color: colors.inkMuted,
                                   fontSize: 12.sp,
                                   fontWeight: FontWeight.bold,
                                   decoration: TextDecoration.lineThrough,
@@ -106,8 +108,8 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                                 price: totalPrice,
                                 fontSize: 20.sp,
                                 color: offerInfo.hasOffer
-                                    ? AppColors.success
-                                    : AppColors.neonBlue,
+                                    ? colors.success
+                                    : colors.accent,
                               ),
                             ),
                           ],
@@ -206,10 +208,10 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                         },
                       ),
                       buttonConfig: ButtonConfig(
-                        gradient: AppColors.primaryGradient,
+                        gradient: colors.primaryGradient,
                         borderRadius: 15.r,
                         height: 50.h,
-                        backgroundColor: AppColors.neonBlue,
+                        backgroundColor: colors.accent,
                       ),
                       content: ButtonContent(
                         body: AppText(
@@ -218,7 +220,7 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                               : AppStrings.continueText.tr(),
                           fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                          color: colors.onAccent,
                         ),
                       ),
                     ),

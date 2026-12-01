@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
 import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
@@ -52,16 +53,17 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         elevation: 0,
         leading: const BackButtonWidget(),
         title: AppText(
           text: AppStrings.tournaments.tr(),
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: colors.ink,
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
           ),
@@ -74,10 +76,10 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
               icon: Icon(
                 Icons.filter_list,
                 color: selectedStatus == null
-                    ? AppColors.textSecondary
-                    : AppColors.neonBlue,
+                    ? colors.inkSecondary
+                    : colors.accent,
               ),
-              color: AppColors.cardBackground,
+              color: colors.surface,
               onSelected: (status) => context
                   .read<TournamentsFeedCubit>()
                   .filterByStatus(status == 'All' ? null : status),

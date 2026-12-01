@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
 import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/back_button_widget.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
@@ -33,16 +34,17 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         elevation: 0,
         leading: const BackButtonWidget(),
         title: AppText(
           text: AppStrings.myTournamentHistory.tr(),
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: colors.ink,
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),

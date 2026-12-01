@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
@@ -24,10 +25,11 @@ class MyVouchersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -44,12 +46,20 @@ class MyVouchersScreen extends StatelessWidget {
             text: AppStrings.myRewardsSnake.tr(),
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.ink,
           ),
           bottom: TabBar(
-            indicatorColor: AppColors.neonBlue,
-            labelColor: AppColors.neonBlue,
-            unselectedLabelColor: AppColors.textSecondary,
+            indicatorColor: colors.accent,
+            labelColor: colors.accent,
+            unselectedLabelColor: colors.inkSecondary,
+            labelStyle: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Tajawal',
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Tajawal',
+            ),
             tabs: [
               Tab(text: AppStrings.available.tr()),
               Tab(text: AppStrings.used.tr()),

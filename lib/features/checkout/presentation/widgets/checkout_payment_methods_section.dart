@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/assets_manager.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
@@ -25,6 +25,7 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
           previous.isCashEnabled != current.isCashEnabled ||
           previous.cashDisabledReason != current.cashDisabledReason,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         return Column(
           children: [
             _PaymentMethodCard(
@@ -40,7 +41,7 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
               imageFit: BoxFit.cover,
               padding: EdgeInsets.all(2.w),
               imageBorderRadius: 10.r,
-              iconColor: AppColors.neonBlue,
+              iconColor: colors.accent,
             ),
             if (state.allowCashPayment) ...[
               SizedBox(height: 12.h),
@@ -56,8 +57,8 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
                           : AppStrings.cashDisabledFirstTime.tr()),
                 icon: TablerIcons.cash,
                 iconColor: state.isCashEnabled
-                    ? AppColors.success
-                    : AppColors.textSecondary,
+                    ? colors.success
+                    : colors.inkSecondary,
                 disabledReason: state.cashDisabledReason,
               ),
             ],
@@ -101,7 +102,8 @@ class _PaymentMethodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBgColor = iconColor.withValues(alpha: 0.18);
+    final colors = PlaySpotColors.of(context);
+    final effectiveBgColor = iconColor.withValues(alpha: 0.14);
     final effectivePadding =
         padding ??
         (imagePath != null ? EdgeInsets.all(4.w) : EdgeInsets.all(10.w));
@@ -128,13 +130,14 @@ class _PaymentMethodCard extends StatelessWidget {
           padding: EdgeInsets.all(16.w),
           decoration: BoxDecoration(
             color: isSelected
-                ? iconColor.withValues(alpha: 0.12)
-                : AppColors.cardBackground,
+                ? iconColor.withValues(alpha: colors.isDark ? 0.12 : 0.07)
+                : colors.surface,
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
-              color: isSelected ? iconColor : AppColors.borderDefault,
+              color: isSelected ? iconColor : colors.border,
               width: isSelected ? 1.5 : 1.0,
             ),
+            boxShadow: colors.cardShadow,
           ),
           child: Row(
             children: [
@@ -212,7 +215,7 @@ class _PaymentMethodCard extends StatelessWidget {
                       text: title,
                       fontSize: 15.sp,
                       fontWeight: FontWeight.bold,
-                      color: isEnabled ? Colors.white : AppColors.textSecondary,
+                      color: isEnabled ? colors.ink : colors.inkSecondary,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -220,9 +223,7 @@ class _PaymentMethodCard extends StatelessWidget {
                     AppText(
                       text: subtitle,
                       fontSize: 12.sp,
-                      color: !isEnabled
-                          ? AppColors.warning
-                          : AppColors.textSecondary,
+                      color: !isEnabled ? colors.warning : colors.inkSecondary,
                       height: 1.3,
                     ),
                   ],
@@ -235,7 +236,7 @@ class _PaymentMethodCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isSelected ? iconColor : AppColors.textSecondary,
+                    color: isSelected ? iconColor : colors.inkMuted,
                     width: isSelected ? 6.r : 1.5.r,
                   ),
                   color: isSelected ? Colors.white : Colors.transparent,

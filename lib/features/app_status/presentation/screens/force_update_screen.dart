@@ -8,6 +8,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
@@ -61,10 +62,11 @@ class ForceUpdateScreen extends StatelessWidget {
 
     final minVersion = statusEntity?.minSupportedVersion ?? '1.0.0';
 
+    final colors = PlaySpotColors.of(context);
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
@@ -74,7 +76,7 @@ class ForceUpdateScreen extends StatelessWidget {
                 const Spacer(),
                 LogoWidget(
                   animate: false,
-                  iconColor: AppColors.primary,
+                  iconColor: colors.accent,
                   fontSize: 32.sp,
                   width: 32.w,
                   height: 32.h,
@@ -85,9 +87,9 @@ class ForceUpdateScreen extends StatelessWidget {
                   height: 110.r,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.cardBackground,
+                    color: colors.surface,
                     border: Border.all(
-                      color: AppColors.purple.withValues(alpha: 0.8),
+                      color: colors.secondaryAccent.withValues(alpha: 0.8),
                       width: 2.w,
                     ),
                     boxShadow: [
