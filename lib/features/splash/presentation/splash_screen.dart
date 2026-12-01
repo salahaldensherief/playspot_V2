@@ -17,7 +17,7 @@ import 'package:playspot/features/app_status/presentation/cubit/app_status_cubit
 import 'package:playspot/features/app_status/presentation/widgets/soft_update_dialog.dart';
 import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
 
-import '../../../art_core/theme/app_colors.dart';
+import '../../../art_core/theme/play_spot_theme.dart';
 import '../../../core/cache/caching_key.dart';
 import '../../../core/cache/preference_manager.dart';
 import '../../../core/services/location_service.dart';
@@ -51,7 +51,9 @@ class _SplashScreenState extends State<SplashScreen>
       end: 1,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
 
-    _scaleAnim = const AlwaysStoppedAnimation<double>(1.0);
+    _scaleAnim = Tween<double>(begin: 0.9, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _controller.forward();
@@ -164,41 +166,33 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Directionality(
       textDirection: ui.TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ScaleTransition(
                 scale: _scaleAnim,
-                child: Center(
-                  child: LogoWidget(
-                    animate: true,
-                    iconColor: AppColors.primary,
-                    fontSize: 50.w,
-                    width: 40.w,
-                    height: 40.h,
-                  ),
+                child: LogoWidget(
+                  animate: true,
+                  vertical: true,
+                  width: 86.w,
+                  fontSize: 34.sp,
                 ),
               ),
-              8.verticalSpace,
+              SizedBox(height: 12.h),
               FadeTransition(
                 opacity: _fadeAnim,
                 child: Text(
                   AppStrings.splashTagline.tr(),
                   style: TextStyle(
-                    shadows: [
-                      Shadow(
-                        color: AppColors.neonBlue50,
-                        blurRadius: 8.r,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                    color: AppColors.primary,
-                    fontSize: 18.sp,
+                    color: colors.inkSecondary,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

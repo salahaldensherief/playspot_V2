@@ -76,9 +76,10 @@ class LoungeHeroHeader extends StatelessWidget {
                       color: colors.onDarkSurface.withValues(alpha: 0.18),
                     ),
                   ),
-                  child: const PlaySpotSvgIcon(
+                  child: PlaySpotSvgIcon(
                     PlaySpotIcons.gamepad,
-                    size: 46,
+                    size: 42,
+                    color: colors.onDarkSurface.withValues(alpha: 0.9),
                   ),
                 ),
               ),

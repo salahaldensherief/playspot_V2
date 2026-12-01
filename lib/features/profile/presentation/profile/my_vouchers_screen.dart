@@ -8,6 +8,7 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/animations/play_spot_entrance.dart';
 import 'package:playspot/art_core/widgets/badges/play_spot_status_pill.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
@@ -55,9 +56,9 @@ class MyVouchersScreen extends StatelessWidget {
             color: colors.ink,
           ),
           bottom: PreferredSize(
-            preferredSize: Size.fromHeight(54.h),
+            preferredSize: Size.fromHeight(62.h),
             child: Container(
-              margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
+              margin: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
               padding: EdgeInsets.all(4.w),
               decoration: BoxDecoration(
                 color: colors.surfaceSunken,
@@ -152,9 +153,11 @@ class MyVouchersScreen extends StatelessWidget {
         final isFreeHour = voucher['reward_type'] == 'free_hour';
         final String code = voucher['code']?.toString() ?? '';
 
-        return Opacity(
-          opacity: isInactive ? 0.55 : 1.0,
-          child: PlaySpotSurfaceCard(
+        return PlaySpotEntrance(
+          index: index,
+          child: Opacity(
+            opacity: isInactive ? 0.55 : 1.0,
+            child: PlaySpotSurfaceCard(
             borderRadius: 18,
             padding: EdgeInsets.all(16.w),
             child: Column(
@@ -259,6 +262,7 @@ class MyVouchersScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
         );
       },
     );

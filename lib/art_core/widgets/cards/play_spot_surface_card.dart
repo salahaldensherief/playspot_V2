@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../theme/play_spot_theme.dart';
+import '../animations/play_spot_pressable.dart';
 
 /// Standard PlaySpot elevated surface card.
 ///
@@ -53,12 +54,14 @@ class PlaySpotSurfaceCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      content = Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: content,
+      content = PlaySpotPressable(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: content,
+          ),
         ),
       );
     }

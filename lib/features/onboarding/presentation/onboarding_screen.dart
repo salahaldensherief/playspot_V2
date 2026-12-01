@@ -4,22 +4,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/assets_manager.dart';
-import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/art_core/widgets/animations/play_spot_entrance.dart';
+import 'package:playspot/art_core/widgets/animations/play_spot_pressable.dart';
 import 'package:playspot/art_core/widgets/buttons/language_toggle_widget.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
+import 'package:playspot/art_core/widgets/logo/logo_widget.dart';
 
 import '../../../art_core/app_strings.dart';
-import '../../../core/cache/preference_manager.dart';
-import '../../../core/di.dart';
-import '../../../art_core/theme/app_colors.dart';
 import '../../../art_core/theme/play_spot_theme.dart';
 import '../../../art_core/widgets/buttons/app_button.dart';
 import '../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../art_core/widgets/buttons/res/button_style_config.dart';
 import '../../../art_core/widgets/text/app_text.dart';
+import '../../../core/cache/preference_manager.dart';
+import '../../../core/di.dart';
 
 class _OnboardingItem {
   final String image;
@@ -62,13 +64,13 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
           image: AssetsManager.onboarding2,
           title: AppStrings.onboardingTitle2.tr(),
           desc: AppStrings.onboardingDesc2.tr(),
-          accentColor: colors.secondaryAccent,
+          accentColor: colors.success,
         ),
         _OnboardingItem(
           image: AssetsManager.onboarding3,
           title: AppStrings.onboardingTitle3.tr(),
           desc: AppStrings.onboardingDesc3.tr(),
-          accentColor: colors.isDark ? AppColors.neonBlueAlt : colors.coral,
+          accentColor: colors.gold,
         ),
       ];
     }
@@ -79,7 +81,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
       await sl<PreferenceManager>().saveIsFirstTime(false);
     } catch (e) {
       AppLogger.debug(
-        "ONBOARDING_STORAGE_ERROR: Failed to save isFirstTime(false): $e",
+        'ONBOARDING_STORAGE_ERROR: Failed to save isFirstTime(false): $e',
       );
     }
     if (mounted) {
@@ -101,63 +103,47 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
       builder: (context, locale) {
         _updateBoardingDataIfNeeded(locale, colors);
         final boardingData = _boardingData;
-        final Color currentAccent = boardingData[_currentIndex].accentColor;
+        final isLastSlide = _currentIndex == boardingData.length - 1;
+        final currentAccent = boardingData[_currentIndex].accentColor;
 
         return Scaffold(
           backgroundColor: colors.canvas,
           body: SafeArea(
             child: Column(
               children: [
-                // Top Navigation Bar
+                // Top Brand & Language / Skip Bar
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 20.w,
-                    vertical: 8.h,
+                    vertical: 12.h,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            colors.isDark
-                                ? AssetsManager.logoLightMode
-                                : AssetsManager.logoDarkMode,
-                            height: 28.h,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const SizedBox.shrink(),
-                          ),
-                        ],
-                      ),
+                      LogoWidget(fontSize: 19.sp, width: 32.w),
                       Row(
                         children: [
                           const LanguageToggleWidget(isCompact: true),
-                          if (_currentIndex < boardingData.length - 1) ...[
-                            SizedBox(width: 10.w),
-                            GestureDetector(
+                          if (!isLastSlide) ...[
+                            SizedBox(width: 8.w),
+                            PlaySpotPressable(
+                              pressedScale: 0.94,
                               onTap: _completeOnboarding,
                               child: Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 14.w,
-                                  vertical: 6.h,
+                                  vertical: 7.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: colors.isDark
-                                      ? AppColors.white.withValues(alpha: 0.08)
-                                      : colors.surface,
-                                  borderRadius: BorderRadius.circular(20.r),
-                                  border: Border.all(
-                                    color: colors.isDark
-                                        ? AppColors.white.withValues(alpha: 0.15)
-                                        : colors.border,
-                                    width: 1,
-                                  ),
+                                  color: colors.surface,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: colors.border),
                                 ),
                                 child: AppText(
                                   text: AppStrings.skip.tr(),
                                   color: colors.inkSecondary,
-                                  fontSize: 13.sp,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12.5.sp,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -168,7 +154,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                   ),
                 ),
 
-                // Main Page Content
+                // Main Editorial Slide PageView
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
@@ -176,252 +162,168 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                     onPageChanged: (i) => setState(() => _currentIndex = i),
                     itemBuilder: (context, index) {
                       final item = boardingData[index];
-
                       return LayoutBuilder(
-                        builder: (context, constraints) => SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20.w),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // Image Container with Neon Frame & Ambient Glow
-                                  Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      // Ambient Glow behind the card
-                                      AnimatedContainer(
-                                        duration: const Duration(
-                                          milliseconds: 400,
-                                        ),
-                                        width: 260.w,
-                                        height: (constraints.maxHeight * 0.42)
-                                            .clamp(140.0, 260.h),
+                        builder: (context, constraints) {
+                          final heroHeight = (constraints.maxHeight * 0.56)
+                              .clamp(210.0, 340.h);
+                          return SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    PlaySpotEntrance(
+                                      key: ValueKey('onb_img_$index'),
+                                      offsetY: 16,
+                                      child: Container(
+                                        height: heroHeight,
+                                        width: double.infinity,
                                         decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: item.accentColor.withValues(
-                                            alpha: 0.25,
+                                          color: colors.surface,
+                                          borderRadius: BorderRadius.circular(
+                                            28.r,
+                                          ),
+                                          border: Border.all(
+                                            color: item.accentColor.withValues(
+                                              alpha: 0.22,
+                                            ),
+                                            width: 1.2,
                                           ),
                                           boxShadow: [
                                             BoxShadow(
                                               color: item.accentColor
-                                                  .withValues(alpha: 0.35),
-                                              blurRadius: 80,
-                                              spreadRadius: 20,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-
-                                      // Main Image Card with Gradient Border
-                                      Container(
-                                        height: (constraints.maxHeight * 0.52)
-                                            .clamp(170.0, 340.h),
-                                        width: double.infinity,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            28.r,
-                                          ),
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              item.accentColor.withValues(
-                                                alpha: 0.6,
-                                              ),
-                                              AppColors.purple.withValues(
-                                                alpha: 0.2,
-                                              ),
-                                              item.accentColor.withValues(
-                                                alpha: 0.1,
-                                              ),
-                                            ],
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.black.withValues(
-                                                alpha: 0.5,
-                                              ),
-                                              blurRadius: 20,
-                                              offset: const Offset(0, 10),
-                                            ),
-                                          ],
-                                        ),
-                                        padding: EdgeInsets.all(2.r),
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: AppColors.scaffoldBackground,
-                                            borderRadius: BorderRadius.circular(
-                                              26.r,
-                                            ),
-                                          ),
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(
-                                              26.r,
-                                            ),
-                                            child: Stack(
-                                              fit: StackFit.expand,
-                                              children: [
-                                                Image.asset(
-                                                  item.image,
-                                                  fit: BoxFit.cover,
-                                                ),
-
-                                                // Subtle gradient overlay for contrast
-                                                Positioned.fill(
-                                                  child: DecoratedBox(
-                                                    decoration: BoxDecoration(
-                                                      gradient: LinearGradient(
-                                                        colors: [
-                                                          Colors.transparent,
-                                                          Colors.black
-                                                              .withValues(
-                                                                alpha: 0.2,
-                                                              ),
-                                                          Colors.black
-                                                              .withValues(
-                                                                alpha: 0.65,
-                                                              ),
-                                                        ],
-                                                        begin:
-                                                            Alignment.topCenter,
-                                                        end: Alignment
-                                                            .bottomCenter,
-                                                        stops: const [
-                                                          0.4,
-                                                          0.7,
-                                                          1.0,
-                                                        ],
-                                                      ),
-                                                    ),
+                                                  .withValues(
+                                                    alpha: colors.isDark
+                                                        ? 0.18
+                                                        : 0.10,
                                                   ),
-                                                ),
-                                              ],
+                                              blurRadius: 28,
+                                              offset: const Offset(0, 12),
                                             ),
+                                          ],
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            27.r,
+                                          ),
+                                          child: Image.asset(
+                                            item.image,
+                                            fit: BoxFit.cover,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
-
-                                  SizedBox(height: 28.h),
-
-                                  // Title
-                                  AppText(
-                                    text: item.title,
-                                    color: colors.ink,
-                                    fontSize: 23.sp,
-                                    fontWeight: FontWeight.w900,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                  ),
-
-                                  SizedBox(height: 10.h),
-
-                                  // Description
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10.w,
                                     ),
-                                    child: AppText(
-                                      color: colors.inkSecondary,
-                                      text: item.desc,
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w400,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 3,
+                                    SizedBox(height: 28.h),
+                                    PlaySpotEntrance(
+                                      key: ValueKey('onb_txt_$index'),
+                                      offsetY: 10,
+                                      index: 1,
+                                      child: Column(
+                                        children: [
+                                          AppText(
+                                            text: item.title,
+                                            color: colors.ink,
+                                            fontSize: 23.sp,
+                                            fontWeight: FontWeight.w900,
+                                            textAlign: TextAlign.center,
+                                            maxLines: 2,
+                                            height: 1.2,
+                                          ),
+                                          SizedBox(height: 10.h),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 6.w,
+                                            ),
+                                            child: AppText(
+                                              color: colors.inkSecondary,
+                                              text: item.desc,
+                                              fontSize: 14.sp,
+                                              fontWeight: FontWeight.w500,
+                                              textAlign: TextAlign.center,
+                                              maxLines: 3,
+                                              height: 1.45,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+
+                SizedBox(height: 14.h),
+
+                // Smooth Pill Page Indicator
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    boardingData.length,
+                    (index) {
+                      final active = _currentIndex == index;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        margin: EdgeInsets.symmetric(horizontal: 4.w),
+                        width: active ? 28.w : 8.w,
+                        height: 8.h,
+                        decoration: BoxDecoration(
+                          color: active
+                              ? currentAccent
+                              : colors.borderStrong,
+                          borderRadius: BorderRadius.circular(999),
                         ),
                       );
                     },
                   ),
                 ),
 
-                SizedBox(height: 12.h),
+                SizedBox(height: 22.h),
 
-                // Page Indicator Dots
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    boardingData.length,
-                    (index) => AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      margin: EdgeInsets.symmetric(horizontal: 4.w),
-                      width: _currentIndex == index ? 28.w : 7.w,
-                      height: 7.h,
-                      decoration: BoxDecoration(
-                        boxShadow: [
-                          if (_currentIndex == index)
-                            BoxShadow(
-                              color: currentAccent.withValues(alpha: 0.8),
-                              blurRadius: 8,
-                              spreadRadius: 1,
-                            ),
-                        ],
-                        color: _currentIndex == index
-                            ? currentAccent
-                            : colors.isDark
-                            ? AppColors.white.withValues(alpha: 0.15)
-                            : colors.borderStrong,
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 24.h),
-
-                // Action Button
+                // Full-Pill Primary Action CTA
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 24.w),
-                  child: AppButton(
-                    behavior: TapBehavior(
-                      onTap: () {
-                        if (_currentIndex == boardingData.length - 1) {
-                          _completeOnboarding();
-                        } else {
-                          _pageController.nextPage(
-                            duration: const Duration(milliseconds: 400),
-                            curve: Curves.easeInOut,
-                          );
-                        }
-                      },
-                    ),
-                    buttonConfig: _currentIndex == boardingData.length - 1
-                        ? ButtonConfig.gradient(
-                            gradient: colors.primaryGradient,
-                            glowColor: colors.accent,
-                            borderRadius: 20.r,
-                            width: double.infinity,
-                            height: 52.h,
-                          )
-                        : ButtonConfig(
-                            textStyle: TextStyle(
-                              color: colors.isDark ? AppColors.white : colors.ink,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            borderColor: colors.borderStrong,
-                            isOutlined: true,
-                            backgroundColor: colors.isDark
-                                ? AppColors.buttonPrimary2
-                                : colors.surface,
-                            borderRadius: 18.r,
-                            width: double.infinity,
-                            height: 52.h,
-                          ),
-                    content: ButtonContent(
-                      label: _currentIndex == boardingData.length - 1
-                          ? AppStrings.getStarted.tr()
-                          : AppStrings.next.tr(),
+                  child: PlaySpotPressable(
+                    child: AppButton(
+                      behavior: TapBehavior(
+                        onTap: () {
+                          if (isLastSlide) {
+                            _completeOnboarding();
+                          } else {
+                            _pageController.nextPage(
+                              duration: const Duration(milliseconds: 340),
+                              curve: Curves.easeOutCubic,
+                            );
+                          }
+                        },
+                      ),
+                      buttonConfig: ButtonConfig.gradient(
+                        gradient: colors.primaryGradient,
+                        glowColor: colors.accent,
+                        borderRadius: 999,
+                        width: double.infinity,
+                        height: 52.h,
+                        textStyle: TextStyle(
+                          color: colors.onAccent,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      content: ButtonContent(
+                        label: isLastSlide
+                            ? AppStrings.getStarted.tr()
+                            : AppStrings.next.tr(),
+                      ),
                     ),
                   ),
                 ),

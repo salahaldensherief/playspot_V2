@@ -380,7 +380,8 @@ class _LoungeCardState extends State<LoungeCard> {
           ),
           child: PlaySpotSvgIcon(
             PlaySpotIcons.gamepad,
-            size: 42.sp,
+            size: 38.sp,
+            color: colors.onDarkSurface.withValues(alpha: 0.92),
           ),
         ),
       ),

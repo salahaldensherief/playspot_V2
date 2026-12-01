@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/widgets/animations/play_spot_entrance.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/back_button_widget.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
@@ -154,7 +155,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
 
             // Full-Pill Search Bar (1:1 with Design Board 51885)
             Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 10.h),
+              padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 10.h),
               child: Container(
                 decoration: BoxDecoration(
                   color: colors.surface,
@@ -406,15 +407,18 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                       itemCount: state.tournaments.length,
                       itemBuilder: (context, index) {
                         final tournament = state.tournaments[index];
-                        return TournamentCard(
-                          tournament: tournament,
-                          isFeatured: index == 0,
-                          onTap: () {
-                            context.pushNamed(
-                              RouterKeys.tournamentDetails,
-                              pathParameters: {'id': tournament.id},
-                            );
-                          },
+                        return PlaySpotEntrance(
+                          index: index,
+                          child: TournamentCard(
+                            tournament: tournament,
+                            isFeatured: index == 0,
+                            onTap: () {
+                              context.pushNamed(
+                                RouterKeys.tournamentDetails,
+                                pathParameters: {'id': tournament.id},
+                              );
+                            },
+                          ),
                         );
                       },
                     ),

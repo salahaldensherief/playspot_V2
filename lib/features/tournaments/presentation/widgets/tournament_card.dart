@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/play_spot_icons.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/widgets/animations/play_spot_pressable.dart';
 import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../art_core/widgets/svg_icon/play_spot_svg_icon.dart';
@@ -83,12 +84,13 @@ class TournamentCard extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20.r),
-          child: Container(
+      child: PlaySpotPressable(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20.r),
+            child: Container(
             padding: EdgeInsets.all(18.w),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
@@ -258,6 +260,7 @@ class TournamentCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

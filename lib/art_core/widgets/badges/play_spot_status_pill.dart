@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../animations/play_spot_live_pulse.dart';
 import '../text/app_text.dart';
 
 /// Compact semantic status pill used across tournaments, bookings, and account.
@@ -39,15 +40,8 @@ class PlaySpotStatusPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (showDot) ...[
-            Container(
-              width: 6.w,
-              height: 6.w,
-              decoration: BoxDecoration(
-                color: foregroundColor,
-                shape: BoxShape.circle,
-              ),
-            ),
-            SizedBox(width: 5.w),
+            PlaySpotLivePulse(color: foregroundColor, size: 6.w),
+            SizedBox(width: 4.w),
           ] else if (icon != null) ...[
             Icon(icon, size: 12.sp, color: foregroundColor),
             SizedBox(width: 4.w),

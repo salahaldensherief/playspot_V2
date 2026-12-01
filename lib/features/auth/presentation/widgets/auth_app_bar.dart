@@ -4,10 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/animations/play_spot_entrance.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/language_toggle_widget.dart';
+import 'package:playspot/art_core/widgets/logo/logo_widget.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class AuthAppBar extends StatelessWidget {
@@ -32,11 +33,11 @@ class AuthAppBar extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: colors.isDark
-          ? const SystemUiOverlayStyle(
+          ? SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
               statusBarIconBrightness: Brightness.light,
               statusBarBrightness: Brightness.dark,
-              systemNavigationBarColor: AppColors.scaffoldBackground,
+              systemNavigationBarColor: colors.canvas,
               systemNavigationBarIconBrightness: Brightness.light,
             )
           : SystemUiOverlayStyle(
@@ -49,96 +50,58 @@ class AuthAppBar extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: EdgeInsets.only(top: 8.h),
-          child: SizedBox(
-            height: 180.h,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Background Glow
-                Positioned.directional(
-                  textDirection: Directionality.of(context),
-                  top: -70.h,
-                  start: 150.w,
-                  end: 0,
-                  child: Center(
-                    child: Container(
-                      width: 350.w,
-                      height: 300.h,
-                      decoration: BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                            color: colors.isDark
-                                ? AppColors.neonBlue
-                                : colors.accent.withValues(alpha: 0.14),
-                            blurRadius: 100.r,
-                            spreadRadius: 30.r,
-                          ),
-                          BoxShadow(
-                            color: colors.isDark
-                                ? AppColors.neonPurple
-                                : colors.secondaryAccent.withValues(
-                                    alpha: 0.10,
-                                  ),
-                            blurRadius: 100.r,
-                            spreadRadius: 30.r,
-                          ),
-                        ],
-                      ),
+          padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 6.h),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (canPop)
+                    const BackButtonWidget()
+                  else
+                    SizedBox(width: 40.w),
+                  if (showLanguageToggle)
+                    const LanguageToggleWidget(isCompact: true)
+                  else
+                    SizedBox(width: 40.w),
+                ],
+              ),
+              SizedBox(height: 14.h),
+              PlaySpotEntrance(
+                offsetY: 10,
+                child: Column(
+                  children: [
+                    LogoWidget(
+                      showWordmark: false,
+                      width: 62.w,
                     ),
-                  ),
-                ),
-
-                // Back Button on start side
-                if (canPop)
-                  Positioned.directional(
-                    textDirection: Directionality.of(context),
-                    top: 16.h,
-                    start: 16.w,
-                    child: const BackButtonWidget(),
-                  ),
-
-                // Language Toggle on end side
-                if (showLanguageToggle)
-                  Positioned.directional(
-                    textDirection: Directionality.of(context),
-                    top: 16.h,
-                    end: 16.w,
-                    child: const LanguageToggleWidget(isCompact: true),
-                  ),
-
-                // Title & Subtitle Section
-                Positioned.directional(
-                  textDirection: Directionality.of(context),
-                  bottom: 0,
-                  start: 16.w,
-                  end: 16.w,
-                  child: Column(
-                    children: [
-                      AppText(
-                        text: title ?? AppStrings.createAnAcc.tr(),
-                        textAlign: TextAlign.center,
-                        color: colors.ink,
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      if (subTitle != null) ...[
-                        SizedBox(height: 12.h),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 24.w),
-                          child: AppText(
-                            text: subTitle!,
-                            textAlign: TextAlign.center,
-                            color: colors.inkSecondary,
-                            fontSize: 14.sp,
-                          ),
+                    SizedBox(height: 14.h),
+                    AppText(
+                      text: title ?? AppStrings.createAnAcc.tr(),
+                      textAlign: TextAlign.center,
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w900,
+                      color: colors.ink,
+                    ),
+                    if (subTitle case final String resolvedSub
+                        when resolvedSub.isNotEmpty) ...[
+                      SizedBox(height: 6.h),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        child: AppText(
+                          text: resolvedSub,
+                          textAlign: TextAlign.center,
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w500,
+                          color: colors.inkSecondary,
+                          maxLines: 2,
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
