@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../profile_cubit.dart';
 import '../profile_state.dart';
@@ -28,7 +28,8 @@ class LoyaltyLevelCard extends StatelessWidget {
         final nextPoints = status?.nextLevelPoints ?? 100;
         final multiplier = status?.multiplier ?? 1.0;
 
-        final levelColor = _getLevelColor(currentLevel);
+        final colors = PlaySpotColors.of(context);
+        final levelColor = _getLevelColor(currentLevel, isDark: colors.isDark);
         final levelIcon = _getLevelIcon(currentLevel);
         final progressRatio =
             status?.progressRatio ??
@@ -44,17 +45,18 @@ class LoyaltyLevelCard extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                levelColor.withValues(alpha: 0.3),
-                AppColors.cardBackground,
+                levelColor.withValues(alpha: colors.isDark ? 0.3 : 0.12),
+                colors.surface,
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(24.r),
             border: Border.all(
-              color: levelColor.withValues(alpha: 0.5),
+              color: levelColor.withValues(alpha: colors.isDark ? 0.5 : 0.35),
               width: 1.5,
             ),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +71,9 @@ class LoyaltyLevelCard extends StatelessWidget {
                       vertical: 6.h,
                     ),
                     decoration: BoxDecoration(
-                      color: levelColor.withValues(alpha: 0.2),
+                      color: levelColor.withValues(
+                        alpha: colors.isDark ? 0.2 : 0.14,
+                      ),
                       borderRadius: BorderRadius.circular(20.r),
                       border: Border.all(color: levelColor),
                     ),
@@ -96,10 +100,10 @@ class LoyaltyLevelCard extends StatelessWidget {
                         vertical: 6.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.15),
+                        color: colors.warningSoft,
                         borderRadius: BorderRadius.circular(20.r),
                         border: Border.all(
-                          color: AppColors.warning.withValues(alpha: 0.4),
+                          color: colors.warning.withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
@@ -107,7 +111,7 @@ class LoyaltyLevelCard extends StatelessWidget {
                         children: [
                           Icon(
                             TablerIcons.bolt,
-                            color: AppColors.warning,
+                            color: colors.warning,
                             size: 14.sp,
                           ),
                           SizedBox(width: 4.w),
@@ -116,7 +120,7 @@ class LoyaltyLevelCard extends StatelessWidget {
                                 "${multiplier}x ${AppStrings.multiplier.tr()}",
                             fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.warning,
+                            color: colors.warning,
                           ),
                         ],
                       ),
@@ -136,13 +140,13 @@ class LoyaltyLevelCard extends StatelessWidget {
                     text: points.toString(),
                     fontSize: 32.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: colors.ink,
                   ),
                   SizedBox(width: 6.w),
                   AppText(
                     text: AppStrings.points.tr(),
                     fontSize: 14.sp,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                   ),
                 ],
               ),
@@ -158,7 +162,7 @@ class LoyaltyLevelCard extends StatelessWidget {
                       AppText(
                         text: AppStrings.nextLevelPoints.tr(),
                         fontSize: 12.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                       AppText(
                         text: "${(progressRatio * 100).toInt()}%",
@@ -174,7 +178,9 @@ class LoyaltyLevelCard extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progressRatio,
                       minHeight: 8.h,
-                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      backgroundColor: colors.isDark
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : colors.surfaceSunken,
                       valueColor: AlwaysStoppedAnimation<Color>(levelColor),
                     ),
                   ),
@@ -185,7 +191,7 @@ class LoyaltyLevelCard extends StatelessWidget {
                         args: [remainingPoints.toString()],
                       ),
                       fontSize: 11.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                 ],
               ),
@@ -196,18 +202,18 @@ class LoyaltyLevelCard extends StatelessWidget {
     );
   }
 
-  Color _getLevelColor(String level) {
+  Color _getLevelColor(String level, {required bool isDark}) {
     final lower = level.toLowerCase();
     if (lower.contains('gold') || lower.contains('ذهبي')) {
-      return const Color(0xFFFFD700);
+      return isDark ? const Color(0xFFFFD700) : const Color(0xFFB45309);
     } else if (lower.contains('silver') || lower.contains('فضي')) {
-      return const Color(0xFFC0C0C0);
+      return isDark ? const Color(0xFFC0C0C0) : const Color(0xFF475569);
     } else if (lower.contains('platinum') || lower.contains('بلاتيني')) {
-      return const Color(0xFFE5E4E2);
+      return isDark ? const Color(0xFFE5E4E2) : const Color(0xFF4F46E5);
     } else if (lower.contains('diamond') || lower.contains('ماسي')) {
-      return const Color(0xFF00FFFF);
+      return isDark ? const Color(0xFF00FFFF) : const Color(0xFF0891B2);
     }
-    return const Color(0xFFCD7F32); // Bronze
+    return isDark ? const Color(0xFFCD7F32) : const Color(0xFF9A5B13); // Bronze
   }
 
   IconData _getLevelIcon(String level) {

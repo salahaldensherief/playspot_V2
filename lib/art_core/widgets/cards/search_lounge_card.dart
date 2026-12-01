@@ -7,6 +7,7 @@ import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import '../../app_strings.dart';
 import '../../router/router_keys.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import '../images/app_images.dart';
 import '../text/app_text.dart';
 import '../../../features/home/data/models/lounge_model.dart';
@@ -17,6 +18,7 @@ class SearchLoungeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final heroTag = 'lounge_${lounge.id}_search';
     final distance = lounge.getFormattedDistance(
       isArabic: context.locale.languageCode == 'ar',
@@ -31,9 +33,10 @@ class SearchLoungeCard extends StatelessWidget {
       child: Container(
         padding: 8.allPadding,
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(AppSizes.r20),
-          border: Border.all(color: AppColors.borderDefault, width: 1),
+          border: Border.all(color: colors.border, width: 1),
+          boxShadow: colors.cardShadow,
         ),
         child: Stack(
           children: [
@@ -64,7 +67,7 @@ class SearchLoungeCard extends StatelessWidget {
                           text: lounge.name,
                           fontSize: 16.sp,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.white,
+                          color: colors.ink,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -72,7 +75,7 @@ class SearchLoungeCard extends StatelessWidget {
                         AppText(
                           text: lounge.location ?? "",
                           fontSize: 11.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -81,7 +84,7 @@ class SearchLoungeCard extends StatelessWidget {
                           children: [
                             Icon(
                               Icons.star,
-                              color: AppColors.warning,
+                              color: colors.warning,
                               size: 14.sp,
                             ),
                             4.horizontalSpace,
@@ -90,14 +93,14 @@ class SearchLoungeCard extends StatelessWidget {
                                   ? lounge.rating.toStringAsFixed(1)
                                   : "N/A",
                               fontSize: 11.sp,
-                              color: AppColors.white,
+                              color: colors.ink,
                               fontWeight: FontWeight.bold,
                             ),
                             if (distance.isNotEmpty) ...[
                               8.horizontalSpace,
                               Icon(
                                 Icons.location_on_outlined,
-                                color: AppColors.textSecondary,
+                                color: colors.inkSecondary,
                                 size: 14.sp,
                               ),
                               4.horizontalSpace,
@@ -105,7 +108,7 @@ class SearchLoungeCard extends StatelessWidget {
                                 child: AppText(
                                   text: distance,
                                   fontSize: 11.sp,
-                                  color: AppColors.textSecondary,
+                                  color: colors.inkSecondary,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -117,14 +120,14 @@ class SearchLoungeCard extends StatelessWidget {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
-                          child: _buildPriceInfo(),
+                          child: _buildPriceInfo(colors),
                         ),
                         4.verticalSpace,
                         AppText(
                           text:
                               "${lounge.availableRooms} ${AppStrings.ps5RoomsAvailable.tr()}",
                           fontSize: 10.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -143,6 +146,7 @@ class SearchLoungeCard extends StatelessWidget {
   }
 
   Widget _buildDiscountBadge(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final isArabic = context.locale.languageCode == 'ar';
     final text =
         lounge.getDiscountTitle(isArabic) ?? "-${lounge.discountPercentage}%";
@@ -150,14 +154,14 @@ class SearchLoungeCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: AppColors.success,
+        color: colors.success,
         borderRadius: BorderRadius.only(
           topRight: Radius.circular(AppSizes.r20),
           bottomLeft: Radius.circular(10.r),
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.withOpacity(AppColors.black, 0.4),
+            color: AppColors.withOpacity(AppColors.black, 0.2),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -167,12 +171,12 @@ class SearchLoungeCard extends StatelessWidget {
         text: text,
         fontSize: 9.sp,
         fontWeight: FontWeight.w900,
-        color: Colors.black,
+        color: colors.isDark ? Colors.black : Colors.white,
       ),
     );
   }
 
-  Widget _buildPriceInfo() {
+  Widget _buildPriceInfo(PlaySpotColors colors) {
     final bool hasDiscount =
         lounge.isDiscountActive && lounge.discountPercentage > 0;
     final double discountedPrice = hasDiscount
@@ -189,7 +193,7 @@ class SearchLoungeCard extends StatelessWidget {
             text: "${lounge.pricePerHour.toInt()} ${AppStrings.egp.tr()}",
             style: TextStyle(
               fontSize: 11.sp,
-              color: AppColors.textSecondary.withValues(alpha: 0.6),
+              color: colors.inkMuted,
               decoration: TextDecoration.lineThrough,
             ),
           ),
@@ -199,13 +203,13 @@ class SearchLoungeCard extends StatelessWidget {
           text: "${discountedPrice.toInt()} ${AppStrings.egp.tr()}",
           fontSize: 16.sp,
           fontWeight: FontWeight.bold,
-          color: hasDiscount ? AppColors.success : AppColors.neonBlue,
+          color: hasDiscount ? colors.success : colors.accent,
         ),
         4.horizontalSpace,
         AppText(
           text: AppStrings.perHour.tr(),
           fontSize: 11.sp,
-          color: AppColors.textSecondary,
+          color: colors.inkSecondary,
         ),
       ],
     );

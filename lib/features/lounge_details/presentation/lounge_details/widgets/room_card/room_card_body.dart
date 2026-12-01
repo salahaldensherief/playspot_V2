@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/features/lounge_details/data/models/room_model.dart';
 import '../../room_card_presentation.dart';
@@ -23,16 +23,19 @@ class RoomCardBody extends StatelessWidget {
     required this.onToggle,
   });
 
-  Color get borderColor => data.isSelected
-      ? room.themeColor
-      : data.hasOffer(room)
-      ? AppColors.warning.withValues(alpha: 0.4)
-      : data.isAvailable
-      ? room.themeColor.withValues(alpha: 0.45)
-      : AppColors.danger.withValues(alpha: 0.4);
+  Color _borderColor(PlaySpotColors colors) {
+    final accent = colors.isDark ? room.themeColor : colors.accent;
+    if (data.isSelected) return accent;
+    if (data.hasOffer(room)) return colors.warning.withValues(alpha: 0.45);
+    if (data.isAvailable) {
+      return colors.isDark ? accent.withValues(alpha: 0.45) : colors.border;
+    }
+    return colors.danger.withValues(alpha: 0.4);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return GestureDetector(
       onTap: onToggle,
       child: AnimatedContainer(
@@ -42,8 +45,8 @@ class RoomCardBody extends StatelessWidget {
           borderRadius: RoomConstants.borderRadius,
           borderOpacity: data.isSelected || expanded ? 0.3 : 0.05,
           useBorderColorForGradient: false,
-          color: Colors.white.withValues(alpha: 0.02),
-          borderColor: borderColor,
+          color: colors.isDark ? Colors.white.withValues(alpha: 0.02) : null,
+          borderColor: _borderColor(colors),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

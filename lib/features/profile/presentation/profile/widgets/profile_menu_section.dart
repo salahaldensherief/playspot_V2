@@ -5,6 +5,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class ProfileMenuSection extends StatelessWidget {
@@ -95,6 +96,7 @@ class ProfileMenuSection extends StatelessWidget {
     String title,
     List<Widget> items,
   ) {
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -104,17 +106,16 @@ class ProfileMenuSection extends StatelessWidget {
             text: title,
             fontSize: 14.sp,
             fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: colors.inkSecondary,
           ),
         ),
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
+            border: Border.all(color: colors.border),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(children: items),
         ),

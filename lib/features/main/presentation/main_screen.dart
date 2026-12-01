@@ -13,6 +13,7 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/features/home/presentation/home_cubit.dart';
@@ -250,8 +251,8 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildGlassNavBar() {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = PlaySpotColors.of(context);
+    final isDark = colors.isDark;
 
     return Container(
       margin: 24.horizontalPadding,
@@ -260,42 +261,53 @@ class _MainScreenState extends State<MainScreen> {
           20.h * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(34.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((255 * 0.4).round()),
-            blurRadius: 25,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        boxShadow: isDark
+            ? [
+                BoxShadow(
+                  color: Colors.black.withAlpha((255 * 0.4).round()),
+                  blurRadius: 25,
+                  offset: const Offset(0, 10),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: const Color(0xFF4F46E5).withValues(alpha: 0.14),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+                BoxShadow(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(34.r),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             decoration: BoxDecoration(
               color: isDark
                   ? Colors.white.withAlpha((255 * 0.03).round())
-                  : Colors.black.withAlpha((255 * 0.02).round()),
+                  : colors.surface.withValues(alpha: 0.94),
               borderRadius: BorderRadius.circular(34.r),
               border: Border.all(
                 color: isDark
                     ? Colors.white.withAlpha((255 * 0.08).round())
-                    : Colors.black.withAlpha((255 * 0.08).round()),
+                    : colors.border,
                 width: 1.0,
               ),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  isDark
-                      ? Colors.white.withAlpha((255 * 0.08).round())
-                      : Colors.black.withAlpha((255 * 0.05).round()),
-                  isDark
-                      ? Colors.white.withAlpha((255 * 0.01).round())
-                      : Colors.black.withAlpha((255 * 0.01).round()),
-                ],
-              ),
+              gradient: isDark
+                  ? LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.white.withAlpha((255 * 0.08).round()),
+                        Colors.white.withAlpha((255 * 0.01).round()),
+                      ],
+                    )
+                  : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -316,7 +328,9 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildNavItem(int index, IconData icon, String label) {
-    bool isSelected = _selectedIndex == index;
+    final colors = PlaySpotColors.of(context);
+    final isDark = colors.isDark;
+    final bool isSelected = _selectedIndex == index;
 
     return Expanded(
       child: Semantics(
@@ -335,9 +349,11 @@ class _MainScreenState extends State<MainScreen> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppSizes.r12),
                   color: isSelected
-                      ? AppColors.neonBlue.withAlpha((255 * 0.12).round())
+                      ? (isDark
+                            ? AppColors.neonBlue.withAlpha((255 * 0.12).round())
+                            : colors.accentSoft)
                       : Colors.transparent,
-                  boxShadow: isSelected
+                  boxShadow: isSelected && isDark
                       ? [
                           BoxShadow(
                             color: AppColors.neonBlue.withAlpha(
@@ -347,13 +363,15 @@ class _MainScreenState extends State<MainScreen> {
                             spreadRadius: 1,
                           ),
                         ]
-                      : [],
+                      : const [],
                 ),
                 child: Icon(
                   icon,
                   color: isSelected
-                      ? AppColors.neonBlue
-                      : Colors.white.withAlpha((255 * 0.4).round()),
+                      ? colors.accent
+                      : (isDark
+                            ? Colors.white.withAlpha((255 * 0.4).round())
+                            : colors.inkMuted),
                   size: 20.sp,
                 ),
               ),
@@ -361,12 +379,10 @@ class _MainScreenState extends State<MainScreen> {
               AppText(
                 text: label,
                 style: TextStyle(
-                  color: isSelected
-                      ? AppColors.neonBlue
-                      : AppColors.textSecondary,
+                  color: isSelected ? colors.accent : colors.inkMuted,
                   fontSize: 11.sp,
-                  fontWeight: FontWeight.w600,
-                  shadows: isSelected
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  shadows: isSelected && isDark
                       ? [
                           Shadow(
                             color: AppColors.neonBlue.withAlpha(

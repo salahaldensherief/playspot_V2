@@ -6,7 +6,7 @@ import 'package:playspot/features/auth/presentation/forgot_password/forgot_passw
 import 'package:playspot/core/utils/app_validators.dart';
 
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../../../art_core/widgets/text_field/app_text_field.dart';
 import '../signin_cubit.dart';
@@ -45,7 +45,8 @@ class SignInForm extends StatelessWidget {
             alignment: AlignmentDirectional.centerEnd,
             child: AppText(
               text: AppStrings.forgotPassword.tr(),
-              color: AppColors.white,
+              color: PlaySpotColors.of(context).accent,
+              fontWeight: FontWeight.w600,
               onTap: () => showForgotPasswordBottomSheet(context),
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -113,12 +114,13 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
             }
           },
           child: Scaffold(
+            backgroundColor: PlaySpotColors.of(context).canvas,
             appBar: AppBar(
               title: AppText(
                 text: AppStrings.activeSession.tr(),
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: PlaySpotColors.of(context).ink,
               ),
               backgroundColor: Colors.transparent,
               elevation: 0,

@@ -7,6 +7,7 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../lounge_details_cubit.dart';
 import '../lounge_details_state.dart';
@@ -106,10 +107,13 @@ class SpaceTypeSelector extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppSizes.screenPadding),
             itemCount: displayKeys.length,
             itemBuilder: (context, index) {
+              final colors = PlaySpotColors.of(context);
               final key = displayKeys[index];
               final isSelected = state.selectedSpaceType == key;
               final icon = _spaceTypeIcons[key] ?? Icons.meeting_room;
-              final themeColor = _spaceTypeColors[key] ?? AppColors.neonBlue;
+              final themeColor = colors.isDark
+                  ? (_spaceTypeColors[key] ?? AppColors.neonBlue)
+                  : colors.accent;
               final label = _getSpaceTypeLabel(key);
 
               return GestureDetector(
@@ -120,15 +124,15 @@ class SpaceTypeSelector extends StatelessWidget {
                   margin: EdgeInsetsDirectional.only(end: 10.w),
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   decoration: BoxDecoration(
-                    color: isSelected ? themeColor : AppColors.cardBackground,
+                    color: isSelected ? themeColor : colors.surface,
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: isSelected ? themeColor : AppColors.borderDefault,
+                      color: isSelected ? themeColor : colors.border,
                     ),
                     boxShadow: isSelected
                         ? [
                             BoxShadow(
-                              color: themeColor.withValues(alpha: 0.3),
+                              color: themeColor.withValues(alpha: 0.25),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             ),
@@ -140,7 +144,7 @@ class SpaceTypeSelector extends StatelessWidget {
                       Icon(
                         icon,
                         size: 18,
-                        color: isSelected ? AppColors.black : themeColor,
+                        color: isSelected ? colors.onAccent : themeColor,
                       ),
                       SizedBox(width: 8.w),
                       AppText(
@@ -148,10 +152,10 @@ class SpaceTypeSelector extends StatelessWidget {
                         fontSize: 13,
                         fontWeight: isSelected
                             ? FontWeight.bold
-                            : FontWeight.normal,
+                            : FontWeight.w500,
                         color: isSelected
-                            ? AppColors.black
-                            : AppColors.textSecondary,
+                            ? colors.onAccent
+                            : colors.inkSecondary,
                       ),
                     ],
                   ),

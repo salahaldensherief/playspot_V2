@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/home/presentation/home_cubit.dart';
 import 'package:playspot/features/home/presentation/home_state.dart';
@@ -15,6 +15,7 @@ class HomeLoungeSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
+    final colors = PlaySpotColors.of(context);
     return SliverToBoxAdapter(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -25,7 +26,7 @@ class HomeLoungeSectionHeader extends StatelessWidget {
               text: AppStrings.allLounges.tr(),
               fontSize: 16.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
             ),
             const _SortToggle(),
           ],
@@ -40,15 +41,18 @@ class _SortToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (previous, current) => previous.sortType != current.sortType,
       builder: (context, state) {
         return Container(
           padding: EdgeInsets.all(2.w),
           decoration: BoxDecoration(
-            color: AppColors.backgroundAlt.withValues(alpha: 0.5),
+            color: colors.isDark
+                ? colors.surfaceSunken.withValues(alpha: 0.7)
+                : colors.surfaceSunken,
             borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+            border: Border.all(color: colors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -88,20 +92,21 @@ class _SortItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 250),
         padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 12.w),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.neonBlue : Colors.transparent,
+          color: isSelected ? colors.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: AppText(
           text: label,
           fontSize: 12.sp,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-          color: isSelected ? Colors.black : AppColors.textSecondary,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          color: isSelected ? colors.onAccent : colors.inkSecondary,
         ),
       ),
     );

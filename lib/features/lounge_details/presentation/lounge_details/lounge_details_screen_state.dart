@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/core/responsive/app_breakpoints.dart';
 import 'lounge_details_screen.dart';
 import 'lounge_details_cubit.dart';
@@ -41,7 +41,7 @@ class LoungeDetailsScreenState extends State<LoungeDetailsScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.scaffoldBackground,
+    backgroundColor: PlaySpotColors.of(context).canvas,
     body: SafeArea(
       top: false,
       bottom: false,

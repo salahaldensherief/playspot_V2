@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../domain/entities/active_session.dart';
 
@@ -14,52 +14,54 @@ class StationInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
+        boxShadow: colors.cardShadow,
       ),
       child: stacked
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _stationIdentity(),
+                _stationIdentity(colors),
                 SizedBox(height: 12.h),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: _bookingCode(context),
+                  child: _bookingCode(context, colors),
                 ),
               ],
             )
           : Row(
               children: [
-                Expanded(child: _stationIdentity()),
+                Expanded(child: _stationIdentity(colors)),
                 SizedBox(width: 8.w),
-                _bookingCode(context),
+                _bookingCode(context, colors),
               ],
             ),
     );
   }
 
-  Widget _stationIdentity() {
+  Widget _stationIdentity(PlaySpotColors colors) {
     return Row(
       children: [
         Container(
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
-            color: AppColors.neonBlue.withValues(alpha: 0.12),
+            color: colors.accentSoft,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
-              color: AppColors.neonBlue.withValues(alpha: 0.25),
+              color: colors.accent.withValues(alpha: 0.25),
             ),
           ),
           child: Icon(
             Icons.sports_esports_rounded,
-            color: AppColors.neonBlue,
+            color: colors.accent,
             size: 26.sp,
           ),
         ),
@@ -73,13 +75,13 @@ class StationInfo extends StatelessWidget {
                 text: session.loungeName,
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colors.ink,
               ),
               SizedBox(height: 4.h),
               AppText(
                 text: "${session.roomName} • ${session.deviceName}",
                 fontSize: 13.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
               ),
             ],
           ),
@@ -88,7 +90,7 @@ class StationInfo extends StatelessWidget {
     );
   }
 
-  Widget _bookingCode(BuildContext context) {
+  Widget _bookingCode(BuildContext context, PlaySpotColors colors) {
     final bookingCode = session.bookingId.length >= 6
         ? session.bookingId.substring(0, 6).toUpperCase()
         : session.bookingId.toUpperCase();
@@ -109,10 +111,10 @@ class StationInfo extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
           decoration: BoxDecoration(
-            color: AppColors.neonBlue.withValues(alpha: 0.08),
+            color: colors.accentSoft,
             borderRadius: BorderRadius.circular(10.r),
             border: Border.all(
-              color: AppColors.neonBlue.withValues(alpha: 0.3),
+              color: colors.accent.withValues(alpha: 0.3),
             ),
           ),
           child: Column(
@@ -122,7 +124,7 @@ class StationInfo extends StatelessWidget {
               AppText(
                 text: AppStrings.station.tr(),
                 fontSize: 10.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 fontWeight: FontWeight.w500,
               ),
               SizedBox(height: 2.h),
@@ -132,14 +134,14 @@ class StationInfo extends StatelessWidget {
                   Icon(
                     Icons.copy_rounded,
                     size: 12.sp,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                   ),
                   SizedBox(width: 4.w),
                   AppText(
                     text: "#$bookingCode",
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                   ),
                 ],
               ),

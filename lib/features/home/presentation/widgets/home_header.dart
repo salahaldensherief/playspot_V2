@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text/font_manager.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
@@ -190,33 +191,58 @@ class HomeHeader extends StatelessWidget {
 
           SizedBox(
             width: double.infinity,
-            child: FilledButton.tonal(
-              onPressed: () => context.pushNamed(RouterKeys.search),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.searchSurface,
-                foregroundColor: AppColors.searchInk,
-                minimumSize: const Size(48, 48),
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.search_rounded, size: 22),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: AppText(
-                      text: AppStrings.searchLoungesHint.tr(),
-                      fontFamily: FontsManager.arabicFontFamily,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      textAlign: TextAlign.start,
-                      color: AppColors.searchInk,
+            child: Builder(
+              builder: (context) {
+                final colors = PlaySpotColors.of(context);
+                return FilledButton.tonal(
+                  onPressed: () => context.pushNamed(RouterKeys.search),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.isDark
+                        ? AppColors.searchSurface
+                        : colors.surface,
+                    foregroundColor: colors.isDark
+                        ? AppColors.searchInk
+                        : colors.inkSecondary,
+                    minimumSize: const Size(48, 48),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 10.h,
+                    ),
+                    side: colors.isDark
+                        ? BorderSide.none
+                        : BorderSide(color: colors.border),
+                    elevation: colors.isDark ? 0 : 1,
+                    shadowColor: const Color(0xFF4F46E5).withValues(alpha: 0.10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                ],
-              ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 22,
+                        color: colors.isDark
+                            ? AppColors.searchInk
+                            : colors.accent,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: AppText(
+                          text: AppStrings.searchLoungesHint.tr(),
+                          fontFamily: FontsManager.arabicFontFamily,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          textAlign: TextAlign.start,
+                          color: colors.isDark
+                              ? AppColors.searchInk
+                              : colors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
 
@@ -319,6 +345,7 @@ class HomeHeader extends StatelessWidget {
   }
 
   Widget _buildCityChip(BuildContext context, String? cityValue, String label) {
+    final colors = PlaySpotColors.of(context);
     final isSelected = selectedCity == cityValue;
     return GestureDetector(
       onTap: () => onCitySelected(cityValue),
@@ -327,14 +354,12 @@ class HomeHeader extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
         decoration: BoxDecoration(
           color: isSelected
-              ? Theme.of(context).colorScheme.primaryContainer
-              : Theme.of(context).colorScheme.surfaceContainerHighest,
+              ? (colors.isDark ? colors.accentSoft : colors.accent)
+              : colors.surface,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: isSelected
-                ? Theme.of(context).colorScheme.primary
-                : Theme.of(context).colorScheme.outlineVariant,
-            width: 1.5,
+            color: isSelected ? colors.accent : colors.border,
+            width: 1.2,
           ),
         ),
         child: Center(
@@ -343,8 +368,8 @@ class HomeHeader extends StatelessWidget {
             fontSize: 10.sp,
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
             color: isSelected
-                ? Theme.of(context).colorScheme.onPrimaryContainer
-                : Theme.of(context).colorScheme.onSurfaceVariant,
+                ? (colors.isDark ? colors.accent : colors.onAccent)
+                : colors.inkSecondary,
             letterSpacing: 0.5,
           ),
         ),

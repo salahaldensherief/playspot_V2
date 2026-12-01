@@ -1,23 +1,23 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 
 class HomeBackground extends StatelessWidget {
   const HomeBackground({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           center: const Alignment(-0.8, -0.8),
           radius: 1.5,
           colors: [
-            AppColors.neonBlue.withValues(alpha: 0.03),
-            AppColors.scaffoldBackground,
+            colors.accent.withValues(alpha: colors.isDark ? 0.04 : 0.06),
+            colors.canvas,
           ],
         ),
       ),
     );
   }
 }
-

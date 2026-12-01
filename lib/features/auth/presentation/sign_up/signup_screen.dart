@@ -15,7 +15,7 @@ import 'widgets/signup_button.dart';
 
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../widgets/auth_app_bar.dart';
 
@@ -66,7 +66,8 @@ class SignUpScreen extends StatelessWidget {
               ),
               20.verticalSpace,
               AppText(
-                color: AppColors.white,
+                color: PlaySpotColors.of(context).accent,
+                fontWeight: FontWeight.w600,
                 onTap: () => context.goNamed(RouterKeys.signIn),
                 text: AppStrings.alreadyHaveAccount.tr(),
               ),

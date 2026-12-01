@@ -7,7 +7,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/assets_manager.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/svg_icon/svg_icon_widget.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 
@@ -26,6 +26,7 @@ class SocialButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
@@ -37,21 +38,24 @@ class SocialButtons extends StatelessWidget {
             children: [
               Expanded(
                 child: _socialMediaContainer(
+                  colors: colors,
                   image: AssetsManager.google,
                   onTap: googleOnTap,
                 ),
               ),
-              SizedBox(width: 6.0.w),
+              SizedBox(width: 8.0.w),
               Expanded(
                 child: _socialMediaContainer(
+                  colors: colors,
                   image: AssetsManager.facebook,
                   onTap: facebookOnTap,
                 ),
               ),
               if (!kIsWeb && Platform.isIOS) ...[
-                SizedBox(width: 6.0.w),
+                SizedBox(width: 8.0.w),
                 Expanded(
                   child: _socialMediaContainer(
+                    colors: colors,
                     image: AssetsManager.appleDark,
                     onTap: appleOnTap,
                   ),
@@ -64,32 +68,21 @@ class SocialButtons extends StatelessWidget {
             children: [
               Expanded(
                 child: Container(
-                  height: 0.5,
-                  decoration: BoxDecoration(
-                    color: AppColors.transparent,
-                    border: Border.all(
-                      color: AppColors.borderDefault,
-                      width: 0.5,
-                    ),
-                  ),
+                  height: 1,
+                  color: colors.border,
                 ),
               ),
-              SizedBox(width: 6.0.w),
+              SizedBox(width: 10.0.w),
               AppText(
                 text: AppStrings.or.tr(),
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 fontSize: 12.0.sp,
               ),
-              SizedBox(width: 6.0.w),
+              SizedBox(width: 10.0.w),
               Expanded(
                 child: Container(
-                  height: 0.5,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: AppColors.borderDefault,
-                      width: 0.5.w,
-                    ),
-                  ),
+                  height: 1,
+                  color: colors.border,
                 ),
               ),
             ],
@@ -99,15 +92,23 @@ class SocialButtons extends StatelessWidget {
     );
   }
 
-  Widget _socialMediaContainer({String? image, void Function()? onTap}) {
+  Widget _socialMediaContainer({
+    required PlaySpotColors colors,
+    String? image,
+    void Function()? onTap,
+  }) {
     return GestureDetector(
       onTap: onTap ?? () {},
       child: Container(
         height: 50.0.h,
         decoration: BoxDecoration(
-          color: AppColors.transparent,
-          borderRadius: BorderRadius.circular(8.0),
-          border: Border.all(color: AppColors.borderDefault, width: 0.5),
+          color: colors.isDark ? Colors.transparent : colors.surface,
+          borderRadius: BorderRadius.circular(12.0),
+          border: Border.all(
+            color: colors.border,
+            width: colors.isDark ? 0.5 : 1.0,
+          ),
+          boxShadow: colors.isDark ? const [] : colors.cardShadow,
         ),
         child: Padding(
           padding: const EdgeInsets.all(12.0),

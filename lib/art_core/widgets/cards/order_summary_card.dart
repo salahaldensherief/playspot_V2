@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/dashed_divider.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
@@ -101,18 +101,14 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
         .where((item) => item.status?.toLowerCase() != 'cancelled')
         .fold<double>(0.0, (sum, item) => sum + item.effectiveTotal);
 
+    final colors = PlaySpotColors.of(context);
+
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: AppColors.borderDefault, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.withOpacity(AppColors.black, 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: colors.border, width: 1.0),
+        boxShadow: colors.cardShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -132,14 +128,14 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         text: widget.title,
                         fontSize: 17.sp,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: colors.ink,
                       ),
                       if (widget.subtitle != null) ...[
                         SizedBox(height: 3.h),
                         AppText(
                           text: widget.subtitle!,
                           fontSize: 12.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -156,11 +152,11 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
-                        color: (widget.statusColor ?? AppColors.success)
+                        color: (widget.statusColor ?? colors.success)
                             .withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
-                          color: (widget.statusColor ?? AppColors.success)
+                          color: (widget.statusColor ?? colors.success)
                               .withValues(alpha: 0.4),
                         ),
                       ),
@@ -168,7 +164,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         text: widget.statusText!,
                         fontSize: 11.5.sp,
                         fontWeight: FontWeight.bold,
-                        color: widget.statusColor ?? AppColors.success,
+                        color: widget.statusColor ?? colors.success,
                       ),
                     ),
                   ),
@@ -193,7 +189,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                     Icon(
                       Icons.videogame_asset_rounded,
                       size: 16.sp,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
                     SizedBox(width: 8.w),
                     Expanded(
@@ -201,7 +197,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         text: AppStrings.sessionDetails.tr(),
                         fontSize: 13.5.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.neonBlue,
+                        color: colors.accent,
                       ),
                     ),
                   ],
@@ -216,7 +212,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         child: AppText(
                           text: widget.baseCostLabel,
                           fontSize: 13.5.sp,
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: colors.ink,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -226,7 +222,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                             "${widget.baseCostAmount.toStringAsFixed(2)} $currency",
                         fontSize: 13.5.sp,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: colors.ink,
                       ),
                     ],
                   ),
@@ -241,7 +237,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                           child: AppText(
                             text: row['label']?.toString() ?? '',
                             fontSize: 13.sp,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -250,7 +246,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                           text: row['value']?.toString() ?? '',
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w500,
-                          color: row['color'] ?? Colors.white,
+                          color: row['color'] ?? colors.ink,
                         ),
                       ],
                     ),
@@ -279,7 +275,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                             Icon(
                               Icons.fastfood_outlined,
                               size: 16.sp,
-                              color: AppColors.warning,
+                              color: colors.warning,
                             ),
                             SizedBox(width: 8.w),
                             Expanded(
@@ -289,7 +285,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                                     : "Canteen & Items",
                                 fontSize: 13.5.sp,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: colors.ink,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -300,7 +296,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         text: "${canteenSubtotal.toStringAsFixed(2)} $currency",
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ],
                   ),
@@ -318,14 +314,14 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                               vertical: 2.5.h,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.neonBlue.withValues(alpha: 0.15),
+                              color: colors.accentSoft,
                               borderRadius: BorderRadius.circular(6.r),
                             ),
                             child: AppText(
                               text: "${item.quantity}×",
                               fontSize: 11.sp,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.neonBlue,
+                              color: colors.accent,
                             ),
                           ),
                           SizedBox(width: 8.w),
@@ -335,15 +331,15 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                               fontSize: 12.5.sp,
                               maxLines: 1,
                               color: item.status?.toLowerCase() == 'cancelled'
-                                  ? AppColors.textSecondary
-                                  : Colors.white,
+                                  ? colors.inkSecondary
+                                  : colors.ink,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (item.status != null &&
                               item.status!.isNotEmpty) ...[
                             SizedBox(width: 4.w),
-                            _buildOrderStatusBadge(item.status!),
+                            _buildOrderStatusBadge(item.status!, colors),
                           ],
                           SizedBox(width: 6.w),
                           AppText(
@@ -352,8 +348,8 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                             fontSize: 12.5.sp,
                             fontWeight: FontWeight.w600,
                             color: item.status?.toLowerCase() == 'cancelled'
-                                ? AppColors.textSecondary
-                                : Colors.white,
+                                ? colors.inkSecondary
+                                : colors.ink,
                           ),
                         ],
                       ),
@@ -382,7 +378,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                                     ),
                               fontSize: 12.sp,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.neonBlue,
+                              color: colors.accent,
                             ),
                             SizedBox(width: 4.w),
                             Icon(
@@ -390,7 +386,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                                   ? Icons.keyboard_arrow_up
                                   : Icons.keyboard_arrow_down,
                               size: 16.sp,
-                              color: AppColors.neonBlue,
+                              color: colors.accent,
                             ),
                           ],
                         ),
@@ -422,7 +418,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                               text: discount.label,
                               fontSize: 13.sp,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.success,
+                              color: colors.success,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -432,7 +428,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                                 "-${discount.amount.toStringAsFixed(2)} $currency",
                             fontSize: 13.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.success,
+                            color: colors.success,
                           ),
                         ],
                       ),
@@ -447,10 +443,10 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
             decoration: BoxDecoration(
-              color: AppColors.neonBlue.withValues(alpha: 0.12),
+              color: colors.accentSoft,
               border: Border(
                 top: BorderSide(
-                  color: AppColors.neonBlue.withValues(alpha: 0.3),
+                  color: colors.accent.withValues(alpha: 0.25),
                   width: 1.2,
                 ),
               ),
@@ -463,7 +459,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                     text: AppStrings.total.tr(),
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: colors.ink,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -473,7 +469,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                     text: "${widget.grandTotal.toStringAsFixed(2)} $currency",
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w900,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                   ),
                 ),
               ],
@@ -484,30 +480,30 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
     );
   }
 
-  Widget _buildOrderStatusBadge(String status) {
+  Widget _buildOrderStatusBadge(String status, PlaySpotColors colors) {
     String label;
     Color color;
     switch (status.toLowerCase()) {
       case 'preparing':
         label = AppStrings.orderStatusPreparing.tr();
-        color = AppColors.neonBlue;
+        color = colors.accent;
         break;
       case 'delivered':
         label = AppStrings.orderStatusDelivered.tr();
-        color = AppColors.success;
+        color = colors.success;
         break;
       case 'completed':
         label = AppStrings.orderStatusCompleted.tr();
-        color = AppColors.success;
+        color = colors.success;
         break;
       case 'cancelled':
         label = AppStrings.orderStatusCancelled.tr();
-        color = AppColors.danger;
+        color = colors.danger;
         break;
       case 'pending':
       default:
         label = AppStrings.orderStatusPending.tr();
-        color = AppColors.warning;
+        color = colors.warning;
         break;
     }
     return Container(

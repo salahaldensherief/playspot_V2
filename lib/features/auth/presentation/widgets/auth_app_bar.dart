@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/language_toggle_widget.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -26,16 +27,25 @@ class AuthAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     final canPop = showBackButton && context.canPop();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: AppColors.scaffoldBackground,
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
+      value: colors.isDark
+          ? const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+              systemNavigationBarColor: AppColors.scaffoldBackground,
+              systemNavigationBarIconBrightness: Brightness.light,
+            )
+          : SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.dark,
+              statusBarBrightness: Brightness.light,
+              systemNavigationBarColor: colors.canvas,
+              systemNavigationBarIconBrightness: Brightness.dark,
+            ),
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -58,12 +68,18 @@ class AuthAppBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.neonBlue,
+                            color: colors.isDark
+                                ? AppColors.neonBlue
+                                : colors.accent.withValues(alpha: 0.14),
                             blurRadius: 100.r,
                             spreadRadius: 30.r,
                           ),
                           BoxShadow(
-                            color: AppColors.neonPurple,
+                            color: colors.isDark
+                                ? AppColors.neonPurple
+                                : colors.secondaryAccent.withValues(
+                                    alpha: 0.10,
+                                  ),
                             blurRadius: 100.r,
                             spreadRadius: 30.r,
                           ),
@@ -102,7 +118,7 @@ class AuthAppBar extends StatelessWidget {
                       AppText(
                         text: title ?? AppStrings.createAnAcc.tr(),
                         textAlign: TextAlign.center,
-                        color: Colors.white,
+                        color: colors.ink,
                         fontSize: 28.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -113,7 +129,7 @@ class AuthAppBar extends StatelessWidget {
                           child: AppText(
                             text: subTitle!,
                             textAlign: TextAlign.center,
-                            color: Colors.white54,
+                            color: colors.inkSecondary,
                             fontSize: 14.sp,
                           ),
                         ),

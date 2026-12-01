@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -22,6 +22,7 @@ class TimerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     // The label communicates overtime. Signed remainder components render as
     // multiple minus signs and reorder in RTL; the clock is always a magnitude.
     final displayed = remaining.abs();
@@ -48,11 +49,14 @@ class TimerWidget extends StatelessWidget {
             height: 210.w,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
+              color: colors.isDark ? Colors.transparent : colors.surface,
               boxShadow: [
                 BoxShadow(
-                  color: statusColor.withValues(alpha: 0.15),
-                  blurRadius: 30,
-                  spreadRadius: 5,
+                  color: statusColor.withValues(
+                    alpha: colors.isDark ? 0.15 : 0.12,
+                  ),
+                  blurRadius: 28,
+                  spreadRadius: 4,
                 ),
               ],
             ),
@@ -63,7 +67,9 @@ class TimerWidget extends StatelessWidget {
             child: CircularProgressIndicator(
               value: progress,
               strokeWidth: 12.w,
-              backgroundColor: AppColors.mutedBackground,
+              backgroundColor: colors.isDark
+                  ? colors.surfaceRaised
+                  : colors.surfaceSunken,
               valueColor: AlwaysStoppedAnimation<Color>(statusColor),
             ),
           ),
@@ -75,13 +81,16 @@ class TimerWidget extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 fontSize: 32.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.white,
+                color: colors.ink,
               ),
               SizedBox(height: 8.h),
               AppText(
                 text: label,
                 fontSize: 12.sp,
-                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+                color: remaining.isNegative
+                    ? colors.danger
+                    : colors.inkSecondary,
                 letterSpacing: 2,
               ),
             ],

@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 
 import '../../extension/global_extensions.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import 'font_manager.dart';
 
 class AppText extends StatefulWidget {
@@ -143,7 +143,7 @@ class _AppTextState extends State<AppText> {
                     style:
                         widget.showMoreStyle ??
                         textStyle.copyWith(
-                          color: AppColors.textPrimary,
+                          color: PlaySpotColors.of(context).accent,
                           fontWeight: FontWeight.bold,
                           decoration: TextDecoration.underline,
                           decorationThickness: 0.5,

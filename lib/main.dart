@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:playspot/art_core/helper/screens_size_handler.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/app_theme.dart';
 
 import 'dart:developer' as dev;
 
@@ -147,55 +148,13 @@ class MyApp extends StatefulWidget {
 
 final _appRouter = AppRouter();
 
-final _arTheme = ThemeData(
-  useMaterial3: false,
-  brightness: Brightness.dark,
-  scaffoldBackgroundColor: AppColors.scaffoldBackground,
-  fontFamily: 'Tajawal',
-  textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Tajawal'),
-);
+final _arTheme = AppTheme.buildDark(fontFamily: 'Tajawal');
 
-final _enTheme = ThemeData(
-  useMaterial3: false,
-  brightness: Brightness.dark,
-  scaffoldBackgroundColor: AppColors.scaffoldBackground,
-  fontFamily: 'Roboto',
-  textTheme: ThemeData.dark().textTheme.apply(fontFamily: 'Roboto'),
-);
+final _enTheme = AppTheme.buildDark(fontFamily: 'Roboto');
 
-final _arLightTheme = ThemeData(
-  useMaterial3: false,
-  brightness: Brightness.light,
-  scaffoldBackgroundColor: const Color(0xFFF5F7FA),
-  fontFamily: 'Tajawal',
-  colorScheme: ColorScheme.light(
-    primary: AppColors.primary,
-    secondary: AppColors.neonPurple,
-    surface: Colors.white,
-    error: AppColors.danger,
-    onSurface: const Color(0xFF101722),
-  ),
-  textTheme: ThemeData.light().textTheme.apply(
-    fontFamily: 'Tajawal',
-    bodyColor: const Color(0xFF101722),
-    displayColor: const Color(0xFF101722),
-  ),
-);
+final _arLightTheme = AppTheme.buildLight(fontFamily: 'Tajawal');
 
-final _enLightTheme = ThemeData(
-  useMaterial3: false,
-  brightness: Brightness.light,
-  scaffoldBackgroundColor: const Color(0xFFF5F7FA),
-  fontFamily: 'Roboto',
-  colorScheme: ColorScheme.light(
-    primary: AppColors.primary,
-    secondary: AppColors.neonPurple,
-    surface: Colors.white,
-    error: AppColors.danger,
-    onSurface: const Color(0xFF101722),
-  ),
-  textTheme: ThemeData.light().textTheme.apply(fontFamily: 'Roboto'),
-);
+final _enLightTheme = AppTheme.buildLight(fontFamily: 'Roboto');
 
 class _MyAppState extends State<MyApp> {
   @override

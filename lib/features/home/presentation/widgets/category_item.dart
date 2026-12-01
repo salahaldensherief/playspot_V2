@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../../../art_core/widgets/text/font_manager.dart';
 
@@ -18,22 +19,27 @@ class CategoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = PlaySpotColors.of(context);
     return FilterChip(
       selected: isSelected,
       onSelected: onTap == null ? null : (_) => onTap!(),
+      backgroundColor: colors.surface,
+      selectedColor: colors.accentSoft,
+      side: BorderSide(
+        color: isSelected ? colors.accent : colors.border,
+        width: isSelected ? 1.4 : 1.0,
+      ),
       avatar: isSelected
           ? null
-          : Icon(icon, size: 18, color: colors.onSurfaceVariant),
+          : Icon(icon, size: 18, color: colors.accent),
       showCheckmark: true,
-      checkmarkColor: colors.onSecondaryContainer,
-      selectedColor: colors.secondaryContainer,
+      checkmarkColor: colors.accent,
       label: AppText(
         text: name,
         fontFamily: FontsManager.arabicFontFamily,
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: isSelected ? colors.onSecondaryContainer : colors.onSurface,
+        color: isSelected ? colors.accent : colors.ink,
       ),
     );
   }

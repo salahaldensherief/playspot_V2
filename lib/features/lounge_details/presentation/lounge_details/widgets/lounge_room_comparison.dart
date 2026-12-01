@@ -1,4 +1,5 @@
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -22,14 +23,15 @@ class LoungeRoomComparison extends StatelessWidget {
             state.rooms,
             isArabic: context.locale.languageCode == 'ar',
           );
+          final colors = PlaySpotColors.of(context);
           final rate = facts.minimumBaseRate;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Divider(height: 24, color: Colors.white12),
+              Divider(height: 24, color: colors.border),
               AppText(
                 text: AppStrings.loungeComparisonTitle.tr(),
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold, color: colors.ink),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -61,7 +63,7 @@ class LoungeRoomComparison extends StatelessWidget {
                         ).format(rate),
                       },
                     ),
-                    style: const TextStyle(fontSize: 12, color: Colors.white70),
+                    style: TextStyle(fontSize: 12, color: colors.inkSecondary),
                   ),
                 ),
               if (facts.activities.isNotEmpty)

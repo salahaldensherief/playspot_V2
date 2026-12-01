@@ -14,6 +14,7 @@ import '../../../art_core/app_strings.dart';
 import '../../../core/cache/preference_manager.dart';
 import '../../../core/di.dart';
 import '../../../art_core/theme/app_colors.dart';
+import '../../../art_core/theme/play_spot_theme.dart';
 import '../../../art_core/widgets/buttons/app_button.dart';
 import '../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../art_core/widgets/buttons/res/button_content.dart';
@@ -47,7 +48,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
   Locale? _lastLocale;
   List<_OnboardingItem> _boardingData = const [];
 
-  void _updateBoardingDataIfNeeded(Locale locale) {
+  void _updateBoardingDataIfNeeded(Locale locale, PlaySpotColors colors) {
     if (_lastLocale != locale || _boardingData.isEmpty) {
       _lastLocale = locale;
       _boardingData = [
@@ -55,19 +56,19 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
           image: AssetsManager.onboarding1,
           title: AppStrings.onboardingTitle1.tr(),
           desc: AppStrings.onboardingDesc1.tr(),
-          accentColor: AppColors.primary,
+          accentColor: colors.accent,
         ),
         _OnboardingItem(
           image: AssetsManager.onboarding2,
           title: AppStrings.onboardingTitle2.tr(),
           desc: AppStrings.onboardingDesc2.tr(),
-          accentColor: AppColors.purple,
+          accentColor: colors.secondaryAccent,
         ),
         _OnboardingItem(
           image: AssetsManager.onboarding3,
           title: AppStrings.onboardingTitle3.tr(),
           desc: AppStrings.onboardingDesc3.tr(),
-          accentColor: AppColors.neonBlueAlt,
+          accentColor: colors.isDark ? AppColors.neonBlueAlt : colors.coral,
         ),
       ];
     }
@@ -94,15 +95,16 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<LocaleCubit, Locale>(
       buildWhen: (prev, curr) => prev != curr,
       builder: (context, locale) {
-        _updateBoardingDataIfNeeded(locale);
+        _updateBoardingDataIfNeeded(locale, colors);
         final boardingData = _boardingData;
         final Color currentAccent = boardingData[_currentIndex].accentColor;
 
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: colors.canvas,
           body: SafeArea(
             child: Column(
               children: [
@@ -118,7 +120,9 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                       Row(
                         children: [
                           Image.asset(
-                            AssetsManager.logoLightMode,
+                            colors.isDark
+                                ? AssetsManager.logoLightMode
+                                : AssetsManager.logoDarkMode,
                             height: 28.h,
                             errorBuilder: (context, error, stackTrace) =>
                                 const SizedBox.shrink(),
@@ -138,20 +142,20 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                   vertical: 6.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.white.withValues(
-                                    alpha: 0.08,
-                                  ),
+                                  color: colors.isDark
+                                      ? AppColors.white.withValues(alpha: 0.08)
+                                      : colors.surface,
                                   borderRadius: BorderRadius.circular(20.r),
                                   border: Border.all(
-                                    color: AppColors.white.withValues(
-                                      alpha: 0.15,
-                                    ),
+                                    color: colors.isDark
+                                        ? AppColors.white.withValues(alpha: 0.15)
+                                        : colors.border,
                                     width: 1,
                                   ),
                                 ),
                                 child: AppText(
                                   text: AppStrings.skip.tr(),
-                                  color: AppColors.textSecondary,
+                                  color: colors.inkSecondary,
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -308,7 +312,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                   // Title
                                   AppText(
                                     text: item.title,
-                                    color: AppColors.white,
+                                    color: colors.ink,
                                     fontSize: 23.sp,
                                     fontWeight: FontWeight.w900,
                                     textAlign: TextAlign.center,
@@ -323,7 +327,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                       horizontal: 10.w,
                                     ),
                                     child: AppText(
-                                      color: AppColors.textSecondary,
+                                      color: colors.inkSecondary,
                                       text: item.desc,
                                       fontSize: 14.sp,
                                       fontWeight: FontWeight.w400,
@@ -365,7 +369,9 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                         ],
                         color: _currentIndex == index
                             ? currentAccent
-                            : AppColors.white.withValues(alpha: 0.15),
+                            : colors.isDark
+                            ? AppColors.white.withValues(alpha: 0.15)
+                            : colors.borderStrong,
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                     ),
@@ -392,22 +398,22 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                     ),
                     buttonConfig: _currentIndex == boardingData.length - 1
                         ? ButtonConfig.gradient(
-                            gradient: AppColors.primaryGradient,
-                            glowColor: AppColors.neonBlueAlt,
+                            gradient: colors.primaryGradient,
+                            glowColor: colors.accent,
                             borderRadius: 20.r,
                             width: double.infinity,
                             height: 52.h,
                           )
                         : ButtonConfig(
-                            textStyle: const TextStyle(
-                              color: AppColors.white,
+                            textStyle: TextStyle(
+                              color: colors.isDark ? AppColors.white : colors.ink,
                               fontWeight: FontWeight.bold,
                             ),
-                            borderColor: AppColors.textSecondary.withValues(
-                              alpha: 0.4,
-                            ),
+                            borderColor: colors.borderStrong,
                             isOutlined: true,
-                            backgroundColor: AppColors.buttonPrimary2,
+                            backgroundColor: colors.isDark
+                                ? AppColors.buttonPrimary2
+                                : colors.surface,
                             borderRadius: 18.r,
                             width: double.infinity,
                             height: 52.h,

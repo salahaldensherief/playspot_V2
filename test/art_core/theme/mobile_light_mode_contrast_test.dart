@@ -1,0 +1,84 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:playspot/art_core/theme/app_theme.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+
+double _contrastRatio(Color a, Color b) {
+  final l1 = a.computeLuminance();
+  final l2 = b.computeLuminance();
+  final lighter = math.max(l1, l2);
+  final darker = math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+void main() {
+  group('PlaySpot Mobile Light Mode Neo-Arcade Royal contrast', () {
+    test('primary ink and semantic tokens pass WCAG AA on canvas and surface', () {
+      const c = PlaySpotColors.light;
+
+      expect(_contrastRatio(c.ink, c.canvas), greaterThanOrEqualTo(12.0));
+      expect(_contrastRatio(c.ink, c.surface), greaterThanOrEqualTo(12.0));
+      expect(_contrastRatio(c.inkSecondary, c.surface), greaterThanOrEqualTo(6.0));
+      expect(_contrastRatio(c.inkMuted, c.surface), greaterThanOrEqualTo(4.5));
+
+      // Primary brand accent (Electric Indigo) on white & white on accent
+      expect(_contrastRatio(c.accent, c.surface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.secondaryAccent, c.surface), greaterThanOrEqualTo(4.5));
+
+      // Semantic status colors on surface & soft pill tints
+      expect(_contrastRatio(c.success, c.surface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.warning, c.surface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.danger, c.surface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(c.accent, c.accentSoft), greaterThanOrEqualTo(4.5));
+    });
+
+    test('AppTheme attaches PlaySpotColors for both light and dark themes', () {
+      final lightTheme = AppTheme.buildLight(fontFamily: 'Tajawal');
+      final darkTheme = AppTheme.buildDark(fontFamily: 'Tajawal');
+
+      expect(lightTheme.extension<PlaySpotColors>(), PlaySpotColors.light);
+      expect(darkTheme.extension<PlaySpotColors>(), PlaySpotColors.dark);
+      expect(lightTheme.scaffoldBackgroundColor, PlaySpotColors.light.canvas);
+      expect(darkTheme.scaffoldBackgroundColor, PlaySpotColors.dark.canvas);
+      expect(lightTheme.colorScheme.primary, PlaySpotColors.light.accent);
+      expect(lightTheme.colorScheme.onPrimary, PlaySpotColors.light.onAccent);
+    });
+
+    testWidgets('PlaySpotColors.of resolves light and dark themes cleanly', (
+      tester,
+    ) async {
+      late PlaySpotColors resolvedLight;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.buildLight(fontFamily: 'Roboto'),
+          home: Builder(
+            builder: (context) {
+              resolvedLight = PlaySpotColors.of(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(resolvedLight.isDark, isFalse);
+      expect(resolvedLight.accent, const Color(0xFF4F46E5));
+
+      late PlaySpotColors resolvedDark;
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('dark-app'),
+          theme: AppTheme.buildDark(fontFamily: 'Roboto'),
+          home: Builder(
+            builder: (context) {
+              resolvedDark = PlaySpotColors.of(context);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(resolvedDark.isDark, isTrue);
+      expect(resolvedDark.accent, const Color(0xFF00D9FF));
+    });
+  });
+}

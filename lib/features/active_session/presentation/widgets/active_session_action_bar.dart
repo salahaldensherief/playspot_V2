@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../active_session_cubit.dart';
 import '../active_session_state.dart';
@@ -15,6 +16,7 @@ class ActiveSessionActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<ActiveSessionCubit, ActiveSessionState>(
       buildWhen: (prev, curr) =>
           prev.staffRequestStatus != curr.staffRequestStatus,
@@ -50,26 +52,32 @@ class ActiveSessionActionBar extends StatelessWidget {
                       vertical: 8.h,
                     ),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF261D12),
-                          const Color(0xFF18130D),
-                        ],
-                        begin: AlignmentDirectional.topStart,
-                        end: AlignmentDirectional.bottomEnd,
-                      ),
+                      color: colors.isDark ? null : colors.surface,
+                      gradient: colors.isDark
+                          ? const LinearGradient(
+                              colors: [Color(0xFF261D12), Color(0xFF18130D)],
+                              begin: AlignmentDirectional.topStart,
+                              end: AlignmentDirectional.bottomEnd,
+                            )
+                          : null,
                       borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
-                        color: AppColors.warning.withValues(alpha: 0.45),
+                        color: colors.warning.withValues(
+                          alpha: colors.isDark ? 0.45 : 0.35,
+                        ),
                         width: 1.2,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.warning.withValues(alpha: 0.08),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
+                      boxShadow: colors.isDark
+                          ? [
+                              BoxShadow(
+                                color: AppColors.warning.withValues(
+                                  alpha: 0.08,
+                                ),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ]
+                          : colors.cardShadow,
                     ),
                     child: Row(
                       children: [
@@ -77,10 +85,10 @@ class ActiveSessionActionBar extends StatelessWidget {
                           width: compact ? 28.w : 36.w,
                           height: compact ? 28.w : 36.w,
                           decoration: BoxDecoration(
-                            color: AppColors.warning.withValues(alpha: 0.16),
+                            color: colors.warningSoft,
                             borderRadius: BorderRadius.circular(10.r),
                             border: Border.all(
-                              color: AppColors.warning.withValues(alpha: 0.35),
+                              color: colors.warning.withValues(alpha: 0.35),
                               width: 1,
                             ),
                           ),
@@ -91,12 +99,12 @@ class ActiveSessionActionBar extends StatelessWidget {
                                     height: 16.w,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: AppColors.warning,
+                                      color: colors.warning,
                                     ),
                                   )
                                 : Icon(
                                     Icons.support_agent_rounded,
-                                    color: AppColors.warning,
+                                    color: colors.warning,
                                     size: compact ? 16.sp : 20.sp,
                                   ),
                           ),
@@ -112,7 +120,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                                 text: AppStrings.callStaff.tr(),
                                 fontSize: compact ? 11.sp : 13.sp,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.warning,
+                                color: colors.warning,
                                 maxLines: compact || stackActions ? 2 : 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -122,8 +130,8 @@ class ActiveSessionActionBar extends StatelessWidget {
                                   Container(
                                     width: 5.w,
                                     height: 5.w,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.warning,
+                                    decoration: BoxDecoration(
+                                      color: colors.warning,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -132,9 +140,11 @@ class ActiveSessionActionBar extends StatelessWidget {
                                     child: AppText(
                                       text: AppStrings.helpSupport.tr(),
                                       fontSize: 10.sp,
-                                      color: AppColors.warning.withValues(
-                                        alpha: 0.8,
-                                      ),
+                                      color: colors.isDark
+                                          ? AppColors.warning.withValues(
+                                              alpha: 0.8,
+                                            )
+                                          : colors.inkSecondary,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -174,26 +184,32 @@ class ActiveSessionActionBar extends StatelessWidget {
                       vertical: 8.h,
                     ),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF2D114B),
-                          const Color(0xFF121B35),
-                        ],
-                        begin: AlignmentDirectional.topStart,
-                        end: AlignmentDirectional.bottomEnd,
-                      ),
+                      color: colors.isDark ? null : colors.surface,
+                      gradient: colors.isDark
+                          ? const LinearGradient(
+                              colors: [Color(0xFF2D114B), Color(0xFF121B35)],
+                              begin: AlignmentDirectional.topStart,
+                              end: AlignmentDirectional.bottomEnd,
+                            )
+                          : null,
                       borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
-                        color: AppColors.neonPurple.withValues(alpha: 0.7),
-                        width: 1.4,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.neonPurple.withValues(alpha: 0.22),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                        color: colors.secondaryAccent.withValues(
+                          alpha: colors.isDark ? 0.7 : 0.35,
                         ),
-                      ],
+                        width: 1.2,
+                      ),
+                      boxShadow: colors.isDark
+                          ? [
+                              BoxShadow(
+                                color: AppColors.neonPurple.withValues(
+                                  alpha: 0.22,
+                                ),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : colors.cardShadow,
                     ),
                     child: Row(
                       children: [
@@ -201,20 +217,11 @@ class ActiveSessionActionBar extends StatelessWidget {
                           width: compact ? 28.w : 36.w,
                           height: compact ? 28.w : 36.w,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                AppColors.neonPurple,
-                                AppColors.neonBlue,
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
+                            gradient: colors.primaryGradient,
                             borderRadius: BorderRadius.circular(10.r),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.neonPurple.withValues(
-                                  alpha: 0.4,
-                                ),
+                                color: colors.accent.withValues(alpha: 0.28),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -239,7 +246,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                                 text: AppStrings.orderExtras.tr(),
                                 fontSize: compact ? 11.sp : 13.sp,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: colors.ink,
                                 maxLines: compact || stackActions ? 2 : 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -249,7 +256,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                                   Icon(
                                     Icons.local_fire_department_rounded,
                                     size: 11.sp,
-                                    color: AppColors.neonBlue,
+                                    color: colors.accent,
                                   ),
                                   SizedBox(width: 3.w),
                                   Expanded(
@@ -257,7 +264,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                                       text: AppStrings.canteenMenu.tr(),
                                       fontSize: 10.sp,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.neonBlue,
+                                      color: colors.accent,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -271,7 +278,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                           Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 11.sp,
-                            color: AppColors.neonBlue.withValues(alpha: 0.8),
+                            color: colors.accent.withValues(alpha: 0.8),
                           ),
                       ],
                     ),

@@ -5,8 +5,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
 
 import '../../app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import '../../theme/play_spot_theme.dart';
 import '../buttons/app_button.dart';
 import '../buttons/res/button_behavior.dart';
 import '../buttons/res/button_content.dart';
@@ -73,6 +73,7 @@ class AppStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
+    final colors = PlaySpotColors.of(context);
     return Center(
       child: Padding(
         padding: EdgeInsets.all(AppSizes.w24),
@@ -86,15 +87,15 @@ class AppStateView extends StatelessWidget {
                       : Icons.inbox_outlined),
               size: 64.sp,
               color: type == AppStateViewType.error
-                  ? AppColors.danger
-                  : AppColors.textSecondary,
+                  ? colors.danger
+                  : colors.inkSecondary,
             ),
             SizedBox(height: AppSizes.s16),
             AppText(
               text: _safeTranslate(title),
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
-              color: AppColors.white,
+              color: colors.ink,
               textAlign: TextAlign.center,
             ),
             if (subtitle != null) ...[
@@ -102,7 +103,7 @@ class AppStateView extends StatelessWidget {
               AppText(
                 text: _safeTranslate(subtitle!),
                 fontSize: 14.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 textAlign: TextAlign.center,
               ),
             ],
@@ -116,7 +117,7 @@ class AppStateView extends StatelessWidget {
                       text: _safeTranslate(actionLabel!),
                       fontSize: 13.5.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: colors.onAccent,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -128,7 +129,7 @@ class AppStateView extends StatelessWidget {
                   height: 48.h,
                   width: null,
                   padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  gradient: AppColors.primaryGradient,
+                  gradient: colors.primaryGradient,
                   borderRadius: AppSizes.r12,
                 ),
               ),
@@ -140,7 +141,7 @@ class AppStateView extends StatelessWidget {
                 buttonConfig: ButtonConfig(
                   height: 44.h,
                   width: 120.w,
-                  backgroundColor: AppColors.neonBlue,
+                  backgroundColor: colors.accent,
                   borderRadius: AppSizes.r12,
                 ),
               ),

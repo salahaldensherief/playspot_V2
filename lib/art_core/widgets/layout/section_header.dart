@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import '../buttons/app_button.dart';
 import '../buttons/res/button_behavior.dart';
 import '../buttons/res/button_content.dart';
@@ -26,6 +26,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: compact ? 8 : 12),
       child: Row(
@@ -35,7 +36,7 @@ class SectionHeader extends StatelessWidget {
               text: title.tr(),
               fontSize: compact ? 16 : 20,
               fontWeight: FontWeight.bold,
-              color: AppColors.white,
+              color: colors.ink,
             ),
           ),
           if (onSeeAllTap != null) ...[
@@ -43,19 +44,20 @@ class SectionHeader extends StatelessWidget {
             AppButton(
               content: ButtonContent(
                 label: (seeAllText ?? AppStrings.seeAll).tr(),
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_forward_ios,
                   size: 12,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                 ),
               ),
               behavior: ButtonBehavior.tap(onTap: onSeeAllTap),
               buttonConfig: ButtonConfig(
                 width: 112,
                 height: 48 * MediaQuery.textScalerOf(context).scale(1),
-                textStyle: const TextStyle(
+                textStyle: TextStyle(
                   fontSize: 12,
-                  color: AppColors.neonBlue,
+                  fontWeight: FontWeight.w600,
+                  color: colors.accent,
                 ),
               ),
             ),

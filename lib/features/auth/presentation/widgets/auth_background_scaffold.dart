@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 
@@ -26,15 +27,18 @@ class AuthBackgroundScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       body: Stack(
         children: [
           Positioned(
             top: -60.h,
             right: -40.w,
             child: _buildNeonOrb(
-              color: AppColors.neonBlue.withValues(alpha: 0.22),
+              color: colors.accent.withValues(
+                alpha: colors.isDark ? 0.22 : 0.12,
+              ),
               size: 240.r,
             ),
           ),
@@ -42,7 +46,9 @@ class AuthBackgroundScaffold extends StatelessWidget {
             bottom: 120.h,
             left: -50.w,
             child: _buildNeonOrb(
-              color: AppColors.neonPurple.withValues(alpha: 0.20),
+              color: colors.secondaryAccent.withValues(
+                alpha: colors.isDark ? 0.20 : 0.10,
+              ),
               size: 260.r,
             ),
           ),
@@ -50,7 +56,9 @@ class AuthBackgroundScaffold extends StatelessWidget {
             top: 280.h,
             right: -30.w,
             child: _buildNeonOrb(
-              color: AppColors.neonBlue.withValues(alpha: 0.12),
+              color: (colors.isDark ? colors.accent : colors.coral).withValues(
+                alpha: colors.isDark ? 0.12 : 0.08,
+              ),
               size: 180.r,
             ),
           ),
@@ -68,22 +76,30 @@ class AuthBackgroundScaffold extends StatelessWidget {
                       borderRadius: 24.r,
                       blur: 16,
                       borderOpacity: 0.12,
-                      borderColor: AppColors.primary.withValues(alpha: 0.3),
-                      color: AppColors.cardBackground.withValues(alpha: 0.55),
+                      borderColor: colors.isDark
+                          ? AppColors.primary.withValues(alpha: 0.3)
+                          : colors.border,
+                      color: colors.isDark
+                          ? AppColors.cardBackground.withValues(alpha: 0.55)
+                          : null,
                       padding: EdgeInsets.all(20.r),
-                      shadow: [
-                        BoxShadow(
-                          color: AppColors.black.withValues(alpha: 0.4),
-                          blurRadius: 20.r,
-                          spreadRadius: 2.r,
-                          offset: const Offset(0, 10),
-                        ),
-                        BoxShadow(
-                          color: AppColors.neonBlue.withValues(alpha: 0.05),
-                          blurRadius: 30.r,
-                          spreadRadius: 1.r,
-                        ),
-                      ],
+                      shadow: colors.isDark
+                          ? [
+                              BoxShadow(
+                                color: AppColors.black.withValues(alpha: 0.4),
+                                blurRadius: 20.r,
+                                spreadRadius: 2.r,
+                                offset: const Offset(0, 10),
+                              ),
+                              BoxShadow(
+                                color: AppColors.neonBlue.withValues(
+                                  alpha: 0.05,
+                                ),
+                                blurRadius: 30.r,
+                                spreadRadius: 1.r,
+                              ),
+                            ]
+                          : colors.cardShadow,
                       child: child,
                     ),
                   ),

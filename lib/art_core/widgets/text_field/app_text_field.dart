@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../assets_manager.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import '../svg_icon/svg_icon_widget.dart';
 
 class AppTextField extends StatefulWidget {
@@ -87,6 +87,7 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.errorText != null;
+    final colors = PlaySpotColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,19 +108,18 @@ class _AppTextFieldState extends State<AppTextField> {
                         TextStyle(
                           fontSize: 14.sp,
                           color: hasError
-                              ? AppColors.danger
-                              : AppColors
-                                    .textSecondary, // 🎨 label color changes on error
-                          fontWeight: FontWeight.w400,
+                              ? colors.danger
+                              : colors.inkSecondary,
+                          fontWeight: FontWeight.w500,
                           height: 1,
                         ),
                   ),
                 ),
               const SizedBox(width: 2.0),
               if (widget.isRequired)
-                const AppText(
+                AppText(
                   text: "*",
-                  style: TextStyle(color: AppColors.danger), // 🎨 required star
+                  style: TextStyle(color: colors.danger),
                 ),
             ],
           ),
@@ -166,9 +166,9 @@ class _AppTextFieldState extends State<AppTextField> {
                           widget.textStyle ??
                           TextStyle(
                             fontSize: 14.sp,
-                            color: AppColors.textPrimary, // 🎨 input text
+                            color: colors.ink,
                           ),
-                      cursorColor: AppColors.neonBlue, // 🎨 cursor color
+                      cursorColor: colors.accent,
 
                       decoration: InputDecoration(
                         prefixIcon: widget.hintIcon != null
@@ -179,14 +179,13 @@ class _AppTextFieldState extends State<AppTextField> {
                                 ),
                                 child: SvgIconWidget(
                                   path: widget.hintIcon!,
-                                  color:
-                                      AppColors.textSecondary, // 🎨 prefix icon
+                                  color: colors.inkSecondary,
                                 ),
                               )
                             : widget.prefixIcon != null
                             ? Icon(
                                 widget.prefixIcon,
-                                color: AppColors.textSecondary,
+                                color: colors.inkSecondary,
                               )
                             : null,
                         prefixIconConstraints: const BoxConstraints(
@@ -202,7 +201,7 @@ class _AppTextFieldState extends State<AppTextField> {
                                   path: obscureText
                                       ? AssetsManager.eyeOff
                                       : AssetsManager.eye,
-                                  color: AppColors.textSecondary,
+                                  color: colors.inkSecondary,
                                 ),
                               )
                             : null,
@@ -211,21 +210,26 @@ class _AppTextFieldState extends State<AppTextField> {
                             widget.hintStyle ??
                             TextStyle(
                               fontSize: 12.sp,
-                              color: AppColors.hintText, // 🎨 hint text
+                              color: colors.inkMuted,
                               fontWeight: FontWeight.w400,
                               height: 1,
                             ),
                         fillColor: widget.filled
-                            ? (widget.fillColor ??
-                                  AppColors.cardBackground) // 🎨 fill
+                            ? (widget.fillColor ?? colors.surface)
                             : null,
                         filled: widget.filled,
-                        border: _outlineBorder(AppColors.borderDefault),
-                        enabledBorder: _outlineBorder(AppColors.borderDefault),
-                        focusedBorder: _outlineBorder(AppColors.neonBlue),
-                        errorBorder: _outlineBorder(AppColors.danger),
-                        focusedErrorBorder: _outlineBorder(AppColors.danger),
-                        disabledBorder: _outlineBorder(AppColors.borderDefault),
+                        border: _outlineBorder(colors.border),
+                        enabledBorder: _outlineBorder(colors.border),
+                        focusedBorder: _outlineBorder(
+                          colors.accent,
+                          width: colors.isDark ? 1.0 : 1.5,
+                        ),
+                        errorBorder: _outlineBorder(colors.danger),
+                        focusedErrorBorder: _outlineBorder(
+                          colors.danger,
+                          width: 1.5,
+                        ),
+                        disabledBorder: _outlineBorder(colors.border),
                         contentPadding:
                             widget.contentPadding ??
                             EdgeInsets.symmetric(
@@ -236,9 +240,7 @@ class _AppTextFieldState extends State<AppTextField> {
                         // next field does not jump when an error appears.
                         helperText: widget.validator == null ? null : ' ',
                         errorText: widget.errorText,
-                        errorStyle: const TextStyle(
-                          color: AppColors.danger, // 🎨 error text
-                        ),
+                        errorStyle: TextStyle(color: colors.danger),
                       ),
                     ),
                   ],
@@ -251,11 +253,11 @@ class _AppTextFieldState extends State<AppTextField> {
     );
   }
 
-  InputBorder _outlineBorder(Color color) {
+  InputBorder _outlineBorder(Color color, {double width = 1.0}) {
     if (!widget.enableBorder) return InputBorder.none;
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(widget.borderRadius ?? 12.r),
-      borderSide: BorderSide(color: color),
+      borderSide: BorderSide(color: color, width: width),
     );
   }
 }

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/shimmer/category_shimmer.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../lounge_details_cubit.dart';
@@ -56,6 +56,7 @@ class CategorySelector extends StatelessWidget {
                         state.discoverySelectionCleared ||
                         state.lounge?.discoveryActivityIds == null);
 
+                final colors = PlaySpotColors.of(context);
                 return Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -70,14 +71,10 @@ class CategorySelector extends StatelessWidget {
                         vertical: 8.h,
                       ),
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.neonBlue.withValues(alpha: 0.1)
-                            : AppColors.cardBackground,
+                        color: isSelected ? colors.accentSoft : colors.surface,
                         borderRadius: BorderRadius.circular(AppSizes.r25),
                         border: Border.all(
-                          color: isSelected
-                              ? AppColors.neonBlue
-                              : AppColors.borderDefault,
+                          color: isSelected ? colors.accent : colors.border,
                           width: isSelected ? 1.5 : 1,
                         ),
                       ),
@@ -89,8 +86,8 @@ class CategorySelector extends StatelessWidget {
                               ? FontWeight.bold
                               : FontWeight.w500,
                           color: isSelected
-                              ? AppColors.neonBlue
-                              : AppColors.textSecondary,
+                              ? colors.accent
+                              : colors.inkSecondary,
                         ),
                       ),
                     ),

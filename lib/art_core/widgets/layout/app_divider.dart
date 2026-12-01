@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 
 class AppDivider extends StatelessWidget {
   final double? verticalPadding;
@@ -10,9 +10,10 @@ class AppDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: verticalPadding ?? 16.h),
-      child: Divider(color: color ?? AppColors.borderDefault, thickness: 1),
+      child: Divider(color: color ?? colors.border, thickness: 1),
     );
   }
 }

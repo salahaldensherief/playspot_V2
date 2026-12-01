@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 
 class FontsManager {
   static const String englishFontFamily = "Orbitron";
@@ -102,8 +102,7 @@ class FontsManager {
     final defaultColor =
         color ??
         baseStyle?.color ??
-        Theme.of(context).textTheme.bodyMedium?.color ??
-        AppColors.primary;
+        PlaySpotColors.of(context).ink;
 
     if (baseStyle != null) {
       return baseStyle.copyWith(

@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../theme/play_spot_theme.dart';
 
 class GlassContainer extends StatelessWidget {
   final Widget child;
@@ -32,6 +33,32 @@ class GlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+
+    // On Light Mode canvas (when no explicit dark overlay color is passed),
+    // render a crisp elevated surface card instead of invisible white-on-white
+    // translucent glass.
+    if (!colors.isDark && color == null) {
+      return Container(
+        width: width,
+        height: height,
+        padding: padding,
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(borderRadius.r),
+          border: Border.all(
+            color: borderColor ?? colors.border,
+            width: 1.0,
+          ),
+          boxShadow: shadow ?? colors.cardShadow,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(borderRadius.r),
+          child: child,
+        ),
+      );
+    }
+
     final gradientBaseColor = useBorderColorForGradient
         ? (borderColor ?? Colors.white)
         : Colors.white;

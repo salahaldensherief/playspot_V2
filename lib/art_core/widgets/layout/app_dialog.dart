@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import '../../theme/play_spot_theme.dart';
 import '../buttons/app_button.dart';
 import '../buttons/res/button_behavior.dart';
 import '../buttons/res/button_content.dart';
@@ -75,70 +75,72 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.r20),
+        side: BorderSide(color: colors.border),
       ),
       child: Padding(
         padding: EdgeInsets.all(AppSizes.w24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildIcon(),
+            _buildIcon(colors),
             SizedBox(height: AppSizes.s24),
             AppText(
               text: title.tr(args: titleArgs),
               fontSize: 22.sp,
               fontWeight: FontWeight.bold,
-              color: AppColors.white,
+              color: colors.ink,
               textAlign: TextAlign.center,
             ),
             SizedBox(height: AppSizes.s12),
             AppText(
               text: description.tr(args: descriptionArgs),
               fontSize: 14.sp,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
               textAlign: TextAlign.center,
             ),
             SizedBox(height: AppSizes.s32),
-            _buildActions(context),
+            _buildActions(context, colors),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildIcon() {
+  Widget _buildIcon(PlaySpotColors colors) {
     IconData displayIcon;
     Color color;
 
     switch (type) {
       case AppDialogType.success:
         displayIcon = icon ?? Icons.check_circle_rounded;
-        color = AppColors.success;
+        color = colors.success;
         break;
       case AppDialogType.error:
         displayIcon = icon ?? Icons.error_outline_rounded;
-        color = AppColors.danger;
+        color = colors.danger;
         break;
       case AppDialogType.confirm:
         displayIcon = icon ?? Icons.warning_amber_rounded;
-        color = AppColors.warning;
+        color = colors.warning;
         break;
     }
 
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withValues(alpha: 0.12),
         shape: BoxShape.circle,
       ),
       child: Icon(displayIcon, color: color, size: 60.sp),
     );
   }
 
-  Widget _buildActions(BuildContext context) {
+  Widget _buildActions(BuildContext context, PlaySpotColors colors) {
     if (type == AppDialogType.confirm) {
       return Row(
         children: [
@@ -155,8 +157,14 @@ class AppDialog extends StatelessWidget {
               ),
               buttonConfig: ButtonConfig(
                 height: 45.h,
-                backgroundColor: Colors.transparent,
+                backgroundColor: colors.surfaceSunken,
+                borderColor: colors.border,
                 borderRadius: AppSizes.r12,
+                textStyle: TextStyle(
+                  color: colors.ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -174,7 +182,7 @@ class AppDialog extends StatelessWidget {
               ),
               buttonConfig: ButtonConfig(
                 height: 45.h,
-                backgroundColor: AppColors.danger,
+                backgroundColor: colors.danger,
                 borderRadius: AppSizes.r12,
               ),
             ),
@@ -194,7 +202,7 @@ class AppDialog extends StatelessWidget {
       buttonConfig: ButtonConfig(
         height: 50.h,
         borderRadius: AppSizes.r15,
-        gradient: AppColors.primaryGradient,
+        gradient: colors.primaryGradient,
       ),
     );
   }

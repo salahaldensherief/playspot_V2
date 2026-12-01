@@ -5,7 +5,7 @@ import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text_field/app_text_field.dart';
@@ -73,8 +73,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       body: SafeArea(
         child: Column(
           children: [
@@ -109,14 +110,14 @@ class _SearchScreenState extends State<SearchScreen> {
                             Icon(
                               Icons.search_off_outlined,
                               size: 64.sp,
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                             ),
                             SizedBox(height: 16.h),
                             AppText(
                               text: AppStrings.noLoungesFound.tr(),
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.white,
+                              color: colors.ink,
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -147,6 +148,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       child: Row(
@@ -167,9 +169,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                   suffixIcon: value.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.clear,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                           ),
                           onPressed: () {
                             _searchController.clear();
@@ -187,7 +189,7 @@ class _SearchScreenState extends State<SearchScreen> {
               onPressed: _resetAllFilters,
               tooltip: AppStrings.clearSearchFilters.tr(),
               icon: const Icon(Icons.filter_alt_off_outlined),
-              color: AppColors.neonBlue,
+              color: colors.accent,
             ),
         ],
       ),
@@ -195,6 +197,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildCategories() {
+    final colors = PlaySpotColors.of(context);
     final filters = [
       {'label': AppStrings.all.tr(), 'isAll': true},
       {'label': AppStrings.openNow.tr(), 'isOpenNow': true},
@@ -242,30 +245,21 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: EdgeInsets.symmetric(horizontal: 14.w),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.neonBlue.withValues(alpha: 0.15)
-                    : AppColors.cardBackground,
+                    ? (colors.isDark ? colors.accentSoft : colors.accent)
+                    : colors.surface,
                 borderRadius: BorderRadius.circular(20.r),
                 border: Border.all(
-                  color: isSelected
-                      ? AppColors.neonBlue
-                      : AppColors.borderDefault,
-                  width: isSelected ? 1.2 : 0.8,
+                  color: isSelected ? colors.accent : colors.border,
+                  width: isSelected ? 1.2 : 1.0,
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: AppColors.neonBlue.withValues(alpha: 0.2),
-                          blurRadius: 4.r,
-                          spreadRadius: 1.r,
-                        ),
-                      ]
-                    : null,
               ),
               alignment: Alignment.center,
               child: AppText(
                 text: label,
                 fontSize: 13.sp,
-                color: isSelected ? AppColors.neonBlue : AppColors.white,
+                color: isSelected
+                    ? (colors.isDark ? colors.accent : colors.onAccent)
+                    : colors.ink,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
             ),

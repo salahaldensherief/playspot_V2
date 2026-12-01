@@ -8,6 +8,7 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/time/app_clock.dart';
 import 'package:playspot/core/utils/localized_duration_formatter.dart';
@@ -58,6 +59,7 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
         }
 
         final session = state.session!;
+        final colors = PlaySpotColors.of(context);
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -66,26 +68,32 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
             child: Container(
               padding: EdgeInsets.all(12.w),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.neonBlue.withValues(alpha: 0.15),
-                    AppColors.cardBackground,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                gradient: colors.isDark
+                    ? LinearGradient(
+                        colors: [
+                          AppColors.neonBlue.withValues(alpha: 0.15),
+                          AppColors.cardBackground,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : colors.primaryGradient,
                 borderRadius: BorderRadius.circular(AppSizes.r16),
                 border: Border.all(
-                  color: AppColors.neonBlue.withValues(alpha: 0.4),
+                  color: colors.isDark
+                      ? AppColors.neonBlue.withValues(alpha: 0.4)
+                      : colors.accent.withValues(alpha: 0.25),
                   width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.neonBlue.withValues(alpha: 0.1),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: colors.isDark
+                    ? [
+                        BoxShadow(
+                          color: AppColors.neonBlue.withValues(alpha: 0.1),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                    : colors.accentButtonShadow,
               ),
               child: AppClock(
                 child: Row(
@@ -166,7 +174,9 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                         vertical: 8.h,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.neonBlue,
+                        color: colors.isDark
+                            ? AppColors.neonBlue
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(AppSizes.r8),
                       ),
                       child: Row(
@@ -176,14 +186,18 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                             text: AppStrings.joinNow.tr(),
                             fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.black,
+                            color: colors.isDark
+                                ? AppColors.black
+                                : colors.accent,
                           ),
                           SizedBox(width: 4.w),
                           Icon(
                             context.locale.languageCode == 'ar'
                                 ? TablerIcons.arrow_left
                                 : TablerIcons.arrow_right,
-                            color: AppColors.black,
+                            color: colors.isDark
+                                ? AppColors.black
+                                : colors.accent,
                             size: 14.sp,
                           ),
                         ],
@@ -213,6 +227,10 @@ class _SessionCountdownText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final subtleTextColor = colors.isDark
+        ? AppColors.textSecondary
+        : Colors.white.withValues(alpha: 0.85);
     return AppClockBuilder(
       builder: (context, now, child) {
         if (isOpenTime) {
@@ -221,7 +239,7 @@ class _SessionCountdownText extends StatelessWidget {
             text:
                 '${AppStrings.openTimeElapsed.tr()} · ${LocalizedDurationFormatter.formatPlayDuration(elapsed.isNegative ? 0 : elapsed.inMinutes, isArabic: context.locale.languageCode == 'ar')}',
             fontSize: 11.sp,
-            color: AppColors.textSecondary,
+            color: subtleTextColor,
           );
         }
         final remaining = endTime.difference(now);
@@ -229,7 +247,7 @@ class _SessionCountdownText extends StatelessWidget {
           return AppText(
             text: AppStrings.overtime.tr(),
             fontSize: 11.sp,
-            color: AppColors.textSecondary,
+            color: subtleTextColor,
           );
         }
 
@@ -242,7 +260,7 @@ class _SessionCountdownText extends StatelessWidget {
         return AppText(
           text: timeText,
           fontSize: 11.sp,
-          color: AppColors.textSecondary,
+          color: subtleTextColor,
         );
       },
     );
@@ -262,10 +280,12 @@ class _SessionCircularProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final ringColor = colors.isDark ? AppColors.neonBlue : Colors.white;
     final icon = Center(
       child: Icon(
         TablerIcons.device_gamepad_2,
-        color: AppColors.neonBlue,
+        color: ringColor,
         size: 22.sp,
       ),
     );
@@ -284,8 +304,8 @@ class _SessionCircularProgress extends StatelessWidget {
           child: CustomPaint(
             painter: _CircularProgressPainter(
               progress: progress,
-              progressColor: AppColors.neonBlue,
-              backgroundColor: AppColors.neonBlue.withValues(alpha: 0.15),
+              progressColor: ringColor,
+              backgroundColor: ringColor.withValues(alpha: 0.22),
               strokeWidth: 3.0,
             ),
             child: child,

@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/directions_button.dart';
@@ -96,6 +96,7 @@ class _BookingCardState extends State<BookingCard> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final isUpcoming = widget.booking.isUpcoming;
 
     final playModeText = widget.booking.playMode != null
@@ -113,21 +114,21 @@ class _BookingCardState extends State<BookingCard> {
       curve: Curves.easeInOut,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: _showHighlight ? AppColors.neonBlue : AppColors.borderDefault,
-          width: _showHighlight ? 1.5.w : 0.5.w,
+          color: _showHighlight ? colors.accent : colors.border,
+          width: _showHighlight ? 1.5.w : 1.0,
         ),
         boxShadow: _showHighlight
             ? [
                 BoxShadow(
-                  color: AppColors.neonBlue.withValues(alpha: 0.35),
-                  blurRadius: 8.r,
+                  color: colors.accent.withValues(alpha: 0.3),
+                  blurRadius: 10.r,
                   spreadRadius: 1.r,
                 ),
               ]
-            : null,
+            : colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +138,7 @@ class _BookingCardState extends State<BookingCard> {
             text: widget.booking.loungeName,
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
-            color: AppColors.white,
+            color: colors.ink,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -148,7 +149,7 @@ class _BookingCardState extends State<BookingCard> {
             children: [
               Icon(
                 Icons.location_on_outlined,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 size: 14.sp,
               ),
               SizedBox(width: 4.w),
@@ -158,7 +159,7 @@ class _BookingCardState extends State<BookingCard> {
                   fontSize: 12.sp,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
               ),
             ],
@@ -166,24 +167,24 @@ class _BookingCardState extends State<BookingCard> {
           SizedBox(height: 10.h),
 
           // 2. Badges Row (Clean Wrap underneath title)
-          _buildBadgesRow(),
+          _buildBadgesRow(colors),
           SizedBox(height: 12.h),
 
           // Keep the visit time ahead of secondary room specifications.
           Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
             decoration: BoxDecoration(
-              color: AppColors.backgroundAlt,
+              color: colors.surfaceSunken,
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
-                color: AppColors.neonBlue.withValues(alpha: 0.2),
+                color: colors.accent.withValues(alpha: 0.2),
               ),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.calendar_today_rounded,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 15.sp,
                 ),
                 SizedBox(width: 6.w),
@@ -193,7 +194,7 @@ class _BookingCardState extends State<BookingCard> {
                       locale: context.locale.languageCode,
                     ),
                     fontSize: 12.sp,
-                    color: AppColors.white,
+                    color: colors.ink,
                     fontWeight: FontWeight.w600,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -202,7 +203,7 @@ class _BookingCardState extends State<BookingCard> {
                 SizedBox(width: 12.w),
                 Icon(
                   Icons.access_time_filled_rounded,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 15.sp,
                 ),
                 SizedBox(width: 6.w),
@@ -211,7 +212,7 @@ class _BookingCardState extends State<BookingCard> {
                     locale: context.locale.languageCode,
                   ),
                   fontSize: 12.sp,
-                  color: AppColors.white,
+                  color: colors.ink,
                   fontWeight: FontWeight.bold,
                 ),
               ],
@@ -223,41 +224,39 @@ class _BookingCardState extends State<BookingCard> {
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: Colors.black26,
+              color: colors.surfaceSunken,
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(
-                color: AppColors.borderDefault.withValues(alpha: 0.5),
-              ),
+              border: Border.all(color: colors.border),
             ),
             child: AppText(
               text: roomSpecsText,
               fontSize: 12.sp,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
 
-          _buildCancellationReasonBanner(),
+          _buildCancellationReasonBanner(colors),
 
           if (isUpcoming) ...[
             SizedBox(height: 12.h),
-            _buildCountdownBanner(),
+            _buildCountdownBanner(colors),
             SizedBox(height: 10.h),
-            _buildLatePolicyBanner(),
+            _buildLatePolicyBanner(colors),
             SizedBox(height: 14.h),
 
-            _buildActions(true),
+            _buildActions(true, colors),
           ] else ...[
             SizedBox(height: 14.h),
-            _buildActions(false),
+            _buildActions(false, colors),
           ],
         ],
       ),
     );
   }
 
-  Widget _buildActions(bool upcoming) {
+  Widget _buildActions(bool upcoming, PlaySpotColors colors) {
     final directions = DirectionsButton(
       lat: widget.booking.lat,
       lng: widget.booking.lng,
@@ -280,9 +279,10 @@ class _BookingCardState extends State<BookingCard> {
               height: 48,
               borderRadius: 12,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              borderColor: AppColors.danger.withValues(alpha: .3),
-              textStyle: const TextStyle(
-                color: AppColors.white,
+              backgroundColor: colors.dangerSoft,
+              borderColor: colors.danger.withValues(alpha: .35),
+              textStyle: TextStyle(
+                color: colors.danger,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),
@@ -291,10 +291,10 @@ class _BookingCardState extends State<BookingCard> {
         : AppButton(
             content: ButtonContent(
               label: AppStrings.rebook.tr(),
-              icon: const Icon(
+              icon: Icon(
                 Icons.refresh_rounded,
                 size: 18,
-                color: Colors.black,
+                color: colors.onAccent,
               ),
             ),
             behavior: ButtonBehavior.tap(
@@ -302,11 +302,11 @@ class _BookingCardState extends State<BookingCard> {
             ),
             buttonConfig: ButtonConfig(
               height: 48,
-              gradient: AppColors.primaryGradient,
+              gradient: colors.primaryGradient,
               borderRadius: 12,
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              textStyle: const TextStyle(
-                color: Colors.black,
+              textStyle: TextStyle(
+                color: colors.onAccent,
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
@@ -324,7 +324,7 @@ class _BookingCardState extends State<BookingCard> {
               const SizedBox(height: 8),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: _buildReceiptButton(isPrimary: upcoming),
+                child: _buildReceiptButton(isPrimary: upcoming, colors: colors),
               ),
             ],
           );
@@ -335,7 +335,7 @@ class _BookingCardState extends State<BookingCard> {
               Expanded(child: directions),
               const SizedBox(width: 8),
             ],
-            _buildReceiptButton(isPrimary: upcoming),
+            _buildReceiptButton(isPrimary: upcoming, colors: colors),
             const SizedBox(width: 8),
             Expanded(child: action),
           ],
@@ -344,7 +344,7 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 
-  Widget _buildBadgesRow() {
+  Widget _buildBadgesRow(PlaySpotColors colors) {
     final method = widget.booking.paymentMethod?.toLowerCase();
     final paymentMethodText = switch (method) {
       'cash' => AppStrings.cashAtLounge.tr(),
@@ -357,36 +357,36 @@ class _BookingCardState extends State<BookingCard> {
       runSpacing: 6.h,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        _buildStatusBadge(),
-        _buildPaymentStatusBadge(),
+        _buildStatusBadge(colors),
+        _buildPaymentStatusBadge(colors),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: colors.surfaceSunken,
             borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(color: AppColors.borderDefault),
+            border: Border.all(color: colors.border),
           ),
           child: AppText(
             text: paymentMethodText,
             fontSize: 10.sp,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
           ),
         ),
         if (widget.booking.isFirstBooking == true) ...[
           Container(
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
             decoration: BoxDecoration(
-              color: AppColors.neonPurple.withValues(alpha: 0.15),
+              color: colors.secondaryAccentSoft,
               borderRadius: BorderRadius.circular(8.r),
               border: Border.all(
-                color: AppColors.neonPurple.withValues(alpha: 0.3),
+                color: colors.secondaryAccent.withValues(alpha: 0.3),
               ),
             ),
             child: AppText(
               text: AppStrings.firstBooking.tr(),
               fontSize: 10.sp,
               fontWeight: FontWeight.bold,
-              color: AppColors.neonPurple,
+              color: colors.secondaryAccent,
             ),
           ),
         ],
@@ -394,7 +394,7 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 
-  Widget _buildPaymentStatusBadge() {
+  Widget _buildPaymentStatusBadge(PlaySpotColors colors) {
     final paymentStatus = widget.booking.paymentStatus.toLowerCase();
     Color color;
     String text;
@@ -402,29 +402,29 @@ class _BookingCardState extends State<BookingCard> {
 
     switch (paymentStatus) {
       case 'paid':
-        color = AppColors.success;
+        color = colors.success;
         text = AppStrings.paid.tr();
         icon = Icons.check_circle_outline;
         break;
       case 'partial':
       case 'partially_paid':
-        color = AppColors.neonBlue;
+        color = colors.accent;
         text = AppStrings.partiallyPaid.tr();
         icon = Icons.timelapse;
         break;
       case 'refunded':
-        color = AppColors.neonPurple;
+        color = colors.secondaryAccent;
         text = AppStrings.refunded.tr();
         icon = Icons.replay;
         break;
       case 'pending':
-        color = AppColors.warning;
+        color = colors.warning;
         text = AppStrings.verificationPending.tr();
         icon = Icons.hourglass_top_rounded;
         break;
       case 'unpaid':
       default:
-        color = AppColors.warning;
+        color = colors.warning;
         text = AppStrings.unpaid.tr();
         icon = Icons.pending_outlined;
         break;
@@ -453,7 +453,7 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 
-  Widget _buildCancellationReasonBanner() {
+  Widget _buildCancellationReasonBanner(PlaySpotColors colors) {
     final reason =
         widget.booking.rejectionReason ?? widget.booking.cancellationReason;
     if (reason == null || reason.trim().isEmpty) {
@@ -468,9 +468,9 @@ class _BookingCardState extends State<BookingCard> {
       margin: EdgeInsets.only(top: 10.h),
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: AppColors.danger.withValues(alpha: 0.12),
+        color: colors.dangerSoft,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.35)),
+        border: Border.all(color: colors.danger.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -481,13 +481,13 @@ class _BookingCardState extends State<BookingCard> {
                 : AppStrings.cancellationReason.tr(),
             fontSize: 12.sp,
             fontWeight: FontWeight.bold,
-            color: AppColors.danger,
+            color: colors.danger,
           ),
           SizedBox(height: 4.h),
           AppText(
             text: reason,
             fontSize: 11.5.sp,
-            color: Colors.white,
+            color: colors.ink,
             height: 1.3,
           ),
         ],
@@ -495,25 +495,25 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 
-  Widget _buildStatusBadge() {
+  Widget _buildStatusBadge(PlaySpotColors colors) {
     Color color;
     String text;
 
     switch (widget.booking.status) {
       case BookingStatus.upcoming:
-        color = AppColors.success;
+        color = colors.success;
         text = AppStrings.bookingStatusUpcoming.tr();
         break;
       case BookingStatus.pending:
-        color = AppColors.warning;
+        color = colors.warning;
         text = AppStrings.bookingStatusPending.tr();
         break;
       case BookingStatus.cancelled:
-        color = AppColors.danger;
+        color = colors.danger;
         text = AppStrings.bookingStatusCancelled.tr();
         break;
       default:
-        color = AppColors.textSecondary;
+        color = colors.inkSecondary;
         text = AppStrings.bookingStatusCompleted.tr();
     }
 
@@ -533,7 +533,7 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 
-  Widget _buildCountdownBanner() {
+  Widget _buildCountdownBanner(PlaySpotColors colors) {
     final now = DateTime.now();
     final diff = widget.booking.startDateTime.difference(now);
     final hours = diff.inHours;
@@ -549,9 +549,9 @@ class _BookingCardState extends State<BookingCard> {
       width: double.infinity,
       padding: EdgeInsets.symmetric(vertical: 8.h),
       decoration: BoxDecoration(
-        color: AppColors.backgroundAlt,
+        color: colors.surfaceSunken,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderDefault),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -559,27 +559,27 @@ class _BookingCardState extends State<BookingCard> {
           AppText(
             text: "${AppStrings.startsIn.tr()} ",
             fontSize: 12.sp,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
           ),
           AppText(
             text: timeFormatted,
             fontSize: 12.sp,
             fontWeight: FontWeight.bold,
-            color: AppColors.neonBlue,
+            color: colors.accent,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildLatePolicyBanner() {
+  Widget _buildLatePolicyBanner(PlaySpotColors colors) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.08),
+        color: colors.warningSoft,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.25)),
+        border: Border.all(color: colors.warning.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,7 +588,7 @@ class _BookingCardState extends State<BookingCard> {
             children: [
               Icon(
                 Icons.info_outline_rounded,
-                color: AppColors.warning,
+                color: colors.warning,
                 size: 16.sp,
               ),
               SizedBox(width: 6.w),
@@ -597,7 +597,7 @@ class _BookingCardState extends State<BookingCard> {
                   text: AppStrings.lateArrivalPolicyTitle.tr(),
                   fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.warning,
+                  color: colors.warning,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -608,7 +608,7 @@ class _BookingCardState extends State<BookingCard> {
           AppText(
             text: AppStrings.lateArrivalPolicyDesc.tr(),
             fontSize: 11.sp,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
             height: 1.3,
             overflow: TextOverflow.visible,
           ),
@@ -617,14 +617,14 @@ class _BookingCardState extends State<BookingCard> {
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                color: AppColors.neonBlue.withValues(alpha: 0.08),
+                color: colors.accentSoft,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.check_circle_outline_rounded,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     size: 14.sp,
                   ),
                   SizedBox(width: 6.w),
@@ -632,7 +632,7 @@ class _BookingCardState extends State<BookingCard> {
                     child: AppText(
                       text: AppStrings.bookingStatusPendingDesc.tr(),
                       fontSize: 11.sp,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       overflow: TextOverflow.visible,
                     ),
                   ),
@@ -645,7 +645,10 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 
-  Widget _buildReceiptButton({required bool isPrimary}) {
+  Widget _buildReceiptButton({
+    required bool isPrimary,
+    required PlaySpotColors colors,
+  }) {
     final hasProofImage =
         widget.booking.proofImageUrl != null &&
         widget.booking.proofImageUrl!.trim().isNotEmpty;
@@ -659,14 +662,12 @@ class _BookingCardState extends State<BookingCard> {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: isPrimary
-                ? AppColors.neonBlue.withValues(alpha: 0.12)
-                : Colors.black26,
+            color: isPrimary ? colors.accentSoft : colors.surfaceSunken,
             borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
               color: isPrimary
-                  ? AppColors.neonBlue.withValues(alpha: 0.4)
-                  : AppColors.borderDefault,
+                  ? colors.accent.withValues(alpha: 0.4)
+                  : colors.border,
             ),
           ),
           child: Stack(
@@ -674,7 +675,7 @@ class _BookingCardState extends State<BookingCard> {
             children: [
               Icon(
                 Icons.receipt_long_rounded,
-                color: isPrimary ? AppColors.neonBlue : AppColors.textSecondary,
+                color: isPrimary ? colors.accent : colors.inkSecondary,
                 size: 22.sp,
               ),
               if (hasProofImage)
@@ -684,8 +685,8 @@ class _BookingCardState extends State<BookingCard> {
                   child: Container(
                     width: 8.w,
                     height: 8.w,
-                    decoration: const BoxDecoration(
-                      color: AppColors.success,
+                    decoration: BoxDecoration(
+                      color: colors.success,
                       shape: BoxShape.circle,
                     ),
                   ),

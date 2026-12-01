@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../profile_cubit.dart';
@@ -33,18 +33,16 @@ class ProfileHeader extends StatelessWidget {
                   .toUpperCase()
             : "U";
 
+        final colors = PlaySpotColors.of(context);
+
         return Row(
           children: [
             Container(
               width: 80.w,
               height: 80.w,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [AppColors.neonBlue, AppColors.neonPurple],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                gradient: colors.primaryGradient,
               ),
               alignment: Alignment.center,
               child:
@@ -91,14 +89,14 @@ class ProfileHeader extends StatelessWidget {
                     text: name,
                     fontSize: 22.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: colors.ink,
                     textAlign: TextAlign.start,
                   ),
                   SizedBox(height: 4.h),
                   AppText(
                     text: phone,
                     fontSize: 14.sp,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     textAlign: TextAlign.start,
                   ),
                 ],
@@ -114,12 +112,14 @@ class ProfileHeader extends StatelessWidget {
               child: Container(
                 padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
+                  color: colors.surface,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.borderDefault),
+                  border: Border.all(color: colors.border),
+                  boxShadow: colors.cardShadow,
                 ),
                 child: Icon(
                   TablerIcons.pencil,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 20.sp,
                 ),
               ),

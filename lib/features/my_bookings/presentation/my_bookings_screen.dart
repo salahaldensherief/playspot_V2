@@ -14,8 +14,8 @@ import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/features/my_bookings/presentation/widgets/booking_card.dart';
 import 'package:playspot/features/my_bookings/presentation/widgets/cancel_booking_reason_dialog.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/theme/app_sizes.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
 import 'my_bookings_cubit.dart';
@@ -175,8 +175,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           previous.pastBookings != current.pastBookings ||
           previous.cancelledBookings != current.cancelledBookings,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: colors.canvas,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
@@ -197,21 +198,27 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
               text: AppStrings.myBookings.tr(),
               fontSize: 24.sp,
               fontWeight: FontWeight.bold,
-              color: AppColors.white,
+              color: colors.ink,
             ),
             bottom: TabBar(
               controller: _tabController,
               onTap: (index) {
                 HapticFeedback.selectionClick();
               },
-              indicatorColor: AppColors.neonBlue,
-              labelColor: AppColors.neonBlue,
-              unselectedLabelColor: AppColors.textSecondary,
+              indicatorColor: colors.accent,
+              labelColor: colors.accent,
+              unselectedLabelColor: colors.inkSecondary,
               indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: AppColors.borderDefault,
+              dividerColor: colors.border,
               labelStyle: TextStyle(
-                fontSize: 15.sp,
+                fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
+                fontFamily: 'Tajawal',
+              ),
+              unselectedLabelStyle: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Tajawal',
               ),
               tabs: [
                 Tab(text: AppStrings.upcoming.tr()),

@@ -7,6 +7,7 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/app_router.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
@@ -114,7 +115,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: PlaySpotColors.of(context).canvas,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -123,7 +124,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             text: AppStrings.orderSummary.tr(),
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
-            color: AppColors.white,
+            color: PlaySpotColors.of(context).ink,
           ),
         ),
         body: SingleChildScrollView(
@@ -144,7 +145,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 text: AppStrings.paymentMethod.tr(),
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.white,
+                color: PlaySpotColors.of(context).ink,
               ),
               SizedBox(height: 12.h),
               const CheckoutPaymentMethodsSection(),

@@ -7,7 +7,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -36,6 +36,8 @@ class ReferralCard extends StatelessWidget {
         final invitedCount = stats?.invitedUsersCount ?? 0;
         final pointsEarned = stats?.referralPointsEarned ?? 0;
 
+        final colors = PlaySpotColors.of(context);
+
         return GlassContainer(
           borderRadius: 24.r,
           child: Container(
@@ -43,13 +45,19 @@ class ReferralCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24.r),
               border: Border.all(
-                color: AppColors.neonPurple.withValues(alpha: 0.3),
-                width: 1.5,
+                color: colors.secondaryAccent.withValues(
+                  alpha: colors.isDark ? 0.3 : 0.2,
+                ),
+                width: 1.2,
               ),
               gradient: LinearGradient(
                 colors: [
-                  AppColors.neonPurple.withValues(alpha: 0.15),
-                  AppColors.neonBlue.withValues(alpha: 0.08),
+                  colors.secondaryAccent.withValues(
+                    alpha: colors.isDark ? 0.15 : 0.06,
+                  ),
+                  colors.accent.withValues(
+                    alpha: colors.isDark ? 0.08 : 0.03,
+                  ),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -63,15 +71,15 @@ class ReferralCard extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(10.w),
                       decoration: BoxDecoration(
-                        color: AppColors.neonPurple.withValues(alpha: 0.2),
+                        color: colors.secondaryAccentSoft,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.neonPurple.withValues(alpha: 0.4),
+                          color: colors.secondaryAccent.withValues(alpha: 0.35),
                         ),
                       ),
                       child: Icon(
                         TablerIcons.gift,
-                        color: AppColors.neonPurple,
+                        color: colors.secondaryAccent,
                         size: 22.sp,
                       ),
                     ),
@@ -84,13 +92,13 @@ class ReferralCard extends StatelessWidget {
                             text: AppStrings.inviteFriends.tr(),
                             fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: colors.ink,
                           ),
                           SizedBox(height: 2.h),
                           AppText(
                             text: AppStrings.yourReferralCode.tr(),
                             fontSize: 12.sp,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                           ),
                         ],
                       ),
@@ -101,7 +109,7 @@ class ReferralCard extends StatelessWidget {
                 AppText(
                   text: AppStrings.referralSubtitle.tr(),
                   fontSize: 13.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   height: 1.4,
                   maxLines: 5,
                 ),
@@ -116,12 +124,14 @@ class ReferralCard extends StatelessWidget {
                           vertical: 10.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.cardBackground.withValues(
-                            alpha: 0.8,
-                          ),
+                          color: colors.isDark
+                              ? colors.surface.withValues(alpha: 0.8)
+                              : colors.surface,
                           borderRadius: BorderRadius.circular(16.r),
                           border: Border.all(
-                            color: AppColors.neonPurple.withValues(alpha: 0.3),
+                            color: colors.secondaryAccent.withValues(
+                              alpha: colors.isDark ? 0.3 : 0.2,
+                            ),
                           ),
                         ),
                         child: Column(
@@ -130,13 +140,13 @@ class ReferralCard extends StatelessWidget {
                               text: invitedCount.toString(),
                               fontSize: 20.sp,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.neonBlue,
+                              color: colors.accent,
                             ),
                             SizedBox(height: 4.h),
                             AppText(
                               text: AppStrings.invitedUsers.tr(),
                               fontSize: 11.sp,
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -151,12 +161,12 @@ class ReferralCard extends StatelessWidget {
                           vertical: 10.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.cardBackground.withValues(
-                            alpha: 0.8,
-                          ),
+                          color: colors.isDark
+                              ? colors.surface.withValues(alpha: 0.8)
+                              : colors.surface,
                           borderRadius: BorderRadius.circular(16.r),
                           border: Border.all(
-                            color: AppColors.warning.withValues(alpha: 0.3),
+                            color: colors.warning.withValues(alpha: 0.3),
                           ),
                         ),
                         child: Column(
@@ -165,13 +175,13 @@ class ReferralCard extends StatelessWidget {
                               text: "+$pointsEarned",
                               fontSize: 20.sp,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.warning,
+                              color: colors.warning,
                             ),
                             SizedBox(height: 4.h),
                             AppText(
                               text: AppStrings.pointsEarnedFromReferrals.tr(),
                               fontSize: 11.sp,
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -189,10 +199,14 @@ class ReferralCard extends StatelessWidget {
                     vertical: 12.h,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
+                    color: colors.isDark
+                        ? colors.surface
+                        : colors.surfaceSunken,
                     borderRadius: BorderRadius.circular(16.r),
                     border: Border.all(
-                      color: AppColors.neonPurple.withValues(alpha: 0.4),
+                      color: colors.secondaryAccent.withValues(
+                        alpha: colors.isDark ? 0.4 : 0.25,
+                      ),
                       width: 1,
                     ),
                   ),
@@ -203,7 +217,7 @@ class ReferralCard extends StatelessWidget {
                           children: [
                             Icon(
                               TablerIcons.ticket,
-                              color: AppColors.warning,
+                              color: colors.warning,
                               size: 20.sp,
                             ),
                             SizedBox(width: 8.w),
@@ -215,7 +229,7 @@ class ReferralCard extends StatelessWidget {
                                   text: referralCode,
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.neonBlue,
+                                  color: colors.accent,
                                   letterSpacing: 1.1,
                                   maxLines: 1,
                                 ),
@@ -234,10 +248,10 @@ class ReferralCard extends StatelessWidget {
                             vertical: 6.h,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.neonBlue.withValues(alpha: 0.15),
+                            color: colors.accentSoft,
                             borderRadius: BorderRadius.circular(8.r),
                             border: Border.all(
-                              color: AppColors.neonBlue.withValues(alpha: 0.3),
+                              color: colors.accent.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Row(
@@ -245,7 +259,7 @@ class ReferralCard extends StatelessWidget {
                             children: [
                               Icon(
                                 TablerIcons.copy,
-                                color: AppColors.neonBlue,
+                                color: colors.accent,
                                 size: 14.sp,
                               ),
                               SizedBox(width: 4.w),
@@ -253,7 +267,7 @@ class ReferralCard extends StatelessWidget {
                                 text: AppStrings.copyCode.tr(),
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.neonBlue,
+                                color: colors.accent,
                               ),
                             ],
                           ),
@@ -266,17 +280,13 @@ class ReferralCard extends StatelessWidget {
                 // Share Link Button
                 AppButton(
                   buttonConfig: ButtonConfig(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.neonPurple, AppColors.neonBlue],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                    ),
+                    gradient: colors.primaryGradient,
                   ),
                   content: ButtonContent(
                     label: AppStrings.shareLink.tr(),
                     icon: Icon(
                       TablerIcons.share,
-                      color: Colors.white,
+                      color: colors.onAccent,
                       size: 18.sp,
                     ),
                   ),

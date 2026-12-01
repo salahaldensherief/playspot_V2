@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -19,6 +19,7 @@ class LogoutButton extends StatelessWidget {
     return BlocBuilder<ProfileCubit, ProfileState>(
       buildWhen: (previous, current) => previous.status != current.status,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         final isLoggingOut = state.status == ProfileStatus.loggingOut;
         return GestureDetector(
           onTap: isLoggingOut ? null : () => _showLogoutConfirmation(context),
@@ -26,9 +27,10 @@ class LogoutButton extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.symmetric(vertical: 16.h),
             decoration: BoxDecoration(
+              color: colors.isDark ? Colors.transparent : colors.dangerSoft,
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
-                color: AppColors.danger.withValues(alpha: 0.3),
+                color: colors.danger.withValues(alpha: 0.35),
               ),
             ),
             child: Row(
@@ -38,16 +40,16 @@ class LogoutButton extends StatelessWidget {
                   SizedBox(
                     width: 20.w,
                     height: 20.w,
-                    child: const AppLoader(
+                    child: AppLoader(
                       size: 20,
                       strokeWidth: 2,
-                      color: AppColors.danger,
+                      color: colors.danger,
                     ),
                   )
                 else ...[
                   Icon(
                     TablerIcons.logout,
-                    color: AppColors.danger,
+                    color: colors.danger,
                     size: 22.sp,
                   ),
                   SizedBox(width: 12.w),
@@ -55,7 +57,7 @@ class LogoutButton extends StatelessWidget {
                     text: AppStrings.logOut.tr(),
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.danger,
+                    color: colors.danger,
                   ),
                 ],
               ],

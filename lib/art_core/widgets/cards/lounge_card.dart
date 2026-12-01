@@ -10,6 +10,7 @@ import 'package:playspot/art_core/widgets/lounge/lounge_category_icon.dart';
 import '../../../features/home/data/models/lounge_model.dart';
 import '../../app_strings.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import '../layout/glass_container.dart';
 import '../lounge/lounge_favorite_button.dart';
 import '../lounge/lounge_status_badge.dart';
@@ -36,6 +37,7 @@ class _LoungeCardState extends State<LoungeCard> {
   @override
   Widget build(BuildContext context) {
     final lounge = widget.lounge;
+    final colors = PlaySpotColors.of(context);
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
@@ -49,16 +51,20 @@ class _LoungeCardState extends State<LoungeCard> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppSizes.r16),
             border: Border.all(
-              color: AppColors.withOpacity(AppColors.neonBlue, 0.2),
+              color: colors.isDark
+                  ? AppColors.withOpacity(AppColors.neonBlue, 0.2)
+                  : colors.border,
               width: 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.withOpacity(Colors.black, 0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            boxShadow: colors.isDark
+                ? [
+                    BoxShadow(
+                      color: AppColors.withOpacity(Colors.black, 0.35),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : colors.cardShadow,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppSizes.r16),
@@ -120,6 +126,8 @@ class _LoungeCardState extends State<LoungeCard> {
 
                       GlassContainer(
                         borderRadius: AppSizes.r16,
+                        color: Colors.black.withValues(alpha: 0.35),
+                        borderColor: Colors.white.withValues(alpha: 0.14),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: 8.w,

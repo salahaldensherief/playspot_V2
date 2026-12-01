@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
@@ -171,16 +172,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       body: Container(
         decoration: BoxDecoration(
           gradient: RadialGradient(
             center: const Alignment(0.8, -0.8),
             radius: 1.5,
             colors: [
-              AppColors.neonBlue.withValues(alpha: 0.05),
-              AppColors.scaffoldBackground,
+              colors.accent.withValues(alpha: 0.05),
+              colors.canvas,
             ],
           ),
         ),
@@ -279,6 +281,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
       child: Row(
@@ -290,7 +293,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               text: AppStrings.notifications.tr(),
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -301,12 +304,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               IconButton(
                 onPressed: _onRefresh,
                 tooltip: AppStrings.refreshNotifications.tr(),
-                icon: const Icon(
+                icon: Icon(
                   TablerIcons.refresh,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                 ),
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.neonBlue.withValues(alpha: 0.05),
+                  backgroundColor: colors.accentSoft,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
@@ -322,8 +325,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   tooltip: AppStrings.markAllAsRead.tr(),
                   icon: const Icon(TablerIcons.checks),
                   style: IconButton.styleFrom(
-                    foregroundColor: AppColors.neonBlue,
-                    backgroundColor: AppColors.neonBlue.withValues(alpha: 0.05),
+                    foregroundColor: colors.accent,
+                    backgroundColor: colors.accentSoft,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -338,6 +341,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildEmptyState() {
+    final colors = PlaySpotColors.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -352,7 +356,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      AppColors.neonBlue.withValues(alpha: 0.1),
+                      colors.accent.withValues(alpha: 0.12),
                       AppColors.transparent,
                     ],
                   ),
@@ -361,7 +365,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Icon(
                 TablerIcons.bell_off,
                 size: 60.sp,
-                color: Colors.white.withValues(alpha: 0.1),
+                color: colors.inkMuted.withValues(alpha: 0.4),
               ),
             ],
           ),
@@ -370,7 +374,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             text: AppStrings.noNotificationsYet.tr(),
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.ink,
           ),
           12.verticalSpace,
           Padding(
@@ -378,7 +382,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: AppText(
               text: AppStrings.noNotificationsDesc.tr(),
               fontSize: 13.sp,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
               textAlign: TextAlign.center,
               height: 1.5,
             ),
