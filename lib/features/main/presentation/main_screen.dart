@@ -252,11 +252,14 @@ class _MainScreenState extends State<MainScreen> {
     final colors = PlaySpotColors.of(context);
     final isDark = colors.isDark;
 
-    return Container(
-      margin: 20.horizontalPadding,
-      height:
-          64.h +
-          14.h * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Container(
+          margin: 20.horizontalPadding,
+          height:
+              64.h +
+              14.h * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
         boxShadow: isDark
@@ -305,6 +308,8 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ),
         ),
+      ),
+    ),
       ),
     );
   }

@@ -5,7 +5,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text/font_manager.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
@@ -155,10 +157,9 @@ class HomeHeader extends StatelessWidget {
                     SizedBox(height: 2.h),
                     Row(
                       children: [
-                        Icon(
-                          Icons.location_on,
-                          color: Theme.of(context).colorScheme.primary,
-                          size: 13.sp,
+                        PlaySpotSvgIcon(
+                          PlaySpotIcons.loungePin,
+                          size: 15.sp,
                         ),
                         SizedBox(width: 4.w),
                         Expanded(
@@ -178,6 +179,10 @@ class HomeHeader extends StatelessWidget {
               ),
 
               SizedBox(width: 10.w),
+
+              _buildTournamentsShortcut(context),
+
+              SizedBox(width: 8.w),
 
               _buildPointsBadge(context),
 
@@ -289,6 +294,25 @@ class HomeHeader extends StatelessWidget {
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTournamentsShortcut(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.pushNamed(RouterKeys.tournaments),
+      child: GlassContainer(
+        borderRadius: AppSizes.r12,
+        child: SizedBox(
+          width: 38.w,
+          height: 38.h,
+          child: Center(
+            child: PlaySpotSvgIcon(
+              PlaySpotIcons.trophy,
+              size: 22.sp,
+            ),
           ),
         ),
       ),

@@ -10,10 +10,12 @@ import 'package:playspot/art_core/widgets/lounge/lounge_category_icon.dart';
 import '../../../features/home/data/models/lounge_model.dart';
 import '../../app_strings.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/play_spot_icons.dart';
 import '../../theme/play_spot_theme.dart';
 import '../layout/glass_container.dart';
 import '../lounge/lounge_favorite_button.dart';
 import '../lounge/lounge_status_badge.dart';
+import '../svg_icon/play_spot_svg_icon.dart';
 import '../text/app_text.dart';
 
 class LoungeCard extends StatefulWidget {
@@ -468,23 +470,22 @@ class _LoungeCardState extends State<LoungeCard> {
   Widget _buildImagePlaceholder(PlaySpotColors colors) {
     return Container(
       decoration: BoxDecoration(
-        color: colors.isDark ? AppColors.cardBackground : null,
-        gradient: colors.isDark
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  colors.accentSoft,
-                  colors.surfaceSunken,
-                ],
-              ),
+        gradient: colors.metallicHeaderGradient,
       ),
       child: Center(
-        child: Icon(
-          Icons.sports_esports_outlined,
-          size: 38.sp,
-          color: colors.accent.withValues(alpha: colors.isDark ? 0.35 : 0.45),
+        child: Container(
+          padding: EdgeInsets.all(10.w),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.onDarkSurface.withValues(alpha: 0.08),
+            border: Border.all(
+              color: colors.onDarkSurface.withValues(alpha: 0.14),
+            ),
+          ),
+          child: PlaySpotSvgIcon(
+            PlaySpotIcons.gamepad,
+            size: 38.sp,
+          ),
         ),
       ),
     );
