@@ -327,6 +327,10 @@ class _MainScreenState extends State<MainScreen> {
         label: label,
         child: InkWell(
           borderRadius: BorderRadius.circular(999),
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          splashColor: colors.accent.withValues(alpha: 0.08),
           onTap: () => _onItemTapped(index),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),

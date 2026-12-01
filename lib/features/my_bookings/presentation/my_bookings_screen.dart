@@ -200,31 +200,47 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
               fontWeight: FontWeight.bold,
               color: colors.ink,
             ),
-            bottom: TabBar(
-              controller: _tabController,
-              onTap: (index) {
-                HapticFeedback.selectionClick();
-              },
-              indicatorColor: colors.accent,
-              labelColor: colors.accent,
-              unselectedLabelColor: colors.inkSecondary,
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: colors.border,
-              labelStyle: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Tajawal',
+            bottom: PreferredSize(
+              preferredSize: Size.fromHeight(54.h),
+              child: Container(
+                margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
+                padding: EdgeInsets.all(4.w),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSunken,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: colors.border),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  onTap: (index) {
+                    HapticFeedback.selectionClick();
+                  },
+                  indicator: BoxDecoration(
+                    color: colors.isDark ? colors.accent : colors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: colors.cardShadow,
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  labelColor: colors.isDark ? colors.onAccent : colors.ink,
+                  unselectedLabelColor: colors.inkSecondary,
+                  labelStyle: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Tajawal',
+                  ),
+                  unselectedLabelStyle: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Tajawal',
+                  ),
+                  tabs: [
+                    Tab(height: 36.h, text: AppStrings.upcoming.tr()),
+                    Tab(height: 36.h, text: AppStrings.past.tr()),
+                    Tab(height: 36.h, text: AppStrings.cancelled.tr()),
+                  ],
+                ),
               ),
-              unselectedLabelStyle: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-                fontFamily: 'Tajawal',
-              ),
-              tabs: [
-                Tab(text: AppStrings.upcoming.tr()),
-                Tab(text: AppStrings.past.tr()),
-                Tab(text: AppStrings.cancelled.tr()),
-              ],
             ),
           ),
           body: Builder(

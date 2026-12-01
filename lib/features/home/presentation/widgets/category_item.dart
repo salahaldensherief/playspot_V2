@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../art_core/theme/play_spot_icons.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
@@ -53,29 +54,48 @@ class CategoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    return FilterChip(
-      selected: isSelected,
-      onSelected: onTap == null ? null : (_) => onTap?.call(),
-      backgroundColor: colors.surface,
-      selectedColor: colors.accentSoft,
-      side: BorderSide(
-        color: isSelected ? colors.accent : colors.border,
-        width: isSelected ? 1.4 : 1.0,
-      ),
-      avatar: isSelected
-          ? null
-          : PlaySpotSvgIcon(
-              _resolveLuxurySvg(name),
-              size: 20,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        hoverColor: Colors.transparent,
+        splashColor: colors.accent.withValues(alpha: 0.08),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: 13.w,
+            vertical: 8.h,
+          ),
+          decoration: BoxDecoration(
+            color: isSelected ? colors.accent : colors.surface,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: isSelected ? colors.accent : colors.border,
+              width: 1,
             ),
-      showCheckmark: true,
-      checkmarkColor: colors.accent,
-      label: AppText(
-        text: name,
-        fontFamily: FontsManager.arabicFontFamily,
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        color: isSelected ? colors.accent : colors.ink,
+            boxShadow: isSelected
+                ? colors.accentButtonShadow
+                : colors.cardShadow,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PlaySpotSvgIcon(
+                _resolveLuxurySvg(name),
+                size: 18.sp,
+              ),
+              SizedBox(width: 7.w),
+              AppText(
+                text: name,
+                fontFamily: FontsManager.arabicFontFamily,
+                fontSize: 12.5.sp,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? colors.onAccent : colors.ink,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

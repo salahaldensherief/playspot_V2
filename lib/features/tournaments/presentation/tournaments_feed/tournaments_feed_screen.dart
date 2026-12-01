@@ -108,28 +108,38 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
               }).toList(),
             ),
           ),
-          IconButton(
-            icon: Container(
-              padding: EdgeInsets.all(6.w),
-              decoration: BoxDecoration(
-                color: colors.accentSoft,
-                borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(
-                  color: colors.accent.withValues(alpha: 0.25),
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 12.w),
+            child: Center(
+              child: Tooltip(
+                message: AppStrings.myTournamentHistory.tr(),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12.r),
+                  onTap: () {
+                    context.pushNamed(RouterKeys.tournamentHistory);
+                  },
+                  child: Container(
+                    width: 40.w,
+                    height: 40.w,
+                    decoration: BoxDecoration(
+                      color: colors.accentSoft,
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: colors.accent.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        TablerIcons.history,
+                        color: colors.accent,
+                        size: 20.sp,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              child: Icon(
-                TablerIcons.history,
-                color: colors.accent,
-                size: 18.sp,
-              ),
             ),
-            tooltip: AppStrings.myTournamentHistory.tr(),
-            onPressed: () {
-              context.pushNamed(RouterKeys.tournamentHistory);
-            },
           ),
-          SizedBox(width: 8.w),
         ],
         centerTitle: false,
       ),

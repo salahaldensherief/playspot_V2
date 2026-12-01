@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../app_strings.dart';
-import '../../theme/app_colors.dart';
 
+import '../../app_strings.dart';
+import '../../theme/play_spot_theme.dart';
 import 'font_manager.dart';
 
 class PriceWidget extends StatelessWidget {
@@ -21,15 +21,19 @@ class PriceWidget extends StatelessWidget {
     this.currencyFontSize,
     this.color,
     this.showCurrency = true,
-    this.fontFamily = 'Orbitron',
+    this.fontFamily,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final effectiveColor = color ?? colors.accent;
+    final effectiveFamily = fontFamily ?? FontsManager.getFontFamily(context);
     final amount = NumberFormat(
       '#,##0.##',
       context.locale.toLanguageTag(),
     ).format(price);
+
     return RichText(
       textScaler: MediaQuery.textScalerOf(context),
       text: TextSpan(
@@ -37,22 +41,22 @@ class PriceWidget extends StatelessWidget {
           TextSpan(
             text: amount,
             style: TextStyle(
-              color: color ?? AppColors.neonBlue,
+              color: effectiveColor,
               fontSize: fontSize ?? 18.sp,
-              fontWeight: FontWeight.bold,
-              fontFamily: fontFamily,
+              fontWeight: FontWeight.w800,
+              fontFamily: effectiveFamily,
             ),
           ),
           if (showCurrency)
             TextSpan(
-              text: " ${AppStrings.egp.tr()}",
+              text: ' ${AppStrings.egp.tr()}',
               style: TextStyle(
-                color: color ?? AppColors.neonBlue,
+                color: effectiveColor,
                 fontSize: FontsManager.getScaledFontSize(
                   context,
-                  currencyFontSize ?? 10.sp,
+                  currencyFontSize ?? 11.sp,
                 ),
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
                 fontFamily: FontsManager.getFontFamily(context),
               ),
             ),

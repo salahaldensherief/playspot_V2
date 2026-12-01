@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../lounge_details_cubit.dart';
 import '../lounge_details_state.dart';
 import 'lounge_hero_header.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/features/home/data/models/lounge_model.dart';
 import 'lounge_header_title.dart';
@@ -31,7 +31,8 @@ class LoungeDetailsAppBar extends StatelessWidget {
                             0.0,
                             1.0,
                           ),
-            backgroundColor: AppColors.scaffoldBackground,
+            backgroundColor: PlaySpotColors.of(context).surface,
+            surfaceTintColor: Colors.transparent,
             leadingWidth: 64,
             leading: const Padding(
               padding: EdgeInsets.all(8),

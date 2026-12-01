@@ -7,6 +7,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
@@ -14,6 +15,7 @@ import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../profile_cubit.dart';
 import '../profile_state.dart';
@@ -77,10 +79,9 @@ class ReferralCard extends StatelessWidget {
                           color: colors.secondaryAccent.withValues(alpha: 0.35),
                         ),
                       ),
-                      child: Icon(
-                        TablerIcons.gift,
-                        color: colors.secondaryAccent,
-                        size: 22.sp,
+                      child: PlaySpotSvgIcon(
+                        PlaySpotIcons.loyaltyPass,
+                        size: 26.sp,
                       ),
                     ),
                     SizedBox(width: 12.w),
