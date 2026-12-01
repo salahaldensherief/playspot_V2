@@ -6,7 +6,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/assets_manager.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -63,7 +63,7 @@ class VodafoneCashBottomSheet extends StatefulWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: PlaySpotColors.of(context).surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
@@ -271,6 +271,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final showMethodSelector = _hasVodafoneCash && _hasInstaPay;
+    final colors = PlaySpotColors.of(context);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -289,12 +290,12 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
               Container(
                 padding: EdgeInsets.all(10.w),
                 decoration: BoxDecoration(
-                  color: AppColors.neonBlue.withValues(alpha: 0.15),
+                  color: colors.accentSoft,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   TablerIcons.receipt_2,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 24.sp,
                 ),
               ),
@@ -304,12 +305,12 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                   text: AppStrings.paymentInstructions.tr(),
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: colors.ink,
                 ),
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                icon: Icon(Icons.close, color: colors.inkSecondary),
               ),
             ],
           ),
@@ -320,7 +321,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
               text: AppStrings.paymentMethod.tr(),
               fontSize: 14.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
             ),
             SizedBox(height: 8.h),
             Row(
@@ -328,6 +329,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                 if (_hasVodafoneCash)
                   Expanded(
                     child: _buildMethodTile(
+                      colors: colors,
                       title: 'Vodafone Cash',
                       isSelected: _selectedMethod == 'Vodafone Cash',
                       imagePath: AssetsManager.vodafoneCashLogo,
@@ -341,6 +343,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                 if (_hasInstaPay)
                   Expanded(
                     child: _buildMethodTile(
+                      colors: colors,
                       title: 'InstaPay',
                       isSelected: _selectedMethod == 'InstaPay',
                       imagePath: AssetsManager.instaPayLogo,
@@ -366,7 +369,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                         ? AppStrings.vodafoneCashWalletNumber.tr()
                         : AppStrings.instaPayDetails.tr(),
                     fontSize: 12.sp,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                   ),
                   SizedBox(height: 6.h),
                   Row(
@@ -379,7 +382,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                               : AppStrings.transferDestinationUnavailable.tr(),
                           fontSize: 18.sp,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                         ),
                       ),
                       SizedBox(width: 8.w),
@@ -392,12 +395,10 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                               vertical: 6.h,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.neonBlue.withValues(alpha: 0.15),
+                              color: colors.accentSoft,
                               borderRadius: BorderRadius.circular(8.r),
                               border: Border.all(
-                                color: AppColors.neonBlue.withValues(
-                                  alpha: 0.3,
-                                ),
+                                color: colors.accent.withValues(alpha: 0.3),
                               ),
                             ),
                             child: Row(
@@ -406,13 +407,13 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                                 Icon(
                                   TablerIcons.copy,
                                   size: 14.sp,
-                                  color: AppColors.neonBlue,
+                                  color: colors.accent,
                                 ),
                                 SizedBox(width: 4.w),
                                 AppText(
                                   text: AppStrings.copyNumber.tr(),
                                   fontSize: 12.sp,
-                                  color: AppColors.neonBlue,
+                                  color: colors.accent,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ],
@@ -422,7 +423,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                     ],
                   ),
                   SizedBox(height: 12.h),
-                  const Divider(color: AppColors.borderDefault, height: 1),
+                  Divider(color: colors.border, height: 1),
                   SizedBox(height: 12.h),
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -433,14 +434,14 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                       AppText(
                         text: AppStrings.transferAmountDue.tr(),
                         fontSize: 13.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                       AppText(
                         text:
                             "${widget.amount.toStringAsFixed(2)} ${AppStrings.egp.tr()}",
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.white,
+                        color: colors.ink,
                       ),
                     ],
                   ),
@@ -453,7 +454,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
           AppText(
             text: AppStrings.receiptAttachmentPendingNotice.tr(),
             fontSize: 12.sp,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
           ),
           SizedBox(height: 12.h),
 
@@ -477,7 +478,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
             text: AppStrings.uploadReceipt.tr(),
             fontSize: 14.sp,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.ink,
           ),
           SizedBox(height: 8.h),
 
@@ -522,22 +523,22 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: 20.h),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBackground,
+                        color: colors.surfaceSunken,
                         borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(color: AppColors.borderDefault),
+                        border: Border.all(color: colors.border),
                       ),
                       child: Column(
                         children: [
                           Icon(
                             TablerIcons.photo,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                             size: 24.sp,
                           ),
                           SizedBox(height: 6.h),
                           AppText(
                             text: AppStrings.selectReceiptImage.tr(),
                             fontSize: 11.sp,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                           ),
                         ],
                       ),
@@ -552,22 +553,22 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                     child: Container(
                       padding: EdgeInsets.symmetric(vertical: 20.h),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBackground,
+                        color: colors.surfaceSunken,
                         borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(color: AppColors.borderDefault),
+                        border: Border.all(color: colors.border),
                       ),
                       child: Column(
                         children: [
                           Icon(
                             TablerIcons.camera,
-                            color: AppColors.neonPurple,
+                            color: colors.purple,
                             size: 24.sp,
                           ),
                           SizedBox(height: 6.h),
                           AppText(
                             text: AppStrings.camera.tr(),
                             fontSize: 11.sp,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                           ),
                         ],
                       ),
@@ -587,17 +588,17 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                     label: AppStrings.confirmViaWhatsApp.tr(),
                     icon: Icon(
                       TablerIcons.brand_whatsapp,
-                      color: Colors.green,
+                      color: colors.success,
                       size: 18.sp,
                     ),
                   ),
                   buttonConfig: ButtonConfig(
                     height: 48.h,
-                    backgroundColor: Colors.green.withValues(alpha: 0.15),
-                    borderColor: Colors.green,
+                    backgroundColor: colors.success.withValues(alpha: 0.14),
+                    borderColor: colors.success,
                     borderRadius: 12.r,
                     textStyle: TextStyle(
-                      color: Colors.green,
+                      color: colors.success,
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -613,7 +614,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                   ),
                   buttonConfig: ButtonConfig(
                     height: 48.h,
-                    gradient: AppColors.primaryGradient,
+                    gradient: colors.primaryGradient,
                     borderRadius: 12.r,
                   ),
                   behavior: ButtonBehavior.tap(
@@ -631,6 +632,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
   }
 
   Widget _buildMethodTile({
+    required PlaySpotColors colors,
     required String title,
     required bool isSelected,
     String? imagePath,
@@ -646,12 +648,10 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.neonBlue.withValues(alpha: 0.1)
-              : AppColors.cardBackground,
+          color: isSelected ? colors.accentSoft : colors.surfaceSunken,
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: isSelected ? AppColors.neonBlue : AppColors.borderDefault,
+            color: isSelected ? colors.accent : colors.border,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -680,9 +680,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
             else if (icon != null)
               Icon(
                 icon,
-                color: isSelected
-                    ? AppColors.neonBlue
-                    : AppColors.textSecondary,
+                color: isSelected ? colors.accent : colors.inkSecondary,
                 size: 18.sp,
               ),
             SizedBox(width: 6.w),
@@ -693,9 +691,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                   text: title,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
-                  color: isSelected
-                      ? AppColors.neonBlue
-                      : AppColors.textPrimary,
+                  color: isSelected ? colors.accent : colors.ink,
                 ),
               ),
             ),

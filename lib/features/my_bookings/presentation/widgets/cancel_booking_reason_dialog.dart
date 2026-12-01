@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class CancelBookingReasonDialog extends StatefulWidget {
@@ -45,8 +45,9 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
   @override
   Widget build(BuildContext context) {
     final otherSelected = _selectedReason == AppStrings.cancelReasonOther;
+    final colors = PlaySpotColors.of(context);
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
@@ -58,19 +59,19 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
             children: [
               AppText(
                 text: AppStrings.cancelBookingTitle.tr(),
-                color: AppColors.white,
+                color: colors.ink,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
               const SizedBox(height: 8),
               AppText(
                 text: AppStrings.cancelReasonPrompt.tr(),
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 fontSize: 13,
               ),
               const SizedBox(height: 16),
               for (final reason in _reasons) ...[
-                _reasonOption(reason),
+                _reasonOption(colors, reason),
                 const SizedBox(height: 8),
               ],
               if (otherSelected) ...[
@@ -80,15 +81,15 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
                   maxLength: 300,
                   maxLines: 3,
                   minLines: 2,
-                  style: const TextStyle(color: AppColors.white),
+                  style: TextStyle(color: colors.ink),
                   onChanged: (_) {
                     if (_showError) setState(() => _showError = false);
                   },
                   decoration: InputDecoration(
                     hintText: AppStrings.cancelReasonDetailsHint.tr(),
-                    hintStyle: const TextStyle(color: AppColors.textSecondary),
+                    hintStyle: TextStyle(color: colors.inkSecondary),
                     filled: true,
-                    fillColor: AppColors.scaffoldBackground,
+                    fillColor: colors.surfaceSunken,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -99,7 +100,7 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
                 const SizedBox(height: 4),
                 AppText(
                   text: AppStrings.cancelReasonRequired.tr(),
-                  color: AppColors.danger,
+                  color: colors.danger,
                   fontSize: 12,
                 ),
               ],
@@ -111,7 +112,7 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
                       onPressed: () => Navigator.of(context).pop(),
                       child: AppText(
                         text: AppStrings.keepBooking.tr(),
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ),
                   ),
@@ -120,12 +121,12 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
                     child: FilledButton(
                       onPressed: _submit,
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.danger,
+                        backgroundColor: colors.danger,
                         minimumSize: const Size.fromHeight(48),
                       ),
                       child: AppText(
                         text: AppStrings.yesCancel.tr(),
-                        color: AppColors.white,
+                        color: colors.onAccent,
                       ),
                     ),
                   ),
@@ -138,7 +139,7 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
     );
   }
 
-  Widget _reasonOption(String reason) {
+  Widget _reasonOption(PlaySpotColors colors, String reason) {
     final selected = _selectedReason == reason;
     return Semantics(
       selected: selected,
@@ -155,11 +156,11 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.danger.withValues(alpha: 0.12)
-                : AppColors.scaffoldBackground,
+                ? colors.danger.withValues(alpha: 0.12)
+                : colors.surfaceSunken,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.danger : AppColors.borderDefault,
+              color: selected ? colors.danger : colors.border,
             ),
           ),
           child: Row(
@@ -167,13 +168,13 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
                 size: 20,
-                color: selected ? AppColors.danger : AppColors.textSecondary,
+                color: selected ? colors.danger : colors.inkSecondary,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: AppText(
                   text: reason.tr(),
-                  color: AppColors.white,
+                  color: colors.ink,
                   fontSize: 14,
                 ),
               ),

@@ -6,7 +6,6 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
@@ -88,7 +87,7 @@ class MaintenanceScreen extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.3),
+                        color: colors.accent.withValues(alpha: 0.25),
                         blurRadius: 20.r,
                         spreadRadius: 2.r,
                       ),
@@ -97,7 +96,7 @@ class MaintenanceScreen extends StatelessWidget {
                   child: Center(
                     child: Icon(
                       TablerIcons.tools,
-                      color: AppColors.primary,
+                      color: colors.accent,
                       size: 52.r,
                     ),
                   ),
@@ -107,7 +106,7 @@ class MaintenanceScreen extends StatelessWidget {
                   text: title,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontSize: 22.sp,
                     fontWeight: FontWeight.bold,
                     fontFamily: context.locale.languageCode == 'ar'
@@ -120,7 +119,7 @@ class MaintenanceScreen extends StatelessWidget {
                   text: message,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 14.sp,
                     height: 1.5,
                   ),
@@ -133,14 +132,14 @@ class MaintenanceScreen extends StatelessWidget {
                       horizontal: 16.w,
                       vertical: 12.h,
                     ),
-                    color: AppColors.cardBackground.withValues(alpha: 0.8),
-                    borderColor: AppColors.primary.withValues(alpha: 0.3),
+                    color: colors.surface,
+                    borderColor: colors.accent.withValues(alpha: 0.3),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           TablerIcons.clock,
-                          color: AppColors.primary,
+                          color: colors.accent,
                           size: 20.r,
                         ),
                         10.horizontalSpace,
@@ -157,7 +156,7 @@ class MaintenanceScreen extends StatelessWidget {
                                 ],
                               ),
                               style: TextStyle(
-                                color: AppColors.primary,
+                                color: colors.accent,
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -174,7 +173,7 @@ class MaintenanceScreen extends StatelessWidget {
                     label: AppStrings.contactSupport.tr(),
                     icon: Icon(
                       TablerIcons.brand_whatsapp,
-                      color: AppColors.scaffoldBackground,
+                      color: colors.onAccent,
                       size: 20.r,
                     ),
                   ),
@@ -183,12 +182,12 @@ class MaintenanceScreen extends StatelessWidget {
                     onTap: () => _contactSupport(context),
                   ),
                   buttonConfig: ButtonConfig(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: colors.accent,
                     borderRadius: 12.r,
                     width: double.infinity,
                     height: 50.h,
                     textStyle: TextStyle(
-                      color: AppColors.scaffoldBackground,
+                      color: colors.onAccent,
                       fontSize: 15.5.sp,
                       fontWeight: FontWeight.bold,
                     ),
