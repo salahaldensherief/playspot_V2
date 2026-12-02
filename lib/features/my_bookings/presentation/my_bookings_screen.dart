@@ -179,7 +179,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         return Scaffold(
           backgroundColor: colors.canvas,
           appBar: AppBar(
-            backgroundColor: Colors.transparent,
+            backgroundColor: colors.canvas,
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
             automaticallyImplyLeading: false,
             leading:
@@ -196,8 +197,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                 : null,
             title: AppText(
               text: AppStrings.myBookings.tr(),
-              fontSize: 24.sp,
-              fontWeight: FontWeight.bold,
+              fontSize: 19.sp,
+              fontWeight: FontWeight.w800,
               color: colors.ink,
             ),
             bottom: PreferredSize(
@@ -212,13 +213,14 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                 ),
                 child: TabBar(
                   controller: _tabController,
+                  splashBorderRadius: BorderRadius.circular(999),
                   onTap: (index) {
                     HapticFeedback.selectionClick();
                   },
                   indicator: BoxDecoration(
                     color: colors.isDark ? colors.accent : colors.surface,
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: colors.cardShadow,
+                    boxShadow: colors.isDark ? const [] : colors.cardShadow,
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,

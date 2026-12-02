@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 
 import 'widgets/profile_logout_listener.dart';
@@ -20,17 +19,17 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: 20.allPadding,
+            padding: EdgeInsets.all(16.w),
             child: Column(
               children: [
                 const ProfileHeader(),
-                12.verticalSpace,
+                14.verticalSpace,
                 const LoyaltyLevelCard(),
-                12.verticalSpace,
+                14.verticalSpace,
                 const ReferralCard(),
-                24.verticalSpace,
+                18.verticalSpace,
                 const ProfileMenuSection(),
-                30.verticalSpace,
+                22.verticalSpace,
                 const LogoutButton(),
                 const SafeBottomSpacer(extraPadding: 150, androidOnly: false),
               ],

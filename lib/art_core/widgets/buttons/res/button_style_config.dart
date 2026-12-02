@@ -61,9 +61,9 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.glowColor,
     this.borderColor,
     TextStyle? textStyle,
-    this.borderRadius = 16.0,
+    this.borderRadius = 999.0,
     this.width,
-    this.height = 50.0,
+    this.height = 48.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
     this.margin = EdgeInsets.zero,
     this.loadingColor = AppColors.white,
@@ -71,10 +71,10 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.isOutlined = false,
   }) : textStyle =
            textStyle ??
-           TextStyle(
+           const TextStyle(
              color: Colors.white,
-             fontSize: 14,
-             fontWeight: FontWeight.w600,
+             fontSize: 13.5,
+             fontWeight: FontWeight.w700,
            );
 
   ButtonConfig.secondary({
@@ -84,9 +84,9 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.glowColor,
     this.borderColor,
     TextStyle? textStyle,
-    this.borderRadius = 12.0,
+    this.borderRadius = 999.0,
     this.width,
-    this.height = 50.0,
+    this.height = 48.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
     this.margin = EdgeInsets.zero,
     this.loadingColor = AppColors.primary,
@@ -97,8 +97,8 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
            textStyle ??
            TextStyle(
              color: AppColors.primary,
-             fontSize: 15.5.sp,
-             fontWeight: FontWeight.w600,
+             fontSize: 14.sp,
+             fontWeight: FontWeight.w700,
            );
 
   ButtonConfig.outlined({
@@ -108,9 +108,9 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.glowColor,
     this.borderColor,
     TextStyle? textStyle,
-    this.borderRadius = 12.0,
+    this.borderRadius = 999.0,
     this.width,
-    this.height = 50.0,
+    this.height = 48.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
     this.margin = EdgeInsets.zero,
     this.loadingColor = AppColors.primary,
@@ -120,8 +120,8 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
            textStyle ??
            TextStyle(
              color: AppColors.primary,
-             fontSize: 15.5.sp,
-             fontWeight: FontWeight.w600,
+             fontSize: 14.sp,
+             fontWeight: FontWeight.w700,
            );
 
   ButtonConfig.gradient({
@@ -129,9 +129,9 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.glowColor,
     this.disabledColor = AppColors.disableButton,
     TextStyle? textStyle,
-    this.borderRadius = 12.0,
+    this.borderRadius = 999.0,
     this.width,
-    this.height = 50.0,
+    this.height = 48.0,
     this.borderColor,
 
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
@@ -144,8 +144,8 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
        textStyle =
            textStyle ??
            TextStyle(
-             color: Colors.black,
-             fontSize: 15.5.sp,
-             fontWeight: FontWeight.w400,
+             color: Colors.white,
+             fontSize: 14.sp,
+             fontWeight: FontWeight.w700,
            );
 }

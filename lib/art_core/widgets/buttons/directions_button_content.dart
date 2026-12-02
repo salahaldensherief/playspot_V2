@@ -22,11 +22,13 @@ class DirectionsButtonContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final fg = button.isPrimary ? colors.onAccent : colors.accent;
+    final fg = button.isPrimary
+        ? colors.onAccent
+        : (colors.isDark ? colors.secondaryAccent : colors.accent);
     return AppButton(
       content: ButtonContent(
         label: AppStrings.getDirections.tr(),
-        icon: Icon(Icons.directions, size: 18, color: fg),
+        icon: Icon(Icons.directions, size: 17, color: fg),
       ),
       behavior: ButtonBehavior.tap(onTap: onTap, isLoading: launching),
       buttonConfig: _config(context, colors, fg),
@@ -39,16 +41,20 @@ class DirectionsButtonContent extends StatelessWidget {
     Color fg,
   ) => ButtonConfig(
     height:
-        (button.height ?? 48).clamp(48.0, double.infinity) *
+        (button.height ?? 46).clamp(44.0, double.infinity) *
         MediaQuery.textScalerOf(context).scale(1),
     width: button.isFullWidth ? double.infinity : button.width,
-    padding: const EdgeInsets.symmetric(horizontal: 10),
+    padding: const EdgeInsets.symmetric(horizontal: 12),
     backgroundColor: button.isPrimary ? colors.accent : colors.accentSoft,
     borderColor: button.isPrimary
         ? null
         : colors.accent.withValues(alpha: 0.35),
     isOutlined: !button.isPrimary,
-    borderRadius: 12,
-    textStyle: TextStyle(color: fg, fontWeight: FontWeight.bold, fontSize: 13),
+    borderRadius: 999,
+    textStyle: TextStyle(
+      color: fg,
+      fontWeight: FontWeight.w700,
+      fontSize: 13,
+    ),
   );
 }

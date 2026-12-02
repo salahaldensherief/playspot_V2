@@ -113,7 +113,7 @@ class _AppButtonState extends State<AppButton>
     final gradient = widget.buttonConfig.gradient;
     if (gradient == null) return null;
     final colors = PlaySpotColors.of(context);
-    if (!colors.isDark && _isLegacyPrimaryGradient(gradient)) {
+    if (_isLegacyPrimaryGradient(gradient)) {
       return colors.primaryGradient;
     }
     return gradient;
@@ -204,23 +204,22 @@ class _AppButtonState extends State<AppButton>
             ? Border.all(color: colors.border, width: 1)
             : null,
         borderRadius: BorderRadius.circular(widget.buttonConfig.borderRadius),
-        boxShadow: widget.behavior.isEnabled
+        boxShadow: widget.behavior.isEnabled && !colors.isDark
             ? [
                 if (widget.buttonConfig.glowColor != null)
                   BoxShadow(
-                    color: (!colors.isDark &&
-                                (widget.buttonConfig.glowColor ==
-                                        AppColors.neonBlue ||
+                    color:
+                        ((widget.buttonConfig.glowColor == AppColors.neonBlue ||
                                     widget.buttonConfig.glowColor ==
                                         AppColors.primary)
-                            ? colors.accent
-                            : widget.buttonConfig.glowColor!)
-                        .withAlpha((255 * (colors.isDark ? 0.5 : 0.28)).round()),
-                    blurRadius: colors.isDark ? 20 : 14,
-                    spreadRadius: colors.isDark ? 1 : 0,
-                    offset: Offset(0, colors.isDark ? 0 : 4),
+                                ? colors.accent
+                                : (widget.buttonConfig.glowColor ??
+                                      colors.accent))
+                            .withAlpha((255 * 0.24).round()),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
                   )
-                else if (!colors.isDark && resolvedGradient != null)
+                else if (resolvedGradient != null)
                   ...colors.accentButtonShadow
                 else
                   BoxShadow(
@@ -247,7 +246,7 @@ class _AppButtonState extends State<AppButton>
           ? Colors.white.withAlpha((255 * 0.2).round())
           : colors.inkMuted;
     } else if (resolvedGradient != null) {
-      resolvedTextColor = colors.isDark ? Colors.black : colors.onAccent;
+      resolvedTextColor = colors.onAccent;
     } else if (!colors.isDark && widget.buttonConfig.isOutlined) {
       final baseColor = widget.buttonConfig.textStyle.color;
       if (baseColor == null ||

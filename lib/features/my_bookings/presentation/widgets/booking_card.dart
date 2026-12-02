@@ -113,10 +113,10 @@ class _BookingCardState extends State<BookingCard> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeOutCubic,
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(15.w),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
           color: _showHighlight ? colors.accent : colors.border,
           width: _showHighlight ? 1.5 : 1.0,
@@ -497,9 +497,9 @@ class _BookingCardState extends State<BookingCard> {
               onTap: widget.onCancel,
             ),
             buttonConfig: ButtonConfig(
-              height: 48,
-              borderRadius: 14,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: 46,
+              borderRadius: 999,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               backgroundColor: colors.dangerSoft,
               borderColor: colors.danger.withValues(alpha: 0.28),
               textStyle: TextStyle(
@@ -514,7 +514,7 @@ class _BookingCardState extends State<BookingCard> {
               label: AppStrings.rebook.tr(),
               icon: Icon(
                 Icons.refresh_rounded,
-                size: 18,
+                size: 17,
                 color: colors.onAccent,
               ),
             ),
@@ -522,10 +522,10 @@ class _BookingCardState extends State<BookingCard> {
               onTap: () => QuickRebookBottomSheet.show(context, widget.booking),
             ),
             buttonConfig: ButtonConfig(
-              height: 48,
+              height: 46,
               gradient: colors.primaryGradient,
-              borderRadius: 14,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              borderRadius: 999,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               textStyle: TextStyle(
                 color: colors.onAccent,
                 fontWeight: FontWeight.w700,
@@ -554,12 +554,12 @@ class _BookingCardState extends State<BookingCard> {
         return Row(
           children: [
             if (showDirections) ...[
-              Expanded(child: directions),
+              Expanded(flex: 3, child: directions),
               const SizedBox(width: 8),
             ],
             _buildReceiptButton(isPrimary: upcoming, colors: colors),
             const SizedBox(width: 8),
-            Expanded(child: action),
+            Expanded(flex: 2, child: action),
           ],
         );
       },
@@ -653,16 +653,16 @@ class _BookingCardState extends State<BookingCard> {
       message: AppStrings.bookingDetailsAndReceipt.tr(),
       child: InkWell(
         onTap: () => BookingReceiptDialog.show(context, widget.booking),
-        borderRadius: BorderRadius.circular(14.r),
+        customBorder: const CircleBorder(),
         child: Container(
-          width: 48,
-          height: 48,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             color: isPrimary ? colors.accentSoft : colors.surfaceSunken,
-            borderRadius: BorderRadius.circular(14.r),
+            shape: BoxShape.circle,
             border: Border.all(
               color: isPrimary
-                  ? colors.accent.withValues(alpha: 0.28)
+                  ? colors.accent.withValues(alpha: 0.32)
                   : colors.border,
             ),
           ),
@@ -671,8 +671,10 @@ class _BookingCardState extends State<BookingCard> {
             children: [
               Icon(
                 Icons.receipt_long_rounded,
-                color: isPrimary ? colors.accent : colors.inkSecondary,
-                size: 20.sp,
+                color: isPrimary
+                    ? (colors.isDark ? colors.secondaryAccent : colors.accent)
+                    : colors.inkSecondary,
+                size: 19.sp,
               ),
               if (hasProofImage)
                 PositionedDirectional(
