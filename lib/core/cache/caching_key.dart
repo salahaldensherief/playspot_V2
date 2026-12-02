@@ -36,7 +36,7 @@ class CachingKey {
   static const String loungeProfilesPrefix = 'CACHED_LOUNGE_PROFILE_';
   static const String loungeRoomsPrefix = 'CACHED_LOUNGE_ROOMS_';
   static const String loungeExtrasPrefix = 'CACHED_LOUNGE_EXTRAS_';
-  static const String categoriesCache = 'CACHED_CATEGORIES';
+  static const String categoriesCache = 'CACHED_CATEGORIES_V2';
   static const String promotionsCache = 'CACHED_PROMOTIONS';
   static const String cachedLounges = 'CACHED_LOUNGES';
   static const String currentAddress = 'CURRENT_ADDRESS';
