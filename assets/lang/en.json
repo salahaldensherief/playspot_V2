@@ -869,5 +869,15 @@
     "openTimeDuration":  "Open",
     "availableStartTimes":  "Available Start Times",
     "knockoutBracket":  "Knockout Bracket",
-    "grandFinal":  "Grand Final"
+    "grandFinal":  "Grand Final",
+    "tournamentOverview":  "Overview",
+    "reportMatchResult":  "Report Match Result",
+    "matchIWon":  "I Won",
+    "matchILost":  "I Lost",
+    "uploadProofHint":  "Take a photo of the final screen for referee verification",
+    "singleElimination":  "Single Elimination",
+    "filterTournaments":  "Filter Tournaments",
+    "prizeDistribution":  "Prize Distribution",
+    "viewBracket":  "View Bracket",
+    "championBadge":  "Champion"
 }

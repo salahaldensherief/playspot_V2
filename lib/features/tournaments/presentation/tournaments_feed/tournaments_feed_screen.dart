@@ -73,6 +73,76 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
         ),
         actions: [
           Padding(
+            padding: EdgeInsetsDirectional.only(end: 8.w),
+            child: Center(
+              child: BlocSelector<
+                  TournamentsFeedCubit,
+                  TournamentsFeedState,
+                  bool>(
+                selector: (state) =>
+                    state.selectedStatus != null || state.selectedGame != null,
+                builder: (context, hasActiveFilter) => Tooltip(
+                  message: AppStrings.filterTournaments.tr(),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12.r),
+                    onTap: () => _showFilterSheet(context),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 40.w,
+                          height: 40.w,
+                          decoration: BoxDecoration(
+                            color: hasActiveFilter
+                                ? colors.accentSoft
+                                : colors.surface,
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(
+                              color: hasActiveFilter
+                                  ? (colors.isDark
+                                        ? colors.secondaryAccent
+                                        : colors.accent)
+                                  : colors.border,
+                            ),
+                            boxShadow: colors.cardShadow,
+                          ),
+                          child: Center(
+                            child: Icon(
+                              TablerIcons.adjustments_horizontal,
+                              color: hasActiveFilter
+                                  ? (colors.isDark
+                                        ? colors.secondaryAccent
+                                        : colors.accent)
+                                  : colors.ink,
+                              size: 20.sp,
+                            ),
+                          ),
+                        ),
+                        if (hasActiveFilter)
+                          PositionedDirectional(
+                            top: -2,
+                            end: -2,
+                            child: Container(
+                              width: 9.w,
+                              height: 9.w,
+                              decoration: BoxDecoration(
+                                color: colors.accent,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: colors.canvas,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
             padding: EdgeInsetsDirectional.only(end: 14.w),
             child: Center(
               child: Tooltip(
@@ -427,6 +497,138 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showFilterSheet(BuildContext context) {
+    final cubit = context.read<TournamentsFeedCubit>();
+    final colors = PlaySpotColors.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      builder: (sheetContext) => BlocProvider.value(
+        value: cubit,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 20.h),
+            child: BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
+              buildWhen: (prev, curr) =>
+                  prev.selectedStatus != curr.selectedStatus ||
+                  prev.selectedGame != curr.selectedGame ||
+                  prev.availableGames != curr.availableGames,
+              builder: (context, state) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: colors.borderStrong,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 14.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        AppText(
+                          text: AppStrings.filterTournaments.tr(),
+                          color: colors.ink,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        if (state.selectedStatus != null ||
+                            state.selectedGame != null)
+                          AppButton(
+                            content: ButtonContent(
+                              label: AppStrings.clearTournamentFilters.tr(),
+                            ),
+                            behavior: TapBehavior(
+                              onTap: () {
+                                _searchController.clear();
+                                cubit.clearFilters();
+                              },
+                            ),
+                            buttonConfig: ButtonConfig(
+                              width: 112.w,
+                              height: 34.h,
+                              backgroundColor: Colors.transparent,
+                              textStyle: TextStyle(
+                                color: colors.isDark
+                                    ? colors.secondaryAccent
+                                    : colors.accent,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: 12.h),
+                    Wrap(
+                      spacing: 8.w,
+                      runSpacing: 8.h,
+                      children: [
+                        for (final status in _statusFilters)
+                          PlaySpotFilterPill(
+                            label: _getLocalizedStatus(status),
+                            selected:
+                                (state.selectedStatus ?? 'All') == status,
+                            onTap: () {
+                              cubit.filterByStatus(
+                                status == 'All' ? null : status,
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                    if (state.availableGames.isNotEmpty) ...[
+                      SizedBox(height: 16.h),
+                      Wrap(
+                        spacing: 8.w,
+                        runSpacing: 8.h,
+                        children: [
+                          for (final game in <String?>[
+                            null,
+                            ...state.availableGames,
+                          ])
+                            PlaySpotFilterPill(
+                              label: game ?? AppStrings.all.tr(),
+                              selected: state.selectedGame == game,
+                              onTap: () => cubit.filterByGame(game),
+                            ),
+                        ],
+                      ),
+                    ],
+                    SizedBox(height: 18.h),
+                    AppButton(
+                      buttonConfig: ButtonConfig.gradient(
+                        gradient: colors.primaryGradient,
+                        glowColor: colors.accent,
+                        width: double.infinity,
+                        borderRadius: 999,
+                        height: 46.h,
+                      ),
+                      content: ButtonContent(label: AppStrings.done.tr()),
+                      behavior: TapBehavior(
+                        onTap: () => Navigator.of(sheetContext).pop(),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );

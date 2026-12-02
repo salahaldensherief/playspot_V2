@@ -869,5 +869,15 @@
     "openTimeDuration":  "وقت مفتوح",
     "availableStartTimes":  "الساعات المتاحة",
     "knockoutBracket":  "جدول الإقصائيات",
-    "grandFinal":  "النهائي الكبير"
+    "grandFinal":  "النهائي الكبير",
+    "tournamentOverview":  "نظرة عامة",
+    "reportMatchResult":  "إرسال نتيجة المباراة",
+    "matchIWon":  "أنا فزت",
+    "matchILost":  "أنا خسرت",
+    "uploadProofHint":  "صوّر شاشة النتيجة النهائية لتأكيد الحكم",
+    "singleElimination":  "خروج المغلوب",
+    "filterTournaments":  "تصفية البطولات",
+    "prizeDistribution":  "توزيع الجوائز",
+    "viewBracket":  "عرض الشجرة",
+    "championBadge":  "البطل"
 }

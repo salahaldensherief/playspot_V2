@@ -36,11 +36,13 @@ class TournamentCard extends StatelessWidget {
 
   String _subtitle(BuildContext context) {
     final parts = <String>[];
-    if (tournament.loungeName?.trim().isNotEmpty == true) {
-      parts.add(tournament.loungeName!.trim());
+    final lounge = tournament.loungeName?.trim();
+    if (lounge != null && lounge.isNotEmpty) {
+      parts.add(lounge);
     }
-    if (tournament.cityName?.trim().isNotEmpty == true) {
-      parts.add(tournament.cityName!.trim());
+    final city = tournament.cityName?.trim();
+    if (city != null && city.isNotEmpty) {
+      parts.add(city);
     }
     if (tournament.startDate case final startDate?) {
       parts.add(
@@ -371,7 +373,9 @@ class TournamentCard extends StatelessWidget {
                 PlaySpotStatusPill(
                   label: _ctaLabel(),
                   trailingIcon: Icons.arrow_forward_rounded,
-                  foregroundColor: colors.accent,
+                  foregroundColor: colors.isDark
+                      ? colors.secondaryAccent
+                      : colors.accent,
                   backgroundColor: colors.accentSoft,
                   fontSize: 11,
                 ),

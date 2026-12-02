@@ -243,9 +243,26 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
       if (gameName.isNotEmpty) gameName,
     ].join(' · ');
 
+    final bool isChampion =
+        tournament?.championParticipantId != null &&
+        tournament?.championParticipantId == participant.id;
+    final bool isActiveOrConfirmed =
+        participant.status == ParticipantStatus.confirmed ||
+        participant.status == ParticipantStatus.checkedIn;
+    final bool isNeutralStatus =
+        participant.status == ParticipantStatus.eliminated ||
+        participant.status == ParticipantStatus.withdrawn ||
+        participant.status == ParticipantStatus.cancelled ||
+        participant.status == ParticipantStatus.expired ||
+        participant.status == ParticipantStatus.noShow;
+    final Color linkColor = colors.isDark
+        ? colors.secondaryAccent
+        : colors.accent;
+
     return PlaySpotSurfaceCard(
       padding: EdgeInsets.all(15.w),
       borderRadius: 18,
+      borderColor: isChampion ? colors.warning.withValues(alpha: 0.45) : null,
       onTap: () {
         if (tournament != null) {
           context.pushNamed(
@@ -261,9 +278,24 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               PlaySpotStatusPill(
-                label: participant.status.toLocalizedName(),
-                foregroundColor: colors.success,
-                backgroundColor: colors.successSoft,
+                label: isChampion
+                    ? AppStrings.championBadge.tr()
+                    : participant.status.toLocalizedName(),
+                icon: isChampion ? Icons.emoji_events_rounded : null,
+                foregroundColor: isChampion
+                    ? colors.warning
+                    : isActiveOrConfirmed
+                        ? colors.success
+                        : isNeutralStatus
+                            ? colors.inkSecondary
+                            : colors.warning,
+                backgroundColor: isChampion
+                    ? colors.warningSoft
+                    : isActiveOrConfirmed
+                        ? colors.successSoft
+                        : isNeutralStatus
+                            ? colors.surfaceSunken
+                            : colors.warningSoft,
                 fontSize: 10.5,
               ),
               AppText(
@@ -299,23 +331,29 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
             children: [
               PlaySpotStatusPill(
                 label: participant.paymentStatus.toLocalizedName(),
-                foregroundColor: colors.accent,
-                backgroundColor: colors.accentSoft,
+                foregroundColor:
+                    participant.paymentStatus == PaymentStatus.approved
+                        ? colors.success
+                        : linkColor,
+                backgroundColor:
+                    participant.paymentStatus == PaymentStatus.approved
+                        ? colors.successSoft
+                        : colors.accentSoft,
                 fontSize: 10.5,
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AppText(
-                    text: AppStrings.tournamentBracket.tr(),
-                    color: colors.accent,
+                    text: AppStrings.viewBracket.tr(),
+                    color: linkColor,
                     fontSize: 11.5.sp,
                     fontWeight: FontWeight.w700,
                   ),
                   SizedBox(width: 4.w),
                   Icon(
                     Icons.arrow_forward_rounded,
-                    color: colors.accent,
+                    color: linkColor,
                     size: 13.sp,
                   ),
                 ],

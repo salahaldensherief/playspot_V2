@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
@@ -28,6 +29,7 @@ import 'tournament_details_cubit.dart';
 import 'tournament_details_state.dart';
 import 'widgets/tournament_overview_card.dart';
 import 'widgets/tournament_participants_card.dart';
+import 'widgets/tournament_prize_podium_card.dart';
 import 'widgets/tournament_prizes_tab.dart';
 import 'widgets/tournament_rules_card.dart';
 
@@ -141,14 +143,19 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
             '${tournament.registeredParticipantsCount} / ${tournament.bracketSize}';
 
         final metaParts = <String>[];
-        if (tournament.loungeName?.trim().isNotEmpty == true) {
-          metaParts.add(tournament.loungeName!.trim());
+        final loungeName = tournament.loungeName?.trim();
+        if (loungeName != null && loungeName.isNotEmpty) {
+          metaParts.add(loungeName);
         }
         if (tournament.startDate case final startDate?) {
           metaParts.add(
             DateFormat.MMMd(context.locale.toString()).add_jm().format(startDate),
           );
         }
+
+        final hasDirections =
+            (tournament.mapsLink?.trim().isNotEmpty ?? false) ||
+            (tournament.latitude != null && tournament.longitude != null);
 
         return Scaffold(
           backgroundColor: colors.canvas,
@@ -200,7 +207,25 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                               compact: true,
                               onDarkMedia: true,
                             ),
-                            if (state.userParticipant != null &&
+                            if (hasDirections)
+                              InkWell(
+                                onTap: () => _openVenueMap(tournament),
+                                borderRadius: BorderRadius.circular(12.r),
+                                child: Container(
+                                  width: 38.w,
+                                  height: 38.w,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(12.r),
+                                  ),
+                                  child: const Icon(
+                                    Icons.location_on_rounded,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                              )
+                            else if (state.userParticipant != null &&
                                 state.userParticipant?.status !=
                                     ParticipantStatus.withdrawn &&
                                 state.userParticipant?.status !=
@@ -212,8 +237,9 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                                     ? AppStrings.checkedIn.tr()
                                     : AppStrings.confirmed.tr(),
                                 foregroundColor: const Color(0xFF34D399),
-                                backgroundColor:
-                                    const Color(0xFF10B981).withValues(alpha: 0.2),
+                                backgroundColor: const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.2),
                                 fontSize: 10.5,
                               )
                             else
@@ -222,11 +248,14 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                         ),
                         SizedBox(height: 14.h),
                         AppText(
-                          text: tournament.game.toUpperCase(),
+                          text:
+                              '${tournament.game.toUpperCase()} · ${AppStrings.singleElimination.tr().toUpperCase()}',
                           color: colors.onDarkMuted,
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.8,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         SizedBox(height: 4.h),
                         AppText(
@@ -318,9 +347,9 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                     fontFamily: 'Tajawal',
                   ),
                   tabs: [
-                    Tab(height: 34.h, text: AppStrings.tournamentRules.tr()),
-                    Tab(height: 34.h, text: AppStrings.tournamentPrizes.tr()),
+                    Tab(height: 34.h, text: AppStrings.tournamentOverview.tr()),
                     Tab(height: 34.h, text: AppStrings.tournamentBracket.tr()),
+                    Tab(height: 34.h, text: AppStrings.tournamentPrizes.tr()),
                   ],
                 ),
               ),
@@ -344,22 +373,37 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                         ],
                       ),
                     ),
-                    TournamentPrizesTab(prizes: state.prizes),
-                    Padding(
-                      padding: EdgeInsets.only(top: 12.h),
-                      child: TournamentBracketView(
-                        matches: state.matches,
-                        onMatchTap: (match) {
-                          context.pushNamed(
-                            RouterKeys.tournamentMatch,
-                            pathParameters: {
-                              'id': tournament.id,
-                              'matchId': match.id,
+                    SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.only(top: 10.h, bottom: 24.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TournamentBracketView(
+                            matches: state.matches,
+                            onMatchTap: (match) {
+                              context.pushNamed(
+                                RouterKeys.tournamentMatch,
+                                pathParameters: {
+                                  'id': tournament.id,
+                                  'matchId': match.id,
+                                },
+                              );
                             },
-                          );
-                        },
+                          ),
+                          if (state.prizes.isNotEmpty) ...[
+                            SizedBox(height: 16.h),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16.w),
+                              child: TournamentPrizePodiumCard(
+                                prizes: state.prizes,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
+                    TournamentPrizesTab(prizes: state.prizes),
                   ],
                 ),
               ),
@@ -381,6 +425,20 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
         );
       },
     );
+  }
+
+  Future<void> _openVenueMap(TournamentEntity tournament) async {
+    final link = tournament.mapsLink?.trim();
+    final Uri? uri = (link != null && link.isNotEmpty)
+        ? Uri.tryParse(link)
+        : (tournament.latitude != null && tournament.longitude != null)
+            ? Uri.parse(
+                'https://www.google.com/maps/search/?api=1&query=${tournament.latitude},${tournament.longitude}',
+              )
+            : null;
+    if (uri != null && await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
   }
 
   Widget _buildHeroStatTile({

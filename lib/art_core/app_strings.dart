@@ -871,4 +871,14 @@ class AppStrings {
   static const String availableStartTimes = "availableStartTimes";
   static const String knockoutBracket = "knockoutBracket";
   static const String grandFinal = "grandFinal";
+  static const String tournamentOverview = "tournamentOverview";
+  static const String reportMatchResult = "reportMatchResult";
+  static const String matchIWon = "matchIWon";
+  static const String matchILost = "matchILost";
+  static const String uploadProofHint = "uploadProofHint";
+  static const String singleElimination = "singleElimination";
+  static const String filterTournaments = "filterTournaments";
+  static const String prizeDistribution = "prizeDistribution";
+  static const String viewBracket = "viewBracket";
+  static const String championBadge = "championBadge";
 }

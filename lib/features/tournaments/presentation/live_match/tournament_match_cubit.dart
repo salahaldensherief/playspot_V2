@@ -103,9 +103,7 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
           ).timeout(
             const Duration(seconds: 30),
             onTimeout: () => Left(
-              ServerFailure(
-                'Connection timed out while uploading proof file. Please try again.',
-              ),
+              ServerFailure(AppStrings.somethingWentWrong.tr()),
             ),
           );
 
@@ -132,8 +130,7 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
       emit(
         state.copyWith(
           isSubmittingResult: false,
-          errorMessage:
-              'Connection timed out while uploading match result. Please check your network and try again.',
+          errorMessage: AppStrings.somethingWentWrong.tr(),
         ),
       );
     }

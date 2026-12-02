@@ -268,6 +268,11 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
         final isLive = match.status == MatchStatus.inProgress;
         final p1Name = match.player1Name ?? AppStrings.player1.tr();
         final p2Name = match.player2Name ?? AppStrings.player2.tr();
+        final roundTitle = match.roundNumber > 0
+            ? '${AppStrings.round.tr()} ${match.roundNumber}'
+            : AppStrings.matchDetails.tr();
+        final isP1Winning = state.player1Score > state.player2Score;
+        final isP2Winning = state.player2Score > state.player1Score;
 
         return Scaffold(
           backgroundColor: colors.canvas,
@@ -277,7 +282,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
             elevation: 0,
             leading: const BackButtonWidget(),
             title: AppText(
-              text: AppStrings.matchDetails.tr(),
+              text: roundTitle,
               style: TextStyle(
                 color: colors.ink,
                 fontSize: 18.sp,
@@ -471,10 +476,132 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           AppText(
-                            text: AppStrings.uploadMatchProof.tr(),
+                            text: AppStrings.reportMatchResult.tr(),
                             color: colors.ink,
                             fontSize: 14.5.sp,
                             fontWeight: FontWeight.w800,
+                          ),
+                          SizedBox(height: 12.h),
+
+                          // Quick Outcome Selector: I Won / I Lost (1:1 with Screen 03)
+                          Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  onTap: () {
+                                    final cubit = context
+                                        .read<TournamentMatchCubit>();
+                                    if (state.player1Score <=
+                                        state.player2Score) {
+                                      cubit.updatePlayer1Score(
+                                        (state.player2Score + 1).clamp(1, 999),
+                                      );
+                                    }
+                                  },
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 160),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 12.h,
+                                      horizontal: 10.w,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isP1Winning
+                                          ? colors.accentSoft
+                                          : colors.surfaceSunken,
+                                      borderRadius: BorderRadius.circular(14.r),
+                                      border: Border.all(
+                                        color: isP1Winning
+                                            ? (colors.isDark
+                                                  ? colors.secondaryAccent
+                                                  : colors.accent)
+                                            : colors.border,
+                                        width: isP1Winning ? 1.8 : 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.emoji_events_rounded,
+                                          size: 16.sp,
+                                          color: isP1Winning
+                                              ? (colors.isDark
+                                                    ? colors.secondaryAccent
+                                                    : colors.accent)
+                                              : colors.inkSecondary,
+                                        ),
+                                        SizedBox(width: 6.w),
+                                        AppText(
+                                          text: AppStrings.matchIWon.tr(),
+                                          color: isP1Winning
+                                              ? (colors.isDark
+                                                    ? colors.secondaryAccent
+                                                    : colors.accent)
+                                              : colors.inkSecondary,
+                                          fontSize: 13.sp,
+                                          fontWeight: isP1Winning
+                                              ? FontWeight.w800
+                                              : FontWeight.w700,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: InkWell(
+                                  onTap: () {
+                                    final cubit = context
+                                        .read<TournamentMatchCubit>();
+                                    if (state.player2Score <=
+                                        state.player1Score) {
+                                      cubit.updatePlayer2Score(
+                                        (state.player1Score + 1).clamp(1, 999),
+                                      );
+                                    }
+                                  },
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 160),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 12.h,
+                                      horizontal: 10.w,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isP2Winning
+                                          ? colors.accentSoft
+                                          : colors.surfaceSunken,
+                                      borderRadius: BorderRadius.circular(14.r),
+                                      border: Border.all(
+                                        color: isP2Winning
+                                            ? (colors.isDark
+                                                  ? colors.secondaryAccent
+                                                  : colors.accent)
+                                            : colors.border,
+                                        width: isP2Winning ? 1.8 : 1,
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: AppText(
+                                        text: AppStrings.matchILost.tr(),
+                                        color: isP2Winning
+                                            ? (colors.isDark
+                                                  ? colors.secondaryAccent
+                                                  : colors.accent)
+                                            : colors.inkSecondary,
+                                        fontSize: 13.sp,
+                                        fontWeight: isP2Winning
+                                            ? FontWeight.w800
+                                            : FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           SizedBox(height: 12.h),
 
@@ -524,7 +651,9 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                                 children: [
                                   Icon(
                                     TablerIcons.camera_plus,
-                                    color: colors.accent,
+                                    color: colors.isDark
+                                        ? colors.secondaryAccent
+                                        : colors.accent,
                                     size: 28.sp,
                                   ),
                                   SizedBox(height: 8.h),
@@ -533,6 +662,14 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                                     color: colors.ink,
                                     fontSize: 13.sp,
                                     fontWeight: FontWeight.w700,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  SizedBox(height: 3.h),
+                                  AppText(
+                                    text: AppStrings.uploadProofHint.tr(),
+                                    color: colors.inkMuted,
+                                    fontSize: 11.sp,
+                                    fontWeight: FontWeight.w500,
                                     textAlign: TextAlign.center,
                                   ),
                                   SizedBox(height: 12.h),
@@ -546,7 +683,9 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                                         borderRadius: BorderRadius.circular(999),
                                         child: PlaySpotStatusPill(
                                           label: AppStrings.camera.tr(),
-                                          foregroundColor: colors.accent,
+                                          foregroundColor: colors.isDark
+                                              ? colors.secondaryAccent
+                                              : colors.accent,
                                           backgroundColor: colors.accentSoft,
                                           icon: TablerIcons.camera,
                                           fontSize: 12,
@@ -591,6 +730,32 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                               onTap: () => context
                                   .read<TournamentMatchCubit>()
                                   .submitResult(),
+                            ),
+                          ),
+                          SizedBox(height: 10.h),
+                          AppButton(
+                            buttonConfig: ButtonConfig(
+                              backgroundColor: colors.dangerSoft,
+                              width: double.infinity,
+                              borderRadius: 999,
+                              height: 44.h,
+                              textStyle: TextStyle(
+                                color: colors.danger,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5.sp,
+                              ),
+                            ),
+                            content: ButtonContent(
+                              label: AppStrings.disputeResult.tr(),
+                              icon: Icon(
+                                Icons.warning_amber_rounded,
+                                color: colors.danger,
+                                size: 17.sp,
+                              ),
+                            ),
+                            behavior: TapBehavior(
+                              isLoading: state.isSubmittingDispute,
+                              onTap: _showDisputeDialog,
                             ),
                           ),
                         ],
@@ -678,6 +843,18 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
           color: colors.onDarkSurface,
           fontSize: 12.5.sp,
           fontWeight: FontWeight.w700,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        SizedBox(height: 2.h),
+        AppText(
+          text: AppStrings.checkedIn.tr(),
+          color: avatarColor == colors.accent
+              ? const Color(0xFF34D399)
+              : colors.onDarkMuted,
+          fontSize: 10.sp,
+          fontWeight: FontWeight.w600,
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

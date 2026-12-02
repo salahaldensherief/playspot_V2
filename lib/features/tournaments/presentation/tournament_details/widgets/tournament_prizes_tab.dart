@@ -11,6 +11,7 @@ import '../../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../../art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/tournament_entity.dart';
+import 'tournament_prize_podium_card.dart';
 
 class TournamentPrizesTab extends StatelessWidget {
   final List<TournamentPrizeEntity> prizes;
@@ -29,7 +30,6 @@ class TournamentPrizesTab extends StatelessWidget {
 
     final sorted = [...prizes]
       ..sort((a, b) => a.placement.compareTo(b.placement));
-    final topThree = sorted.take(3).toList();
     final rest = sorted.skip(3).toList();
 
     return SingleChildScrollView(
@@ -41,33 +41,8 @@ class TournamentPrizesTab extends StatelessWidget {
           _buildPrizePoolHeader(colors, sorted),
           SizedBox(height: 16.h),
 
-          // 3-Column Prize Podium Card — 1:1 with Design Board 51885
-          PlaySpotSurfaceCard(
-            padding: EdgeInsets.all(14.w),
-            borderRadius: 18,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppText(
-                  text: AppStrings.tournamentPrizes.tr(),
-                  color: colors.ink,
-                  fontSize: 14.5.sp,
-                  fontWeight: FontWeight.w800,
-                ),
-                SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    for (int i = 0; i < topThree.length; i++) ...[
-                      if (i > 0) SizedBox(width: 8.w),
-                      Expanded(
-                        child: _buildPodiumTile(colors, topThree[i]),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
+          // 3-Column Prize Podium Card — shared single component
+          TournamentPrizePodiumCard(prizes: sorted),
 
           if (rest.isNotEmpty) ...[
             SizedBox(height: 14.h),
@@ -132,57 +107,6 @@ class TournamentPrizesTab extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPodiumTile(PlaySpotColors colors, TournamentPrizeEntity prize) {
-    final isFirst = prize.placement == 1;
-    final isSecond = prize.placement == 2;
-    final isThird = prize.placement == 3;
-    final rankLabel = isFirst
-        ? AppStrings.firstPlace.tr()
-        : isSecond
-        ? AppStrings.secondPlace.tr()
-        : isThird
-        ? AppStrings.thirdPlace.tr()
-        : '#${prize.placement}';
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: isFirst ? colors.goldSoft : colors.surfaceSunken,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: isFirst ? colors.gold.withValues(alpha: 0.45) : colors.border,
-        ),
-      ),
-      child: Column(
-        children: [
-          PlaySpotSvgIcon(
-            isFirst ? PlaySpotIcons.vipCrown : PlaySpotIcons.medalCrown,
-            size: 26.sp,
-          ),
-          SizedBox(height: 6.h),
-          AppText(
-            text: rankLabel,
-            color: isFirst ? colors.warning : colors.inkSecondary,
-            fontSize: 11.sp,
-            fontWeight: FontWeight.w700,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 3.h),
-          AppText(
-            text: '${prize.amount.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
-            color: colors.ink,
-            fontSize: 13.sp,
-            fontWeight: FontWeight.w800,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
