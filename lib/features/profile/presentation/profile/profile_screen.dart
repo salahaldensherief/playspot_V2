@@ -9,7 +9,6 @@ import 'widgets/profile_header.dart';
 import 'widgets/profile_menu_section.dart';
 import 'widgets/referral_card.dart';
 import 'widgets/loyalty_level_card.dart';
-import 'widgets/theme_mode_selector.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -24,8 +23,6 @@ class ProfileScreen extends StatelessWidget {
             padding: 20.allPadding,
             child: Column(
               children: [
-                const ThemeModeSelector(),
-                12.verticalSpace,
                 const ProfileHeader(),
                 12.verticalSpace,
                 const LoyaltyLevelCard(),

@@ -12,6 +12,7 @@ import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import '../profile/widgets/theme_mode_selector.dart';
 import 'notification_settings_cubit.dart';
 import 'notification_settings_state.dart';
 
@@ -46,6 +47,8 @@ class NotificationSettingsScreen extends StatelessWidget {
                       return ListView(
                         padding: 20.allPadding,
                         children: [
+                          const ThemeModeSelector(),
+                          20.verticalSpace,
                           _buildSettingsGroup(
                             context: context,
                             title: AppStrings.general.tr(),
