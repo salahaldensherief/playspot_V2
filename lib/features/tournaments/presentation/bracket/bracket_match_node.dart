@@ -1,233 +1,188 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 import '../../domain/entities/tournament_entity.dart';
 
-class BracketMatchNode extends StatefulWidget {
+/// Design-Board-matched 2-row Knockout Match Card showing both player names,
+/// scores, winner highlight, live status badge, and Grand Final gold border.
+class BracketMatchNode extends StatelessWidget {
   final TournamentMatchEntity match;
   final VoidCallback onTap;
+  final bool isGrandFinal;
 
-  const BracketMatchNode({super.key, required this.match, required this.onTap});
-
-  @override
-  State<BracketMatchNode> createState() => _BracketMatchNodeState();
-}
-
-class _BracketMatchNodeState extends State<BracketMatchNode> {
-  bool _showPlayer1Name = false;
-  bool _showPlayer2Name = false;
+  const BracketMatchNode({
+    super.key,
+    required this.match,
+    required this.onTap,
+    this.isGrandFinal = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final match = widget.match;
-    final bool hasWinner = match.winnerId?.isNotEmpty == true;
-    final bool p1IsWinner = hasWinner && match.winnerId == match.player1Id;
-    final bool p2IsWinner = hasWinner && match.winnerId == match.player2Id;
-    final bool p1IsLoser = hasWinner && match.player1Id != null && !p1IsWinner;
-    final bool p2IsLoser = hasWinner && match.player2Id != null && !p2IsWinner;
-    final bool isInProgress = match.status == MatchStatus.inProgress;
+    final winnerId = match.winnerId;
+    final hasWinner = winnerId != null && winnerId.isNotEmpty;
+    final p1IsWinner = hasWinner && winnerId == match.player1Id;
+    final p2IsWinner = hasWinner && winnerId == match.player2Id;
+    final isLive = match.status == MatchStatus.inProgress;
 
-    return GestureDetector(
-      onLongPress: widget.onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _buildAvatarWidget(
-            colors: colors,
-            name: match.player1Name,
-            avatar: match.player1Avatar,
-            score: match.player1Score,
-            isWinner: p1IsWinner,
-            isLoser: p1IsLoser,
-            showName: _showPlayer1Name,
-            isTopPlayer: true,
-            onTap: () {
-              setState(() {
-                _showPlayer1Name = !_showPlayer1Name;
-              });
-            },
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: isInProgress ? colors.coralSoft : colors.accentSoft,
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(
-                color: isInProgress
-                    ? colors.coral
-                    : colors.accent.withValues(alpha: 0.45),
-                width: 1,
-              ),
+    final borderColor = isGrandFinal
+        ? colors.gold
+        : isLive
+        ? colors.accent
+        : colors.borderStrong;
+
+    return Material(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(14.r),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(
+              color: borderColor,
+              width: (isLive || isGrandFinal) ? 1.5 : 1.0,
             ),
-            child: AppText(
-              text: isInProgress ? AppStrings.liveNow.tr() : AppStrings.vs.tr(),
-              style: TextStyle(
-                color: isInProgress ? colors.coral : colors.accent,
-                fontSize: 7,
-                fontWeight: FontWeight.bold,
+            boxShadow: isLive
+                ? [
+                    BoxShadow(
+                      color: colors.accent.withValues(alpha: 0.16),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]
+                : colors.cardShadow,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isLive || isGrandFinal)
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  color: isGrandFinal ? colors.goldSoft : colors.accentSoft,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isGrandFinal
+                                ? Icons.emoji_events_rounded
+                                : Icons.fiber_manual_record_rounded,
+                            size: 11.sp,
+                            color: isGrandFinal
+                                ? colors.gold
+                                : (colors.isDark
+                                      ? colors.secondaryAccent
+                                      : colors.accent),
+                          ),
+                          SizedBox(width: 4.w),
+                          AppText(
+                            text: isGrandFinal
+                                ? AppStrings.grandFinal.tr()
+                                : AppStrings.liveNow.tr(),
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            color: isGrandFinal
+                                ? colors.gold
+                                : (colors.isDark
+                                      ? colors.secondaryAccent
+                                      : colors.accent),
+                          ),
+                        ],
+                      ),
+                      if (isLive && isGrandFinal)
+                        AppText(
+                          text: AppStrings.liveNow.tr(),
+                          fontSize: 9.5.sp,
+                          fontWeight: FontWeight.w800,
+                          color: colors.coral,
+                        ),
+                    ],
+                  ),
+                ),
+              _buildPlayerRow(
+                colors: colors,
+                name: match.player1Name,
+                score: match.player1Score,
+                isWinner: p1IsWinner,
+                isGrandFinal: isGrandFinal,
               ),
-            ),
+              Divider(height: 1, thickness: 1, color: colors.border),
+              _buildPlayerRow(
+                colors: colors,
+                name: match.player2Name,
+                score: match.player2Score,
+                isWinner: p2IsWinner,
+                isGrandFinal: isGrandFinal,
+              ),
+            ],
           ),
-          _buildAvatarWidget(
-            colors: colors,
-            name: match.player2Name,
-            avatar: match.player2Avatar,
-            score: match.player2Score,
-            isWinner: p2IsWinner,
-            isLoser: p2IsLoser,
-            showName: _showPlayer2Name,
-            isTopPlayer: false,
-            onTap: () {
-              setState(() {
-                _showPlayer2Name = !_showPlayer2Name;
-              });
-            },
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildAvatarWidget({
+  Widget _buildPlayerRow({
     required PlaySpotColors colors,
     required String? name,
-    required String? avatar,
     required int? score,
     required bool isWinner,
-    required bool isLoser,
-    required bool showName,
-    required bool isTopPlayer,
-    required VoidCallback onTap,
+    required bool isGrandFinal,
   }) {
-    final displayName =
-        name ?? (widget.match.isBye ? AppStrings.bye : AppStrings.player).tr();
+    final trimmed = name?.trim();
+    final displayName = (trimmed != null && trimmed.isNotEmpty)
+        ? trimmed
+        : (match.isBye ? AppStrings.bye.tr() : AppStrings.player.tr());
 
-    final Color borderColor = isWinner
-        ? colors.success
-        : isLoser
-        ? colors.danger
-        : colors.accent;
+    final rowBg = isWinner
+        ? (isGrandFinal ? colors.goldSoft : colors.successSoft)
+        : Colors.transparent;
+    final scoreColor = isWinner
+        ? (isGrandFinal ? colors.gold : colors.success)
+        : colors.inkSecondary;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.center,
-      children: [
-        GestureDetector(
-          onTap: onTap,
-          child: Stack(
-            alignment: AlignmentDirectional.topEnd,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.surface,
-                  border: Border.all(
-                    color: borderColor,
-                    width: isWinner || isLoser ? 2.5 : 1.5,
-                  ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.all(isWinner || isLoser ? 1.5 : 0),
-                  child: ClipOval(
-                    child: avatar != null && avatar.isNotEmpty
-                        ? Image.network(
-                            avatar,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                _defaultAvatar(colors),
-                          )
-                        : _defaultAvatar(colors),
-                  ),
-                ),
-              ),
-              if (score != null)
-                PositionedDirectional(
-                  bottom: 0,
-                  end: 0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isWinner
-                          ? colors.success
-                          : isLoser
-                          ? colors.danger
-                          : colors.accent,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: colors.surface, width: 1),
-                    ),
-                    child: AppText(
-                      text: '$score',
-                      style: TextStyle(
-                        color: colors.onAccent,
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (showName)
-          Positioned(
-            bottom: isTopPlayer ? 42 : null,
-            top: !isTopPlayer ? 42 : null,
-            child: Material(
-              color: Colors.transparent,
-              child: Container(
-                constraints: const BoxConstraints(maxWidth: 100),
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(
-                    color: isWinner
-                        ? colors.success
-                        : isLoser
-                        ? colors.danger
-                        : colors.borderStrong,
-                  ),
-                  boxShadow: colors.cardShadow,
-                ),
-                child: AppText(
-                  text: displayName,
-                  style: TextStyle(
-                    color: isWinner
-                        ? colors.success
-                        : isLoser
-                        ? colors.danger
-                        : colors.ink,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
-              ),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 9.h),
+      color: rowBg,
+      child: Row(
+        children: [
+          if (isWinner) ...[
+            Icon(
+              isGrandFinal
+                  ? Icons.emoji_events_rounded
+                  : Icons.check_circle_rounded,
+              size: 13.sp,
+              color: scoreColor,
+            ),
+            SizedBox(width: 5.w),
+          ],
+          Expanded(
+            child: AppText(
+              text: displayName,
+              fontSize: 12.sp,
+              fontWeight: isWinner ? FontWeight.w800 : FontWeight.w600,
+              color: isWinner ? colors.ink : colors.inkSecondary,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-      ],
-    );
-  }
-
-  Widget _defaultAvatar(PlaySpotColors colors) {
-    return Container(
-      color: colors.surfaceSunken,
-      child: Icon(
-        TablerIcons.user,
-        size: 22,
-        color: colors.inkSecondary,
+          SizedBox(width: 8.w),
+          AppText(
+            text: score != null ? score.toString() : '—',
+            fontSize: 12.5.sp,
+            fontWeight: FontWeight.w800,
+            color: scoreColor,
+          ),
+        ],
       ),
     );
   }

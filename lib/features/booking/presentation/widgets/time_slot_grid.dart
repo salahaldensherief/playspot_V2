@@ -11,7 +11,6 @@ import 'package:playspot/features/home/data/models/lounge_model.dart';
 import '../booking_cubit.dart';
 import '../booking_state.dart';
 import '../../domain/services/operational_slot_clock.dart';
-import 'time_slot_tile.dart';
 
 part 'time_slot_grid_state.dart';
 part 'time_slot_grid_availability.dart';

@@ -13,7 +13,7 @@ import '../booking_state.dart';
 class DurationSelector extends StatelessWidget {
   const DurationSelector({super.key});
 
-  static const List<int> _presetMinutes = [60, 120, 180, 240];
+  static const List<int> _presetMinutes = [60, 120, 180];
 
   @override
   Widget build(BuildContext context) {
@@ -31,34 +31,52 @@ class DurationSelector extends StatelessWidget {
         final canIncrease = state.durationMinutes < maxDuration;
         final canDecrease = state.durationMinutes > 15;
         final unitLabel = AppStrings.hourUnit.tr();
+        final isOpenSelected =
+            maxDuration > 180 && state.durationMinutes == maxDuration;
 
         return PlaySpotSurfaceCard(
           padding: EdgeInsets.all(14.w),
           borderRadius: 18.r,
-          borderColor: !canIncrease && state.startTime != null
+          borderColor: !canIncrease && state.startTime != null && !isOpenSelected
               ? colors.warning.withValues(alpha: 0.5)
               : colors.border,
           child: Column(
             children: [
+              // 4 Quick Duration Pills matching Design Board: 1 hr · 2 hrs · 3 hrs · Open
               Row(
                 children: [
                   for (var i = 0; i < _presetMinutes.length; i++) ...[
-                    if (i > 0) SizedBox(width: 8.w),
+                    if (i > 0) SizedBox(width: 6.w),
                     Expanded(
                       child: Opacity(
                         opacity: _presetMinutes[i] <= maxDuration ? 1.0 : 0.4,
                         child: PlaySpotFilterPill(
                           label: '${_presetMinutes[i] ~/ 60} $unitLabel',
-                          selected: state.durationMinutes == _presetMinutes[i],
+                          selected:
+                              !isOpenSelected &&
+                              state.durationMinutes == _presetMinutes[i],
                           onTap: _presetMinutes[i] <= maxDuration
-                              ? () => bookingCubit.updateDuration(
-                                  _presetMinutes[i] - state.durationMinutes,
+                              ? () => bookingCubit.setDurationMinutes(
+                                  _presetMinutes[i],
                                 )
                               : () {},
                         ),
                       ),
                     ),
                   ],
+                  SizedBox(width: 6.w),
+                  Expanded(
+                    child: Opacity(
+                      opacity: maxDuration >= 60 ? 1.0 : 0.4,
+                      child: PlaySpotFilterPill(
+                        label: AppStrings.openTimeDuration.tr(),
+                        selected: isOpenSelected,
+                        onTap: maxDuration >= 60
+                            ? () => bookingCubit.setDurationMinutes(maxDuration)
+                            : () {},
+                      ),
+                    ),
+                  ),
                 ],
               ),
               SizedBox(height: 12.h),
@@ -77,19 +95,32 @@ class DurationSelector extends StatelessWidget {
                         ? () => bookingCubit.updateDuration(-30)
                         : null,
                   ),
-                  SizedBox(width: 16.w),
-                  AppText(
-                    text: state.getFormattedDuration(isArabic),
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w800,
-                    color: colors.ink,
+                  SizedBox(width: 14.w),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppText(
+                        text: isOpenSelected
+                            ? '${AppStrings.openTimeDuration.tr()} (${state.getFormattedDuration(isArabic)})'
+                            : state.getFormattedDuration(isArabic),
+                        fontSize: isOpenSelected ? 15.sp : 18.sp,
+                        fontWeight: FontWeight.w800,
+                        color: isOpenSelected
+                            ? (colors.isDark
+                                  ? colors.secondaryAccent
+                                  : colors.accent)
+                            : colors.ink,
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 16.w),
+                  SizedBox(width: 14.w),
                   IconButton(
                     icon: Icon(
                       Icons.add_circle_outline_rounded,
                       color: canIncrease
-                          ? colors.accent
+                          ? (colors.isDark
+                                ? colors.secondaryAccent
+                                : colors.accent)
                           : colors.inkMuted.withValues(alpha: 0.3),
                       size: 26.sp,
                     ),
@@ -99,7 +130,7 @@ class DurationSelector extends StatelessWidget {
                   ),
                 ],
               ),
-              if (!canIncrease && state.startTime != null) ...[
+              if (!canIncrease && state.startTime != null && !isOpenSelected) ...[
                 SizedBox(height: 6.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
