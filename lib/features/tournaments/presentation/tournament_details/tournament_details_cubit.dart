@@ -1,9 +1,10 @@
-import 'package:playspot/art_core/app_strings.dart';
 import 'dart:async';
+import 'dart:developer' as dev;
 import 'dart:io';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:dartz/dartz.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/tournament_entity.dart';
@@ -129,13 +130,7 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
         }
       },
       onError: (Object error) {
-        if (!isClosed && _activeTournamentId == tournamentId) {
-          emit(
-            state.copyWith(
-              errorMessage: AppStrings.tournamentUpdatesUnavailable.tr(),
-            ),
-          );
-        }
+        dev.log('[TOURNAMENTS] Match realtime stream degraded silently: $error');
       },
     );
   }
@@ -225,9 +220,7 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
           ).timeout(
             const Duration(seconds: 30),
             onTimeout: () => Left(
-              ServerFailure(
-                'Connection timed out while uploading receipt. Please try again.',
-              ),
+              ServerFailure(AppStrings.somethingWentWrong.tr()),
             ),
           );
 
@@ -254,8 +247,7 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
       emit(
         state.copyWith(
           isSubmittingPayment: false,
-          errorMessage:
-              'Connection timed out while uploading receipt. Please check your network and try again.',
+          errorMessage: AppStrings.somethingWentWrong.tr(),
         ),
       );
     }

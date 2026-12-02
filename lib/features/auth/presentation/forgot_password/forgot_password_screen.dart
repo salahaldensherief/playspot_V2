@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -35,69 +35,75 @@ class ForgotPasswordScreen extends StatelessWidget {
         if (state.status.isFailure) {
           GameHudToast.show(
             context,
-            state.errorMessage ?? 'Error',
+            state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
             type: ToastType.error,
           );
         }
       },
       child: Scaffold(
-        body: SingleChildScrollView(
-          child: Form(
-            key: cubit.forgotFormKey,
-            child: Column(
-              children: [
-                AuthAppBar(
-                  title: AppStrings.forgotPassword.tr(),
-                  subTitle: AppStrings.forgotPasswordSubtitle.tr(),
-                ),
-                SizedBox(
-                  height: (MediaQuery.sizeOf(context).height * 0.12).clamp(
-                    24.0,
-                    100.0,
+        backgroundColor: PlaySpotColors.of(context).canvas,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Form(
+              key: cubit.forgotFormKey,
+              child: Column(
+                children: [
+                  AuthAppBar(
+                    title: AppStrings.forgotPassword.tr(),
+                    subTitle: AppStrings.forgotPasswordSubtitle.tr(),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: AppTextField(
-                    controller: cubit.emailController,
-                    hint: AppStrings.email.tr(),
-                    textInputType: TextInputType.emailAddress,
-                    validator: AppValidators.validateEmail,
+                  SizedBox(
+                    height: (MediaQuery.sizeOf(context).height * 0.12).clamp(
+                      24.0,
+                      100.0,
+                    ),
                   ),
-                ),
-                SizedBox(height: 40.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: BlocBuilder<ForgotPasswordCubit, ForgotPasswordState>(
-                    buildWhen: (previous, current) =>
-                        previous.status != current.status,
-                    builder: (context, state) {
-                      return AppButton(
-                        buttonConfig: ButtonConfig.gradient(
-                          gradient: AppColors.primaryGradient,
-                          glowColor: AppColors.neonBlueAlt,
-                          borderRadius: 15.r,
-                          width: double.infinity,
-                          height: 50.h,
-                        ),
-                        content: ButtonContent(
-                          label: AppStrings.sendResetLink.tr(),
-                        ),
-                        behavior: TapBehavior(
-                          isLoading: state.status.isLoading,
-                          onTap: () {
-                            if (cubit.forgotFormKey.currentState?.validate() ??
-                                false) {
-                              cubit.sendResetEmail();
-                            }
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: AppTextField(
+                      controller: cubit.emailController,
+                      hint: AppStrings.email.tr(),
+                      textInputType: TextInputType.emailAddress,
+                      validator: AppValidators.validateEmail,
+                    ),
+                  ),
+                  SizedBox(height: 40.h),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child:
+                        BlocBuilder<ForgotPasswordCubit, ForgotPasswordState>(
+                          buildWhen: (previous, current) =>
+                              previous.status != current.status,
+                          builder: (context, state) {
+                            final colors = PlaySpotColors.of(context);
+                            return AppButton(
+                              buttonConfig: ButtonConfig.gradient(
+                                gradient: colors.primaryGradient,
+                                glowColor: colors.accent,
+                                borderRadius: 999,
+                                width: double.infinity,
+                                height: 48.h,
+                              ),
+                              content: ButtonContent(
+                                label: AppStrings.sendResetLink.tr(),
+                              ),
+                              behavior: TapBehavior(
+                                isLoading: state.status.isLoading,
+                                onTap: () {
+                                  if (cubit.forgotFormKey.currentState
+                                          ?.validate() ??
+                                      false) {
+                                    cubit.sendResetEmail();
+                                  }
+                                },
+                              ),
+                            );
                           },
                         ),
-                      );
-                    },
                   ),
-                ),
-                const SafeBottomSpacer(),
-              ],
+                  const SafeBottomSpacer(),
+                ],
+              ),
             ),
           ),
         ),

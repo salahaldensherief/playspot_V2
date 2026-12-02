@@ -7,7 +7,6 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
@@ -121,9 +120,42 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       context.pushNamed(RouterKeys.myVouchers);
     } else if (type == NotificationType.loyalty) {
       context.goNamed(RouterKeys.redeemPoints);
+    } else if (type == NotificationType.tournament) {
+      final tournamentId = _extractTournamentId(data, notification.body);
+      if (tournamentId.isNotEmpty) {
+        context.pushNamed(
+          RouterKeys.tournamentDetails,
+          pathParameters: {'id': tournamentId},
+        );
+      } else {
+        context.goNamed(RouterKeys.tournaments);
+      }
     } else {
       context.goNamed(RouterKeys.myBookings);
     }
+  }
+
+  String _extractTournamentId(
+    Map<String, dynamic> data,
+    String textFallback,
+  ) {
+    const keys = [
+      'tournament_id',
+      'tournamentId',
+      'entity_id',
+      'target_id',
+      'id',
+    ];
+    for (final key in keys) {
+      final val = data[key]?.toString().trim();
+      if (val != null && val.isNotEmpty && val != 'null') {
+        return val;
+      }
+    }
+    final uuidMatch = RegExp(
+      r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+    ).firstMatch(textFallback);
+    return uuidMatch?.group(0) ?? '';
   }
 
   String _extractBookingId(Map<String, dynamic> data, String textFallback) {
@@ -204,6 +236,30 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       );
                     }
 
+                    final now = DateTime.now();
+                    final todayItems = <NotificationModel>[];
+                    final earlierItems = <NotificationModel>[];
+                    for (final item in state.notifications) {
+                      final d = item.createdAt.toLocal();
+                      if (d.year == now.year &&
+                          d.month == now.month &&
+                          d.day == now.day) {
+                        todayItems.add(item);
+                      } else {
+                        earlierItems.add(item);
+                      }
+                    }
+                    final groupedRows = <Object>[
+                      if (todayItems.isNotEmpty) ...[
+                        AppStrings.today.tr().toUpperCase(),
+                        ...todayItems,
+                      ],
+                      if (earlierItems.isNotEmpty) ...[
+                        AppStrings.earlier.tr().toUpperCase(),
+                        ...earlierItems,
+                      ],
+                    ];
+
                     return AppRefreshIndicator(
                       onRefresh: _onRefresh,
                       child: state.notifications.isEmpty
@@ -220,13 +276,28 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: 16.allPadding,
                               itemCount:
-                                  state.notifications.length +
+                                  groupedRows.length +
                                   (state.isLoadingMore ? 1 : 0) +
                                   1,
                               itemBuilder: (context, index) {
-                                if (index < state.notifications.length) {
-                                  final notification =
-                                      state.notifications[index];
+                                if (index < groupedRows.length) {
+                                  final row = groupedRows[index];
+                                  if (row is String) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        top: index == 0 ? 0 : 8.h,
+                                        bottom: 8.h,
+                                      ),
+                                      child: AppText(
+                                        text: row,
+                                        fontSize: 10.5.sp,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.9,
+                                        color: colors.inkMuted,
+                                      ),
+                                    );
+                                  }
+                                  final notification = row as NotificationModel;
                                   return NotificationItem(
                                     notification: notification,
                                     onTap: () =>
@@ -234,26 +305,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   );
                                 }
 
-                                  if (index == state.notifications.length &&
-                                      state.isLoadingMore) {
-                                    return Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: 16.h,
+                                if (index == groupedRows.length &&
+                                    state.isLoadingMore) {
+                                  return Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 16.h,
+                                    ),
+                                    child: Center(
+                                      child: AppLoader(
+                                        size: 24,
+                                        strokeWidth: 2.5,
+                                        color: colors.accent,
                                       ),
-                                      child: Center(
-                                        child: AppLoader(
-                                          size: 24,
-                                          strokeWidth: 2.5,
-                                          color: colors.accent,
-                                        ),
-                                      ),
-                                    );
-                                  }
+                                    ),
+                                  );
+                                }
 
-                                  return const SafeBottomSpacer();
-                                },
-                              ),
-                      );
+                                return const SafeBottomSpacer();
+                              },
+                            ),
+                    );
                     },
                   ),
                 ),
@@ -266,69 +337,60 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _buildAppBar(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final iconAccent = colors.isDark ? colors.secondaryAccent : colors.accent;
+    final activeAccent = colors.isDark ? colors.secondaryAccent : colors.accent;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const BackButtonWidget(),
+          SizedBox(width: 12.w),
           Expanded(
             child: AppText(
               text: AppStrings.notifications.tr(),
-              fontSize: 19.sp,
+              fontSize: 20.sp,
               fontWeight: FontWeight.w800,
               color: colors.ink,
-              textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                onPressed: _onRefresh,
-                tooltip: AppStrings.refreshNotifications.tr(),
-                icon: Icon(
-                  TablerIcons.refresh,
-                  color: iconAccent,
-                  size: 19.sp,
-                ),
-                style: IconButton.styleFrom(
-                  backgroundColor: colors.surface,
-                  side: BorderSide(color: colors.border),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              BlocSelector<NotificationsCubit, NotificationsState, bool>(
-                selector: (state) => state.unreadCount > 0,
-                builder: (context, hasUnread) => IconButton(
-                  onPressed: hasUnread
-                      ? () => context.read<NotificationsCubit>().markAllAsRead()
-                      : null,
-                  tooltip: AppStrings.markAllAsRead.tr(),
-                  icon: Icon(TablerIcons.checks, size: 19.sp),
-                  style: IconButton.styleFrom(
-                    foregroundColor: hasUnread ? iconAccent : colors.inkMuted,
-                    backgroundColor: hasUnread
-                        ? colors.accentSoft
-                        : colors.surface,
-                    side: BorderSide(
+          SizedBox(width: 8.w),
+          BlocSelector<NotificationsCubit, NotificationsState, bool>(
+            selector: (state) => state.unreadCount > 0,
+            builder: (context, hasUnread) => InkWell(
+              onTap: hasUnread
+                  ? () => context.read<NotificationsCubit>().markAllAsRead()
+                  : null,
+              borderRadius: BorderRadius.circular(999),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Center(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 7.h,
+                    ),
+                    decoration: BoxDecoration(
                       color: hasUnread
-                          ? colors.accent.withValues(alpha: 0.3)
-                          : colors.border,
+                          ? colors.accentSoft
+                          : colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: hasUnread
+                            ? activeAccent.withValues(alpha: 0.25)
+                            : colors.border,
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
+                    child: AppText(
+                      text: AppStrings.markAllAsRead.tr(),
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                      color: hasUnread ? activeAccent : colors.inkMuted,
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         ],
       ),
@@ -352,7 +414,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   gradient: RadialGradient(
                     colors: [
                       colors.accent.withValues(alpha: 0.12),
-                      AppColors.transparent,
+                      Colors.transparent,
                     ],
                   ),
                 ),

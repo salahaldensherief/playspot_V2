@@ -125,7 +125,7 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                             horizontal: 8.w,
                             vertical: 12.h,
                           ),
-                          borderRadius: 16,
+                          borderRadius: 18,
                           child: Column(
                             children: [
                               AppText(
@@ -154,7 +154,7 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                             horizontal: 8.w,
                             vertical: 12.h,
                           ),
-                          borderRadius: 16,
+                          borderRadius: 18,
                           child: Column(
                             children: [
                               AppText(
@@ -183,7 +183,7 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                             horizontal: 8.w,
                             vertical: 12.h,
                           ),
-                          borderRadius: 16,
+                          borderRadius: 18,
                           child: Column(
                             children: [
                               AppText(
@@ -294,7 +294,7 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                     : isActiveOrConfirmed
                         ? colors.successSoft
                         : isNeutralStatus
-                            ? colors.surfaceSunken
+                            ? colors.surfaceSubtle
                             : colors.warningSoft,
                 fontSize: 10.5,
               ),

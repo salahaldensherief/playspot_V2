@@ -122,7 +122,7 @@ class ProfileMenuSection extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(24.r),
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(color: colors.border),
             boxShadow: colors.cardShadow,
           ),
@@ -149,7 +149,7 @@ class ProfileMenuSection extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 14.h),
           decoration: BoxDecoration(
             border: showBorder
                 ? Border(bottom: BorderSide(color: colors.border))
@@ -158,26 +158,26 @@ class ProfileMenuSection extends StatelessWidget {
           child: Row(
             children: [
               if (svgAsset != null)
-                PlaySpotSvgIcon(svgAsset, size: 24.sp)
+                PlaySpotSvgIcon(svgAsset, size: 22.sp)
               else
-                Icon(icon, color: colors.accent, size: 22.sp),
-              16.horizontalSpace,
+                Icon(icon, color: colors.accent, size: 21.sp),
+              14.horizontalSpace,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
                       text: title,
-                      fontSize: 16.sp,
+                      fontSize: 14.5.sp,
                       fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: colors.ink,
                     ),
                     if (subtitle != null) ...[
                       2.verticalSpace,
                       AppText(
                         text: subtitle,
                         fontSize: 12.sp,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: colors.inkSecondary,
                       ),
                     ],
                   ],
@@ -185,7 +185,7 @@ class ProfileMenuSection extends StatelessWidget {
               ),
               Icon(
                 isRtl ? TablerIcons.chevron_left : TablerIcons.chevron_right,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                color: colors.inkMuted,
                 size: 18.sp,
               ),
             ],

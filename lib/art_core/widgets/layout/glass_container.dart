@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../theme/play_spot_theme.dart';
@@ -21,7 +20,7 @@ class GlassContainer extends StatelessWidget {
     required this.child,
     this.width,
     this.height,
-    this.borderRadius = 20,
+    this.borderRadius = 18,
     this.blur = 12,
     this.borderOpacity = 0.08,
     this.color,
@@ -34,72 +33,21 @@ class GlassContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-
-    // On Light Mode canvas (when no explicit dark overlay color is passed),
-    // render a crisp elevated surface card instead of invisible white-on-white
-    // translucent glass.
-    if (!colors.isDark && color == null) {
-      return Container(
-        width: width,
-        height: height,
-        padding: padding,
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(borderRadius.r),
-          border: Border.all(
-            color: borderColor ?? colors.border,
-            width: 1.0,
-          ),
-          boxShadow: shadow ?? colors.cardShadow,
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(borderRadius.r),
-          child: child,
-        ),
-      );
-    }
-
-    final gradientBaseColor = useBorderColorForGradient
-        ? (borderColor ?? Colors.white)
-        : Colors.white;
-
+    final radius = BorderRadius.circular(borderRadius.r);
     return Container(
       width: width,
       height: height,
       padding: padding,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(borderRadius.r),
-        boxShadow: shadow,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius.r),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            decoration: BoxDecoration(
-              color: color ?? Colors.white.withAlpha((255 * 0.03).round()),
-              borderRadius: BorderRadius.circular(borderRadius.r),
-              border: Border.all(
-                color:
-                    borderColor ??
-                    Colors.white.withAlpha((255 * borderOpacity).round()),
-                width: 1.0,
-              ),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  gradientBaseColor.withAlpha(
-                    (255 * (borderOpacity + 0.02)).round(),
-                  ),
-                  gradientBaseColor.withAlpha((255 * 0.01).round()),
-                ],
-              ),
-            ),
-            child: child,
-          ),
+        color: color ?? colors.surface,
+        borderRadius: radius,
+        border: Border.all(
+          color: borderColor ?? colors.border,
+          width: 1.0,
         ),
+        boxShadow: shadow ?? colors.cardShadow,
       ),
+      child: ClipRRect(borderRadius: radius, child: child),
     );
   }
 }

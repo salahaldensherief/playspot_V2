@@ -11,6 +11,7 @@ import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import '../../../features/home/data/models/lounge_model.dart';
 import '../../app_strings.dart';
 import '../../theme/play_spot_theme.dart';
+import '../badges/play_spot_status_pill.dart';
 import '../lounge/lounge_favorite_button.dart';
 import '../lounge/lounge_status_badge.dart';
 import '../text/app_text.dart';
@@ -56,161 +57,260 @@ class _LoungeCardState extends State<LoungeCard> {
         child: Container(
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(color: colors.border, width: 1),
             boxShadow: colors.cardShadow,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(19.r),
+            borderRadius: BorderRadius.circular(17.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. Editorial Hero Cover
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Hero(
-                        tag: widget.heroTag ?? 'lounge_image_${lounge.id}',
-                        child: _buildImageWidget(lounge.imageUrl, colors),
-                      ),
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.black.withValues(alpha: 0.14),
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.32),
-                              ],
-                              stops: const [0.0, 0.5, 1.0],
-                            ),
-                          ),
-                        ),
-                      ),
-                      PositionedDirectional(
-                        top: 12.h,
-                        start: 12.w,
-                        child: LoungeFavoriteButton(loungeId: lounge.id),
-                      ),
-                      PositionedDirectional(
-                        top: 12.h,
-                        end: 12.w,
-                        child: LoungeStatusBadge(isOpen: lounge.isOpen),
-                      ),
-                      if (_hasDiscount)
-                        PositionedDirectional(
-                          bottom: 10.h,
-                          start: 12.w,
-                          child: _buildSavingsBadge(context, colors),
-                        ),
-                    ],
+                // 1. Editorial Hero Cover (fixed 110.h in compact grid mode)
+                if (widget.compact)
+                  SizedBox(
+                    height: 110.h,
+                    child: _buildCoverStack(context, lounge, colors),
+                  )
+                else
+                  Expanded(
+                    child: _buildCoverStack(context, lounge, colors),
                   ),
-                ),
 
                 // 2. Clean Editorial Content Body
+                if (widget.compact)
+                  _buildCompactBody(context, lounge, colors)
+                else
+                  _buildFullBody(context, lounge, colors),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCoverStack(
+    BuildContext context,
+    LoungeModel lounge,
+    PlaySpotColors colors,
+  ) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Hero(
+          tag: widget.heroTag ?? 'lounge_image_${lounge.id}',
+          child: _buildImageWidget(lounge.imageUrl, colors),
+        ),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.14),
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.30),
+                ],
+                stops: const [0.0, 0.5, 1.0],
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          top: widget.compact ? 4.h : 6.h,
+          start: widget.compact ? 4.w : 6.w,
+          child: LoungeFavoriteButton(loungeId: lounge.id),
+        ),
+        PositionedDirectional(
+          top: widget.compact ? 10.h : 12.h,
+          end: widget.compact ? 10.w : 12.w,
+          child: LoungeStatusBadge(isOpen: lounge.isOpen),
+        ),
+        if (_hasDiscount)
+          PositionedDirectional(
+            bottom: 10.h,
+            start: widget.compact ? 10.w : 12.w,
+            child: _buildSavingsBadge(context, colors),
+          ),
+      ],
+    );
+  }
+
+  /// Screen 09 (Favorites 2-col Grid) & Home 2x2 Grid exact body anatomy.
+  Widget _buildCompactBody(
+    BuildContext context,
+    LoungeModel lounge,
+    PlaySpotColors colors,
+  ) {
+    final city = lounge.city?.trim() ?? '';
+    final locationText = city.isNotEmpty ? city : (lounge.location ?? '');
+    final double discountedPrice = _hasDiscount
+        ? lounge.pricePerHour * (1 - (lounge.discountPercentage / 100))
+        : lounge.pricePerHour;
+    final priceColor = _hasDiscount
+        ? colors.success
+        : (colors.isDark ? colors.secondaryAccent : colors.accent);
+    final priceBg = _hasDiscount ? colors.successSoft : colors.accentSoft;
+
+    return Expanded(
+      child: Container(
+        color: colors.surface,
+        padding: EdgeInsets.all(11.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppText(
+                  text: lounge.name,
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w800,
+                  color: colors.ink,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                SizedBox(height: 3.h),
+                Row(
+                  children: [
+                    if (lounge.rating > 0) ...[
+                      Icon(
+                        Icons.star_rounded,
+                        size: 12.sp,
+                        color: colors.warning,
+                      ),
+                      SizedBox(width: 2.w),
+                      AppText(
+                        text: lounge.rating.toStringAsFixed(1),
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w700,
+                        color: colors.inkSecondary,
+                      ),
+                      if (locationText.isNotEmpty)
+                        AppText(
+                          text: ' · ',
+                          fontSize: 11.sp,
+                          color: colors.inkMuted,
+                        ),
+                    ],
+                    if (locationText.isNotEmpty)
+                      Expanded(
+                        child: AppText(
+                          text: locationText,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: colors.inkMuted,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            PlaySpotStatusPill(
+              label:
+                  '${AppStrings.from.tr()} ${discountedPrice.toInt()} ${AppStrings.egp.tr()}',
+              foregroundColor: priceColor,
+              backgroundColor: priceBg,
+              fontSize: 10.5,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFullBody(
+    BuildContext context,
+    LoungeModel lounge,
+    PlaySpotColors colors,
+  ) {
+    return Container(
+      color: colors.surface,
+      padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 12.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: AppText(
+                  text: lounge.name,
+                  fontSize: 15.5.sp,
+                  fontWeight: FontWeight.w800,
+                  color: colors.ink,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (lounge.rating > 0) ...[
+                SizedBox(width: 8.w),
                 Container(
-                  color: colors.surface,
-                  padding: widget.compact
-                      ? EdgeInsets.fromLTRB(10.w, 9.h, 10.w, 10.h)
-                      : EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 12.h),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: EdgeInsetsDirectional.symmetric(
+                    horizontal: 8.w,
+                    vertical: 3.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.warningSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Title + Rating Pill
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AppText(
-                              text: lounge.name,
-                              fontSize: widget.compact ? 13.sp : 15.5.sp,
-                              fontWeight: FontWeight.w800,
-                              color: colors.ink,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          if (lounge.rating > 0) ...[
-                            SizedBox(width: widget.compact ? 4.w : 8.w),
-                            Container(
-                              padding: EdgeInsetsDirectional.symmetric(
-                                horizontal: widget.compact ? 6.w : 8.w,
-                                vertical: 3.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.warningSoft,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.star_rounded,
-                                    color: colors.warning,
-                                    size: widget.compact ? 11.5.sp : 13.sp,
-                                  ),
-                                  SizedBox(width: 2.w),
-                                  AppText(
-                                    text: lounge.rating.toStringAsFixed(1),
-                                    fontSize: widget.compact ? 10.5.sp : 11.5.sp,
-                                    fontWeight: FontWeight.w800,
-                                    color: colors.warning,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
+                      Icon(
+                        Icons.star_rounded,
+                        color: colors.warning,
+                        size: 13.sp,
                       ),
-                      SizedBox(height: widget.compact ? 4.h : 5.h),
-
-                      // Location + Distance
-                      _buildLocationRow(colors),
-                      SizedBox(height: widget.compact ? 7.h : 10.h),
-
-                      Divider(color: colors.border, height: 1),
-                      SizedBox(height: widget.compact ? 7.h : 10.h),
-
-                      // Amenities + Price Pill
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          if (!widget.compact)
-                            Row(
-                              children: [
-                                if (lounge.categoryIcons.isNotEmpty)
-                                  ...lounge.categoryIcons
-                                      .take(4)
-                                      .map(
-                                        (iconKey) => LoungeCategoryIcon(
-                                          icon: LoungeHelper.getIconFromKey(
-                                            iconKey,
-                                          ),
-                                        ),
-                                      )
-                                else ...[
-                                  const LoungeCategoryIcon(
-                                    icon: Icons.videogame_asset_outlined,
-                                  ),
-                                  const LoungeCategoryIcon(
-                                    icon: Icons.computer_outlined,
-                                  ),
-                                ],
-                              ],
-                            ),
-                          Flexible(child: _buildPriceInfo(colors)),
-                        ],
+                      SizedBox(width: 2.w),
+                      AppText(
+                        text: lounge.rating.toStringAsFixed(1),
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: colors.warning,
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
+            ],
           ),
-        ),
+          SizedBox(height: 5.h),
+          _buildLocationRow(colors),
+          SizedBox(height: 10.h),
+          Divider(color: colors.border, height: 1),
+          SizedBox(height: 10.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  if (lounge.categoryIcons.isNotEmpty)
+                    ...lounge.categoryIcons
+                        .take(4)
+                        .map(
+                          (iconKey) => LoungeCategoryIcon(
+                            icon: LoungeHelper.getIconFromKey(iconKey),
+                          ),
+                        )
+                  else ...[
+                    const LoungeCategoryIcon(
+                      icon: Icons.videogame_asset_outlined,
+                    ),
+                    const LoungeCategoryIcon(icon: Icons.computer_outlined),
+                  ],
+                ],
+              ),
+              Flexible(child: _buildPriceInfo(colors)),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -299,14 +399,16 @@ class _LoungeCardState extends State<LoungeCard> {
     final double discountedPrice = hasDiscount
         ? lounge.pricePerHour * (1 - (lounge.discountPercentage / 100))
         : lounge.pricePerHour;
-    final fg = hasDiscount ? colors.success : colors.accent;
+    final fg = hasDiscount
+        ? colors.success
+        : (colors.isDark ? colors.secondaryAccent : colors.accent);
     final bg = hasDiscount ? colors.successSoft : colors.accentSoft;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(999),
         border: Border.all(color: fg.withValues(alpha: 0.22)),
       ),
       child: Row(

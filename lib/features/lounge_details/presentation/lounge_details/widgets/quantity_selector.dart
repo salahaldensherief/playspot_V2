@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../lounge_details_cubit.dart';
 import '../lounge_details_state.dart';
@@ -12,6 +12,7 @@ class QuantitySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<LoungeDetailsCubit, LoungeDetailsState>(
       buildWhen: (prev, curr) =>
           prev.selectedExtras[extraId] != curr.selectedExtras[extraId],
@@ -22,7 +23,7 @@ class QuantitySelector extends StatelessWidget {
             IconButton(
               icon: Icon(
                 Icons.remove_circle_outline,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 size: 20.sp,
               ),
               onPressed: () => context
@@ -32,13 +33,13 @@ class QuantitySelector extends StatelessWidget {
             AppText(
               text: "$qty",
               fontSize: 16.sp,
-              color: AppColors.white,
+              color: colors.ink,
               fontWeight: FontWeight.bold,
             ),
             IconButton(
               icon: Icon(
                 Icons.add_circle_outline,
-                color: AppColors.neonPurple,
+                color: colors.accent,
                 size: 20.sp,
               ),
               onPressed: () => context

@@ -164,14 +164,15 @@ class LoungeModel extends Equatable {
     return title;
   }
 
-  bool get isDiscountActive =>
-      hasDiscount &&
-      (discountExpiresAt == null || discountExpiresAt!.isAfter(DateTime.now()));
+  bool get isDiscountActive {
+    final expiresAt = discountExpiresAt;
+    return hasDiscount && (expiresAt == null || expiresAt.isAfter(DateTime.now()));
+  }
 
   String getFormattedDistance({required bool isArabic}) {
     final formatted = LoungeDistance.format(distance, isArabic: isArabic);
     return distanceIsApproximate && formatted.isNotEmpty
-        ? '≈ $formatted'
+        ? '~ $formatted'
         : formatted;
   }
 

@@ -56,7 +56,7 @@ class TournamentCard extends StatelessWidget {
     switch (tournament.status) {
       case TournamentStatus.registrationOpen:
       case TournamentStatus.published:
-        return AppStrings.registerForTournament.tr();
+        return AppStrings.registerNow.tr();
       case TournamentStatus.checkInOpen:
         return AppStrings.checkIn.tr();
       case TournamentStatus.inProgress:
@@ -83,6 +83,11 @@ class TournamentCard extends StatelessWidget {
         ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
         : AppStrings.freeEntry.tr();
     final sub = _subtitle(context);
+    final pool = tournament.totalPrizePool;
+    final hasPrizePool = pool != null && pool > 0;
+    final prizeText = hasPrizePool
+        ? '${pool.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
+        : tournament.game;
 
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h),
@@ -132,10 +137,14 @@ class TournamentCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          PlaySpotSvgIcon(PlaySpotIcons.trophy, size: 14.sp),
+                          PlaySpotSvgIcon(
+                            PlaySpotIcons.trophy,
+                            size: 14.sp,
+                            color: const Color(0xFFFBBF24),
+                          ),
                           SizedBox(width: 5.w),
                           AppText(
-                            text: tournament.game,
+                            text: prizeText,
                             color: const Color(0xFFFBBF24),
                             fontSize: 11.sp,
                             fontWeight: FontWeight.w800,
@@ -148,19 +157,22 @@ class TournamentCard extends StatelessWidget {
                 ),
                 SizedBox(height: 12.h),
 
-                // Title & Venue/Date
+                // Title & Venue/Game/Date
                 AppText(
                   text: tournament.title,
                   color: colors.onDarkSurface,
-                  fontSize: 17.5.sp,
+                  fontSize: 17.sp,
                   fontWeight: FontWeight.w800,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (sub.isNotEmpty) ...[
+                if (sub.isNotEmpty || hasPrizePool) ...[
                   SizedBox(height: 4.h),
                   AppText(
-                    text: sub,
+                    text: [
+                      if (hasPrizePool) tournament.game,
+                      if (sub.isNotEmpty) sub,
+                    ].join(' · '),
                     color: colors.onDarkMuted,
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
@@ -289,6 +301,13 @@ class TournamentCard extends StatelessWidget {
         ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
         : AppStrings.freeEntry.tr();
     final sub = _subtitle(context);
+    final pool = tournament.totalPrizePool;
+    final hasPrizePool = pool != null && pool > 0;
+    final prizeText = hasPrizePool
+        ? '${pool.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
+        : tournament.game;
+
+    final topRightText = hasPrizePool ? prizeText : feeText;
 
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
@@ -314,7 +333,7 @@ class TournamentCard extends StatelessWidget {
                         child: PlaySpotStatusPill(
                           label: tournament.game,
                           foregroundColor: colors.inkSecondary,
-                          backgroundColor: colors.surfaceSunken,
+                          backgroundColor: colors.surfaceSubtle,
                           borderColor: colors.border,
                           fontSize: 10.5,
                         ),
@@ -323,11 +342,33 @@ class TournamentCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 8.w),
-                PlaySpotStatusPill(
-                  label: feeText,
-                  foregroundColor: colors.warning,
-                  backgroundColor: colors.warningSoft,
-                  fontSize: 10.5,
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 9.w,
+                    vertical: 4.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.warningSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PlaySpotSvgIcon(
+                        PlaySpotIcons.trophy,
+                        size: 12.sp,
+                        color: colors.warning,
+                      ),
+                      SizedBox(width: 4.w),
+                      AppText(
+                        text: topRightText,
+                        color: colors.warning,
+                        fontSize: 10.5.sp,
+                        fontWeight: FontWeight.w800,
+                        maxLines: 1,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -337,8 +378,8 @@ class TournamentCard extends StatelessWidget {
             AppText(
               text: tournament.title,
               color: colors.ink,
-              fontSize: 15.5.sp,
-              fontWeight: FontWeight.w800,
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w700,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -355,21 +396,22 @@ class TournamentCard extends StatelessWidget {
             ],
             SizedBox(height: 12.h),
 
-            // Bottom Capacity + Action Pill
+            // Bottom Entry Fee + Capacity + Action Pill
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                AppText(
-                  text: AppStrings.participantsCapacity.tr(
-                    args: [
-                      '${tournament.registeredParticipantsCount}',
-                      '${tournament.bracketSize}',
-                    ],
+                Flexible(
+                  child: AppText(
+                    text:
+                        '${AppStrings.entryFee.tr()}: $feeText · ${AppStrings.participantsCapacity.tr(args: ['${tournament.registeredParticipantsCount}', '${tournament.bracketSize}'])}',
+                    color: colors.inkMuted,
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w600,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  color: colors.inkMuted,
-                  fontSize: 11.5.sp,
-                  fontWeight: FontWeight.w600,
                 ),
+                SizedBox(width: 8.w),
                 PlaySpotStatusPill(
                   label: _ctaLabel(),
                   trailingIcon: Icons.arrow_forward_rounded,

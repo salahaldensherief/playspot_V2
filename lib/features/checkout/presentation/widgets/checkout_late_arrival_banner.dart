@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/home/data/models/lounge_model.dart';
 
@@ -21,12 +21,14 @@ class CheckoutLateArrivalBanner extends StatelessWidget {
       buildWhen: (previous, current) =>
           previous.selectedMethod != current.selectedMethod,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         final isCash = state.selectedMethod == PaymentMethod.cash;
         final graceMinutes = lounge.cashGracePeriodMinutes > 0
             ? lounge.cashGracePeriodMinutes
             : 10;
 
-        final bannerColor = isCash ? AppColors.warning : AppColors.neonBlue;
+        final bannerColor = isCash ? colors.warning : colors.accent;
+        final bannerSoft = isCash ? colors.warningSoft : colors.accentSoft;
         final iconData = isCash
             ? Icons.timer_outlined
             : Icons.verified_outlined;
@@ -50,21 +52,14 @@ class CheckoutLateArrivalBanner extends StatelessWidget {
           child: Container(
             key: ValueKey<bool>(isCash),
             width: double.infinity,
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(15.w),
             decoration: BoxDecoration(
-              color: bannerColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(16.r),
+              color: bannerSoft,
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
-                color: bannerColor.withValues(alpha: 0.45),
+                color: bannerColor.withValues(alpha: 0.35),
                 width: 1.2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: bannerColor.withValues(alpha: 0.08),
-                  blurRadius: 8.r,
-                  spreadRadius: 1.r,
-                ),
-              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

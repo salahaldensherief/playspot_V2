@@ -42,14 +42,13 @@ class RoomExpandedDetails extends StatelessWidget {
         RoomActivitiesDetails(
           activities: room.activityOptions.isEmpty
               ? room.activityNames
-              : room.activityOptions
-                    .map(
-                      (a) =>
-                          '${a.displayName} · ${AppStrings.singlePlay.tr()} ${a.singleRate!.toStringAsFixed(2)}'
-                          '${a.multiRate != null && a.multiRate != a.singleRate ? ' / ${AppStrings.multiPlay.tr()} ${a.multiRate!.toStringAsFixed(2)}' : ''}'
-                          ' ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}',
-                    )
-                    .toList(),
+              : room.activityOptions.map((a) {
+                  final single = a.singleRate ?? room.hourlyRate;
+                  final multi = a.multiRate;
+                  return '${a.displayName} · ${AppStrings.singlePlay.tr()} ${single.toStringAsFixed(2)}'
+                      '${multi != null && multi != single ? ' / ${AppStrings.multiPlay.tr()} ${multi.toStringAsFixed(2)}' : ''}'
+                      ' ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}';
+                }).toList(),
           color: accent,
         ),
       if (room.activityOptions.isNotEmpty)

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/images/app_images.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/canteen_combo.dart';
@@ -29,6 +29,7 @@ class CanteenComboCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final title = combo.getName(isArabic);
     final componentsSummary = combo.items
         .map((c) => "${c.quantity}x ${c.getName(isArabic)}")
@@ -39,27 +40,17 @@ class CanteenComboCard extends StatelessWidget {
 
     return Container(
       margin: EdgeInsetsDirectional.only(bottom: 12.h),
-      padding: EdgeInsetsDirectional.all(14.w),
+      padding: EdgeInsetsDirectional.all(15.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF131726),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
           color: unavailableItem != null
-              ? AppColors.danger
-              : (qty > 0
-                    ? AppColors.neonPurple
-                    : Colors.white.withValues(alpha: 0.08)),
+              ? colors.danger
+              : (qty > 0 ? colors.purple : colors.border),
           width: qty > 0 ? 1.5 : 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: qty > 0
-                ? AppColors.neonPurple.withValues(alpha: 0.15)
-                : Colors.black.withValues(alpha: 0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: colors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,14 +59,14 @@ class CanteenComboCard extends StatelessWidget {
             children: [
               Container(
                 padding: EdgeInsetsDirectional.symmetric(
-                  horizontal: 7.w,
-                  vertical: 2.5.h,
+                  horizontal: 8.w,
+                  vertical: 3.h,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.warning.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(6.r),
+                  color: colors.warningSoft,
+                  borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: AppColors.warning.withValues(alpha: 0.5),
+                    color: colors.warning.withValues(alpha: 0.35),
                     width: 0.8,
                   ),
                 ),
@@ -83,7 +74,7 @@ class CanteenComboCard extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.local_fire_department_rounded,
-                      color: AppColors.warning,
+                      color: colors.warning,
                       size: 11.sp,
                     ),
                     SizedBox(width: 3.w),
@@ -91,7 +82,7 @@ class CanteenComboCard extends StatelessWidget {
                       text: AppStrings.canteenComboBadge.tr(),
                       fontSize: 9.5,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.warning,
+                      color: colors.warning,
                     ),
                   ],
                 ),
@@ -100,14 +91,14 @@ class CanteenComboCard extends StatelessWidget {
                 SizedBox(width: 8.w),
                 Container(
                   padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: 7.w,
-                    vertical: 2.5.h,
+                    horizontal: 8.w,
+                    vertical: 3.h,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(6.r),
+                    color: colors.successSoft,
+                    borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: AppColors.success.withValues(alpha: 0.5),
+                      color: colors.success.withValues(alpha: 0.35),
                       width: 0.8,
                     ),
                   ),
@@ -116,7 +107,7 @@ class CanteenComboCard extends StatelessWidget {
                         "${AppStrings.saveAmount.tr(args: [combo.savings.toStringAsFixed(0)])} ${AppStrings.egpSymbol.tr()}",
                     fontSize: 9.5.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.success,
+                    color: colors.success,
                   ),
                 ),
               ],
@@ -140,22 +131,15 @@ class CanteenComboCard extends StatelessWidget {
                   width: 58.w,
                   height: 58.w,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.neonPurple.withValues(alpha: 0.25),
-                        AppColors.neonBlue.withValues(alpha: 0.15),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: colors.purpleSoft,
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: AppColors.neonPurple.withValues(alpha: 0.3),
+                      color: colors.purple.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Icon(
                     Icons.fastfood_rounded,
-                    color: AppColors.neonPurple,
+                    color: colors.purple,
                     size: 26.sp,
                   ),
                 ),
@@ -169,7 +153,7 @@ class CanteenComboCard extends StatelessWidget {
                       text: title,
                       fontSize: 14.5.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: colors.ink,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -178,7 +162,7 @@ class CanteenComboCard extends StatelessWidget {
                       AppText(
                         text: componentsSummary,
                         fontSize: 11.5.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -189,7 +173,7 @@ class CanteenComboCard extends StatelessWidget {
               ),
               CanteenQtyStepper(
                 qty: qty,
-                accentColor: AppColors.neonPurple,
+                accentColor: colors.purple,
                 onAdd:
                     combo.isAvailable &&
                         (stockIssue == null || qty < stockIssue.available)
@@ -210,7 +194,7 @@ class CanteenComboCard extends StatelessWidget {
                     "${combo.price.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()}",
                 fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.neonBlue,
+                color: colors.accent,
               ),
               if (combo.separateItemsPrice > combo.price)
                 AppText(
@@ -218,7 +202,7 @@ class CanteenComboCard extends StatelessWidget {
                       "${combo.separateItemsPrice.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()}",
                   style: TextStyle(
                     fontSize: 11.5.sp,
-                    color: AppColors.textSecondary.withValues(alpha: 0.6),
+                    color: colors.inkMuted,
                     decoration: TextDecoration.lineThrough,
                   ),
                 ),
@@ -232,8 +216,8 @@ class CanteenComboCard extends StatelessWidget {
                 vertical: 3.h,
               ),
               decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(6.r),
+                color: colors.dangerSoft,
+                borderRadius: BorderRadius.circular(999),
               ),
               child: AppText(
                 text: !combo.isAvailable || stockIssue == null
@@ -243,7 +227,7 @@ class CanteenComboCard extends StatelessWidget {
                       ),
                 fontSize: 11.sp,
                 fontWeight: FontWeight.bold,
-                color: AppColors.danger,
+                color: colors.danger,
               ),
             ),
           ],

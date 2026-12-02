@@ -100,15 +100,19 @@ class _BookingCardState extends State<BookingCard> {
     final isUpcoming = widget.booking.isUpcoming;
     final location = widget.booking.loungeLocation.trim();
     final playMode = widget.booking.playMode;
-    final playModeText = playMode != null
-        ? ' (${playMode == 'single' ? AppStrings.singlePlay.tr() : AppStrings.multiPlay.tr()})'
-        : '';
     final spaceType = widget.booking.spaceType?.trim();
-    final spaceText = (spaceType != null && spaceType.isNotEmpty)
-        ? '$spaceType · '
-        : '';
-    final roomSpecsText =
-        '$spaceText${widget.booking.roomName}$playModeText · ${widget.booking.controllersCount} ${AppStrings.controllers.tr()} · ${widget.booking.screenSize}';
+    final roomName = widget.booking.roomName.trim();
+    final screenSize = widget.booking.screenSize.trim();
+    final roomSpecsParts = <String>[
+      if (spaceType != null && spaceType.isNotEmpty) spaceType,
+      if (roomName.isNotEmpty) roomName,
+      if (playMode != null)
+        '(${playMode == 'single' ? AppStrings.singlePlay.tr() : AppStrings.multiPlay.tr()})',
+      if (widget.booking.controllersCount > 0)
+        '${widget.booking.controllersCount} ${AppStrings.controllers.tr()}',
+      if (screenSize.isNotEmpty) screenSize,
+    ];
+    final roomSpecsText = roomSpecsParts.join(' · ');
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 600),
@@ -192,28 +196,30 @@ class _BookingCardState extends State<BookingCard> {
 
           BookingActivitySummary(booking: widget.booking),
 
-          SizedBox(height: 10.h),
+          if (roomSpecsText.isNotEmpty) ...[
+            SizedBox(height: 10.h),
 
-          // 4. Clean Typographic Room Specifications Line (Directly on card surface)
-          Row(
-            children: [
-              Icon(
-                Icons.sports_esports_outlined,
-                size: 15.sp,
-                color: colors.inkMuted,
-              ),
-              SizedBox(width: 7.w),
-              Expanded(
-                child: AppText(
-                  text: roomSpecsText,
-                  fontSize: 12.5.sp,
-                  color: colors.inkSecondary,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+            // 4. Clean Typographic Room Specifications Line (Directly on card surface)
+            Row(
+              children: [
+                Icon(
+                  Icons.sports_esports_outlined,
+                  size: 15.sp,
+                  color: colors.inkMuted,
                 ),
-              ),
-            ],
-          ),
+                SizedBox(width: 7.w),
+                Expanded(
+                  child: AppText(
+                    text: roomSpecsText,
+                    fontSize: 12.5.sp,
+                    color: colors.inkSecondary,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ],
 
           _buildCancellationReasonBanner(colors),
 
@@ -323,7 +329,7 @@ class _BookingCardState extends State<BookingCard> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 11.h),
       decoration: BoxDecoration(
-        color: colors.surfaceSunken,
+        color: colors.surfaceSubtle,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: colors.border),
       ),
@@ -348,9 +354,10 @@ class _BookingCardState extends State<BookingCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppText(
-                  text: widget.booking.date.toAppDateString(
-                    locale: context.locale.languageCode,
-                  ),
+                  text: DateFormat(
+                    'EEE, d MMM',
+                    context.locale.languageCode,
+                  ).format(widget.booking.date),
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w700,
                   color: colors.ink,

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../../art_core/widgets/buttons/res/button_content.dart';
@@ -25,6 +25,7 @@ class CanteenDockBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsetsDirectional.only(
         start: 18.w,
@@ -33,18 +34,12 @@ class CanteenDockBar extends StatelessWidget {
         bottom: 18.h,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF101320),
+        color: colors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
         border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.1), width: 1),
+          top: BorderSide(color: colors.border, width: 1),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        boxShadow: colors.cardShadow,
       ),
       child: Row(
         children: [
@@ -59,7 +54,7 @@ class CanteenDockBar extends StatelessWidget {
                       ? "$totalCount ${AppStrings.cart.tr()}"
                       : AppStrings.cartEmpty.tr(),
                   fontSize: 11.5.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   maxLines: 1,
                 ),
                 SizedBox(height: 2.h),
@@ -68,7 +63,7 @@ class CanteenDockBar extends StatelessWidget {
                       "${total.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()}",
                   fontSize: 17.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                 ),
               ],
             ),
@@ -82,7 +77,7 @@ class CanteenDockBar extends StatelessWidget {
                 icon: Icon(
                   Icons.check_circle_outline_rounded,
                   size: 18.sp,
-                  color: Colors.white,
+                  color: totalCount > 0 ? colors.onAccent : colors.inkMuted,
                 ),
               ),
               behavior: TapBehavior(
@@ -91,18 +86,13 @@ class CanteenDockBar extends StatelessWidget {
                 onTap: onOrder,
               ),
               buttonConfig: ButtonConfig(
-                height: 50.h,
-                backgroundColor: totalCount > 0
-                    ? AppColors.neonPurple
-                    : const Color(0xFF1F2230),
-                glowColor: totalCount > 0
-                    ? AppColors.neonPurple
-                    : Colors.transparent,
-                borderRadius: 14.r,
+                height: 48.h,
+                gradient: totalCount > 0 ? colors.primaryGradient : null,
+                backgroundColor: colors.surfaceSubtle,
+                glowColor: totalCount > 0 ? colors.accent : Colors.transparent,
+                borderRadius: 999,
                 textStyle: TextStyle(
-                  color: totalCount > 0
-                      ? Colors.white
-                      : AppColors.textSecondary,
+                  color: totalCount > 0 ? colors.onAccent : colors.inkMuted,
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
                 ),

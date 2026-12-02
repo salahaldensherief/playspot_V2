@@ -160,6 +160,41 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
       }).toList();
     }
 
+    if (models.isNotEmpty) {
+      try {
+        final ids = models.map((t) => t.id).toList();
+        final prizesRes = await _client
+            .from('tournament_prizes')
+            .select('tournament_id, bonus, metadata')
+            .inFilter('tournament_id', ids);
+        final poolByTournament = <String, double>{};
+        for (final row in (prizesRes as List)) {
+          if (row is Map) {
+            final tid = row['tournament_id']?.toString() ?? '';
+            final bonus = (row['bonus'] as num?)?.toDouble() ?? 0.0;
+            final meta = row['metadata'];
+            final metaAmount = meta is Map
+                ? ((meta['cash_amount'] ?? meta['amount']) as num?)
+                          ?.toDouble() ??
+                      0.0
+                : 0.0;
+            final prizeValue = bonus > 0 ? bonus : metaAmount;
+            if (tid.isNotEmpty && prizeValue > 0) {
+              poolByTournament[tid] =
+                  (poolByTournament[tid] ?? 0.0) + prizeValue;
+            }
+          }
+        }
+        if (poolByTournament.isNotEmpty) {
+          models = models
+              .map((m) => m.withTotalPrizePool(poolByTournament[m.id]))
+              .toList();
+        }
+      } catch (e) {
+        dev.log('[TOURNAMENTS_REMOTE] Batch prize pool fetch skipped: $e');
+      }
+    }
+
     return models;
   }
 

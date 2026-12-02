@@ -85,12 +85,14 @@ class ReviewsSection extends StatelessWidget {
 
   Widget _buildReviewCard(BuildContext context, ReviewModel review) {
     final colors = PlaySpotColors.of(context);
+    final avatar = (review.userAvatar ?? '').trim();
+    final comment = review.comment ?? '';
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.all(15.w),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: colors.border),
         boxShadow: colors.cardShadow,
       ),
@@ -102,18 +104,14 @@ class ReviewsSection extends StatelessWidget {
               CircleAvatar(
                 radius: 16.r,
                 backgroundColor: colors.accentSoft,
-                backgroundImage:
-                    review.userAvatar != null &&
-                        review.userAvatar!.trim().isNotEmpty
+                backgroundImage: avatar.isNotEmpty
                     ? CachedNetworkImageProvider(
-                        review.userAvatar!.trim(),
+                        avatar,
                         maxHeight: 64,
                         maxWidth: 64,
                       )
                     : null,
-                child:
-                    review.userAvatar == null ||
-                        review.userAvatar!.trim().isEmpty
+                child: avatar.isEmpty
                     ? Icon(Icons.person, size: 16, color: colors.accent)
                     : null,
               ),
@@ -144,10 +142,10 @@ class ReviewsSection extends StatelessWidget {
               ),
             ],
           ),
-          if (review.comment != null && review.comment!.isNotEmpty) ...[
+          if (comment.isNotEmpty) ...[
             SizedBox(height: 8.h),
             AppText(
-              text: review.comment!,
+              text: comment,
               fontSize: 12.sp,
               color: colors.inkSecondary,
               height: 1.4,
@@ -172,7 +170,7 @@ class ReviewsSection extends StatelessWidget {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(18.r),
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
@@ -194,7 +192,7 @@ class ReviewsSection extends StatelessWidget {
                     buttonConfig: ButtonConfig(
                       backgroundColor: colors.surface,
                       borderColor: colors.accent,
-                      borderRadius: 12.r,
+                      borderRadius: 999,
                       width: 200.w,
                       height: 42.h,
                       textStyle: TextStyle(
@@ -235,10 +233,10 @@ class ReviewsSection extends StatelessWidget {
     final colors = PlaySpotColors.of(context);
     return Container(
       margin: EdgeInsets.only(bottom: 16.h, top: 12.h),
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(15.w),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: colors.warning.withValues(alpha: 0.25)),
         boxShadow: colors.cardShadow,
       ),

@@ -5,7 +5,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/images/app_images.dart';
 import 'package:playspot/features/lounge_details/data/models/extra_model.dart';
 import 'package:playspot/art_core/widgets/canteen/canteen_category_bar.dart';
@@ -26,169 +30,161 @@ class _BookingCanteenOfferDialogState extends State<BookingCanteenOfferDialog> {
   String selectedCategory = 'all';
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: math.min(MediaQuery.sizeOf(context).height * .88, 720),
-    constraints: const BoxConstraints(maxWidth: 600),
-    clipBehavior: Clip.antiAlias,
-    decoration: const BoxDecoration(
-      color: AppColors.scaffoldBackground,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    child: BlocBuilder<LoungeDetailsCubit, LoungeDetailsState>(
-      buildWhen: (a, b) =>
-          a.extras != b.extras || a.selectedExtras != b.selectedExtras,
-      builder: (context, state) {
-        final items = state.extras.where((item) => item.isAvailable).toList();
-        final categories = items.map((item) => item.category).toSet();
-        final visibleItems = selectedCategory == 'all'
-            ? items
-            : items.where((item) => item.category == selectedCategory).toList();
-        final count = items.fold<int>(
-          0,
-          (sum, item) => sum + (state.selectedExtras[item.id] ?? 0),
-        );
-        final total = items.fold<double>(
-          0,
-          (sum, item) =>
-              sum + item.price * (state.selectedExtras[item.id] ?? 0),
-        );
-        return Column(
-          children: [
-            const SizedBox(height: 10),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.textSecondary.withValues(alpha: .5),
-                borderRadius: BorderRadius.circular(3),
+  Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    return Container(
+      height: math.min(MediaQuery.sizeOf(context).height * .88, 720),
+      constraints: const BoxConstraints(maxWidth: 600),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: colors.canvas,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: BlocBuilder<LoungeDetailsCubit, LoungeDetailsState>(
+        buildWhen: (a, b) =>
+            a.extras != b.extras || a.selectedExtras != b.selectedExtras,
+        builder: (context, state) {
+          final items = state.extras.where((item) => item.isAvailable).toList();
+          final categories = items.map((item) => item.category).toSet();
+          final visibleItems = selectedCategory == 'all'
+              ? items
+              : items.where((item) => item.category == selectedCategory).toList();
+          final count = items.fold<int>(
+            0,
+            (sum, item) => sum + (state.selectedExtras[item.id] ?? 0),
+          );
+          final total = items.fold<double>(
+            0,
+            (sum, item) =>
+                sum + item.price * (state.selectedExtras[item.id] ?? 0),
+          );
+          return Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.borderStrong,
+                  borderRadius: BorderRadius.circular(999),
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            const _OfferHeader(),
-            if (categories.length > 1) ...[
-              const SizedBox(height: 14),
-              CanteenCategoryBar(
-                selectedCategory: selectedCategory,
-                hasCombos: false,
-                categories: categories,
-                onSelectCategory: (value) =>
-                    setState(() => selectedCategory = value),
-              ),
-            ],
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: AppText(
-                      text: AppStrings.bookingCanteenOfferSection.tr(),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+              const SizedBox(height: 10),
+              const _OfferHeader(),
+              if (categories.length > 1) ...[
+                const SizedBox(height: 14),
+                CanteenCategoryBar(
+                  selectedCategory: selectedCategory,
+                  hasCombos: false,
+                  categories: categories,
+                  onSelectCategory: (value) =>
+                      setState(() => selectedCategory = value),
+                ),
+              ],
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppText(
+                        text: AppStrings.bookingCanteenOfferSection.tr(),
+                        color: colors.ink,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                  AppText(
-                    text: AppStrings.canteenItemCount.tr(
-                      namedArgs: {'count': '${items.length}'},
-                    ),
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    AppText(
+                      text: AppStrings.canteenItemCount.tr(
+                        namedArgs: {'count': '${items.length}'},
+                      ),
+                      color: colors.inkSecondary,
                       fontSize: 12,
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
-                itemCount: visibleItems.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) => _OfferItem(
-                  item: visibleItems[index],
-                  quantity: state.selectedExtras[visibleItems[index].id] ?? 0,
+                  ],
                 ),
               ),
-            ),
-            _OfferFooter(count: count, total: total),
-          ],
-        );
-      },
-    ),
-  );
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+                  itemCount: visibleItems.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) => _OfferItem(
+                    item: visibleItems[index],
+                    quantity: state.selectedExtras[visibleItems[index].id] ?? 0,
+                  ),
+                ),
+              ),
+              _OfferFooter(count: count, total: total),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _OfferHeader extends StatelessWidget {
   const _OfferHeader();
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    margin: const EdgeInsets.symmetric(horizontal: 16),
-    padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 10, 16),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
-      gradient: const LinearGradient(
-        begin: AlignmentDirectional.topStart,
-        end: AlignmentDirectional.bottomEnd,
-        colors: [Color(0xFF173748), Color(0xFF201B3C)],
+  Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 10, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: colors.metallicHeaderGradient,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
-      border: Border.all(color: AppColors.neonBlue.withValues(alpha: .25)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.auto_awesome_rounded,
-              color: AppColors.neonBlue,
-              size: 17,
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: AppText(
-                text: AppStrings.bookingCanteenOfferEyebrow.tr(),
-                style: const TextStyle(
-                  color: AppColors.neonBlue,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.auto_awesome_rounded,
+                color: Color(0xFF93C5FD),
+                size: 17,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: AppText(
+                  text: AppStrings.bookingCanteenOfferEyebrow.tr(),
+                  color: const Color(0xFF93C5FD),
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-            ),
-            IconButton(
-              tooltip: AppStrings.close.tr(),
-              onPressed: () => Navigator.of(context).pop(),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(
-                Icons.close_rounded,
-                color: AppColors.textPrimary,
+              IconButton(
+                tooltip: AppStrings.close.tr(),
+                onPressed: () => Navigator.of(context).pop(),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white,
+                ),
               ),
-            ),
-          ],
-        ),
-        AppText(
-          text: AppStrings.bookingCanteenOfferTitle.tr(),
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 22,
+            ],
+          ),
+          AppText(
+            text: AppStrings.bookingCanteenOfferTitle.tr(),
+            color: colors.onDarkSurface,
+            fontSize: 21,
             fontWeight: FontWeight.w800,
           ),
-        ),
-        const SizedBox(height: 5),
-        AppText(
-          text: AppStrings.bookingCanteenOfferSubtitle.tr(),
-          style: const TextStyle(
-            color: Color(0xFFD0D4DF),
+          const SizedBox(height: 5),
+          AppText(
+            text: AppStrings.bookingCanteenOfferSubtitle.tr(),
+            color: colors.onDarkMuted,
             fontSize: 13,
             height: 1.35,
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _OfferItem extends StatelessWidget {
@@ -199,6 +195,7 @@ class _OfferItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final name = context.locale.languageCode == 'ar'
         ? item.nameAr
         : item.nameEn;
@@ -206,26 +203,26 @@ class _OfferItem extends StatelessWidget {
       width: 64,
       height: 64,
       decoration: BoxDecoration(
-        color: AppColors.mutedBackground,
+        color: colors.accentSoft,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(
         item.category == 'drinks'
             ? Icons.local_drink_outlined
             : Icons.restaurant_outlined,
-        color: AppColors.neonBlue,
+        color: colors.accent,
       ),
     );
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: quantity > 0
-              ? AppColors.neonBlue.withValues(alpha: .65)
-              : AppColors.borderDefault,
+          color: quantity > 0 ? colors.accent : colors.border,
+          width: quantity > 0 ? 1.4 : 1,
         ),
+        boxShadow: colors.cardShadow,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -251,21 +248,17 @@ class _OfferItem extends StatelessWidget {
                       text: name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      color: colors.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                     const SizedBox(height: 5),
                     AppText(
                       text:
                           '${item.price.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()}',
-                      style: const TextStyle(
-                        color: AppColors.neonBlue,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      color: colors.accent,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
                     ),
                   ],
                 ),
@@ -306,23 +299,35 @@ class _QuantityControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final cubit = context.read<LoungeDetailsCubit>();
     if (quantity == 0) {
-      return OutlinedButton.icon(
-        onPressed: () => cubit.updateExtraQuantity(item.id, 1),
-        icon: const Icon(Icons.add_rounded, size: 18),
-        label: AppText(text: AppStrings.bookingCanteenOfferAddItem.tr()),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.neonBlue,
-          side: BorderSide(color: AppColors.neonBlue.withValues(alpha: .5)),
-          minimumSize: const Size(84, 48),
+      return AppButton(
+        content: ButtonContent(
+          label: AppStrings.bookingCanteenOfferAddItem.tr(),
+          icon: Icon(Icons.add_rounded, size: 16, color: colors.accent),
+        ),
+        buttonConfig: ButtonConfig(
+          height: 44,
+          backgroundColor: colors.accentSoft,
+          borderColor: colors.accent.withValues(alpha: 0.35),
+          borderRadius: 999,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          textStyle: TextStyle(
+            color: colors.accent,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        behavior: ButtonBehavior.tap(
+          onTap: () => cubit.updateExtraQuantity(item.id, 1),
         ),
       );
     }
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.neonBlue.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(12),
+        color: colors.accentSoft,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -331,14 +336,12 @@ class _QuantityControl extends StatelessWidget {
             tooltip: AppStrings.canteenRemoveItem.tr(),
             onPressed: () => cubit.updateExtraQuantity(item.id, -1),
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.remove_rounded, color: AppColors.neonBlue),
+            icon: Icon(Icons.remove_rounded, color: colors.accent),
           ),
           AppText(
             text: '$quantity',
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
-            ),
+            color: colors.ink,
+            fontWeight: FontWeight.w800,
           ),
           IconButton(
             tooltip: AppStrings.canteenAddItem.tr(),
@@ -346,7 +349,7 @@ class _QuantityControl extends StatelessWidget {
                 ? () => cubit.updateExtraQuantity(item.id, 1)
                 : null,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.add_rounded, color: AppColors.neonBlue),
+            icon: Icon(Icons.add_rounded, color: colors.accent),
           ),
         ],
       ),
@@ -361,86 +364,98 @@ class _OfferFooter extends StatelessWidget {
   final double total;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: EdgeInsetsDirectional.fromSTEB(
-      20,
-      12,
-      20,
-      math.max(MediaQuery.viewPaddingOf(context).bottom, 12),
-    ),
-    decoration: BoxDecoration(
-      color: AppColors.scaffoldBackground,
-      border: Border(top: BorderSide(color: AppColors.borderDefault)),
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: AppText(
-                text: count == 0
-                    ? AppStrings.bookingCanteenOfferNothingSelected.tr()
-                    : AppStrings.canteenSelectedCount.tr(
-                        namedArgs: {'count': '$count'},
-                      ),
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+  Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsetsDirectional.fromSTEB(
+        20,
+        12,
+        20,
+        math.max(MediaQuery.viewPaddingOf(context).bottom, 12),
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.border)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: AppText(
+                  text: count == 0
+                      ? AppStrings.bookingCanteenOfferNothingSelected.tr()
+                      : AppStrings.canteenSelectedCount.tr(
+                          namedArgs: {'count': '$count'},
+                        ),
+                  color: colors.inkSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
-            if (count > 0)
-              AppText(
-                text:
-                    '${total.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()}',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+              if (count > 0)
+                AppText(
+                  text:
+                      '${total.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()}',
+                  color: colors.ink,
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AppText(
-            text: AppStrings.bookingCanteenOfferPriceNote.tr(),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            ],
+          ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppText(
+              text: AppStrings.bookingCanteenOfferPriceNote.tr(),
+              color: colors.inkSecondary,
               fontSize: 11,
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: FilledButton(
-            onPressed: count > 0 ? () => Navigator.of(context).pop(true) : null,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.neonBlue,
-              foregroundColor: AppColors.buttonPrimaryText,
-              disabledBackgroundColor: AppColors.mutedBackground,
-              disabledForegroundColor: AppColors.textSecondary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+          const SizedBox(height: 10),
+          AppButton(
+            content: ButtonContent(label: AppStrings.bookingCanteenOfferAdd.tr()),
+            behavior: ButtonBehavior.tap(
+              isEnabled: count > 0,
+              onTap: count > 0 ? () => Navigator.of(context).pop(true) : null,
+            ),
+            buttonConfig: ButtonConfig(
+              width: double.infinity,
+              height: 48,
+              gradient: count > 0 ? colors.primaryGradient : null,
+              backgroundColor: colors.surfaceSubtle,
+              borderRadius: 999,
+              textStyle: TextStyle(
+                color: count > 0 ? colors.onAccent : colors.inkMuted,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            child: AppText(text: AppStrings.bookingCanteenOfferAdd.tr()),
           ),
-        ),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: AppText(text: AppStrings.bookingCanteenOfferNoThanks.tr()),
+          const SizedBox(height: 8),
+          AppButton(
+            content: ButtonContent(
+              label: AppStrings.bookingCanteenOfferNoThanks.tr(),
+            ),
+            behavior: ButtonBehavior.tap(
+              onTap: () => Navigator.of(context).pop(false),
+            ),
+            buttonConfig: ButtonConfig(
+              width: double.infinity,
+              height: 46,
+              backgroundColor: colors.surfaceSubtle,
+              borderColor: colors.border,
+              borderRadius: 999,
+              textStyle: TextStyle(
+                color: colors.inkSecondary,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

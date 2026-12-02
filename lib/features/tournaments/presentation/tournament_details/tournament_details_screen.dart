@@ -22,6 +22,7 @@ import '../../../../art_core/widgets/layout/app_dialog.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
+import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../domain/entities/tournament_entity.dart';
 import '../bracket/tournament_bracket_view.dart';
 import '../widgets/tournament_status_badge.dart';
@@ -187,18 +188,31 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                           children: [
                             InkWell(
                               onTap: () => context.pop(),
-                              borderRadius: BorderRadius.circular(12.r),
-                              child: Container(
-                                width: 38.w,
-                                height: 38.w,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(12.r),
-                                ),
-                                child: const Icon(
-                                  Icons.arrow_back_rounded,
-                                  color: Colors.white,
-                                  size: 20,
+                              borderRadius: BorderRadius.circular(999),
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: Center(
+                                  child: Container(
+                                    width: 38.w,
+                                    height: 38.w,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.16,
+                                        ),
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.arrow_back_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -210,18 +224,31 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                             if (hasDirections)
                               InkWell(
                                 onTap: () => _openVenueMap(tournament),
-                                borderRadius: BorderRadius.circular(12.r),
-                                child: Container(
-                                  width: 38.w,
-                                  height: 38.w,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(12.r),
-                                  ),
-                                  child: const Icon(
-                                    Icons.location_on_rounded,
-                                    color: Colors.white,
-                                    size: 20,
+                                borderRadius: BorderRadius.circular(999),
+                                child: SizedBox(
+                                  width: 48,
+                                  height: 48,
+                                  child: Center(
+                                    child: Container(
+                                      width: 38.w,
+                                      height: 38.w,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.14,
+                                        ),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.location_on_rounded,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               )
@@ -243,7 +270,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                                 fontSize: 10.5,
                               )
                             else
-                              SizedBox(width: 38.w),
+                              const SizedBox(width: 48),
                           ],
                         ),
                         SizedBox(height: 14.h),
@@ -321,9 +348,8 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                 margin: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
                 padding: EdgeInsets.all(4.w),
                 decoration: BoxDecoration(
-                  color: colors.surfaceSunken,
+                  color: colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: colors.border),
                 ),
                 child: TabBar(
                   controller: _tabController,
@@ -340,12 +366,12 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                   labelStyle: TextStyle(
                     fontSize: 12.5.sp,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'Tajawal',
+                    fontFamily: FontsManager.getFontFamily(context),
                   ),
                   unselectedLabelStyle: TextStyle(
                     fontSize: 12.5.sp,
                     fontWeight: FontWeight.w600,
-                    fontFamily: 'Tajawal',
+                    fontFamily: FontsManager.getFontFamily(context),
                   ),
                   tabs: [
                     Tab(height: 34.h, text: AppStrings.tournamentOverview.tr()),

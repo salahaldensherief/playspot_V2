@@ -108,6 +108,11 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
 
   bool get isDark => canvas.computeLuminance() < 0.2;
 
+  /// Subtle inner surface for inputs, chips, and nested tiles inside cards
+  /// (matches Design Board `--surface-subtle` in both Light and Dark modes).
+  Color get surfaceSubtle =>
+      isDark ? surfaceRaised : const Color(0xFFF1F3F8);
+
   Color get info => accent;
   Color get purple => secondaryAccent;
   Color get cyan => isDark ? const Color(0xFF06B6D4) : const Color(0xFF0891B2);

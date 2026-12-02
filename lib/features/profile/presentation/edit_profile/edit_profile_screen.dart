@@ -68,14 +68,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: Column(
             children: [
               const _AvatarSection(),
-              18.verticalSpace,
+              16.verticalSpace,
               PlaySpotSurfaceCard(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(15.w),
                 borderRadius: 18,
-                child: _FormSection(),
+                child: Column(
+                  children: [
+                    _FormSection(),
+                    16.verticalSpace,
+                    const _SaveButton(),
+                  ],
+                ),
               ),
-              18.verticalSpace,
-              const _SaveButton(),
               14.verticalSpace,
               const _DeleteAccountButton(),
               const SafeBottomSpacer(),
@@ -133,11 +137,23 @@ class _AvatarSection extends StatelessWidget {
           previous.status != current.status,
       builder: (context, state) {
         final cubit = context.read<EditProfileCubit>();
+        final name = state.user?.name ?? '';
+        final parts = name
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((p) => p.isNotEmpty)
+            .take(2)
+            .toList();
+        final initials = parts.isNotEmpty
+            ? parts.map((e) => e[0]).join().toUpperCase()
+            : null;
         return AvatarPickerWidget(
           avatarFile: state.avatarFile,
           imageUrl: state.user?.avatarUrl,
           onTap: cubit.pickAvatar,
-          radius: 60,
+          radius: 38,
+          initials: initials,
+          showChangePhotoPill: true,
         );
       },
     );
@@ -197,10 +213,10 @@ class _DeleteAccountButton extends StatelessWidget {
         onTap: () => _showDeleteConfirmation(context),
       ),
       buttonConfig: ButtonConfig(
-        height: 44.h,
-        backgroundColor: Colors.transparent,
-        borderColor: colors.danger.withValues(alpha: 0.35),
-        isOutlined: true,
+        height: 48.h,
+        width: double.infinity,
+        backgroundColor: colors.dangerSoft,
+        borderColor: colors.danger.withValues(alpha: 0.25),
         borderRadius: 999,
         textStyle: TextStyle(
           color: colors.danger,

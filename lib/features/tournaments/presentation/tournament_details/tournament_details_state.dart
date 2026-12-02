@@ -31,11 +31,13 @@ class TournamentDetailsState extends Equatable {
   });
 
   bool get canCheckIn {
-    if (tournament == null || userParticipant == null) return false;
-    return tournament!.status == TournamentStatus.checkInOpen &&
-        userParticipant!.status == ParticipantStatus.confirmed &&
-        (userParticipant!.paymentStatus == PaymentStatus.approved) &&
-        !userParticipant!.checkedIn;
+    final currentTournament = tournament;
+    final participant = userParticipant;
+    if (currentTournament == null || participant == null) return false;
+    return currentTournament.status == TournamentStatus.checkInOpen &&
+        participant.status == ParticipantStatus.confirmed &&
+        participant.paymentStatus == PaymentStatus.approved &&
+        !participant.checkedIn;
   }
 
   TournamentDetailsState copyWith({

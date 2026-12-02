@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/lounge_details/data/models/room_model.dart';
 import '../../lounge_details_cubit.dart';
@@ -19,6 +19,7 @@ class RoomControllerSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -28,20 +29,21 @@ class RoomControllerSelector extends StatelessWidget {
             AppText(
               text: AppStrings.extraControllers.tr(),
               fontSize: 12.sp,
-              color: Colors.white70,
+              color: colors.ink,
               fontWeight: FontWeight.bold,
             ),
             AppText(
               text:
                   "+${room.extraControllerPrice.toInt()} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}",
-              fontSize: 9.sp,
-              color: AppColors.warning.withValues(alpha: 0.8),
+              fontSize: 10.sp,
+              color: colors.warning,
             ),
           ],
         ),
         Row(
           children: [
             _buildStepButton(
+              colors,
               Icons.remove,
               count > 0
                   ? () => context
@@ -49,15 +51,16 @@ class RoomControllerSelector extends StatelessWidget {
                         .updateRoomExtraControllers(room.id, -1)
                   : null,
             ),
-            14.horizontalSpace,
+            8.horizontalSpace,
             AppText(
               text: count.toString(),
               fontSize: 14.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
             ),
-            14.horizontalSpace,
+            8.horizontalSpace,
             _buildStepButton(
+              colors,
               Icons.add,
               count < 4
                   ? () => context
@@ -71,17 +74,32 @@ class RoomControllerSelector extends StatelessWidget {
     );
   }
 
-  Widget _buildStepButton(IconData icon, VoidCallback? onTap) {
-    return GestureDetector(
+  Widget _buildStepButton(
+    PlaySpotColors colors,
+    IconData icon,
+    VoidCallback? onTap,
+  ) {
+    final enabled = onTap != null;
+    return InkWell(
       onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(5.w),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.white10),
-          borderRadius: BorderRadius.circular(6.r),
-          color: Colors.white.withValues(alpha: 0.03),
+      borderRadius: BorderRadius.circular(999),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: Center(
+          child: Container(
+            padding: EdgeInsets.all(6.w),
+            decoration: BoxDecoration(
+              border: Border.all(color: colors.border),
+              shape: BoxShape.circle,
+              color: enabled ? colors.surfaceSubtle : Colors.transparent,
+            ),
+            child: Icon(
+              icon,
+              size: 15.sp,
+              color: enabled ? colors.ink : colors.inkMuted,
+            ),
+          ),
         ),
-        child: Icon(icon, size: 14.sp, color: Colors.white),
       ),
     );
   }

@@ -127,17 +127,38 @@ class _SearchScreenState extends State<SearchScreen> {
                     );
                   }
 
-                  return ListView.separated(
-                    padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 16.h),
-                    itemCount: lounges.length + 1,
-                    separatorBuilder: (context, index) =>
-                        SizedBox(height: 12.h),
-                    itemBuilder: (context, index) {
-                      if (index == lounges.length) {
-                        return const SafeBottomSpacer();
-                      }
-                      return SearchLoungeCard(lounge: lounges[index]);
-                    },
+                  final sortLabel = _sortFilterIndex == 1
+                      ? AppStrings.highestRated.tr()
+                      : AppStrings.nearest.tr();
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
+                        child: AppText(
+                          text:
+                              '${AppStrings.loungesFoundCount.tr(args: ['${lounges.length}'])} · ${AppStrings.sortedByLabel.tr(args: [sortLabel])}',
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: colors.inkMuted,
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.separated(
+                          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                          itemCount: lounges.length + 1,
+                          separatorBuilder: (context, index) =>
+                              SizedBox(height: 12.h),
+                          itemBuilder: (context, index) {
+                            if (index == lounges.length) {
+                              return const SafeBottomSpacer();
+                            }
+                            return SearchLoungeCard(lounge: lounges[index]);
+                          },
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),

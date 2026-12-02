@@ -28,8 +28,8 @@ class TournamentInfoTile extends StatelessWidget {
 
     return PlaySpotSurfaceCard(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      borderRadius: 12,
-      backgroundColor: colors.surfaceSunken,
+      borderRadius: 13,
+      backgroundColor: colors.surfaceSubtle,
       elevated: false,
       child: Row(
         children: [

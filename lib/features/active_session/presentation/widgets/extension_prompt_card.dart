@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -63,6 +63,7 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final cubit = context.read<ActiveSessionCubit>();
     final expectedCost = cubit.calculateExtensionCost(_selectedMinutes);
 
@@ -71,23 +72,12 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
       child: SafeArea(
         child: Container(
           margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.all(15.w),
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(color: AppColors.neonBlue, width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withValues(alpha: 0.15),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-              BoxShadow(
-                color: AppColors.neonBlue.withValues(alpha: 0.08),
-                blurRadius: 4,
-                spreadRadius: 1,
-              ),
-            ],
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: colors.accent, width: 1.5),
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -99,12 +89,12 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                   Container(
                     padding: EdgeInsets.all(8.w),
                     decoration: BoxDecoration(
-                      color: AppColors.neonBlue.withValues(alpha: 0.15),
+                      color: colors.accentSoft,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.timer_rounded,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                       size: 20.sp,
                     ),
                   ),
@@ -117,25 +107,28 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                           text: AppStrings.extendTime.tr(),
                           fontSize: 15.sp,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: colors.ink,
                         ),
                         SizedBox(height: 2.h),
                         AppText(
                           text: AppStrings.sessionExpiringPromptSubtitle.tr(),
                           fontSize: 11.5.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
-                      color: Colors.white54,
+                      color: colors.inkSecondary,
                     ),
                     onPressed: _handleDismiss,
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
                   ),
                 ],
               ),
@@ -166,13 +159,11 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                         padding: EdgeInsets.symmetric(vertical: 10.h),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.neonBlue.withValues(alpha: 0.2)
-                              : AppColors.mutedBackground,
-                          borderRadius: BorderRadius.circular(12.r),
+                              ? colors.accentSoft
+                              : colors.surfaceSubtle,
+                          borderRadius: BorderRadius.circular(13.r),
                           border: Border.all(
-                            color: isSelected
-                                ? AppColors.neonBlue
-                                : AppColors.divider,
+                            color: isSelected ? colors.accent : colors.border,
                             width: isSelected ? 1.8 : 1.0,
                           ),
                         ),
@@ -182,9 +173,7 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                               text: label,
                               fontSize: 13.sp,
                               fontWeight: FontWeight.bold,
-                              color: isSelected
-                                  ? AppColors.neonBlue
-                                  : Colors.white,
+                              color: isSelected ? colors.accent : colors.ink,
                             ),
                             SizedBox(height: 4.h),
                             AppText(
@@ -192,8 +181,8 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                                   '${chipCost.toInt()} ${AppStrings.egpSymbol.tr()}',
                               fontSize: 11.sp,
                               color: isSelected
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
+                                  ? colors.ink
+                                  : colors.inkSecondary,
                             ),
                           ],
                         ),
@@ -215,7 +204,7 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                         AppText(
                           text: AppStrings.expectedCost.tr(),
                           fontSize: 11.sp,
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                         SizedBox(height: 2.h),
                         AppText(
@@ -223,7 +212,7 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                               '${expectedCost.toInt()} ${AppStrings.egpSymbol.tr()}',
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w900,
-                          color: AppColors.neonBlue,
+                          color: colors.accent,
                         ),
                       ],
                     ),
@@ -259,11 +248,12 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                             _handleDismiss();
                           },
                         ),
-                        buttonConfig: ButtonConfig(
-                          height: 42.h,
+                        buttonConfig: ButtonConfig.gradient(
+                          gradient: colors.primaryGradient,
+                          glowColor: colors.accent,
+                          height: 44.h,
                           width: 140.w,
-                          backgroundColor: AppColors.neonBlue,
-                          borderRadius: 12.r,
+                          borderRadius: 999,
                         ),
                       );
                     },

@@ -30,6 +30,7 @@ class _ExtensionBottomSheetState extends State<ExtensionBottomSheet> {
         previous.session != current.session ||
         previous.extendStatus != current.extendStatus,
     builder: (context, state) {
+      final colors = PlaySpotColors.of(context);
       final valid =
           state.session?.bookingId == widget.bookingId &&
           state.session?.isExtensionPending != true;
@@ -50,6 +51,7 @@ class _ExtensionBottomSheetState extends State<ExtensionBottomSheet> {
                   text: AppStrings.confirmExtensionTitle.tr(),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
+                  color: colors.ink,
                 ),
                 const SizedBox(height: 16),
                 for (final minutes in labels.keys)
@@ -58,14 +60,31 @@ class _ExtensionBottomSheetState extends State<ExtensionBottomSheet> {
                     child: AppButton(
                       key: ValueKey('extension-option-$minutes'),
                       content: ButtonContent(
-                        label:
-                            '${labels[minutes]}${_minutes == minutes ? ' ✓' : ''}',
+                        label: labels[minutes] ?? '',
+                        icon: _minutes == minutes
+                            ? Icon(
+                                Icons.check_rounded,
+                                size: 18,
+                                color: colors.onAccent,
+                              )
+                            : null,
                       ),
                       buttonConfig: ButtonConfig(
                         height: 52,
+                        borderRadius: 16,
                         backgroundColor: _minutes == minutes
-                            ? AppColors.neonBlue
-                            : AppColors.cardBackground,
+                            ? colors.accent
+                            : colors.surfaceSubtle,
+                        borderColor: _minutes == minutes
+                            ? colors.accent
+                            : colors.border,
+                        textStyle: TextStyle(
+                          color: _minutes == minutes
+                              ? colors.onAccent
+                              : colors.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       behavior: ButtonBehavior.tap(
                         isEnabled: valid && !_submitted,
@@ -85,17 +104,22 @@ class _ExtensionBottomSheetState extends State<ExtensionBottomSheet> {
                             .toString(),
                       ],
                     ),
+                    color: colors.inkSecondary,
                     textAlign: TextAlign.center,
                   ),
                 if (!valid)
-                  AppText(text: AppStrings.extensionPendingTitle.tr()),
+                  AppText(
+                    text: AppStrings.extensionPendingTitle.tr(),
+                    color: colors.warning,
+                  ),
                 const SizedBox(height: 16),
                 AppButton(
                   key: const ValueKey('extension-confirm'),
                   content: ButtonContent(label: AppStrings.next.tr()),
                   buttonConfig: ButtonConfig(
                     height: 52,
-                    backgroundColor: AppColors.neonBlue,
+                    borderRadius: 999,
+                    gradient: colors.primaryGradient,
                   ),
                   behavior: ButtonBehavior.tap(
                     isEnabled: valid && _minutes != null && !_submitted,
@@ -108,7 +132,14 @@ class _ExtensionBottomSheetState extends State<ExtensionBottomSheet> {
                   content: ButtonContent(label: AppStrings.cancel.tr()),
                   buttonConfig: ButtonConfig(
                     height: 48,
+                    borderRadius: 999,
                     backgroundColor: Colors.transparent,
+                    borderColor: colors.border,
+                    textStyle: TextStyle(
+                      color: colors.ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   behavior: ButtonBehavior.tap(
                     onTap: () => Navigator.of(context).pop(),

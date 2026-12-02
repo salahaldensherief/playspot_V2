@@ -6,7 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -86,80 +86,84 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              AuthAppBar(
-                title: AppStrings.verifyOTP.tr(),
-                subTitle: AppStrings.otpVerificationSubtitle.tr(),
-              ),
-              SizedBox(
-                height: (MediaQuery.sizeOf(context).height * 0.08).clamp(
-                  24.0,
-                  80.0,
+        backgroundColor: PlaySpotColors.of(context).canvas,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                AuthAppBar(
+                  title: AppStrings.verifyOTP.tr(),
+                  subTitle: AppStrings.otpVerificationSubtitle.tr(),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: AppOtpField(
-                  controller: _otpController,
-                  length: 6,
-                  onCompleted: (otp) {
-                    cubit.verifySignupOTP(otp);
-                  },
+                SizedBox(
+                  height: (MediaQuery.sizeOf(context).height * 0.08).clamp(
+                    24.0,
+                    80.0,
+                  ),
                 ),
-              ),
-              40.verticalSpace,
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: BlocBuilder<SignupCubit, SignupState>(
-                  buildWhen: (previous, current) =>
-                      previous.status != current.status,
-                  builder: (context, state) {
-                    return AppButton(
-                      buttonConfig: ButtonConfig.gradient(
-                        gradient: AppColors.primaryGradient,
-                        glowColor: AppColors.neonBlueAlt,
-                        borderRadius: 15.r,
-                        width: double.infinity,
-                        height: 50.h,
-                      ),
-                      content: ButtonContent(label: AppStrings.verifyOTP.tr()),
-                      behavior: TapBehavior(
-                        isLoading: state.status.isLoading,
-                        onTap: () {
-                          if (_otpController.text.trim().isNotEmpty) {
-                            cubit.verifySignupOTP(_otpController.text.trim());
-                          }
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: AppOtpField(
+                    controller: _otpController,
+                    length: 6,
+                    onCompleted: (otp) {
+                      cubit.verifySignupOTP(otp);
+                    },
+                  ),
+                ),
+                40.verticalSpace,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: BlocBuilder<SignupCubit, SignupState>(
+                    buildWhen: (previous, current) =>
+                        previous.status != current.status,
+                    builder: (context, state) {
+                      final colors = PlaySpotColors.of(context);
+                      return AppButton(
+                        buttonConfig: ButtonConfig.gradient(
+                          gradient: colors.primaryGradient,
+                          glowColor: colors.accent,
+                          borderRadius: 999,
+                          width: double.infinity,
+                          height: 48.h,
+                        ),
+                        content: ButtonContent(label: AppStrings.verifyOTP.tr()),
+                        behavior: TapBehavior(
+                          isLoading: state.status.isLoading,
+                          onTap: () {
+                            if (_otpController.text.trim().isNotEmpty) {
+                              cubit.verifySignupOTP(_otpController.text.trim());
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                20.verticalSpace,
+                AppText(
+                  text: _cooldownSeconds > 0
+                      ? '${AppStrings.resendOTP.tr()} (${_cooldownSeconds}s)'
+                      : AppStrings.resendOTP.tr(),
+                  color: _cooldownSeconds > 0
+                      ? PlaySpotColors.of(context).inkSecondary
+                      : PlaySpotColors.of(context).accent,
+                  fontWeight: FontWeight.w700,
+                  onTap: _cooldownSeconds > 0
+                      ? null
+                      : () {
+                          cubit.resendSignupOTP();
+                          _startCooldown();
+                          GameHudToast.show(
+                            context,
+                            AppStrings.otpSentTo.tr(),
+                            type: ToastType.info,
+                          );
                         },
-                      ),
-                    );
-                  },
                 ),
-              ),
-              20.verticalSpace,
-              AppText(
-                text: _cooldownSeconds > 0
-                    ? '${AppStrings.resendOTP.tr()} (${_cooldownSeconds}s)'
-                    : AppStrings.resendOTP.tr(),
-                color: _cooldownSeconds > 0
-                    ? AppColors.textSecondary
-                    : AppColors.white,
-                onTap: _cooldownSeconds > 0
-                    ? null
-                    : () {
-                        cubit.resendSignupOTP();
-                        _startCooldown();
-                        GameHudToast.show(
-                          context,
-                          AppStrings.otpSentTo.tr(),
-                          type: ToastType.info,
-                        );
-                      },
-              ),
-              const SafeBottomSpacer(),
-            ],
+                const SafeBottomSpacer(),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,4 +1,6 @@
-class RedemptionOptionModel {
+import 'package:equatable/equatable.dart';
+
+class RedemptionOptionModel extends Equatable {
   final String id;
   final String titleAr;
   final String titleEn;
@@ -8,7 +10,7 @@ class RedemptionOptionModel {
   final String rewardType;
   final double rewardValue;
 
-  RedemptionOptionModel({
+  const RedemptionOptionModel({
     required this.id,
     required this.titleAr,
     required this.titleEn,
@@ -19,9 +21,17 @@ class RedemptionOptionModel {
     required this.rewardValue,
   });
 
-  String getTitle(bool isArabic) => isArabic ? titleAr : titleEn;
-  String getDescription(bool isArabic) =>
-      isArabic ? descriptionAr : descriptionEn;
+  String getTitle(bool isArabic) {
+    final primary = isArabic ? titleAr : titleEn;
+    if (primary.trim().isNotEmpty) return primary;
+    return isArabic ? titleEn : titleAr;
+  }
+
+  String getDescription(bool isArabic) {
+    final primary = isArabic ? descriptionAr : descriptionEn;
+    if (primary.trim().isNotEmpty) return primary;
+    return isArabic ? descriptionEn : descriptionAr;
+  }
 
   factory RedemptionOptionModel.fromJson(Map<String, dynamic> json) {
     return RedemptionOptionModel(
@@ -35,4 +45,16 @@ class RedemptionOptionModel {
       rewardValue: (json['reward_value'] as num?)?.toDouble() ?? 0.0,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    id,
+    titleAr,
+    titleEn,
+    descriptionAr,
+    descriptionEn,
+    pointsCost,
+    rewardType,
+    rewardValue,
+  ];
 }

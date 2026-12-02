@@ -28,8 +28,8 @@ class TournamentParticipantsCard extends StatelessWidget {
         : 0.0;
 
     return PlaySpotSurfaceCard(
-      padding: EdgeInsets.all(16.w),
-      borderRadius: 16,
+      padding: EdgeInsets.all(15.w),
+      borderRadius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -94,8 +94,8 @@ class TournamentParticipantsCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(999.r),
             child: LinearProgressIndicator(
               value: fillPercentage,
-              minHeight: 8.h,
-              backgroundColor: colors.surfaceSunken,
+              minHeight: 6.h,
+              backgroundColor: colors.surfaceSubtle,
               valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
             ),
           ),
@@ -117,8 +117,13 @@ class TournamentParticipantsCard extends StatelessWidget {
             TournamentInfoTile(
               icon: TablerIcons.clock_play,
               label: AppStrings.checkInWindow.tr(),
-              value:
-                  '${DateFormat('HH:mm').format(checkInOpens)} - ${tournament.checkInClosesAt != null ? DateFormat('HH:mm').format(tournament.checkInClosesAt!) : ''}',
+              value: () {
+                final closes = tournament.checkInClosesAt;
+                final startText = DateFormat('HH:mm').format(checkInOpens);
+                return closes != null
+                    ? '$startText - ${DateFormat('HH:mm').format(closes)}'
+                    : startText;
+              }(),
             ),
           ],
         ],

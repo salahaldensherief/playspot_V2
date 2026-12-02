@@ -132,8 +132,8 @@ class AnnouncementDialog extends StatelessWidget {
                             backgroundColor: Colors.transparent,
                             borderColor: colors.borderStrong,
                             isOutlined: true,
-                            height: 44.h,
-                            borderRadius: 12.r,
+                            height: 46.h,
+                            borderRadius: 999,
                             textStyle: TextStyle(
                               color: colors.inkSecondary,
                               fontWeight: FontWeight.w600,
@@ -160,8 +160,8 @@ class AnnouncementDialog extends StatelessWidget {
                             ),
                             buttonConfig: ButtonConfig(
                               gradient: colors.primaryGradient,
-                              borderRadius: 12.r,
-                              height: 44.h,
+                              borderRadius: 999,
+                              height: 46.h,
                             ),
                           ),
                         ),

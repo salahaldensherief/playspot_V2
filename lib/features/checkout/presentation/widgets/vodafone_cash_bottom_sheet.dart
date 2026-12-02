@@ -11,7 +11,7 @@ import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text_field/app_text_field.dart';
@@ -254,7 +254,8 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
       return;
     }
 
-    if (_receiptFile == null) {
+    final receipt = _receiptFile;
+    if (receipt == null) {
       GameHudToast.show(
         context,
         AppStrings.uploadReceipt.tr(),
@@ -265,7 +266,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
 
     setState(() => _isUploading = true);
     Navigator.pop(context);
-    widget.onConfirm(_selectedMethod, _receiptFile!, senderAccount, transRef);
+    widget.onConfirm(_selectedMethod, receipt, senderAccount, transRef);
   }
 
   @override
@@ -357,38 +358,46 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
             SizedBox(height: 16.h),
           ],
 
-          GlassContainer(
-            borderRadius: 16,
-            child: Padding(
-              padding: EdgeInsets.all(16.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppText(
-                    text: _selectedMethod == 'Vodafone Cash'
-                        ? AppStrings.vodafoneCashWalletNumber.tr()
-                        : AppStrings.instaPayDetails.tr(),
-                    fontSize: 12.sp,
-                    color: colors.inkSecondary,
-                  ),
-                  SizedBox(height: 6.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: AppText(
-                          text: _activeDestination.isNotEmpty
-                              ? _activeDestination
-                              : AppStrings.transferDestinationUnavailable.tr(),
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: colors.accent,
-                        ),
+          PlaySpotSurfaceCard(
+            borderRadius: 18,
+            backgroundColor: colors.surfaceSubtle,
+            elevated: false,
+            padding: EdgeInsets.all(15.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  text: _selectedMethod == 'Vodafone Cash'
+                      ? AppStrings.vodafoneCashWalletNumber.tr()
+                      : AppStrings.instaPayDetails.tr(),
+                  fontSize: 12.sp,
+                  color: colors.inkSecondary,
+                ),
+                SizedBox(height: 6.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: AppText(
+                        text: _activeDestination.isNotEmpty
+                            ? _activeDestination
+                            : AppStrings.transferDestinationUnavailable.tr(),
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.bold,
+                        color: colors.accent,
                       ),
-                      SizedBox(width: 8.w),
-                      if (_activeDestination.isNotEmpty)
-                        GestureDetector(
-                          onTap: _copyDestination,
+                    ),
+                    SizedBox(width: 8.w),
+                    if (_activeDestination.isNotEmpty)
+                      InkWell(
+                        onTap: _copyDestination,
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          alignment: Alignment.center,
                           child: Container(
                             padding: EdgeInsets.symmetric(
                               horizontal: 10.w,
@@ -396,7 +405,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                             ),
                             decoration: BoxDecoration(
                               color: colors.accentSoft,
-                              borderRadius: BorderRadius.circular(8.r),
+                              borderRadius: BorderRadius.circular(999),
                               border: Border.all(
                                 color: colors.accent.withValues(alpha: 0.3),
                               ),
@@ -420,8 +429,9 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                             ),
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
+                ),
                   SizedBox(height: 12.h),
                   Divider(color: colors.border, height: 1),
                   SizedBox(height: 12.h),
@@ -447,7 +457,6 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                   ),
                 ],
               ),
-            ),
           ),
           SizedBox(height: 16.h),
 
@@ -482,21 +491,21 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
           ),
           SizedBox(height: 8.h),
 
-          if (_receiptFile != null) ...[
+          if (_receiptBytes case final receiptBytes?) ...[
             Stack(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12.r),
+                  borderRadius: BorderRadius.circular(14.r),
                   child: Image.memory(
-                    _receiptBytes!,
+                    receiptBytes,
                     height: 150.h,
                     width: double.infinity,
                     fit: BoxFit.cover,
                   ),
                 ),
-                Positioned(
+                PositionedDirectional(
                   top: 8,
-                  right: 8,
+                  end: 8,
                   child: CircleAvatar(
                     backgroundColor: Colors.black.withValues(alpha: 0.7),
                     radius: 16,
@@ -594,9 +603,9 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                   ),
                   buttonConfig: ButtonConfig(
                     height: 48.h,
-                    backgroundColor: colors.success.withValues(alpha: 0.14),
+                    backgroundColor: colors.successSoft,
                     borderColor: colors.success,
-                    borderRadius: 12.r,
+                    borderRadius: 999,
                     textStyle: TextStyle(
                       color: colors.success,
                       fontSize: 12.sp,
@@ -615,7 +624,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                   buttonConfig: ButtonConfig(
                     height: 48.h,
                     gradient: colors.primaryGradient,
-                    borderRadius: 12.r,
+                    borderRadius: 999,
                   ),
                   behavior: ButtonBehavior.tap(
                     isEnabled: !_isUploading && _activeDestination.isNotEmpty,
@@ -648,8 +657,8 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: isSelected ? colors.accentSoft : colors.surfaceSunken,
-          borderRadius: BorderRadius.circular(12.r),
+          color: isSelected ? colors.accentSoft : colors.surfaceSubtle,
+          borderRadius: BorderRadius.circular(14.r),
           border: Border.all(
             color: isSelected ? colors.accent : colors.border,
             width: isSelected ? 1.5 : 1.0,

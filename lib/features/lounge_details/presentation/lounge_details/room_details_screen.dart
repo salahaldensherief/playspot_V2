@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
@@ -66,8 +66,8 @@ class _RoomDetailsScreenState extends State<RoomDetailsScreen> {
           });
           final cubit = context.read<LoungeDetailsCubit>();
           cubit.init(lounge);
-          if (_roomIdToSelect != null) {
-            cubit.toggleRoomSelection(_roomIdToSelect!);
+          if (_roomIdToSelect case final roomId?) {
+            cubit.toggleRoomSelection(roomId);
           }
         });
       },
@@ -84,26 +84,27 @@ class _RoomDetailsScreenState extends State<RoomDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
-        body: AppLoader(size: 40),
+      return Scaffold(
+        backgroundColor: colors.canvas,
+        body: const AppLoader(size: 40),
       );
     }
 
-    if (_error != null) {
+    if (_error case final error?) {
       return Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           leading: const BackButtonWidget(),
         ),
-        body: AppStateView.error(title: _error!, onRetry: _loadData),
+        body: AppStateView.error(title: error, onRetry: _loadData),
       );
     }
 
-    if (_lounge != null) {
-      return LoungeDetailsScreen(lounge: _lounge!);
+    if (_lounge case final lounge?) {
+      return LoungeDetailsScreen(lounge: lounge);
     }
 
     return const SizedBox.shrink();

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../active_session_cubit.dart';
@@ -70,7 +69,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                       boxShadow: colors.isDark
                           ? [
                               BoxShadow(
-                                color: AppColors.warning.withValues(
+                                color: colors.warning.withValues(
                                   alpha: 0.08,
                                 ),
                                 blurRadius: 10,
@@ -141,7 +140,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                                       text: AppStrings.helpSupport.tr(),
                                       fontSize: 10.sp,
                                       color: colors.isDark
-                                          ? AppColors.warning.withValues(
+                                          ? colors.warning.withValues(
                                               alpha: 0.8,
                                             )
                                           : colors.inkSecondary,
@@ -202,7 +201,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                       boxShadow: colors.isDark
                           ? [
                               BoxShadow(
-                                color: AppColors.neonPurple.withValues(
+                                color: colors.secondaryAccent.withValues(
                                   alpha: 0.22,
                                 ),
                                 blurRadius: 12,

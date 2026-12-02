@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import '../home_cubit.dart';
 import '../home_state.dart';
@@ -127,19 +127,22 @@ class _PromoCarouselState extends State<PromoCarousel> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       totalCount,
-                      (index) => Container(
-                        width: index == _currentPage.clamp(0, totalCount - 1)
-                            ? 16.w
-                            : 6.w,
-                        height: 6.h,
-                        margin: EdgeInsets.symmetric(horizontal: 3.w),
-                        decoration: BoxDecoration(
-                          color: index == _currentPage.clamp(0, totalCount - 1)
-                              ? AppColors.neonBlue
-                              : AppColors.textSecondary.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(3.r),
-                        ),
-                      ),
+                      (index) {
+                        final colors = PlaySpotColors.of(context);
+                        final active =
+                            index == _currentPage.clamp(0, totalCount - 1);
+                        return Container(
+                          width: active ? 22.w : 7.w,
+                          height: 7.h,
+                          margin: EdgeInsets.symmetric(horizontal: 3.w),
+                          decoration: BoxDecoration(
+                            color: active
+                                ? colors.accent
+                                : colors.borderStrong,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../../lounge_details/data/models/extra_model.dart';
 import '../../../domain/entities/out_of_stock_item.dart';
@@ -32,6 +32,7 @@ class CanteenExtrasSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (extras.isEmpty) return const SizedBox.shrink();
+    final colors = PlaySpotColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +41,7 @@ class CanteenExtrasSection extends StatelessWidget {
           children: [
             Icon(
               Icons.fastfood_rounded,
-              color: AppColors.neonBlue,
+              color: colors.accent,
               size: 19.sp,
             ),
             SizedBox(width: 6.w),
@@ -49,7 +50,7 @@ class CanteenExtrasSection extends StatelessWidget {
                 text: AppStrings.singleItems.tr(),
                 fontSize: 15.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.ink,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

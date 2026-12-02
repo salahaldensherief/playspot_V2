@@ -5,11 +5,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -113,14 +116,30 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
                               const AppLoader(size: 24)
                             else if (state.hasMorePointsHistory ||
                                 state.pointsHistoryFailed)
-                              TextButton(
-                                onPressed: () => context
-                                    .read<ProfileCubit>()
-                                    .loadPointsHistory(),
-                                child: AppText(
-                                  text: state.pointsHistoryFailed
+                              AppButton(
+                                content: ButtonContent(
+                                  label: state.pointsHistoryFailed
                                       ? AppStrings.retry.tr()
                                       : AppStrings.pointsHistoryLoadMore.tr(),
+                                ),
+                                buttonConfig: ButtonConfig(
+                                  height: 44.h,
+                                  backgroundColor:
+                                      PlaySpotColors.of(context).accentSoft,
+                                  borderColor: PlaySpotColors.of(context)
+                                      .accent
+                                      .withValues(alpha: 0.25),
+                                  borderRadius: 999,
+                                  textStyle: TextStyle(
+                                    color: PlaySpotColors.of(context).accent,
+                                    fontSize: 13.sp,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                behavior: ButtonBehavior.tap(
+                                  onTap: () => context
+                                      .read<ProfileCubit>()
+                                      .loadPointsHistory(),
                                 ),
                               ),
                             const SafeBottomSpacer(),
@@ -222,59 +241,57 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
       createdAt = DateTime.tryParse(createdAtStr);
     }
 
-    return GlassContainer(
-      borderRadius: 16.r,
-      child: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(10.w),
-              decoration: BoxDecoration(
-                color: isPositive ? colors.successSoft : colors.dangerSoft,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isPositive
-                    ? Icons.add_circle_outline
-                    : Icons.remove_circle_outline,
-                color: statusColor,
-                size: 22.sp,
-              ),
+    return PlaySpotSurfaceCard(
+      borderRadius: 18,
+      padding: EdgeInsets.all(15.w),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(10.w),
+            decoration: BoxDecoration(
+              color: isPositive ? colors.successSoft : colors.dangerSoft,
+              shape: BoxShape.circle,
             ),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Icon(
+              isPositive
+                  ? Icons.add_circle_outline
+                  : Icons.remove_circle_outline,
+              color: statusColor,
+              size: 22.sp,
+            ),
+          ),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  text: description,
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w700,
+                  color: colors.ink,
+                ),
+                if (createdAt != null) ...[
+                  SizedBox(height: 4.h),
                   AppText(
-                    text: description,
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w700,
-                    color: colors.ink,
+                    text: DateFormat.yMMMd(
+                      context.locale.toString(),
+                    ).add_jm().format(createdAt.toLocal()),
+                    fontSize: 11.sp,
+                    color: colors.inkSecondary,
                   ),
-                  if (createdAt != null) ...[
-                    SizedBox(height: 4.h),
-                    AppText(
-                      text: DateFormat.yMMMd(
-                        context.locale.toString(),
-                      ).add_jm().format(createdAt.toLocal()),
-                      fontSize: 11.sp,
-                      color: colors.inkSecondary,
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-            SizedBox(width: 8.w),
-            AppText(
-              text: "${isPositive ? '+' : ''}$points",
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              color: isPositive ? AppColors.success : AppColors.danger,
-            ),
-          ],
-        ),
+          ),
+          SizedBox(width: 8.w),
+          AppText(
+            text: "${isPositive ? '+' : ''}$points",
+            fontSize: 16.sp,
+            fontWeight: FontWeight.bold,
+            color: statusColor,
+          ),
+        ],
       ),
     );
   }

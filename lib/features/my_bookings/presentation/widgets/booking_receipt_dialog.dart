@@ -318,8 +318,8 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                     width: double.infinity,
                     height: 168.h,
                     decoration: BoxDecoration(
-                      color: colors.surfaceSunken,
-                      borderRadius: BorderRadius.circular(16.r),
+                      color: colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(18.r),
                       border: Border.all(color: colors.border),
                     ),
                     child: const Center(child: AppLoader()),
@@ -331,12 +331,12 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                       width: double.infinity,
                       height: 210.h,
                       decoration: BoxDecoration(
-                        color: colors.surfaceSunken,
-                        borderRadius: BorderRadius.circular(16.r),
+                        color: colors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(18.r),
                         border: Border.all(color: colors.border),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(15.r),
+                        borderRadius: BorderRadius.circular(17.r),
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
@@ -409,8 +409,8 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                     width: double.infinity,
                     padding: EdgeInsets.all(18.w),
                     decoration: BoxDecoration(
-                      color: colors.surfaceSunken,
-                      borderRadius: BorderRadius.circular(16.r),
+                      color: colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(18.r),
                       border: Border.all(
                         color: canUploadReceipt
                             ? colors.accent.withValues(alpha: 0.25)
@@ -463,10 +463,10 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
 
                 // High-Contrast Booking Summary Card
                 Container(
-                  padding: EdgeInsets.all(14.w),
+                  padding: EdgeInsets.all(15.w),
                   decoration: BoxDecoration(
-                    color: colors.surfaceSunken,
-                    borderRadius: BorderRadius.circular(16.r),
+                    color: colors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(18.r),
                     border: Border.all(color: colors.border),
                   ),
                   child: Column(

@@ -7,9 +7,8 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../profile/widgets/theme_mode_selector.dart';
@@ -225,8 +224,9 @@ class NotificationSettingsScreen extends StatelessWidget {
             letterSpacing: 1.0,
           ),
         ),
-        GlassContainer(
-          borderRadius: AppSizes.r24,
+        PlaySpotSurfaceCard(
+          borderRadius: 18,
+          padding: EdgeInsets.zero,
           child: Column(children: children),
         ),
       ],
@@ -249,30 +249,32 @@ class NotificationSettingsScreen extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
             border: showBorder
                 ? Border(top: BorderSide(color: colors.border))
                 : null,
           ),
-          padding: 20.horizontalPadding + 16.verticalPadding,
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 13.h),
           child: Row(
             children: [
               Container(
-                padding: 10.allPadding,
+                width: 34.w,
+                height: 34.w,
                 decoration: BoxDecoration(
                   color: colors.accentSoft,
-                  borderRadius: BorderRadius.circular(AppSizes.r12),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(icon, color: colors.accent, size: 20.sp),
+                child: Icon(icon, color: colors.accent, size: 18.sp),
               ),
-              16.horizontalSpace,
+              12.horizontalSpace,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
                       text: title,
-                      fontSize: 15.sp,
+                      fontSize: 14.5.sp,
                       fontWeight: FontWeight.w600,
                       color: colors.ink,
                     ),
@@ -316,30 +318,22 @@ class NotificationSettingsScreen extends StatelessWidget {
         duration: const Duration(milliseconds: 300),
         opacity: isEnabled ? 1.0 : 0.4,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
             border: showBorder
                 ? Border(top: BorderSide(color: colors.border))
                 : null,
           ),
-          padding: 20.horizontalPadding + 16.verticalPadding,
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
           child: Row(
             children: [
-              Container(
-                padding: 10.allPadding,
-                decoration: BoxDecoration(
-                  color: colors.accentSoft,
-                  borderRadius: BorderRadius.circular(AppSizes.r12),
-                ),
-                child: Icon(icon, color: colors.accent, size: 20.sp),
-              ),
-              16.horizontalSpace,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
                       text: title,
-                      fontSize: 15.sp,
+                      fontSize: 14.5.sp,
                       fontWeight: FontWeight.w600,
                       color: colors.ink,
                     ),
@@ -352,11 +346,14 @@ class NotificationSettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              SizedBox(width: 8.w),
               Switch.adaptive(
                 value: isEnabled ? value : false,
                 onChanged: isEnabled ? onChanged : null,
-                activeThumbColor: colors.accent,
-                activeTrackColor: colors.accentSoft,
+                activeThumbColor: Colors.white,
+                activeTrackColor: colors.accent,
+                inactiveThumbColor: colors.inkMuted,
+                inactiveTrackColor: colors.surfaceSubtle,
               ),
             ],
           ),

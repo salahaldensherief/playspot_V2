@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text_field/app_text_field.dart';
@@ -159,27 +159,41 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           children: [
             if (_supportLoading) const LinearProgressIndicator(minHeight: 2),
             if (_supportLoadError)
-              ListTile(
-                key: const ValueKey('support-load-error'),
-                title: AppText(text: AppStrings.supportDataLoadFailed.tr()),
-                trailing: TextButton(
-                  onPressed: _loadSupportData,
-                  child: AppText(text: AppStrings.retry.tr()),
+              Padding(
+                padding: EdgeInsets.only(bottom: 12.h),
+                child: PlaySpotSurfaceCard(
+                  key: const ValueKey('support-load-error'),
+                  borderRadius: 18,
+                  padding: EdgeInsets.all(14.w),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: AppText(
+                          text: AppStrings.supportDataLoadFailed.tr(),
+                          fontSize: 13.sp,
+                          color: colors.inkSecondary,
+                        ),
+                      ),
+                      SizedBox(width: 10.w),
+                      AppButton(
+                        content: ButtonContent(label: AppStrings.retry.tr()),
+                        buttonConfig: ButtonConfig(
+                          height: 40.h,
+                          padding: EdgeInsets.symmetric(horizontal: 14.w),
+                          backgroundColor: colors.accentSoft,
+                          borderRadius: 999,
+                          textStyle: TextStyle(
+                            color: colors.accent,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        behavior: ButtonBehavior.tap(onTap: _loadSupportData),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            if (_whatsappPhone.isNotEmpty ||
-                _supportPhone.isNotEmpty ||
-                _supportEmail.isNotEmpty) ...[
-              AppText(
-                text: AppStrings.supportContactUs.tr(),
-                fontSize: 15.5.sp,
-                fontWeight: FontWeight.w800,
-                color: colors.ink,
-              ),
-              SizedBox(height: 12.h),
-              _buildContactActions(),
-              SizedBox(height: 20.h),
-            ],
             AppText(
               text: AppStrings.sendSupportTicket.tr(),
               fontSize: 15.5.sp,
@@ -194,6 +208,19 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             ),
             SizedBox(height: 14.h),
             _buildSupportForm(categories),
+            if (_whatsappPhone.isNotEmpty ||
+                _supportPhone.isNotEmpty ||
+                _supportEmail.isNotEmpty) ...[
+              SizedBox(height: 20.h),
+              AppText(
+                text: AppStrings.supportContactUs.tr(),
+                fontSize: 15.5.sp,
+                fontWeight: FontWeight.w800,
+                color: colors.ink,
+              ),
+              SizedBox(height: 12.h),
+              _buildContactActions(colors),
+            ],
             if (_faqs.isNotEmpty) ...[
               SizedBox(height: 20.h),
               AppText(
@@ -205,92 +232,79 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
               SizedBox(height: 14.h),
               _buildFaqSection(),
             ],
-            SizedBox(height: 40.h),
+            const SafeBottomSpacer(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildContactActions() {
-    return LayoutBuilder(
-      builder: (_, constraints) {
-        final cardWidth = constraints.maxWidth >= 700
-            ? (constraints.maxWidth - 24.w) / 3
-            : (constraints.maxWidth - 12.w) / 2;
-        return Wrap(
-          spacing: 12.w,
-          runSpacing: 12.h,
-          children: [
-            if (_whatsappPhone.isNotEmpty)
-              SizedBox(
-                width: cardWidth,
-                child: _buildContactCard(
-                  icon: TablerIcons.brand_whatsapp,
-                  color: Colors.green,
-                  title: AppStrings.supportWhatsApp.tr(),
-                  onTap: () async {
-                    final success = await ContactLauncherService.launchWhatsApp(
-                      phone: _whatsappPhone,
-                      message: AppStrings.supportWhatsAppGreeting.tr(),
-                    );
-                    if (!success && mounted) {
-                      GameHudToast.show(
-                        context,
-                        AppStrings.somethingWentWrong.tr(),
-                        type: ToastType.error,
-                      );
-                    }
-                  },
-                ),
-              ),
-            if (_supportPhone.isNotEmpty)
-              SizedBox(
-                width: cardWidth,
-                child: _buildContactCard(
-                  icon: TablerIcons.phone_call,
-                  color: AppColors.neonBlue,
-                  title: AppStrings.supportCall.tr(),
-                  onTap: () async {
-                    final success =
-                        await ContactLauncherService.launchPhoneCall(
-                          _supportPhone,
-                        );
-                    if (!success && mounted) {
-                      GameHudToast.show(
-                        context,
-                        AppStrings.somethingWentWrong.tr(),
-                        type: ToastType.error,
-                      );
-                    }
-                  },
-                ),
-              ),
-            if (_supportEmail.isNotEmpty)
-              SizedBox(
-                width: cardWidth,
-                child: _buildContactCard(
-                  icon: TablerIcons.mail,
-                  color: AppColors.neonPurple,
-                  title: AppStrings.supportEmail.tr(),
-                  onTap: () async {
-                    final success = await ContactLauncherService.launchEmail(
-                      email: _supportEmail,
-                      subject: AppStrings.supportEmailSubject.tr(),
-                    );
-                    if (!success && mounted) {
-                      GameHudToast.show(
-                        context,
-                        AppStrings.somethingWentWrong.tr(),
-                        type: ToastType.error,
-                      );
-                    }
-                  },
-                ),
-              ),
-          ],
-        );
-      },
+  Widget _buildContactActions(PlaySpotColors colors) {
+    return Column(
+      children: [
+        if (_whatsappPhone.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: 10.h),
+            child: _buildContactCard(
+              icon: TablerIcons.brand_whatsapp,
+              color: colors.success,
+              title: AppStrings.supportWhatsApp.tr(),
+              onTap: () async {
+                final success = await ContactLauncherService.launchWhatsApp(
+                  phone: _whatsappPhone,
+                  message: AppStrings.supportWhatsAppGreeting.tr(),
+                );
+                if (!success && mounted) {
+                  GameHudToast.show(
+                    context,
+                    AppStrings.somethingWentWrong.tr(),
+                    type: ToastType.error,
+                  );
+                }
+              },
+            ),
+          ),
+        if (_supportPhone.isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: 10.h),
+            child: _buildContactCard(
+              icon: TablerIcons.phone_call,
+              color: colors.accent,
+              title: AppStrings.supportCall.tr(),
+              onTap: () async {
+                final success = await ContactLauncherService.launchPhoneCall(
+                  _supportPhone,
+                );
+                if (!success && mounted) {
+                  GameHudToast.show(
+                    context,
+                    AppStrings.somethingWentWrong.tr(),
+                    type: ToastType.error,
+                  );
+                }
+              },
+            ),
+          ),
+        if (_supportEmail.isNotEmpty)
+          _buildContactCard(
+            icon: TablerIcons.mail,
+            color: colors.purple,
+            title: AppStrings.supportEmail.tr(),
+            onTap: () async {
+              final success = await ContactLauncherService.launchEmail(
+                email: _supportEmail,
+                subject: AppStrings.supportEmailSubject.tr(),
+              );
+              if (!success && mounted) {
+                GameHudToast.show(
+                  context,
+                  AppStrings.somethingWentWrong.tr(),
+                  type: ToastType.error,
+                );
+              }
+            },
+          ),
+      ],
     );
   }
 
@@ -301,122 +315,124 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     required VoidCallback onTap,
   }) {
     final colors = PlaySpotColors.of(context);
-    return GestureDetector(
+    return PlaySpotSurfaceCard(
+      borderRadius: 18,
+      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 13.h),
       onTap: onTap,
-      child: GlassContainer(
-        borderRadius: 16,
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 10.w),
-          child: Column(
-            children: [
-              Container(
-                padding: EdgeInsets.all(10.w),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.14),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 22.sp),
-              ),
-              SizedBox(height: 10.h),
-              AppText(
-                text: title,
-                fontSize: 12.sp,
-                fontWeight: FontWeight.bold,
-                color: colors.ink,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-              ),
-            ],
+      child: Row(
+        children: [
+          Container(
+            width: 38.w,
+            height: 38.w,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(11.r),
+            ),
+            child: Icon(icon, color: color, size: 20.sp),
           ),
-        ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: AppText(
+              text: title,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w700,
+              color: colors.ink,
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 14.sp,
+            color: colors.inkMuted,
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildSupportForm(List<String> categories) {
     final colors = PlaySpotColors.of(context);
-    return GlassContainer(
-      borderRadius: 20,
-      child: Padding(
-        padding: EdgeInsets.all(20.w),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppText(
-                text: AppStrings.selectIssueCategory.tr(),
-                fontSize: 13.sp,
-                fontWeight: FontWeight.bold,
-                color: colors.inkSecondary,
+    return PlaySpotSurfaceCard(
+      borderRadius: 18,
+      padding: EdgeInsets.all(15.w),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText(
+              text: AppStrings.selectIssueCategory.tr(),
+              fontSize: 11.5.sp,
+              fontWeight: FontWeight.w700,
+              color: colors.inkSecondary,
+            ),
+            SizedBox(height: 6.h),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w),
+              decoration: BoxDecoration(
+                color: colors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(13.r),
+                border: Border.all(color: colors.border),
               ),
-              SizedBox(height: 8.h),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 14.w),
-                decoration: BoxDecoration(
-                  color: colors.surfaceSunken,
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: colors.border),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedCategory,
-                    isExpanded: true,
-                    dropdownColor: colors.surface,
-                    icon: Icon(
-                      Icons.arrow_drop_down,
-                      color: colors.accent,
-                    ),
-                    items: categories.map((catKey) {
-                      return DropdownMenuItem<String>(
-                        value: catKey,
-                        child: AppText(
-                          text: catKey.tr(),
-                          fontSize: 14.sp,
-                          color: colors.ink,
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _selectedCategory = value);
-                      }
-                    },
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: _selectedCategory,
+                  isExpanded: true,
+                  dropdownColor: colors.surface,
+                  icon: Icon(
+                    Icons.arrow_drop_down,
+                    color: colors.accent,
                   ),
+                  items: categories.map((catKey) {
+                    return DropdownMenuItem<String>(
+                      value: catKey,
+                      child: AppText(
+                        text: catKey.tr(),
+                        fontSize: 14.sp,
+                        color: colors.ink,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _selectedCategory = value);
+                    }
+                  },
                 ),
               ),
-              SizedBox(height: 16.h),
-              AppTextField(
-                controller: _messageController,
-                label: AppStrings.describeIssue.tr(),
-                hint: AppStrings.describeIssue.tr(),
-                maxLines: 4,
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return AppStrings.isRequired.tr();
-                  }
-                  return null;
-                },
+            ),
+            SizedBox(height: 14.h),
+            AppTextField(
+              controller: _messageController,
+              label: AppStrings.describeIssue.tr(),
+              hint: AppStrings.describeIssue.tr(),
+              maxLines: 4,
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) {
+                  return AppStrings.isRequired.tr();
+                }
+                return null;
+              },
+            ),
+            SizedBox(height: 16.h),
+            AppButton(
+              content: ButtonContent(
+                label: _isSubmitting
+                    ? AppStrings.processing.tr()
+                    : AppStrings.sendSupportTicket.tr(),
               ),
-              SizedBox(height: 20.h),
-              AppButton(
-                content: ButtonContent(
-                  label: _isSubmitting
-                      ? AppStrings.processing.tr()
-                      : AppStrings.sendSupportTicket.tr(),
-                ),
-                buttonConfig: ButtonConfig(
-                  height: 48.h,
-                  gradient: colors.primaryGradient,
-                  borderRadius: 12.r,
-                ),
-                behavior: ButtonBehavior.tap(
-                  isEnabled: !_isSubmitting,
-                  onTap: _submitTicket,
-                ),
+              buttonConfig: ButtonConfig.gradient(
+                height: 48.h,
+                width: double.infinity,
+                gradient: colors.primaryGradient,
+                glowColor: colors.accent,
+                borderRadius: 999,
               ),
-            ],
-          ),
+              behavior: ButtonBehavior.tap(
+                isEnabled: !_isSubmitting,
+                onTap: _submitTicket,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -428,35 +444,35 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
       children: _faqs.map((faq) {
         return Padding(
           padding: EdgeInsets.only(bottom: 12.h),
-          child: GlassContainer(
-            borderRadius: 16,
-            child: Material(
-              color: Colors.transparent,
-              child: ExpansionTile(
-                tilePadding: EdgeInsets.symmetric(
-                  horizontal: 16.w,
-                  vertical: 4.h,
-                ),
-                iconColor: colors.accent,
-                collapsedIconColor: colors.inkSecondary,
-                title: AppText(
-                  text: faq['q'] ?? '',
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.bold,
-                  color: colors.ink,
-                ),
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-                    child: AppText(
-                      text: faq['a'] ?? '',
-                      fontSize: 13.sp,
-                      color: colors.inkSecondary,
-                      height: 1.5,
-                    ),
-                  ),
-                ],
+          child: PlaySpotSurfaceCard(
+            borderRadius: 18,
+            padding: EdgeInsets.zero,
+            child: ExpansionTile(
+              shape: const Border(),
+              collapsedShape: const Border(),
+              tilePadding: EdgeInsets.symmetric(
+                horizontal: 15.w,
+                vertical: 4.h,
               ),
+              iconColor: colors.accent,
+              collapsedIconColor: colors.inkSecondary,
+              title: AppText(
+                text: faq['q'] ?? '',
+                fontSize: 14.sp,
+                fontWeight: FontWeight.bold,
+                color: colors.ink,
+              ),
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(15.w, 0, 15.w, 15.h),
+                  child: AppText(
+                    text: faq['a'] ?? '',
+                    fontSize: 13.sp,
+                    color: colors.inkSecondary,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ),
           ),
         );

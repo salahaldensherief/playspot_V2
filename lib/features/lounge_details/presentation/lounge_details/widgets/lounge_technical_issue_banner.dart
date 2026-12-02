@@ -3,11 +3,12 @@ import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/text/font_manager.dart';
 import 'package:playspot/core/services/contact_launcher_service.dart';
 
 class LoungeTechnicalIssueBanner extends StatelessWidget {
@@ -24,6 +25,7 @@ class LoungeTechnicalIssueBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final phone = contactPhone?.trim() ?? '';
     final hasPhone = phone.isNotEmpty;
 
@@ -38,11 +40,11 @@ class LoungeTechnicalIssueBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-      padding: EdgeInsets.all(14.r),
+      padding: EdgeInsets.all(15.w),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.warning.withValues(alpha: 0.4)),
+        color: colors.warningSoft,
+        borderRadius: BorderRadius.circular(18.r),
+        border: Border.all(color: colors.warning.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,7 +54,7 @@ class LoungeTechnicalIssueBanner extends StatelessWidget {
             children: [
               Icon(
                 Icons.wifi_off_rounded,
-                color: AppColors.warning,
+                color: colors.warning,
                 size: 22.sp,
               ),
               SizedBox(width: 10.w),
@@ -60,10 +62,10 @@ class LoungeTechnicalIssueBanner extends StatelessWidget {
                 child: AppText(
                   text: message,
                   style: TextStyle(
-                    fontFamily: 'Tajawal',
-                    fontSize: 14.sp,
+                    fontFamily: FontsManager.getFontFamily(context),
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.warning,
+                    color: colors.warning,
                     height: 1.5,
                   ),
                 ),
@@ -74,6 +76,7 @@ class LoungeTechnicalIssueBanner extends StatelessWidget {
             const SizedBox(height: 8),
             AppText(
               text: phone,
+              color: colors.ink,
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.center,
             ),
@@ -86,20 +89,20 @@ class LoungeTechnicalIssueBanner extends StatelessWidget {
                 icon: const Icon(
                   Icons.phone_outlined,
                   size: 18,
-                  color: AppColors.black,
+                  color: Colors.white,
                 ),
               ),
               behavior: ButtonBehavior.tap(
                 onTap: () => ContactLauncherService.launchPhoneCall(phone),
               ),
               buttonConfig: ButtonConfig(
-                height: 42.h,
-                backgroundColor: AppColors.warning,
-                borderRadius: 8.r,
+                height: 44.h,
+                backgroundColor: colors.warning,
+                borderRadius: 999,
                 textStyle: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.black,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -113,9 +116,9 @@ class LoungeTechnicalIssueBanner extends StatelessWidget {
                 height: 48,
                 isOutlined: true,
                 backgroundColor: Colors.transparent,
-                borderColor: AppColors.warning,
-                borderRadius: 8.r,
-                textStyle: TextStyle(color: AppColors.warning, fontSize: 12.sp),
+                borderColor: colors.warning,
+                borderRadius: 999,
+                textStyle: TextStyle(color: colors.warning, fontSize: 12.sp),
               ),
             ),
           ],

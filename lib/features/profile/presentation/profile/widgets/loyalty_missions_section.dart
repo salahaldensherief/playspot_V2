@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/profile/data/models/loyalty_mission_model.dart';
 import '../profile_cubit.dart';
@@ -66,31 +66,24 @@ class LoyaltyMissionsSection extends StatelessWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    return GlassContainer(
-      borderRadius: 16.r,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 16.w),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16.r),
-          color: colors.surface,
-        ),
-        child: Column(
-          children: [
-            Icon(
-              TablerIcons.target_off,
-              color: colors.inkMuted,
-              size: 40.sp,
-            ),
-            SizedBox(height: 8.h),
-            AppText(
-              text: AppStrings.noActiveMissions.tr(),
-              fontSize: 14.sp,
-              color: colors.inkSecondary,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+    return PlaySpotSurfaceCard(
+      borderRadius: 18,
+      padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 15.w),
+      child: Column(
+        children: [
+          Icon(
+            TablerIcons.target_off,
+            color: colors.inkMuted,
+            size: 40.sp,
+          ),
+          SizedBox(height: 8.h),
+          AppText(
+            text: AppStrings.noActiveMissions.tr(),
+            fontSize: 14.sp,
+            color: colors.inkSecondary,
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
@@ -108,18 +101,13 @@ class LoyaltyMissionsSection extends StatelessWidget {
     final statusText = _getStatusText(mission);
     final statusColor = _getStatusColor(mission, colors);
 
-    return GlassContainer(
-      borderRadius: 16.r,
-      child: Container(
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: statusColor.withValues(alpha: 0.28)),
-          color: colors.surface,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return PlaySpotSurfaceCard(
+      borderRadius: 18,
+      padding: EdgeInsets.all(15.w),
+      borderColor: statusColor.withValues(alpha: 0.28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -203,7 +191,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progressRatio,
                       minHeight: 8.h,
-                      backgroundColor: colors.surfaceSunken,
+                      backgroundColor: colors.surfaceSubtle,
                       valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                     ),
                   ),
@@ -213,7 +201,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8.r),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: AppText(
                     text:
@@ -227,7 +215,6 @@ class LoyaltyMissionsSection extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 

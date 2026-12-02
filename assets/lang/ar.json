@@ -880,5 +880,14 @@
     "prizeDistribution":  "توزيع الجوائز",
     "viewBracket":  "عرض الشجرة",
     "championBadge":  "البطل",
-    "tournamentSlots":  "المقاعد"
+    "tournamentSlots":  "المقاعد",
+    "earlier":  "أقدم",
+    "changePhoto":  "تغيير الصورة",
+    "nextTier":  "التالي",
+    "guestUser":  "لاعب",
+    "googleLabel":  "Google",
+    "facebookLabel":  "Facebook",
+    "loungesFoundCount":  "تم العثور على {} صالة",
+    "sortedByLabel":  "ترتيب حسب {}",
+    "registerNow":  "سجّل الآن"
 }

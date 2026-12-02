@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
-import '../../../../../art_core/widgets/buttons/app_button.dart';
-import '../../../../../art_core/widgets/buttons/res/button_behavior.dart';
-import '../../../../../art_core/widgets/buttons/res/button_content.dart';
-import '../../../../../art_core/widgets/buttons/res/button_style_config.dart';
-import '../../../../../art_core/widgets/text/app_text.dart';
+import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../quick_rebook_cubit.dart';
 import '../quick_rebook_state.dart';
 
@@ -20,6 +20,7 @@ class QuickRebookSlotsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final today = DateTime.now();
     final firstDate = DateTime(today.year, today.month, today.day);
     final lastDate = DateTime(today.year, today.month, today.day + 30);
@@ -34,14 +35,19 @@ class QuickRebookSlotsSection extends StatelessWidget {
             icon: Icon(
               Icons.calendar_month_outlined,
               size: 18.sp,
-              color: AppColors.neonBlue,
+              color: colors.accent,
             ),
           ),
           buttonConfig: ButtonConfig(
-            height: 40.h,
-            backgroundColor: Colors.transparent,
-            borderColor: AppColors.borderDefault,
-            borderRadius: 10.r,
+            height: 46.h,
+            backgroundColor: colors.surfaceSubtle,
+            borderColor: colors.border,
+            borderRadius: 999,
+            textStyle: TextStyle(
+              color: colors.ink,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           behavior: ButtonBehavior.tap(
             onTap: () async {
@@ -63,11 +69,11 @@ class QuickRebookSlotsSection extends StatelessWidget {
             text: AppStrings.suggestedAlternativeDates.tr(),
             fontSize: 12.sp,
             fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
           ),
           SizedBox(height: 8.h),
           SizedBox(
-            height: 36.h,
+            height: 40.h,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: state.suggestedDates.length,
@@ -91,13 +97,11 @@ class QuickRebookSlotsSection extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.neonBlue.withValues(alpha: 0.2)
-                          : AppColors.cardBackground,
-                      borderRadius: BorderRadius.circular(10.r),
+                          ? colors.accentSoft
+                          : colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: isSelected
-                            ? AppColors.neonBlue
-                            : AppColors.borderDefault,
+                        color: isSelected ? colors.accent : colors.border,
                       ),
                     ),
                     child: Center(
@@ -107,7 +111,7 @@ class QuickRebookSlotsSection extends StatelessWidget {
                         fontWeight: isSelected
                             ? FontWeight.bold
                             : FontWeight.normal,
-                        color: isSelected ? AppColors.neonBlue : Colors.white70,
+                        color: isSelected ? colors.accent : colors.inkSecondary,
                       ),
                     ),
                   ),
@@ -121,7 +125,7 @@ class QuickRebookSlotsSection extends StatelessWidget {
           text: AppStrings.quickRebookNearestSlots.tr(),
           fontSize: 13.sp,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: colors.ink,
         ),
         SizedBox(height: 10.h),
         if (state.availableSlots.isEmpty)
@@ -129,14 +133,14 @@ class QuickRebookSlotsSection extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
-              color: Colors.black26,
-              borderRadius: BorderRadius.circular(12.r),
+              color: colors.surfaceSubtle,
+              borderRadius: BorderRadius.circular(14.r),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.schedule_rounded,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   size: 16.sp,
                 ),
                 SizedBox(width: 8.w),
@@ -144,7 +148,7 @@ class QuickRebookSlotsSection extends StatelessWidget {
                   child: AppText(
                     text: AppStrings.quickRebookNoSlots.tr(),
                     fontSize: 11.sp,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                   ),
                 ),
               ],
@@ -152,7 +156,7 @@ class QuickRebookSlotsSection extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 42.h,
+            height: 44.h,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: state.availableSlots.length,
@@ -172,13 +176,11 @@ class QuickRebookSlotsSection extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.neonBlue.withValues(alpha: 0.2)
-                          : AppColors.backgroundAlt,
-                      borderRadius: BorderRadius.circular(12.r),
+                          ? colors.accentSoft
+                          : colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(14.r),
                       border: Border.all(
-                        color: isSelected
-                            ? AppColors.neonBlue
-                            : AppColors.borderDefault,
+                        color: isSelected ? colors.accent : colors.border,
                       ),
                     ),
                     child: Center(
@@ -188,7 +190,7 @@ class QuickRebookSlotsSection extends StatelessWidget {
                         fontWeight: isSelected
                             ? FontWeight.bold
                             : FontWeight.normal,
-                        color: isSelected ? AppColors.neonBlue : Colors.white,
+                        color: isSelected ? colors.accent : colors.ink,
                       ),
                     ),
                   ),

@@ -94,30 +94,7 @@ class NotificationModel extends Equatable {
     final title = json['title']?.toString() ?? titleEn ?? titleAr ?? '';
     final body = json['body']?.toString() ?? bodyEn ?? bodyAr ?? '';
     final parsedData = _parseData(json['data'], json['metadata']);
-    String? status = parsedData?['status'] as String?;
-
-    // Fallback logic to infer status from text if not provided in payload
-    if (status == null) {
-      final text = (title + body).toLowerCase();
-      if (text.contains('declined') ||
-          text.contains('cancelled') ||
-          text.contains('refused') ||
-          text.contains('مرفوض') ||
-          text.contains('إلغاء')) {
-        status = 'cancelled';
-      } else if (text.contains('approved') ||
-          text.contains('confirmed') ||
-          text.contains('مقبول') ||
-          text.contains('تأكيد')) {
-        status = 'upcoming';
-      } else if (text.contains('request') ||
-          text.contains('received') ||
-          text.contains('pending') ||
-          text.contains('طلب') ||
-          text.contains('انتظار')) {
-        status = 'pending';
-      }
-    }
+    final status = _resolveStatus(parsedData, title, body);
 
     return NotificationModel(
       id: json['id']?.toString() ?? '',
@@ -169,6 +146,7 @@ class NotificationModel extends Equatable {
     }
 
     final parsedData = _parseData(json['data'], json['metadata']);
+    final status = _resolveStatus(parsedData, title, body);
 
     return NotificationModel(
       id: json['id']?.toString() ?? '',
@@ -183,8 +161,39 @@ class NotificationModel extends Equatable {
           : DateTime.now(),
       isRead: json['is_read'] as bool? ?? false,
       type: _parseType(json['type'] as String? ?? ''),
+      status: status,
       data: parsedData,
     );
+  }
+
+  static String? _resolveStatus(
+    Map<String, dynamic>? parsedData,
+    String title,
+    String body,
+  ) {
+    final existing = parsedData?['status']?.toString().trim();
+    if (existing != null && existing.isNotEmpty) return existing;
+
+    final text = '$title $body'.toLowerCase();
+    if (text.contains('declined') ||
+        text.contains('cancelled') ||
+        text.contains('refused') ||
+        text.contains('مرفوض') ||
+        text.contains('إلغاء')) {
+      return 'cancelled';
+    } else if (text.contains('approved') ||
+        text.contains('confirmed') ||
+        text.contains('مقبول') ||
+        text.contains('تأكيد')) {
+      return 'upcoming';
+    } else if (text.contains('request') ||
+        text.contains('received') ||
+        text.contains('pending') ||
+        text.contains('طلب') ||
+        text.contains('انتظار')) {
+      return 'pending';
+    }
+    return null;
   }
 
   static Map<String, dynamic>? _parseData(
@@ -221,7 +230,9 @@ class NotificationModel extends Equatable {
       return NotificationType.staff;
     } else if (t.contains('offer') || t.contains('promo')) {
       return NotificationType.offer;
-    } else if (t.contains('loyalty')) {
+    } else if (t.contains('loyalty') ||
+        t.contains('point') ||
+        t.contains('reward')) {
       return NotificationType.loyalty;
     } else if (t.contains('kyc')) {
       return NotificationType.kyc;

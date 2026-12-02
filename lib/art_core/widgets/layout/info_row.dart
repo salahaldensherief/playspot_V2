@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import '../text/app_text.dart';
 
 class InfoRow extends StatelessWidget {
@@ -23,6 +23,7 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 6.h),
       child: Row(
@@ -35,7 +36,7 @@ class InfoRow extends StatelessWidget {
                   Icon(
                     prefixIcon,
                     size: 16.sp,
-                    color: labelColor ?? AppColors.textSecondary,
+                    color: labelColor ?? colors.inkSecondary,
                   ),
                   SizedBox(width: 8.w),
                 ],
@@ -43,7 +44,7 @@ class InfoRow extends StatelessWidget {
                   child: AppText(
                     text: label,
                     fontSize: fontSize ?? 14.sp,
-                    color: labelColor ?? AppColors.textSecondary,
+                    color: labelColor ?? colors.inkSecondary,
                   ),
                 ),
               ],
@@ -53,7 +54,7 @@ class InfoRow extends StatelessWidget {
           AppText(
             text: value,
             fontSize: fontSize ?? 14.sp,
-            color: valueColor ?? AppColors.white,
+            color: valueColor ?? colors.ink,
             fontWeight: FontWeight.w600,
           ),
         ],

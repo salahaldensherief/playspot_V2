@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:playspot/art_core/widgets/text/font_manager.dart';
 import 'package:playspot/features/home/data/models/lounge_model.dart';
 
 import 'lounge_detail_panel.dart';
@@ -45,7 +46,7 @@ class LoungeInfoSection extends StatelessWidget {
                         ),
                         child: AppText(
                           text: description,
-                          fontFamily: 'Tajawal',
+                          fontFamily: FontsManager.getFontFamily(context),
                           fontSize: 13.5,
                           color: colors.inkSecondary,
                           height: 1.5,

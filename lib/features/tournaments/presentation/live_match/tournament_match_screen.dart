@@ -316,10 +316,10 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                   if (match.stationNumber != null) ...[
                     PlaySpotSurfaceCard(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 14.w,
+                        horizontal: 15.w,
                         vertical: 12.h,
                       ),
-                      borderRadius: 16,
+                      borderRadius: 18,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -470,7 +470,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                   // 3. Report Match Result & Scoreboard Proof Card (1:1 with Screen 03 of 51885)
                   if (isEditable)
                     PlaySpotSurfaceCard(
-                      padding: EdgeInsets.all(16.w),
+                      padding: EdgeInsets.all(15.w),
                       borderRadius: 18,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -508,7 +508,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                                     decoration: BoxDecoration(
                                       color: isP1Winning
                                           ? colors.accentSoft
-                                          : colors.surfaceSunken,
+                                          : colors.surfaceSubtle,
                                       borderRadius: BorderRadius.circular(14.r),
                                       border: Border.all(
                                         color: isP1Winning
@@ -573,7 +573,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                                     decoration: BoxDecoration(
                                       color: isP2Winning
                                           ? colors.accentSoft
-                                          : colors.surfaceSunken,
+                                          : colors.surfaceSubtle,
                                       borderRadius: BorderRadius.circular(14.r),
                                       border: Border.all(
                                         color: isP2Winning
@@ -637,78 +637,102 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                               ],
                             ),
                           ] else ...[
-                            Container(
-                              padding: EdgeInsets.all(18.w),
-                              decoration: BoxDecoration(
-                                color: colors.canvas,
-                                borderRadius: BorderRadius.circular(14.r),
-                                border: Border.all(
-                                  color: colors.borderStrong,
-                                  width: 1.3,
-                                ),
+                            CustomPaint(
+                              painter: _DashedRRectPainter(
+                                color: colors.borderStrong,
+                                radius: 14.r,
                               ),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    TablerIcons.camera_plus,
-                                    color: colors.isDark
-                                        ? colors.secondaryAccent
-                                        : colors.accent,
-                                    size: 28.sp,
-                                  ),
-                                  SizedBox(height: 8.h),
-                                  AppText(
-                                    text: AppStrings.uploadMatchProof.tr(),
-                                    color: colors.ink,
-                                    fontSize: 13.sp,
-                                    fontWeight: FontWeight.w700,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  SizedBox(height: 3.h),
-                                  AppText(
-                                    text: AppStrings.uploadProofHint.tr(),
-                                    color: colors.inkMuted,
-                                    fontSize: 11.sp,
-                                    fontWeight: FontWeight.w500,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  SizedBox(height: 12.h),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      InkWell(
-                                        onTap: () => _pickProofImage(
-                                          ImageSource.camera,
+                              child: Container(
+                                padding: EdgeInsets.all(18.w),
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceSubtle,
+                                  borderRadius: BorderRadius.circular(14.r),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      TablerIcons.camera_plus,
+                                      color: colors.isDark
+                                          ? colors.secondaryAccent
+                                          : colors.accent,
+                                      size: 28.sp,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    AppText(
+                                      text: AppStrings.uploadMatchProof.tr(),
+                                      color: colors.ink,
+                                      fontSize: 13.sp,
+                                      fontWeight: FontWeight.w700,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    SizedBox(height: 3.h),
+                                    AppText(
+                                      text: AppStrings.uploadProofHint.tr(),
+                                      color: colors.inkMuted,
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w500,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        InkWell(
+                                          onTap: () => _pickProofImage(
+                                            ImageSource.camera,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              minHeight: 48,
+                                            ),
+                                            child: Center(
+                                              child: PlaySpotStatusPill(
+                                                label: AppStrings.camera.tr(),
+                                                foregroundColor: colors.isDark
+                                                    ? colors.secondaryAccent
+                                                    : colors.accent,
+                                                backgroundColor:
+                                                    colors.accentSoft,
+                                                icon: TablerIcons.camera,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                        borderRadius: BorderRadius.circular(999),
-                                        child: PlaySpotStatusPill(
-                                          label: AppStrings.camera.tr(),
-                                          foregroundColor: colors.isDark
-                                              ? colors.secondaryAccent
-                                              : colors.accent,
-                                          backgroundColor: colors.accentSoft,
-                                          icon: TablerIcons.camera,
-                                          fontSize: 12,
+                                        SizedBox(width: 10.w),
+                                        InkWell(
+                                          onTap: () => _pickProofImage(
+                                            ImageSource.gallery,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              minHeight: 48,
+                                            ),
+                                            child: Center(
+                                              child: PlaySpotStatusPill(
+                                                label: AppStrings.gallery.tr(),
+                                                foregroundColor:
+                                                    colors.inkSecondary,
+                                                backgroundColor:
+                                                    colors.surfaceSubtle,
+                                                borderColor: colors.border,
+                                                icon: TablerIcons.photo,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(width: 10.w),
-                                      InkWell(
-                                        onTap: () => _pickProofImage(
-                                          ImageSource.gallery,
-                                        ),
-                                        borderRadius: BorderRadius.circular(999),
-                                        child: PlaySpotStatusPill(
-                                          label: AppStrings.gallery.tr(),
-                                          foregroundColor: colors.inkSecondary,
-                                          backgroundColor: colors.surfaceSunken,
-                                          borderColor: colors.border,
-                                          icon: TablerIcons.photo,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -895,4 +919,40 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
       ),
     );
   }
+}
+
+class _DashedRRectPainter extends CustomPainter {
+  final Color color;
+  final double radius;
+
+  const _DashedRRectPainter({required this.color, required this.radius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+
+    const dashWidth = 5.0;
+    const dashSpace = 4.0;
+    for (final metric in path.computeMetrics()) {
+      double distance = 0.0;
+      while (distance < metric.length) {
+        final next = (distance + dashWidth).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance = next + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRRectPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
 }

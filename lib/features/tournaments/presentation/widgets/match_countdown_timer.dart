@@ -1,9 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../../../art_core/widgets/time/deadline_countdown.dart';
 
@@ -25,6 +26,7 @@ class MatchCountdownTimer extends StatelessWidget {
   );
 
   Widget _buildRemaining(BuildContext context, Duration remaining) {
+    final colors = PlaySpotColors.of(context);
     final minutes = remaining.inMinutes
         .remainder(60)
         .toString()
@@ -35,41 +37,39 @@ class MatchCountdownTimer extends StatelessWidget {
         .padLeft(2, '0');
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
+        color: colors.warningSoft,
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-          color: AppColors.warning.withValues(alpha: 0.5),
+          color: colors.warning.withValues(alpha: 0.4),
           width: 1.2,
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             TablerIcons.clock_hour_4,
-            color: AppColors.warning,
-            size: 20,
+            color: colors.warning,
+            size: 20.sp,
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               AppText(
                 text: AppStrings.autoApprovalTimer.tr(),
-                color: AppColors.warning,
-                fontSize: 11,
+                color: colors.warning,
+                fontSize: 11.sp,
                 fontWeight: FontWeight.w600,
               ),
               AppText(
                 text: '$minutes:$seconds',
-                style: const TextStyle(
-                  color: AppColors.warning,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                color: colors.warning,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w800,
               ),
             ],
           ),

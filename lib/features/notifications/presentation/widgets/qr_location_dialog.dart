@@ -114,11 +114,11 @@ class QrLocationDialog extends StatelessWidget {
                 onTap: () => Navigator.pop(context),
               ),
               buttonConfig: ButtonConfig(
-                height: 44.h,
-                backgroundColor: colors.surfaceSunken,
+                height: 46.h,
+                backgroundColor: colors.surfaceSubtle,
                 borderColor: colors.border,
                 isOutlined: true,
-                borderRadius: 12.r,
+                borderRadius: 999,
                 textStyle: TextStyle(
                   color: colors.ink,
                   fontWeight: FontWeight.w700,

@@ -182,7 +182,7 @@ class SessionSummaryCard extends StatelessWidget {
                   buttonConfig: ButtonConfig(
                     height: 48.h,
                     gradient: colors.primaryGradient,
-                    borderRadius: 14.r,
+                    borderRadius: 999,
                   ),
                 ),
               ),
@@ -201,7 +201,7 @@ class SessionSummaryCard extends StatelessWidget {
                     backgroundColor: Colors.transparent,
                     borderColor: colors.borderStrong,
                     isOutlined: true,
-                    borderRadius: 14.r,
+                    borderRadius: 999,
                     textStyle: TextStyle(
                       color: colors.ink,
                       fontWeight: FontWeight.w700,

@@ -18,10 +18,10 @@ class StationInfo extends StatelessWidget {
     final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(15.w),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(color: colors.border),
         boxShadow: colors.cardShadow,
       ),

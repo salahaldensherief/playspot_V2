@@ -187,9 +187,9 @@ class _TournamentPaymentBottomSheetState
           SizedBox(height: 16.h),
 
           PlaySpotSurfaceCard(
-            borderRadius: 16,
-            padding: EdgeInsets.all(16.w),
-            backgroundColor: colors.surfaceSunken,
+            borderRadius: 18,
+            padding: EdgeInsets.all(15.w),
+            backgroundColor: colors.surfaceSubtle,
             elevated: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,8 +360,8 @@ class _TournamentPaymentBottomSheetState
                 Expanded(
                   child: PlaySpotSurfaceCard(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
-                    borderRadius: 12,
-                    backgroundColor: colors.surfaceSunken,
+                    borderRadius: 14,
+                    backgroundColor: colors.surfaceSubtle,
                     elevated: false,
                     onTap: () => _pickReceipt(ImageSource.gallery),
                     child: Column(
@@ -385,8 +385,8 @@ class _TournamentPaymentBottomSheetState
                 Expanded(
                   child: PlaySpotSurfaceCard(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
-                    borderRadius: 12,
-                    backgroundColor: colors.surfaceSunken,
+                    borderRadius: 14,
+                    backgroundColor: colors.surfaceSubtle,
                     elevated: false,
                     onTap: () => _pickReceipt(ImageSource.camera),
                     child: Column(
@@ -416,7 +416,7 @@ class _TournamentPaymentBottomSheetState
             buttonConfig: ButtonConfig(
               height: 48.h,
               gradient: colors.primaryGradient,
-              borderRadius: 12.r,
+              borderRadius: 999,
             ),
             behavior: ButtonBehavior.tap(
               isEnabled: receiptFile != null && !_isUploading,
@@ -454,8 +454,8 @@ class _TournamentPaymentBottomSheetState
   }) {
     return PlaySpotSurfaceCard(
       padding: EdgeInsets.all(12.w),
-      borderRadius: 12,
-      backgroundColor: isSelected ? colors.accentSoft : colors.surfaceSunken,
+      borderRadius: 14,
+      backgroundColor: isSelected ? colors.accentSoft : colors.surfaceSubtle,
       borderColor: isSelected ? colors.accent : colors.border,
       borderWidth: isSelected ? 1.5 : 1.0,
       elevated: false,

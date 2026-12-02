@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
+import '../text/font_manager.dart';
 
 class AppOtpField extends StatefulWidget {
   final int length;
@@ -87,42 +88,44 @@ class _AppOtpFieldState extends State<AppOtpField> {
                 }
                 return KeyEventResult.ignored;
               },
-              child: TextFormField(
-                controller: _controllers[index],
-                focusNode: _focusNodes[index],
-                onChanged: (value) => _onChanged(value, index),
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.neonBlue,
-                  fontSize: 16.sp, // تقليل حجم الخط ليناسب الـ 8 أرقام
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Orbitron',
-                ),
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(1),
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
-                decoration: InputDecoration(
-                  counterText: "",
-                  contentPadding: EdgeInsets.zero,
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.r), // حواف أقل حدة
-                    borderSide: BorderSide(
-                      color: AppColors.borderDefault,
-                      width: 1,
+              child: Builder(
+                builder: (context) {
+                  final colors = PlaySpotColors.of(context);
+                  return TextFormField(
+                    controller: _controllers[index],
+                    focusNode: _focusNodes[index],
+                    onChanged: (value) => _onChanged(value, index),
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: colors.accent,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: FontsManager.getFontFamily(context),
                     ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                    borderSide: BorderSide(
-                      color: AppColors.neonBlue,
-                      width: 1.5,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(1),
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
+                    decoration: InputDecoration(
+                      counterText: "",
+                      contentPadding: EdgeInsets.zero,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide(color: colors.border, width: 1),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide(
+                          color: colors.accent,
+                          width: 1.5,
+                        ),
+                      ),
+                      filled: true,
+                      fillColor: colors.surfaceSubtle,
                     ),
-                  ),
-                  filled: true,
-                  fillColor: AppColors.cardBackground,
-                ),
+                  );
+                },
               ),
             ),
           ),

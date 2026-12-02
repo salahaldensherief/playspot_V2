@@ -17,6 +17,7 @@ import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/app_sizes.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
+import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
 import 'my_bookings_cubit.dart';
 import 'my_bookings_state.dart';
@@ -229,12 +230,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                   labelStyle: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'Tajawal',
+                    fontFamily: FontsManager.getFontFamily(context),
                   ),
                   unselectedLabelStyle: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
-                    fontFamily: 'Tajawal',
+                    fontFamily: FontsManager.getFontFamily(context),
                   ),
                   tabs: [
                     Tab(height: 36.h, text: AppStrings.upcoming.tr()),

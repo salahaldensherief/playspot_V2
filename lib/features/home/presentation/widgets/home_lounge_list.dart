@@ -110,7 +110,7 @@ class HomeLoungeList extends StatelessWidget {
               crossAxisCount: crossAxisCount,
               crossAxisSpacing: 12.w,
               mainAxisSpacing: 12.h,
-              mainAxisExtent: 236.h,
+              mainAxisExtent: 204.h,
             ),
             delegate: SliverChildBuilderDelegate(
               (context, index) {

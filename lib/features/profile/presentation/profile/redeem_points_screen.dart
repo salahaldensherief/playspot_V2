@@ -232,7 +232,7 @@ class RedeemPointsScreen extends StatelessWidget {
         : PlaySpotIcons.voucherStub;
 
     return PlaySpotSurfaceCard(
-      borderRadius: 20,
+      borderRadius: 18,
       child: Stack(
         children: [
           PositionedDirectional(
@@ -243,8 +243,8 @@ class RedeemPointsScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.warningSoft,
                 borderRadius: BorderRadiusDirectional.only(
-                  bottomStart: Radius.circular(16.r),
-                  topEnd: Radius.circular(19.r),
+                  bottomStart: Radius.circular(14.r),
+                  topEnd: Radius.circular(17.r),
                 ),
               ),
               child: Row(
@@ -268,7 +268,7 @@ class RedeemPointsScreen extends StatelessWidget {
           ),
 
           Padding(
-            padding: EdgeInsets.all(20.w),
+            padding: EdgeInsets.all(15.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -288,14 +288,14 @@ class RedeemPointsScreen extends StatelessWidget {
                         size: 28.sp,
                       ),
                     ),
-                    SizedBox(width: 16.w),
+                    SizedBox(width: 14.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AppText(
                             text: option.getTitle(isArabic),
-                            fontSize: 17.sp,
+                            fontSize: 16.5.sp,
                             fontWeight: FontWeight.bold,
                             color: colors.ink,
                           ),
@@ -317,18 +317,26 @@ class RedeemPointsScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 14.h),
                 AppText(
                   text: option.getDescription(isArabic),
                   fontSize: 13.sp,
                   color: colors.inkSecondary,
                   height: 1.5,
                 ),
-                SizedBox(height: 20.h),
+                SizedBox(height: 16.h),
                 AppButton(
                   buttonConfig: ButtonConfig(
                     height: 48.h,
+                    width: double.infinity,
                     gradient: canAfford ? colors.primaryGradient : null,
+                    backgroundColor: colors.surfaceSubtle,
+                    borderRadius: 999,
+                    textStyle: TextStyle(
+                      color: canAfford ? colors.onAccent : colors.inkMuted,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   content: ButtonContent(label: AppStrings.redeem.tr()),
                   behavior: ButtonBehavior.tap(

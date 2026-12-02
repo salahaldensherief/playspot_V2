@@ -6,7 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/favorites/presentation/favorites_cubit.dart';
 import 'package:playspot/features/favorites/presentation/favorites_state.dart';
@@ -18,6 +19,7 @@ class ProfileStatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<ProfileCubit, ProfileState>(
       buildWhen: (previous, current) =>
           previous.pointsBalance != current.pointsBalance,
@@ -28,10 +30,11 @@ class ProfileStatsRow extends StatelessWidget {
               child: GestureDetector(
                 onTap: () => context.pushNamed(RouterKeys.loyaltyDashboard),
                 child: _buildStatCard(
+                  colors,
                   TablerIcons.stars,
                   state.pointsBalance.toString(),
                   AppStrings.points.tr(),
-                  AppColors.warning,
+                  colors.warning,
                 ),
               ),
             ),
@@ -44,10 +47,11 @@ class ProfileStatsRow extends StatelessWidget {
                   return GestureDetector(
                     onTap: () => context.pushNamed(RouterKeys.favorites),
                     child: _buildStatCard(
+                      colors,
                       TablerIcons.heart,
                       favoritesState.favoriteIds.length.toString(),
                       AppStrings.favorite.tr(),
-                      AppColors.danger,
+                      colors.danger,
                     ),
                   );
                 },
@@ -60,34 +64,30 @@ class ProfileStatsRow extends StatelessWidget {
   }
 
   Widget _buildStatCard(
+    PlaySpotColors colors,
     IconData icon,
     String value,
     String label,
     Color color,
   ) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 4.w),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: AppColors.borderDefault),
-      ),
+    return PlaySpotSurfaceCard(
+      borderRadius: 18,
+      padding: EdgeInsets.symmetric(vertical: 15.h, horizontal: 8.w),
       child: Column(
         children: [
           Icon(icon, color: color, size: 24.sp),
-          SizedBox(height: 12.h),
+          SizedBox(height: 10.h),
           AppText(
             text: value,
             fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            color: colors.ink,
           ),
           SizedBox(height: 4.h),
           AppText(
             text: label,
-            fontSize: 10.sp,
-            color: AppColors.textSecondary,
+            fontSize: 10.5.sp,
+            color: colors.inkSecondary,
             textAlign: TextAlign.center,
           ),
         ],

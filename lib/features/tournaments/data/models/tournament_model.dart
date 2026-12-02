@@ -25,6 +25,7 @@ class TournamentModel extends TournamentEntity {
     required super.registeredParticipantsCount,
     required super.bracketSize,
     required super.entryFee,
+    super.totalPrizePool,
     super.rules,
     super.rulesAr,
     super.rulesEn,
@@ -125,6 +126,9 @@ class TournamentModel extends TournamentEntity {
           (json['max_participants'] as num?)?.toInt() ??
           16,
       entryFee: (json['entry_fee'] as num?)?.toDouble() ?? 0.0,
+      totalPrizePool:
+          (json['total_prize_pool'] as num?)?.toDouble() ??
+          (json['prize_pool'] as num?)?.toDouble(),
       rules:
           json['rules']?.toString() ??
           json['rules_ar']?.toString() ??
@@ -175,6 +179,53 @@ class TournamentModel extends TournamentEntity {
       updatedAt: json['updated_at'] != null
           ? DateTime.tryParse(json['updated_at'].toString())
           : null,
+    );
+  }
+
+  TournamentModel withTotalPrizePool(double? prizePool) {
+    return TournamentModel(
+      id: id,
+      title: title,
+      titleAr: titleAr,
+      titleEn: titleEn,
+      description: description,
+      descriptionAr: descriptionAr,
+      descriptionEn: descriptionEn,
+      game: game,
+      cityId: cityId,
+      cityName: cityName,
+      loungeId: loungeId,
+      loungeName: loungeName,
+      latitude: latitude,
+      longitude: longitude,
+      mapsLink: mapsLink,
+      imageUrl: imageUrl,
+      bannerUrl: bannerUrl,
+      thumbnailUrl: thumbnailUrl,
+      status: status,
+      maxParticipants: maxParticipants,
+      registeredParticipantsCount: registeredParticipantsCount,
+      bracketSize: bracketSize,
+      entryFee: entryFee,
+      totalPrizePool: prizePool ?? totalPrizePool,
+      rules: rules,
+      rulesAr: rulesAr,
+      rulesEn: rulesEn,
+      startDate: startDate,
+      endDate: endDate,
+      registrationOpensAt: registrationOpensAt,
+      registrationClosesAt: registrationClosesAt,
+      paymentDeadlineMinutes: paymentDeadlineMinutes,
+      checkInOpensAt: checkInOpensAt,
+      checkInClosesAt: checkInClosesAt,
+      checkInDeadline: checkInDeadline,
+      championParticipantId: championParticipantId,
+      allowWaitlist: allowWaitlist,
+      currency: currency,
+      visibilityScope: visibilityScope,
+      visibilityRadiusKm: visibilityRadiusKm,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
     );
   }
 

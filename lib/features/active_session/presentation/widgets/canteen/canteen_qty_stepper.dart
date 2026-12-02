@@ -2,43 +2,45 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 
 class CanteenQtyStepper extends StatelessWidget {
   final int qty;
   final VoidCallback? onAdd;
   final VoidCallback onRemove;
-  final Color accentColor;
+  final Color? accentColor;
 
   const CanteenQtyStepper({
     super.key,
     required this.qty,
     required this.onAdd,
     required this.onRemove,
-    this.accentColor = AppColors.neonBlue,
+    this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final effectiveAccent = accentColor ?? colors.accent;
     final canAdd = onAdd != null;
     if (qty == 0) {
       return Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(999),
           onTap: onAdd,
           child: Container(
-            constraints: BoxConstraints(minHeight: 48.h, minWidth: 48.w),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             padding: EdgeInsetsDirectional.symmetric(
               horizontal: 14.w,
               vertical: 8.h,
             ),
             decoration: BoxDecoration(
-              color: accentColor.withValues(alpha: canAdd ? 0.16 : 0.06),
-              borderRadius: BorderRadius.circular(10.r),
+              color: effectiveAccent.withValues(alpha: canAdd ? 0.14 : 0.06),
+              borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: accentColor.withValues(alpha: canAdd ? 0.65 : 0.2),
+                color: effectiveAccent.withValues(alpha: canAdd ? 0.55 : 0.2),
                 width: 1.2,
               ),
             ),
@@ -48,14 +50,14 @@ class CanteenQtyStepper extends StatelessWidget {
                 Icon(
                   Icons.add_rounded,
                   size: 16.sp,
-                  color: canAdd ? Colors.white : AppColors.textSecondary,
+                  color: canAdd ? effectiveAccent : colors.inkMuted,
                 ),
                 SizedBox(width: 4.w),
                 AppText(
                   text: AppStrings.addSuggestion.tr(),
                   fontSize: 12.sp,
                   fontWeight: FontWeight.bold,
-                  color: canAdd ? Colors.white : AppColors.textSecondary,
+                  color: canAdd ? effectiveAccent : colors.inkMuted,
                 ),
               ],
             ),
@@ -65,13 +67,13 @@ class CanteenQtyStepper extends StatelessWidget {
     }
 
     return Container(
-      constraints: BoxConstraints(minHeight: 48.h),
+      constraints: const BoxConstraints(minHeight: 48),
       padding: EdgeInsetsDirectional.symmetric(horizontal: 4.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: const Color(0xFF1B2032),
-        borderRadius: BorderRadius.circular(10.r),
+        color: colors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: accentColor.withValues(alpha: 0.55),
+          color: effectiveAccent.withValues(alpha: 0.45),
           width: 1,
         ),
       ),
@@ -81,20 +83,21 @@ class CanteenQtyStepper extends StatelessWidget {
           Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(8.r),
+              borderRadius: BorderRadius.circular(999),
               onTap: onRemove,
               child: Container(
                 width: 34.w,
                 height: 34.w,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(8.r),
+                  color: colors.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colors.border),
                 ),
-                child: const Center(
+                child: Center(
                   child: Icon(
                     Icons.remove_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: colors.ink,
                   ),
                 ),
               ),
@@ -106,27 +109,20 @@ class CanteenQtyStepper extends StatelessWidget {
               text: '$qty',
               fontSize: 14.5.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
             ),
           ),
           Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(8.r),
+              borderRadius: BorderRadius.circular(999),
               onTap: onAdd,
               child: Container(
                 width: 34.w,
                 height: 34.w,
                 decoration: BoxDecoration(
-                  color: canAdd ? accentColor : AppColors.textSecondary,
-                  borderRadius: BorderRadius.circular(8.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: accentColor.withValues(alpha: canAdd ? 0.4 : 0),
-                      blurRadius: 6,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
+                  color: canAdd ? effectiveAccent : colors.inkMuted,
+                  shape: BoxShape.circle,
                 ),
                 child: const Center(
                   child: Icon(Icons.add_rounded, size: 16, color: Colors.white),

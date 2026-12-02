@@ -23,14 +23,14 @@ class ProfileHeader extends StatelessWidget {
         final profileImageUrl = user?.avatarUrl;
         final name = user?.name ?? "User";
         final phone = user?.phone ?? "";
-        final initials = name.isNotEmpty
-            ? name
-                  .trim()
-                  .split(' ')
-                  .map((e) => e[0])
-                  .take(2)
-                  .join()
-                  .toUpperCase()
+        final parts = name
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((e) => e.isNotEmpty)
+            .take(2)
+            .toList();
+        final initials = parts.isNotEmpty
+            ? parts.map((e) => e[0]).join().toUpperCase()
             : "U";
 
         final colors = PlaySpotColors.of(context);
@@ -102,25 +102,32 @@ class ProfileHeader extends StatelessWidget {
                 ],
               ),
             ),
-            GestureDetector(
+            InkWell(
               onTap: () async {
                 final result = await context.pushNamed(RouterKeys.editProfile);
                 if (result == true && context.mounted) {
                   context.read<ProfileCubit>().getUserData();
                 }
               },
-              child: Container(
-                padding: EdgeInsets.all(8.w),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.border),
-                  boxShadow: colors.cardShadow,
-                ),
-                child: Icon(
-                  TablerIcons.pencil,
-                  color: colors.accent,
-                  size: 20.sp,
+              borderRadius: BorderRadius.circular(999),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                child: Center(
+                  child: Container(
+                    width: 38.w,
+                    height: 38.w,
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: colors.border),
+                      boxShadow: colors.cardShadow,
+                    ),
+                    child: Icon(
+                      TablerIcons.pencil,
+                      color: colors.inkSecondary,
+                      size: 18.sp,
+                    ),
+                  ),
                 ),
               ),
             ),

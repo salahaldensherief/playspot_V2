@@ -10,7 +10,7 @@ import 'package:playspot/core/utils/app_validators.dart';
 
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
@@ -68,7 +68,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       builder: (context, state) {
         final cubit = context.read<SignupCubit>();
         final isLoading = state.status == SignupStatus.loading;
+        final colors = PlaySpotColors.of(context);
         return Scaffold(
+          backgroundColor: colors.canvas,
           body: SingleChildScrollView(
             child: Form(
               key: cubit.formKey,
@@ -78,18 +80,14 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                     title: AppStrings.completeProfile.tr(),
                     subTitle: AppStrings.completeProfileSubtitle.tr(),
                   ),
-                  SizedBox(
-                    height: (MediaQuery.sizeOf(context).height * 0.08).clamp(
-                      24.0,
-                      80.0,
-                    ),
-                  ),
+                  SizedBox(height: 24.h),
                   AvatarPickerWidget(
                     avatarFile: cubit.avatarFile,
                     imageUrl: state.params.avatarUrl,
                     onTap: cubit.pickAvatar,
+                    radius: 42,
                   ),
-                  40.verticalSpace,
+                  28.verticalSpace,
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: AppTextField(
@@ -101,16 +99,16 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                       validator: AppValidators.validatePhone,
                     ),
                   ),
-                  30.verticalSpace,
+                  24.verticalSpace,
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: AppButton(
                       buttonConfig: ButtonConfig.gradient(
-                        gradient: AppColors.primaryGradient,
-                        glowColor: AppColors.neonBlue,
-                        borderRadius: 15.r,
+                        gradient: colors.primaryGradient,
+                        glowColor: colors.accent,
+                        borderRadius: 999,
                         width: double.infinity,
-                        height: 50.h,
+                        height: 48.h,
                       ),
                       content: ButtonContent(
                         label: AppStrings.continueText.tr(),

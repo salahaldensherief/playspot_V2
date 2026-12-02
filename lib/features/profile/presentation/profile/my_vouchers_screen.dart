@@ -19,6 +19,7 @@ import 'package:playspot/art_core/widgets/layout/ticket_tear_divider.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:playspot/art_core/widgets/text/font_manager.dart';
 
 import 'profile_cubit.dart';
 import 'profile_reward_labels.dart';
@@ -57,41 +58,50 @@ class MyVouchersScreen extends StatelessWidget {
           ),
           bottom: PreferredSize(
             preferredSize: Size.fromHeight(62.h),
-            child: Container(
-              margin: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
-              padding: EdgeInsets.all(4.w),
-              decoration: BoxDecoration(
-                color: colors.surfaceSunken,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: colors.border),
-              ),
-              child: TabBar(
-                splashBorderRadius: BorderRadius.circular(999),
-                indicator: BoxDecoration(
-                  color: colors.isDark ? colors.accent : colors.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: colors.isDark ? const [] : colors.cardShadow,
-                ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                dividerColor: Colors.transparent,
-                labelColor: colors.isDark ? colors.onAccent : colors.ink,
-                unselectedLabelColor: colors.inkSecondary,
-                labelStyle: TextStyle(
-                  fontSize: 12.5.sp,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: 'Tajawal',
-                ),
-                unselectedLabelStyle: TextStyle(
-                  fontSize: 12.5.sp,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Tajawal',
-                ),
-                tabs: [
-                  Tab(height: 34.h, text: AppStrings.available.tr()),
-                  Tab(height: 34.h, text: AppStrings.used.tr()),
-                  Tab(height: 34.h, text: AppStrings.expired.tr()),
-                ],
-              ),
+            child: BlocSelector<ProfileCubit, ProfileState, int>(
+              selector: (state) =>
+                  state.myVouchers.where((v) => v['status'] == 'active').length,
+              builder: (context, activeCount) {
+                final fontFamily = FontsManager.getFontFamily(context);
+                return Container(
+                  margin: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
+                  padding: EdgeInsets.all(4.w),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: TabBar(
+                    splashBorderRadius: BorderRadius.circular(999),
+                    indicator: BoxDecoration(
+                      color: colors.isDark ? colors.accent : colors.surface,
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: colors.isDark ? const [] : colors.cardShadow,
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    dividerColor: Colors.transparent,
+                    labelColor: colors.isDark ? colors.onAccent : colors.ink,
+                    unselectedLabelColor: colors.inkSecondary,
+                    labelStyle: TextStyle(
+                      fontSize: 12.5.sp,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: fontFamily,
+                    ),
+                    unselectedLabelStyle: TextStyle(
+                      fontSize: 12.5.sp,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: fontFamily,
+                    ),
+                    tabs: [
+                      Tab(
+                        height: 34.h,
+                        text: '${AppStrings.available.tr()} ($activeCount)',
+                      ),
+                      Tab(height: 34.h, text: AppStrings.used.tr()),
+                      Tab(height: 34.h, text: AppStrings.expired.tr()),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -154,13 +164,19 @@ class MyVouchersScreen extends StatelessWidget {
         final isFreeHour = voucher['reward_type'] == 'free_hour';
         final String code = voucher['code']?.toString() ?? '';
 
+        final String statusLabel = isUsed
+            ? AppStrings.used.tr()
+            : isExpired
+            ? AppStrings.expired.tr()
+            : AppStrings.available.tr();
+
         return PlaySpotEntrance(
           index: index,
           child: Opacity(
             opacity: isInactive ? 0.55 : 1.0,
             child: PlaySpotSurfaceCard(
             borderRadius: 18,
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(15.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -169,13 +185,17 @@ class MyVouchersScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     PlaySpotStatusPill(
-                      label: _getRewardText(voucher),
-                      foregroundColor: isFreeHour
+                      label: statusLabel,
+                      foregroundColor: isInactive
+                          ? colors.inkMuted
+                          : isFreeHour
                           ? colors.success
                           : (colors.isDark
                                 ? colors.secondaryAccent
                                 : colors.accent),
-                      backgroundColor: isFreeHour
+                      backgroundColor: isInactive
+                          ? colors.surfaceSubtle
+                          : isFreeHour
                           ? colors.successSoft
                           : colors.accentSoft,
                       fontSize: 11,

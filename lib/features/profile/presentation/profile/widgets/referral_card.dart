@@ -39,10 +39,10 @@ class ReferralCard extends StatelessWidget {
         final colors = PlaySpotColors.of(context);
 
         return Container(
-          padding: EdgeInsets.all(18.w),
+          padding: EdgeInsets.all(15.w),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(color: colors.border),
             boxShadow: colors.cardShadow,
           ),
@@ -104,7 +104,7 @@ class ReferralCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                 decoration: BoxDecoration(
-                  color: colors.surfaceSunken,
+                  color: colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(color: colors.border),
                 ),
@@ -169,7 +169,7 @@ class ReferralCard extends StatelessWidget {
               Container(
                 padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 6.w, 6.h),
                 decoration: BoxDecoration(
-                  color: colors.surfaceSunken,
+                  color: colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(14.r),
                   border: Border.all(
                     color: colors.accent.withValues(
@@ -199,33 +199,36 @@ class ReferralCard extends StatelessWidget {
                     SizedBox(width: 8.w),
                     InkWell(
                       onTap: () => _copyCode(context, referralCode),
-                      borderRadius: BorderRadius.circular(10.r),
+                      borderRadius: BorderRadius.circular(999),
                       child: Container(
-                        constraints: const BoxConstraints(minHeight: 38),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 12.w,
-                          vertical: 8.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.isDark ? colors.accent : colors.ink,
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              TablerIcons.copy,
-                              color: Colors.white,
-                              size: 14.sp,
-                            ),
-                            SizedBox(width: 5.w),
-                            AppText(
-                              text: AppStrings.copyCode.tr(),
-                              fontSize: 11.5.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ],
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: Alignment.center,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 8.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.isDark ? colors.accent : colors.ink,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                TablerIcons.copy,
+                                color: Colors.white,
+                                size: 14.sp,
+                              ),
+                              SizedBox(width: 5.w),
+                              AppText(
+                                text: AppStrings.copyCode.tr(),
+                                fontSize: 11.5.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

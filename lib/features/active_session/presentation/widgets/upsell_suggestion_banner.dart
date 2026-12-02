@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
@@ -49,6 +49,7 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
           });
         }
 
+        final colors = PlaySpotColors.of(context);
         final isArabic = context.locale.languageCode == 'ar';
         final title = suggestion.getName(isArabic);
         final price = suggestion.finalPrice;
@@ -57,21 +58,15 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
         return Container(
           width: double.infinity,
           margin: EdgeInsetsDirectional.only(bottom: 16.h),
-          padding: EdgeInsetsDirectional.all(12.w),
+          padding: EdgeInsetsDirectional.all(14.w),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.neonPurple.withValues(alpha: 0.15),
-                AppColors.neonBlue.withValues(alpha: 0.1),
-              ],
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-            ),
-            borderRadius: BorderRadius.circular(16.r),
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
-              color: AppColors.neonPurple.withValues(alpha: 0.4),
+              color: colors.purple.withValues(alpha: 0.35),
               width: 1.2,
             ),
+            boxShadow: colors.cardShadow,
           ),
           child: Row(
             children: [
@@ -81,7 +76,7 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                   width: 44.w,
                   height: 44.w,
                   fit: BoxFit.cover,
-                  borderRadius: 10.r,
+                  borderRadius: 12.r,
                 ),
                 SizedBox(width: 10.w),
               ] else ...[
@@ -89,14 +84,14 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                   width: 44.w,
                   height: 44.w,
                   decoration: BoxDecoration(
-                    color: AppColors.neonPurple.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(10.r),
+                    color: colors.purpleSoft,
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Icon(
                     suggestion.isCombo
                         ? Icons.fastfood_rounded
                         : Icons.local_cafe_rounded,
-                    color: AppColors.neonPurple,
+                    color: colors.purple,
                     size: 22.sp,
                   ),
                 ),
@@ -111,18 +106,18 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                       children: [
                         Container(
                           padding: EdgeInsetsDirectional.symmetric(
-                            horizontal: 6.w,
+                            horizontal: 7.w,
                             vertical: 2.h,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.neonPurple.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(6.r),
+                            color: colors.purpleSoft,
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: AppText(
                             text: AppStrings.specialOffer.tr(),
                             fontSize: 10.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.neonPurple,
+                            color: colors.purple,
                           ),
                         ),
                         if (suggestion.discountPercent > 0) ...[
@@ -131,7 +126,7 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                             text: "-${suggestion.discountPercent.toInt()}%",
                             fontSize: 10.sp,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.success,
+                            color: colors.success,
                           ),
                         ],
                       ],
@@ -141,7 +136,7 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                       text: title,
                       fontSize: 13.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.white,
+                      color: colors.ink,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -150,7 +145,7 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                           "${price.toStringAsFixed(2)} ${AppStrings.egpSymbol.tr()}",
                       fontSize: 11.5.sp,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
                   ],
                 ),
@@ -159,7 +154,7 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
               AppButton(
                 content: ButtonContent(
                   label: AppStrings.addSuggestion.tr(),
-                  icon: Icon(Icons.add, size: 14.sp, color: AppColors.white),
+                  icon: Icon(Icons.add, size: 14.sp, color: Colors.white),
                 ),
                 behavior: TapBehavior(
                   isEnabled: state.orderStatus != ActionStatus.loading,
@@ -178,14 +173,14 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                   },
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 34.h,
-                  padding: EdgeInsets.symmetric(horizontal: 10.w),
-                  backgroundColor: AppColors.neonPurple,
-                  borderRadius: 10.r,
+                  height: 36.h,
+                  padding: EdgeInsets.symmetric(horizontal: 12.w),
+                  backgroundColor: colors.purple,
+                  borderRadius: 999,
                   textStyle: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.white,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -194,10 +189,10 @@ class _UpsellSuggestionBannerState extends State<UpsellSuggestionBanner> {
                 icon: Icon(
                   Icons.close_rounded,
                   size: 18.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                 ),
                 padding: EdgeInsets.zero,
-                constraints: BoxConstraints(minWidth: 28.w, minHeight: 28.w),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 onPressed: () => cubit.dismissUpsellSuggestion(suggestion),
               ),
             ],

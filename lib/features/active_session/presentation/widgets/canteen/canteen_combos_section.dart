@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../domain/entities/canteen_combo.dart';
 import '../../../domain/entities/out_of_stock_item.dart';
@@ -35,6 +35,7 @@ class CanteenCombosSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (combos.isEmpty) return const SizedBox.shrink();
+    final colors = PlaySpotColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,7 +44,7 @@ class CanteenCombosSection extends StatelessWidget {
           children: [
             Icon(
               Icons.local_fire_department_rounded,
-              color: AppColors.warning,
+              color: colors.warning,
               size: 19.sp,
             ),
             SizedBox(width: 6.w),
@@ -52,7 +53,7 @@ class CanteenCombosSection extends StatelessWidget {
                 text: AppStrings.combosAndOffers.tr(),
                 fontSize: 15.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.ink,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

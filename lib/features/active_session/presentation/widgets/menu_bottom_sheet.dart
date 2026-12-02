@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../lounge_details/data/models/extra_model.dart';
 import '../../domain/entities/canteen_combo.dart';
 import '../../domain/entities/order_item.dart';
@@ -272,25 +272,16 @@ class _MenuBottomSheetState extends State<MenuBottomSheet> {
             ? "${session.loungeName} • ${session.roomName}"
             : null;
 
+        final colors = PlaySpotColors.of(context);
         return Container(
           height: 0.90.sh,
           decoration: BoxDecoration(
-            color: const Color(0xFF0C0E17),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+            color: colors.canvas,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
             border: Border(
-              top: BorderSide(
-                color: AppColors.neonPurple.withValues(alpha: 0.5),
-                width: 1.5,
-              ),
+              top: BorderSide(color: colors.border, width: 1),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.neonPurple.withValues(alpha: 0.15),
-                blurRadius: 24,
-                spreadRadius: 0,
-                offset: const Offset(0, -4),
-              ),
-            ],
+            boxShadow: colors.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

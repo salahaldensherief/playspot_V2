@@ -28,8 +28,8 @@ class TournamentOverviewCard extends StatelessWidget {
     final feeSoft = isPaid ? colors.warningSoft : colors.successSoft;
 
     return PlaySpotSurfaceCard(
-      padding: EdgeInsets.all(16.w),
-      borderRadius: 16,
+      padding: EdgeInsets.all(15.w),
+      borderRadius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

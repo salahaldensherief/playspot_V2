@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -35,15 +34,22 @@ class SpaceTypeSelector extends StatelessWidget {
     'vr': Icons.view_in_ar,
   };
 
-  static const Map<String, Color> _spaceTypeColors = {
-    'all': AppColors.neonBlue,
-    'vip_room': AppColors.warning,
-    'standard_room': AppColors.neonPurple,
-    'private': AppColors.neonPurple,
-    'open_area': AppColors.neonBlue,
-    'simulator': AppColors.cyan,
-    'vr': AppColors.neonPurple,
-  };
+  static Color _spaceTypeColor(PlaySpotColors colors, String key) {
+    switch (key) {
+      case 'vip_room':
+        return colors.warning;
+      case 'standard_room':
+      case 'private':
+      case 'vr':
+        return colors.purple;
+      case 'simulator':
+        return colors.cyan;
+      case 'all':
+      case 'open_area':
+      default:
+        return colors.accent;
+    }
+  }
 
   static String _getSpaceTypeLabel(String key) {
     switch (key) {
@@ -112,7 +118,7 @@ class SpaceTypeSelector extends StatelessWidget {
               final isSelected = state.selectedSpaceType == key;
               final icon = _spaceTypeIcons[key] ?? Icons.meeting_room;
               final themeColor = colors.isDark
-                  ? (_spaceTypeColors[key] ?? AppColors.neonBlue)
+                  ? _spaceTypeColor(colors, key)
                   : colors.accent;
               final label = _getSpaceTypeLabel(key);
 
@@ -121,11 +127,11 @@ class SpaceTypeSelector extends StatelessWidget {
                     context.read<LoungeDetailsCubit>().setSpaceType(key),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
-                  margin: EdgeInsetsDirectional.only(end: 10.w),
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  margin: EdgeInsetsDirectional.only(end: 8.w),
+                  padding: EdgeInsets.symmetric(horizontal: 14.w),
                   decoration: BoxDecoration(
                     color: isSelected ? themeColor : colors.surface,
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(999),
                     border: Border.all(
                       color: isSelected ? themeColor : colors.border,
                     ),

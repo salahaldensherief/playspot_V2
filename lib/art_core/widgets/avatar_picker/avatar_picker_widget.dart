@@ -1,12 +1,18 @@
 import 'dart:io';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/badges/play_spot_status_pill.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../images/app_images.dart';
 
 class AvatarPickerWidget extends StatelessWidget {
   final File? avatarFile;
   final String? imageUrl;
+  final String? initials;
+  final bool showChangePhotoPill;
   final VoidCallback onTap;
   final double radius;
 
@@ -14,8 +20,10 @@ class AvatarPickerWidget extends StatelessWidget {
     super.key,
     required this.avatarFile,
     this.imageUrl,
+    this.initials,
+    this.showChangePhotoPill = false,
     required this.onTap,
-    this.radius = 52,
+    this.radius = 38,
   });
 
   @override
@@ -24,26 +32,17 @@ class AvatarPickerWidget extends StatelessWidget {
     final file = avatarFile;
     final trimmedUrl = imageUrl?.trim();
     final hasRemoteImage = trimmedUrl != null && trimmedUrl.isNotEmpty;
+    final cleanInitials = initials?.trim();
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: AlignmentDirectional.bottomEnd,
+    if (showChangePhotoPill) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: EdgeInsets.all(3.5.r),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: colors.accent.withValues(alpha: 0.28),
-                width: 1.5,
-              ),
-              boxShadow: colors.cardShadow,
-            ),
+          GestureDetector(
+            onTap: onTap,
             child: CircleAvatar(
               radius: radius.r,
-              backgroundColor: colors.accentSoft,
+              backgroundColor: colors.accent,
               backgroundImage: file != null ? FileImage(file) : null,
               child: file == null
                   ? (hasRemoteImage
@@ -54,36 +53,95 @@ class AvatarPickerWidget extends StatelessWidget {
                             fit: BoxFit.cover,
                             boxShape: BoxShape.circle,
                           )
+                        : (cleanInitials != null && cleanInitials.isNotEmpty)
+                        ? AppText(
+                            text: cleanInitials,
+                            color: colors.onAccent,
+                            fontSize: 22.sp,
+                            fontWeight: FontWeight.w800,
+                          )
                         : Icon(
                             Icons.person_rounded,
                             size: (radius * 0.92).sp,
-                            color: colors.accent,
+                            color: colors.onAccent,
                           ))
                   : null,
             ),
           ),
+          SizedBox(height: 8.h),
+          InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(999),
+            child: PlaySpotStatusPill(
+              label: AppStrings.changePhoto.tr(),
+              foregroundColor: colors.isDark
+                  ? colors.secondaryAccent
+                  : colors.accent,
+              backgroundColor: colors.accentSoft,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: AlignmentDirectional.bottomEnd,
+        children: [
+          Container(
+            width: radius * 2.r,
+            height: radius * 2.r,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: colors.accentSoft,
+              border: Border.all(
+                color: colors.isDark ? colors.secondaryAccent : colors.accent,
+                width: 1.5,
+              ),
+            ),
+            child: file != null
+                ? ClipOval(
+                    child: Image.file(
+                      file,
+                      width: radius * 2.r,
+                      height: radius * 2.r,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : hasRemoteImage
+                ? AppImage(
+                    urlImg: trimmedUrl,
+                    width: radius * 2.r,
+                    height: radius * 2.r,
+                    fit: BoxFit.cover,
+                    boxShape: BoxShape.circle,
+                  )
+                : Icon(
+                    Icons.add_rounded,
+                    size: 24.sp,
+                    color: colors.isDark
+                        ? colors.secondaryAccent
+                        : colors.accent,
+                  ),
+          ),
           PositionedDirectional(
-            bottom: 2.h,
-            end: 2.w,
+            bottom: -2.h,
+            end: -2.w,
             child: Container(
-              width: 34.w,
-              height: 34.w,
+              width: 24.w,
+              height: 24.w,
               decoration: BoxDecoration(
                 color: colors.accent,
                 shape: BoxShape.circle,
-                border: Border.all(color: colors.surface, width: 2.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.accent.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
+                border: Border.all(color: colors.surface, width: 2),
               ),
               child: Icon(
                 Icons.camera_alt_rounded,
                 color: colors.onAccent,
-                size: 16.sp,
+                size: 12.sp,
               ),
             ),
           ),

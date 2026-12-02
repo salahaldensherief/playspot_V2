@@ -36,7 +36,7 @@ class BillingBreakdownWidget extends StatelessWidget {
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
                 color: colors.accent.withValues(alpha: 0.35),
               ),
@@ -320,9 +320,9 @@ class BillingBreakdownWidget extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (order.status != null && order.status!.isNotEmpty) ...[
+          if (order.status case final status? when status.isNotEmpty) ...[
             SizedBox(width: 4.w),
-            _buildOrderStatusBadge(order.status!, colors),
+            _buildOrderStatusBadge(status, colors),
           ],
           SizedBox(width: 6.w),
           AppText(

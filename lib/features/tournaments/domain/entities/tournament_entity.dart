@@ -375,6 +375,7 @@ class TournamentEntity extends Equatable {
   final int registeredParticipantsCount;
   final int bracketSize;
   final double entryFee;
+  final double? totalPrizePool;
   final String? rules;
   final String? rulesAr;
   final String? rulesEn;
@@ -418,6 +419,7 @@ class TournamentEntity extends Equatable {
     required this.registeredParticipantsCount,
     required this.bracketSize,
     required this.entryFee,
+    this.totalPrizePool,
     this.rules,
     this.rulesAr,
     this.rulesEn,
@@ -463,6 +465,7 @@ class TournamentEntity extends Equatable {
     registeredParticipantsCount,
     bracketSize,
     entryFee,
+    totalPrizePool,
     rules,
     rulesAr,
     rulesEn,

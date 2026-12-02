@@ -43,14 +43,17 @@ class FontsManager {
 
   /// Calculates balanced font weight for Arabic vs English
   static FontWeight getFontWeight(BuildContext context, FontWeight? weight) {
+    final w = weight ?? FontWeight.w400;
     if (isArabic(context)) {
-      final w = weight ?? FontWeight.w400;
-      // Upgrade regular (w400) to Medium (w500) for Arabic to match Orbitron's visual presence
+      // Upgrade regular (w400) to Medium (w500) for Arabic to match visual presence
       if (w == FontWeight.w400) return FontWeight.w500;
       if (w == FontWeight.w300) return FontWeight.w400;
       return w;
     }
-    return weight ?? FontWeight.w400;
+    // Tajawal-Bold (w700) merges the lowercase 'i' tittle at small Latin sizes;
+    // w600 resolves to crisp Tajawal-Medium while w800 keeps ExtraBold headlines.
+    if (w == FontWeight.w700) return FontWeight.w600;
+    return w;
   }
 
   /// Calculates proper letter spacing (Arabic cursive script breaks if letterSpacing > 0)

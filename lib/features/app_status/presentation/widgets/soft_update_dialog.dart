@@ -124,7 +124,7 @@ class SoftUpdateDialog extends StatelessWidget {
                       borderColor: colors.borderStrong,
                       isOutlined: true,
                       height: 48.h,
-                      borderRadius: 12.r,
+                      borderRadius: 999,
                       textStyle: TextStyle(
                         color: colors.inkSecondary,
                         fontWeight: FontWeight.w600,
@@ -153,7 +153,7 @@ class SoftUpdateDialog extends StatelessWidget {
                     ),
                     buttonConfig: ButtonConfig(
                       gradient: colors.primaryGradient,
-                      borderRadius: 12.r,
+                      borderRadius: 999,
                       height: 48.h,
                     ),
                   ),

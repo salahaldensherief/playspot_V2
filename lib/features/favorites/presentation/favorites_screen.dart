@@ -97,7 +97,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       crossAxisCount: columns,
                       crossAxisSpacing: AppSizes.w12,
                       mainAxisSpacing: AppSizes.s12,
-                      mainAxisExtent: columns == 1 ? 250.h : 215.h,
+                      mainAxisExtent: columns == 1 ? 250.h : 206.h,
                     ),
                     delegate: SliverChildBuilderDelegate((context, index) {
                       final lounge = state.favoriteLounges[index];
@@ -105,6 +105,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       return LoungeCard(
                         lounge: lounge,
                         heroTag: heroTag,
+                        compact: columns > 1,
                         onTap: () {
                           context.pushNamed(
                             RouterKeys.loungeDetails,

@@ -8,13 +8,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../art_core/app_strings.dart';
 import '../../../../../art_core/router/router_keys.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../../art_core/widgets/buttons/res/button_style_config.dart';
 import '../../../../../art_core/widgets/layout/app_loader.dart';
-import '../../../../../art_core/widgets/layout/glass_container.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../../../core/di.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
@@ -117,40 +116,38 @@ class QuickRebookBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassContainer(
-      borderRadius: 28,
-      child: Container(
-        padding: EdgeInsets.only(
-          left: 20.w,
-          right: 20.w,
-          top: 16.h,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24.h,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.scaffoldBackground.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
-          border: Border.all(color: AppColors.neonBlue.withValues(alpha: 0.3)),
-        ),
-        child: BlocBuilder<QuickRebookCubit, QuickRebookState>(
-          buildWhen: (previous, current) => previous != current,
-          builder: (context, state) {
-            switch (state.status) {
-              case QuickRebookStatus.initial:
-              case QuickRebookStatus.loading:
-                return _buildLoading();
-              case QuickRebookStatus.error:
-              case QuickRebookStatus.unavailable:
-                return _buildUnavailable(context, state);
-              case QuickRebookStatus.ready:
-                return _buildReady(context, state);
-            }
-          },
-        ),
+    final colors = PlaySpotColors.of(context);
+    return Container(
+      padding: EdgeInsets.only(
+        left: 20.w,
+        right: 20.w,
+        top: 16.h,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 24.h,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        border: Border.all(color: colors.border),
+      ),
+      child: BlocBuilder<QuickRebookCubit, QuickRebookState>(
+        buildWhen: (previous, current) => previous != current,
+        builder: (context, state) {
+          switch (state.status) {
+            case QuickRebookStatus.initial:
+            case QuickRebookStatus.loading:
+              return _buildLoading(colors);
+            case QuickRebookStatus.error:
+            case QuickRebookStatus.unavailable:
+              return _buildUnavailable(context, colors, state);
+            case QuickRebookStatus.ready:
+              return _buildReady(context, colors, state);
+          }
+        },
       ),
     );
   }
 
-  Widget _buildLoading() {
+  Widget _buildLoading(PlaySpotColors colors) {
     return SizedBox(
       height: 280.h,
       child: Column(
@@ -161,20 +158,24 @@ class QuickRebookBottomSheet extends StatelessWidget {
           AppText(
             text: AppStrings.quickRebookChecking.tr(),
             fontSize: 13.sp,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildUnavailable(BuildContext context, QuickRebookState state) {
+  Widget _buildUnavailable(
+    BuildContext context,
+    PlaySpotColors colors,
+    QuickRebookState state,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 24.h),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.event_busy_rounded, color: AppColors.warning, size: 48.sp),
+          Icon(Icons.event_busy_rounded, color: colors.warning, size: 48.sp),
           SizedBox(height: 12.h),
           AppText(
             text: state.status == QuickRebookStatus.error
@@ -182,7 +183,7 @@ class QuickRebookBottomSheet extends StatelessWidget {
                 : AppStrings.quickRebookUnavailableTitle.tr(),
             fontSize: 16.sp,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.ink,
           ),
           SizedBox(height: 6.h),
           AppText(
@@ -190,17 +191,18 @@ class QuickRebookBottomSheet extends StatelessWidget {
                 ? AppStrings.quickRebookSlotsLoadFailed.tr()
                 : AppStrings.quickRebookUnavailableMessage.tr(),
             fontSize: 12.sp,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: 20.h),
           if (state.status == QuickRebookStatus.error) ...[
             AppButton(
               content: ButtonContent(label: AppStrings.retry.tr()),
-              buttonConfig: ButtonConfig(
-                height: 44.h,
-                backgroundColor: AppColors.neonBlue,
-                borderRadius: 12.r,
+              buttonConfig: ButtonConfig.gradient(
+                gradient: colors.primaryGradient,
+                glowColor: colors.accent,
+                height: 48.h,
+                borderRadius: 999,
               ),
               behavior: ButtonBehavior.tap(
                 onTap: () => context.read<QuickRebookCubit>().changeDate(
@@ -214,10 +216,11 @@ class QuickRebookBottomSheet extends StatelessWidget {
             content: ButtonContent(
               label: AppStrings.quickRebookBrowseLounge.tr(),
             ),
-            buttonConfig: ButtonConfig(
-              height: 44.h,
-              backgroundColor: AppColors.neonBlue,
-              borderRadius: 12.r,
+            buttonConfig: ButtonConfig.gradient(
+              gradient: colors.primaryGradient,
+              glowColor: colors.accent,
+              height: 48.h,
+              borderRadius: 999,
             ),
             behavior: ButtonBehavior.tap(onTap: () => _browseLounge(context)),
           ),
@@ -226,7 +229,11 @@ class QuickRebookBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildReady(BuildContext context, QuickRebookState state) {
+  Widget _buildReady(
+    BuildContext context,
+    PlaySpotColors colors,
+    QuickRebookState state,
+  ) {
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -238,8 +245,8 @@ class QuickRebookBottomSheet extends StatelessWidget {
               height: 4.h,
               margin: EdgeInsets.only(bottom: 16.h),
               decoration: BoxDecoration(
-                color: Colors.white24,
-                borderRadius: BorderRadius.circular(2.r),
+                color: colors.borderStrong,
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
           ),

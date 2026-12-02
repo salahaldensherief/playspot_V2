@@ -30,8 +30,8 @@ class TournamentRulesCard extends StatelessWidget {
         .toList();
 
     return PlaySpotSurfaceCard(
-      padding: EdgeInsets.all(16.w),
-      borderRadius: 16,
+      padding: EdgeInsets.all(15.w),
+      borderRadius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -115,8 +115,8 @@ class TournamentRulesCard extends StatelessWidget {
               width: double.infinity,
               padding: EdgeInsets.all(12.w),
               decoration: BoxDecoration(
-                color: colors.surfaceSunken,
-                borderRadius: BorderRadius.circular(12.r),
+                color: colors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(13.r),
                 border: Border.all(color: colors.border),
               ),
               child: AppText(

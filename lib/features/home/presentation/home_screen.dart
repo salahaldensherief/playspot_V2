@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/time/app_clock.dart';
 import 'package:playspot/art_core/widgets/layout/app_refresh_indicator.dart';
@@ -185,10 +185,10 @@ class _HomeViewState extends State<_HomeView> {
                           return SliverToBoxAdapter(
                             child: Padding(
                               padding: EdgeInsets.symmetric(vertical: 16.h),
-                              child: const Center(
+                              child: Center(
                                 child: AppLoader(
                                   size: 28,
-                                  color: AppColors.neonBlue,
+                                  color: PlaySpotColors.of(context).accent,
                                 ),
                               ),
                             ),

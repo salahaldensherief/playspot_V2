@@ -13,16 +13,16 @@ class ThemeModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = PlaySpotColors.of(context);
     return AnimatedBuilder(
       animation: ThemeModeController.instance,
       builder: (context, _) {
+        final colors = PlaySpotColors.of(context);
         final mode = ThemeModeController.instance.mode;
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          padding: EdgeInsets.all(15.w),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(color: colors.border),
             boxShadow: colors.cardShadow,
           ),
@@ -41,8 +41,8 @@ class ThemeModeSelector extends StatelessWidget {
                   Expanded(
                     child: AppText(
                       text: AppStrings.appearance.tr(),
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w700,
                       color: colors.ink,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -55,71 +55,94 @@ class ThemeModeSelector extends StatelessWidget {
                       ThemeMode.light => AppStrings.themeLight.tr(),
                       ThemeMode.dark => AppStrings.themeDark.tr(),
                     },
-                    fontSize: 11.sp,
+                    fontSize: 11.5.sp,
                     color: colors.inkSecondary,
                   ),
                 ],
               ),
-              SizedBox(height: 10.h),
-              SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<ThemeMode>(
-                  showSelectedIcon: false,
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStateProperty.resolveWith((states) {
-                      if (states.contains(WidgetState.selected)) {
-                        return colors.accentSoft;
-                      }
-                      return colors.surfaceSunken;
-                    }),
-                    foregroundColor: WidgetStateProperty.resolveWith((states) {
-                      if (states.contains(WidgetState.selected)) {
-                        return colors.accent;
-                      }
-                      return colors.inkSecondary;
-                    }),
-                    side: WidgetStatePropertyAll(
-                      BorderSide(color: colors.border),
-                    ),
-                  ),
-                  segments: [
-                    ButtonSegment(
-                      value: ThemeMode.system,
-                      icon: const Icon(Icons.brightness_auto_outlined, size: 16),
-                      label: AppText(
-                        text: AppStrings.themeSystem.tr(),
-                        fontSize: 11.sp,
-                        color: mode == ThemeMode.system
-                            ? colors.accent
-                            : colors.inkSecondary,
+              SizedBox(height: 12.h),
+              Container(
+                padding: EdgeInsets.all(4.w),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  children: [
+                    for (final option in [
+                      (
+                        mode: ThemeMode.system,
+                        label: AppStrings.themeSystem.tr(),
+                        icon: Icons.brightness_auto_outlined,
                       ),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.light,
-                      icon: const Icon(Icons.light_mode_outlined, size: 16),
-                      label: AppText(
-                        text: AppStrings.themeLight.tr(),
-                        fontSize: 11.sp,
-                        color: mode == ThemeMode.light
-                            ? colors.accent
-                            : colors.inkSecondary,
+                      (
+                        mode: ThemeMode.light,
+                        label: AppStrings.themeLight.tr(),
+                        icon: Icons.light_mode_outlined,
                       ),
-                    ),
-                    ButtonSegment(
-                      value: ThemeMode.dark,
-                      icon: const Icon(Icons.dark_mode_outlined, size: 16),
-                      label: AppText(
-                        text: AppStrings.themeDark.tr(),
-                        fontSize: 11.sp,
-                        color: mode == ThemeMode.dark
-                            ? colors.accent
-                            : colors.inkSecondary,
+                      (
+                        mode: ThemeMode.dark,
+                        label: AppStrings.themeDark.tr(),
+                        icon: Icons.dark_mode_outlined,
                       ),
-                    ),
+                    ])
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () =>
+                              ThemeModeController.instance.setMode(option.mode),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            constraints: const BoxConstraints(minHeight: 40),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 8.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: mode == option.mode
+                                  ? (colors.isDark
+                                        ? colors.accent
+                                        : colors.surface)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: mode == option.mode && !colors.isDark
+                                  ? colors.cardShadow
+                                  : const [],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  option.icon,
+                                  size: 14.sp,
+                                  color: mode == option.mode
+                                      ? (colors.isDark
+                                            ? colors.onAccent
+                                            : colors.ink)
+                                      : colors.inkSecondary,
+                                ),
+                                SizedBox(width: 4.w),
+                                Flexible(
+                                  child: AppText(
+                                    text: option.label,
+                                    fontSize: 11.5.sp,
+                                    fontWeight: mode == option.mode
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
+                                    color: mode == option.mode
+                                        ? (colors.isDark
+                                              ? colors.onAccent
+                                              : colors.ink)
+                                        : colors.inkSecondary,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
-                  selected: {mode},
-                  onSelectionChanged: (selection) =>
-                      ThemeModeController.instance.setMode(selection.first),
                 ),
               ),
             ],

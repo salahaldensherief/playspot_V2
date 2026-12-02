@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 
 class CanteenHeader extends StatelessWidget {
@@ -17,6 +17,8 @@ class CanteenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final subtitle = stationSubtitle;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -26,8 +28,8 @@ class CanteenHeader extends StatelessWidget {
             width: 44.w,
             height: 4.5.h,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.25),
-              borderRadius: BorderRadius.circular(3.r),
+              color: colors.borderStrong,
+              borderRadius: BorderRadius.circular(999),
             ),
           ),
         ),
@@ -40,24 +42,14 @@ class CanteenHeader extends StatelessWidget {
                 width: 44.w,
                 height: 44.w,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.neonPurple, AppColors.neonBlue],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  gradient: colors.primaryGradient,
                   borderRadius: BorderRadius.circular(14.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.neonPurple.withValues(alpha: 0.45),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  boxShadow: colors.accentButtonShadow,
                 ),
                 child: Center(
                   child: Icon(
                     Icons.restaurant_menu_rounded,
-                    color: Colors.white,
+                    color: colors.onAccent,
                     size: 24.sp,
                   ),
                 ),
@@ -74,7 +66,7 @@ class CanteenHeader extends StatelessWidget {
                             text: AppStrings.canteenMenu.tr(),
                             fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: colors.ink,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -83,13 +75,11 @@ class CanteenHeader extends StatelessWidget {
                     ),
                     SizedBox(height: 2.h),
                     AppText(
-                      text:
-                          (stationSubtitle != null &&
-                              stationSubtitle!.isNotEmpty)
-                          ? stationSubtitle!
+                      text: (subtitle != null && subtitle.isNotEmpty)
+                          ? subtitle
                           : AppStrings.orderExtras.tr(),
                       fontSize: 11.5.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -99,7 +89,7 @@ class CanteenHeader extends StatelessWidget {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(24.r),
+                  borderRadius: BorderRadius.circular(999),
                   onTap: onClose,
                   child: Container(
                     width: 48.w,
@@ -110,14 +100,12 @@ class CanteenHeader extends StatelessWidget {
                       height: 36.w,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.08),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.12),
-                        ),
+                        color: colors.surfaceSubtle,
+                        border: Border.all(color: colors.border),
                       ),
                       child: Icon(
                         Icons.close_rounded,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                         size: 20.sp,
                       ),
                     ),

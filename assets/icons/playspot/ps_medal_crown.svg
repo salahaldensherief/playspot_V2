@@ -1,18 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
-  <defs>
-    <linearGradient id="md-rib" x1="12" y1="4" x2="36" y2="20" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3B82F6"/>
-      <stop offset="100%" stop-color="#1E40AF"/>
-    </linearGradient>
-    <linearGradient id="md-gold" x1="12" y1="18" x2="36" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FEF08A"/>
-      <stop offset="50%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#B45309"/>
-    </linearGradient>
-  </defs>
-  <path d="M13 5H21L24 18H18L13 5Z" fill="url(#md-rib)"/>
-  <path d="M35 5H27L24 18H30L35 5Z" fill="url(#md-rib)" fill-opacity="0.78"/>
-  <circle cx="24" cy="30" r="13" fill="url(#md-gold)"/>
-  <circle cx="24" cy="30" r="9.5" stroke="#FFFBEB" stroke-opacity="0.55" stroke-width="1.5"/>
-  <path d="M24 23.8L25.7 27.2L29.5 27.8L26.7 30.4L27.4 34.2L24 32.4L20.6 34.2L21.3 30.4L18.5 27.8L22.3 27.2L24 23.8Z" fill="#FFFBEB"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="14.5" r="5.5" fill="currentColor" fill-opacity="0.14"/>
+      <path d="M8.5 3.5h7l-1.8 5.5h-3.4L8.5 3.5Z"/>
+      <circle cx="12" cy="14.5" r="5.5"/>
+      <path d="m12 12.2.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2.8-1.6Z" fill="currentColor" stroke="none"/>
 </svg>

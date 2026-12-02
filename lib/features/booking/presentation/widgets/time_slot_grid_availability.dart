@@ -103,8 +103,9 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
         hour < 0 ||
         hour > 23 ||
         minute < 0 ||
-        minute > 59)
+        minute > 59) {
       return fallback;
+    }
     return hour * 60 + minute;
   }
 

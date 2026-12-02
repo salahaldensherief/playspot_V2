@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/time/app_clock.dart';
 import '../active_session_cubit.dart';
 import '../active_session_state.dart';
@@ -14,6 +14,7 @@ class TimerSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocBuilder<ActiveSessionCubit, ActiveSessionState>(
       buildWhen: (prev, curr) =>
           prev.session?.bookingId != curr.session?.bookingId ||
@@ -33,7 +34,7 @@ class TimerSection extends StatelessWidget {
                 return TimerWidget(
                   remaining: elapsed.isNegative ? Duration.zero : elapsed,
                   progress: 1,
-                  statusColor: AppColors.neonBlue,
+                  statusColor: colors.accent,
                   labelOverride: AppStrings.openTimeElapsed.tr().toUpperCase(),
                 );
               }
@@ -47,7 +48,7 @@ class TimerSection extends StatelessWidget {
                 return TimerWidget(
                   remaining: remaining,
                   progress: 1.0,
-                  statusColor: AppColors.neonBlue,
+                  statusColor: colors.accent,
                   labelOverride: AppStrings.startsIn.tr().toUpperCase(),
                 );
               }
@@ -57,11 +58,11 @@ class TimerSection extends StatelessWidget {
                   ? remaining.inSeconds / totalDuration.inSeconds
                   : 0.0;
 
-              Color statusColor = AppColors.success;
+              Color statusColor = colors.success;
               if (now.isAfter(currentEnd)) {
-                statusColor = AppColors.danger;
+                statusColor = colors.danger;
               } else if (currentEnd.difference(now).inMinutes <= 15) {
-                statusColor = AppColors.warning;
+                statusColor = colors.warning;
               }
 
               return TimerWidget(

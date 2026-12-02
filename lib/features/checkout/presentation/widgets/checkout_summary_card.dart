@@ -104,21 +104,22 @@ class CheckoutSummaryCard extends StatelessWidget {
             }
           }
         }
+        final deposit = state.serverDeposit;
         if (state.serverPaymentAfterPlayAllowed) {
           sessionRows.add({
             'label': AppStrings.reservationDeposit.tr(),
             'value': AppStrings.paymentAfterPlay.tr(),
           });
-        } else if (state.serverDepositRequired && state.serverDeposit != null) {
+        } else if (state.serverDepositRequired && deposit != null) {
           sessionRows.add({
             'label': AppStrings.reservationDeposit.tr(),
             'value':
-                '${state.serverDeposit!.toStringAsFixed(2)} ${AppStrings.egp.tr()}',
+                '${deposit.toStringAsFixed(2)} ${AppStrings.egp.tr()}',
           });
           sessionRows.add({
             'label': AppStrings.balanceAfterDeposit.tr(),
             'value':
-                '${(finalPrice - state.serverDeposit!).toStringAsFixed(2)} ${AppStrings.egp.tr()}',
+                '${(finalPrice - deposit).toStringAsFixed(2)} ${AppStrings.egp.tr()}',
           });
         }
 

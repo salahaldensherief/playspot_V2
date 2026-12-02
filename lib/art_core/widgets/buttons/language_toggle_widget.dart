@@ -31,28 +31,12 @@ class LanguageToggleWidget extends StatelessWidget {
             splashColor: colors.accent.withValues(alpha: 0.16),
             highlightColor: colors.accent.withValues(alpha: 0.08),
             child: Container(
-              height: 34.h,
-              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              height: 32.h,
+              padding: EdgeInsets.symmetric(horizontal: 11.w),
               decoration: BoxDecoration(
-                color: colors.isDark
-                    ? colors.surface.withValues(alpha: 0.85)
-                    : colors.surface,
-                borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(
-                  color: colors.isDark
-                      ? colors.accent.withValues(alpha: 0.3)
-                      : colors.border,
-                  width: 1.w,
-                ),
-                boxShadow: colors.isDark
-                    ? [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          blurRadius: 6.r,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : colors.cardShadow,
+                color: colors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: colors.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -61,19 +45,19 @@ class LanguageToggleWidget extends StatelessWidget {
                 children: [
                   FaIcon(
                     FontAwesomeIcons.globe,
-                    size: 14.sp,
-                    color: colors.accent,
+                    size: 13.sp,
+                    color: colors.isDark
+                        ? colors.secondaryAccent
+                        : colors.accent,
                   ),
-                  SizedBox(width: 6.w),
+                  SizedBox(width: 5.w),
                   AppText(
                     text: targetLanguageLabel,
                     style: TextStyle(
-                      fontFamily: isArabic
-                          ? 'Orbitron'
-                          : FontsManager.arabicFontFamily,
+                      fontFamily: FontsManager.getFontFamily(context),
                       color: colors.ink,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 11.5.sp,
+                      fontWeight: FontWeight.w700,
                       height: 1.1,
                     ),
                   ),

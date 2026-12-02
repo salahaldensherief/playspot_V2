@@ -1,7 +1,7 @@
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/features/home/data/models/lounge_model.dart';
 
 class LoungeOperatingHours extends StatelessWidget {
@@ -29,15 +29,16 @@ class LoungeOperatingHours extends StatelessWidget {
     final start = _time(lounge.openingTime);
     final end = _time(lounge.closingTime);
     if (start == null || end == null) return const SizedBox.shrink();
+    final colors = PlaySpotColors.of(context);
     final overnight =
         end.hour * 60 + end.minute < start.hour * 60 + start.minute;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(
+        Icon(
           Icons.schedule_outlined,
           size: 20,
-          color: AppColors.textSecondary,
+          color: colors.inkSecondary,
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -48,6 +49,7 @@ class LoungeOperatingHours extends StatelessWidget {
                 'end': end.format(context),
               },
             ),
+            style: TextStyle(color: colors.ink),
           ),
         ),
       ],

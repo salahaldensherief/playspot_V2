@@ -882,4 +882,13 @@ class AppStrings {
   static const String viewBracket = "viewBracket";
   static const String championBadge = "championBadge";
   static const String tournamentSlots = "tournamentSlots";
+  static const String earlier = "earlier";
+  static const String changePhoto = "changePhoto";
+  static const String nextTier = "nextTier";
+  static const String guestUser = "guestUser";
+  static const String googleLabel = "googleLabel";
+  static const String facebookLabel = "facebookLabel";
+  static const String loungesFoundCount = "loungesFoundCount";
+  static const String sortedByLabel = "sortedByLabel";
+  static const String registerNow = "registerNow";
 }

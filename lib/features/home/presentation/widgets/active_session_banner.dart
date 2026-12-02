@@ -6,7 +6,6 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/time/app_clock.dart';
@@ -160,6 +159,7 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                         ],
                       ),
                     ),
+                    SizedBox(width: 10.w),
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: 12.w,
@@ -219,7 +219,7 @@ class _SessionCountdownText extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     final subtleTextColor = colors.isDark
-        ? AppColors.textSecondary
+        ? colors.inkSecondary
         : Colors.white.withValues(alpha: 0.85);
     return AppClockBuilder(
       builder: (context, now, child) {

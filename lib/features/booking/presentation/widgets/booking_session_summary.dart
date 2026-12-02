@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text/price_widget.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
@@ -53,10 +51,10 @@ class BookingSessionSummary extends StatelessWidget {
 
         final colors = PlaySpotColors.of(context);
         return Container(
-          padding: 16.allPadding,
+          padding: EdgeInsets.all(15.w),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(AppSizes.r16),
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(color: colors.border),
             boxShadow: colors.cardShadow,
           ),

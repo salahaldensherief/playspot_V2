@@ -3,14 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text/font_manager.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -106,9 +103,9 @@ class HomeHeader extends StatelessWidget {
             text: AppStrings.searchLoungesHint.tr(),
             style: FontsManager.getStyle(
               context: context,
-              fontFamily: FontsManager.arabicFontFamily,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontFamily: FontsManager.getFontFamily(context),
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
             ),
           ),
           textDirection: Directionality.of(context),
@@ -130,6 +127,7 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
+    final colors = PlaySpotColors.of(context);
     final displayName = _getDisplayName(userName);
 
     return Padding(
@@ -149,8 +147,8 @@ class HomeHeader extends StatelessWidget {
                     AppText(
                       text: AppStrings.heyUser.tr(args: [displayName]),
                       fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
+                      fontWeight: FontWeight.w800,
+                      color: colors.ink,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -159,15 +157,15 @@ class HomeHeader extends StatelessWidget {
                       children: [
                         PlaySpotSvgIcon(
                           PlaySpotIcons.loungePin,
-                          size: 15.sp,
+                          size: 14.sp,
                         ),
                         SizedBox(width: 4.w),
                         Expanded(
                           child: AppText(
                             text: currentLocation,
                             fontSize: 12.sp,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.bold,
+                            color: colors.inkSecondary,
+                            fontWeight: FontWeight.w600,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -178,17 +176,17 @@ class HomeHeader extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(width: 10.w),
-
-              _buildTournamentsShortcut(context),
-
               SizedBox(width: 8.w),
 
-              _buildPointsBadge(context),
+              _buildTournamentsShortcut(context, colors),
 
-              SizedBox(width: 8.w),
+              SizedBox(width: 6.w),
 
-              _buildNotificationBell(context),
+              _buildPointsBadge(context, colors),
+
+              SizedBox(width: 6.w),
+
+              _buildNotificationBell(context, colors),
             ],
           ),
 
@@ -196,50 +194,47 @@ class HomeHeader extends StatelessWidget {
 
           SizedBox(
             width: double.infinity,
-            child: Builder(
-              builder: (context) {
-                final colors = PlaySpotColors.of(context);
-                return Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => context.pushNamed(RouterKeys.search),
-                    borderRadius: BorderRadius.circular(999),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 11.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: colors.border),
-                        boxShadow: colors.cardShadow,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.search_rounded,
-                            size: 20.sp,
-                            color: colors.accent,
-                          ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: AppText(
-                              text: AppStrings.searchLoungesHint.tr(),
-                              fontFamily: FontsManager.arabicFontFamily,
-                              fontSize: 13.5.sp,
-                              fontWeight: FontWeight.w500,
-                              textAlign: TextAlign.start,
-                              color: colors.inkMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => context.pushNamed(RouterKeys.search),
+                borderRadius: BorderRadius.circular(999),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 46),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 11.h,
                   ),
-                );
-              },
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: colors.border),
+                    boxShadow: colors.cardShadow,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 19.sp,
+                        color: colors.isDark
+                            ? colors.secondaryAccent
+                            : colors.accent,
+                      ),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: AppText(
+                          text: AppStrings.searchLoungesHint.tr(),
+                          fontFamily: FontsManager.getFontFamily(context),
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w500,
+                          textAlign: TextAlign.start,
+                          color: colors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
 
@@ -267,43 +262,57 @@ class HomeHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildPointsBadge(BuildContext context) {
+  Widget _buildPointsBadge(BuildContext context, PlaySpotColors colors) {
     return GestureDetector(
       onTap: () => context.pushNamed(RouterKeys.pointsHistory),
-      child: GlassContainer(
-        borderRadius: AppSizes.r12,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.stars_rounded, color: AppColors.warning, size: 16.sp),
-              SizedBox(width: 4.w),
-              AppText(
-                text: pointsBalance.toString(),
-                fontSize: 12.sp,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ],
-          ),
+      child: Container(
+        height: 38.w,
+        padding: EdgeInsets.symmetric(horizontal: 10.w),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: colors.border),
+          boxShadow: colors.isDark ? const [] : colors.cardShadow,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.stars_rounded, color: colors.warning, size: 16.sp),
+            SizedBox(width: 4.w),
+            AppText(
+              text: pointsBalance.toString(),
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w800,
+              color: colors.ink,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildTournamentsShortcut(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.pushNamed(RouterKeys.tournaments),
-      child: GlassContainer(
-        borderRadius: AppSizes.r12,
-        child: SizedBox(
-          width: 38.w,
-          height: 38.h,
-          child: Center(
-            child: PlaySpotSvgIcon(
-              PlaySpotIcons.trophy,
-              size: 22.sp,
+  Widget _buildTournamentsShortcut(BuildContext context, PlaySpotColors colors) {
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => context.pushNamed(RouterKeys.tournaments),
+        child: Center(
+          child: Container(
+            width: 38.w,
+            height: 38.w,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: colors.border),
+              boxShadow: colors.isDark ? const [] : colors.cardShadow,
+            ),
+            child: Center(
+              child: PlaySpotSvgIcon(
+                PlaySpotIcons.trophy,
+                size: 19.sp,
+              ),
             ),
           ),
         ),
@@ -311,49 +320,53 @@ class HomeHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildNotificationBell(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.pushNamed(RouterKeys.notifications),
-      child: GlassContainer(
-        borderRadius: AppSizes.r12,
-        child: SizedBox(
-          width: 38.w,
-          height: 38.h,
-          child: BlocBuilder<NotificationsCubit, NotificationsState>(
-            buildWhen: (previous, current) =>
-                previous.unreadCount != current.unreadCount,
-            builder: (context, state) {
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  Icon(
-                    TablerIcons.bell,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    size: 19.sp,
-                  ),
-                  if (state.unreadCount > 0)
-                    Positioned(
-                      right: 8.w,
-                      top: 8.h,
-                      child: Container(
-                        width: 7.w,
-                        height: 7.h,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(context).colorScheme.primary,
-                              blurRadius: 4,
-                              spreadRadius: 1,
-                            ),
-                          ],
+  Widget _buildNotificationBell(BuildContext context, PlaySpotColors colors) {
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => context.pushNamed(RouterKeys.notifications),
+        child: Center(
+          child: Container(
+            width: 38.w,
+            height: 38.w,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: colors.border),
+              boxShadow: colors.isDark ? const [] : colors.cardShadow,
+            ),
+            child: BlocBuilder<NotificationsCubit, NotificationsState>(
+              buildWhen: (previous, current) =>
+                  previous.unreadCount != current.unreadCount,
+              builder: (context, state) {
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      TablerIcons.bell,
+                      color: colors.ink,
+                      size: 18.sp,
+                    ),
+                    if (state.unreadCount > 0)
+                      PositionedDirectional(
+                        end: 8.w,
+                        top: 8.h,
+                        child: Container(
+                          width: 7.w,
+                          height: 7.w,
+                          decoration: BoxDecoration(
+                            color: colors.danger,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: colors.surface, width: 1.2),
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -366,27 +379,23 @@ class HomeHeader extends StatelessWidget {
     return GestureDetector(
       onTap: () => onCitySelected(cityValue),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: const Duration(milliseconds: 220),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
         decoration: BoxDecoration(
           color: isSelected
-              ? (colors.isDark ? colors.accentSoft : colors.accent)
+              ? (colors.isDark ? colors.accent : colors.ink)
               : colors.surface,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: isSelected ? colors.accent : colors.border,
-            width: 1.2,
+            color: isSelected ? Colors.transparent : colors.border,
           ),
         ),
         child: Center(
           child: AppText(
-            text: label.toUpperCase(),
-            fontSize: 10.sp,
-            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-            color: isSelected
-                ? (colors.isDark ? colors.accent : colors.onAccent)
-                : colors.inkSecondary,
-            letterSpacing: 0.5,
+            text: label,
+            fontSize: 11.sp,
+            fontWeight: FontWeight.w700,
+            color: isSelected ? colors.onAccent : colors.inkSecondary,
           ),
         ),
       ),

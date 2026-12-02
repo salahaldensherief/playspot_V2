@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../app_strings.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import '../text/app_text.dart';
 
 class CanteenCategoryBar extends StatelessWidget {
@@ -51,55 +51,37 @@ class CanteenCategoryBar extends StatelessWidget {
     }
   }
 
-  Widget _buildPill({
+  Widget _buildPill(
+    PlaySpotColors colors, {
     required String id,
     required String label,
     required IconData icon,
     required bool isSelected,
     Color? accentColor,
   }) {
-    final activeColor = accentColor ?? AppColors.neonBlue;
+    final activeColor = accentColor ?? colors.accent;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(999),
         onTap: () => onSelectCategory(id),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          constraints: BoxConstraints(minHeight: 48.h),
+          constraints: const BoxConstraints(minHeight: 48),
           padding: EdgeInsetsDirectional.symmetric(
             horizontal: 14.w,
             vertical: 8.h,
           ),
           decoration: BoxDecoration(
-            gradient: isSelected
-                ? LinearGradient(
-                    colors: [
-                      activeColor.withValues(alpha: 0.35),
-                      activeColor.withValues(alpha: 0.15),
-                    ],
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                  )
-                : null,
-            color: isSelected ? null : const Color(0xFF141724),
-            borderRadius: BorderRadius.circular(12.r),
+            color: isSelected
+                ? activeColor.withValues(alpha: 0.14)
+                : colors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: isSelected
-                  ? activeColor
-                  : Colors.white.withValues(alpha: 0.08),
+              color: isSelected ? activeColor : colors.border,
               width: isSelected ? 1.4 : 1,
             ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.25),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -107,14 +89,14 @@ class CanteenCategoryBar extends StatelessWidget {
               Icon(
                 icon,
                 size: 15.sp,
-                color: isSelected ? activeColor : AppColors.textSecondary,
+                color: isSelected ? activeColor : colors.inkSecondary,
               ),
               SizedBox(width: 6.w),
               AppText(
                 text: label,
                 fontSize: 12.sp,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.textSecondary,
+                color: isSelected ? activeColor : colors.inkSecondary,
               ),
             ],
           ),
@@ -125,13 +107,15 @@ class CanteenCategoryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return SizedBox(
-      height: 48.h,
+      height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsetsDirectional.symmetric(horizontal: 16.w),
         children: [
           _buildPill(
+            colors,
             id: 'all',
             label: AppStrings.all.tr(),
             icon: Icons.grid_view_rounded,
@@ -140,17 +124,19 @@ class CanteenCategoryBar extends StatelessWidget {
           if (hasCombos) ...[
             SizedBox(width: 8.w),
             _buildPill(
+              colors,
               id: 'combos',
               label: AppStrings.combosAndOffers.tr(),
               icon: Icons.local_fire_department_rounded,
               isSelected: selectedCategory == 'combos',
-              accentColor: AppColors.warning,
+              accentColor: colors.warning,
             ),
           ],
           ...categories.map((cat) {
             return Padding(
               padding: EdgeInsetsDirectional.only(start: 8.w),
               child: _buildPill(
+                colors,
                 id: cat,
                 label: _getTranslatedCategory(cat),
                 icon: _getCategoryIcon(cat),

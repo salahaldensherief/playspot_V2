@@ -18,6 +18,7 @@ class SignInForm extends StatelessWidget {
   Widget build(BuildContext context) {
     EasyLocalization.of(context);
     final cubit = context.read<SignInCubit>();
+    final colors = PlaySpotColors.of(context);
     return Form(
       key: cubit.formKey,
       child: Column(
@@ -30,7 +31,7 @@ class SignInForm extends StatelessWidget {
             hint: AppStrings.pleaseEnterEmail.tr(),
             validator: AppValidators.validateEmail,
           ),
-          10.verticalSpace,
+          12.verticalSpace,
           AppTextField(
             controller: cubit.passwordController,
             label: AppStrings.password.tr(),
@@ -40,17 +41,25 @@ class SignInForm extends StatelessWidget {
             textInputType: TextInputType.visiblePassword,
             validator: AppValidators.validatePassword,
           ),
-          10.verticalSpace,
+          6.verticalSpace,
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: AppText(
-              text: AppStrings.forgotPassword.tr(),
-              color: PlaySpotColors.of(context).accent,
-              fontWeight: FontWeight.w600,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
               onTap: () => showForgotPasswordBottomSheet(context),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+                child: AppText(
+                  text: AppStrings.forgotPassword.tr(),
+                  color: colors.isDark
+                      ? colors.secondaryAccent
+                      : colors.accent,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
-          10.verticalSpace,
         ],
       ),
     );

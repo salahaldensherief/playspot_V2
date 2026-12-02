@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -59,6 +59,7 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
           }
         },
         builder: (context, state) {
+          final colors = PlaySpotColors.of(context);
           return SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -67,19 +68,19 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
                 10.verticalSpace,
                 AppText(
                   text: _getTitle(state.status),
-                  color: Colors.white,
-                  fontSize: 22.sp,
-                  fontWeight: FontWeight.bold,
+                  color: colors.ink,
+                  fontSize: 19.sp,
+                  fontWeight: FontWeight.w800,
                 ),
-                8.verticalSpace,
+                6.verticalSpace,
                 AppText(
                   text: _getSubTitle(state.status),
-                  color: Colors.white54,
-                  fontSize: 14.sp,
+                  color: colors.inkSecondary,
+                  fontSize: 13.sp,
                 ),
-                24.verticalSpace,
-                _buildBody(context, cubit, state),
                 20.verticalSpace,
+                _buildBody(context, cubit, state, colors),
+                16.verticalSpace,
               ],
             ),
           );
@@ -114,6 +115,7 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
     BuildContext context,
     ForgotPasswordCubit cubit,
     ForgotPasswordState state,
+    PlaySpotColors colors,
   ) {
     final isLoading = state.status.isLoading;
 
@@ -127,14 +129,14 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
               cubit.verifyOTP();
             },
           ),
-          30.verticalSpace,
+          24.verticalSpace,
           AppButton(
             buttonConfig: ButtonConfig.gradient(
-              gradient: AppColors.primaryGradient,
-              glowColor: AppColors.neonBlueAlt,
-              borderRadius: 15.r,
+              gradient: colors.primaryGradient,
+              glowColor: colors.accent,
+              borderRadius: 999,
               width: double.infinity,
-              height: 50.h,
+              height: 48.h,
             ),
             content: ButtonContent(label: AppStrings.verifyOTP.tr()),
             behavior: TapBehavior(
@@ -161,7 +163,7 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
               isPassword: true,
               validator: AppValidators.validatePassword,
             ),
-            16.verticalSpace,
+            14.verticalSpace,
             AppTextField(
               controller: cubit.confirmPasswordController,
               hint: AppStrings.confirmPassword.tr(),
@@ -171,14 +173,14 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
                 cubit.passwordController.text,
               ),
             ),
-            30.verticalSpace,
+            24.verticalSpace,
             AppButton(
               buttonConfig: ButtonConfig.gradient(
-                gradient: AppColors.primaryGradient,
-                glowColor: AppColors.neonBlueAlt,
-                borderRadius: 15.r,
+                gradient: colors.primaryGradient,
+                glowColor: colors.accent,
+                borderRadius: 999,
                 width: double.infinity,
-                height: 50.h,
+                height: 48.h,
               ),
               content: ButtonContent(label: AppStrings.resetPassword.tr()),
               behavior: TapBehavior(
@@ -206,14 +208,14 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
             textInputType: TextInputType.emailAddress,
             validator: AppValidators.validateEmail,
           ),
-          30.verticalSpace,
+          24.verticalSpace,
           AppButton(
             buttonConfig: ButtonConfig.gradient(
-              gradient: AppColors.primaryGradient,
-              glowColor: AppColors.neonBlueAlt,
-              borderRadius: 15.r,
+              gradient: colors.primaryGradient,
+              glowColor: colors.accent,
+              borderRadius: 999,
               width: double.infinity,
-              height: 50.h,
+              height: 48.h,
             ),
             content: ButtonContent(label: AppStrings.sendResetLink.tr()),
             behavior: TapBehavior(

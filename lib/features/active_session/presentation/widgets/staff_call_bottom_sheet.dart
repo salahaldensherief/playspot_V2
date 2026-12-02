@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -61,9 +61,10 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: colors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       padding: EdgeInsets.only(
@@ -83,8 +84,8 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
                 width: 40.w,
                 height: 4.h,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2.r),
+                  color: colors.borderStrong,
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
             ),
@@ -94,12 +95,12 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
                 Container(
                   padding: EdgeInsets.all(10.w),
                   decoration: BoxDecoration(
-                    color: AppColors.neonBlue.withValues(alpha: 0.12),
+                    color: colors.accentSoft,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.room_service_rounded,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     size: 22.sp,
                   ),
                 ),
@@ -108,18 +109,18 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
                   text: AppStrings.callStaff.tr(),
                   fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: colors.ink,
                 ),
               ],
             ),
             20.verticalSpace,
-            ..._types.map((type) => _buildTypeOption(type)),
+            ..._types.map((type) => _buildTypeOption(colors, type)),
             16.verticalSpace,
             AppTextField(
               controller: _notesController,
               hint: AppStrings.addNote.tr(),
               maxLines: 2,
-              borderRadius: 16.r,
+              borderRadius: 13.r,
             ),
             24.verticalSpace,
             AppButton(
@@ -135,9 +136,11 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
                   Navigator.pop(context);
                 },
               ),
-              buttonConfig: ButtonConfig(
+              buttonConfig: ButtonConfig.gradient(
                 width: double.infinity,
-                gradient: AppColors.primaryGradient,
+                gradient: colors.primaryGradient,
+                glowColor: colors.accent,
+                borderRadius: 999,
               ),
             ),
           ],
@@ -146,7 +149,7 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
     );
   }
 
-  Widget _buildTypeOption(_StaffOption type) {
+  Widget _buildTypeOption(PlaySpotColors colors, _StaffOption type) {
     final isSelected = _selectedType == type.id;
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
@@ -156,30 +159,17 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
           onTap: () {
             setState(() => _selectedType = type.id);
           },
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(18.r),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 14.h),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? AppColors.neonBlue.withValues(alpha: 0.12)
-                  : Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(16.r),
+              color: isSelected ? colors.accentSoft : colors.surfaceSubtle,
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
-                color: isSelected
-                    ? AppColors.neonBlue
-                    : AppColors.borderDefault,
+                color: isSelected ? colors.accent : colors.border,
                 width: isSelected ? 1.5 : 1.0,
               ),
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: AppColors.neonBlue.withValues(alpha: 0.15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ]
-                  : null,
             ),
             child: Row(
               children: [
@@ -187,15 +177,13 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.neonBlue.withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.05),
+                        ? colors.accent.withValues(alpha: 0.16)
+                        : colors.surface,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     type.icon,
-                    color: isSelected
-                        ? AppColors.neonBlue
-                        : AppColors.textSecondary,
+                    color: isSelected ? colors.accent : colors.inkSecondary,
                     size: 20.sp,
                   ),
                 ),
@@ -205,16 +193,14 @@ class _StaffCallBottomSheetState extends State<StaffCallBottomSheet> {
                     text: type.label.tr(),
                     fontSize: 15.sp,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    color: isSelected ? colors.ink : colors.inkSecondary,
                   ),
                 ),
                 Icon(
                   isSelected
                       ? Icons.radio_button_checked
                       : Icons.radio_button_off,
-                  color: isSelected
-                      ? AppColors.neonBlue
-                      : AppColors.textSecondary,
+                  color: isSelected ? colors.accent : colors.inkSecondary,
                   size: 20.sp,
                 ),
               ],

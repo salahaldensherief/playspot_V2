@@ -6,7 +6,11 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/layout/app_loader.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
+import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:playspot/art_core/widgets/text/font_manager.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/profile/data/datasources/remote/support_remote_data_source.dart';
 
@@ -142,9 +146,8 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
             margin: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
             padding: EdgeInsets.all(4.w),
             decoration: BoxDecoration(
-              color: colors.surfaceSunken,
+              color: colors.surfaceSubtle,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: colors.border),
             ),
             child: TabBar(
               controller: _tabController,
@@ -161,12 +164,12 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
               labelStyle: TextStyle(
                 fontSize: 12.5.sp,
                 fontWeight: FontWeight.w700,
-                fontFamily: 'Tajawal',
+                fontFamily: FontsManager.getFontFamily(context),
               ),
               unselectedLabelStyle: TextStyle(
                 fontSize: 12.5.sp,
                 fontWeight: FontWeight.w600,
-                fontFamily: 'Tajawal',
+                fontFamily: FontsManager.getFontFamily(context),
               ),
               tabs: [
                 Tab(height: 34.h, text: AppStrings.termsTab.tr()),
@@ -178,19 +181,11 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
         ),
       ),
       body: _policiesLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(child: AppLoader(size: 32, color: colors.accent))
           : _policiesFailed
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppText(text: AppStrings.supportDataLoadFailed.tr()),
-                  TextButton(
-                    onPressed: _loadPolicies,
-                    child: AppText(text: AppStrings.retry.tr()),
-                  ),
-                ],
-              ),
+          ? AppStateView.error(
+              title: AppStrings.supportDataLoadFailed,
+              onRetry: _loadPolicies,
             )
           : TabBarView(
               controller: _tabController,
@@ -206,66 +201,61 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
   Widget _buildPolicyList(List<Map<String, String>> items, IconData icon) {
     final colors = PlaySpotColors.of(context);
     if (items.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.all(20.w),
-          child: AppText(
-            text: AppStrings.policyContentUnavailable.tr(),
-            color: colors.inkSecondary,
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
+      return AppStateView.empty(title: AppStrings.policyContentUnavailable);
     }
     return SingleChildScrollView(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(16.w),
       child: Column(
-        children: items.map((item) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: 16.h),
-            child: PlaySpotSurfaceCard(
-              borderRadius: 20,
-              padding: EdgeInsets.all(18.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(8.w),
-                        decoration: BoxDecoration(
-                          color: colors.accentSoft,
-                          borderRadius: BorderRadius.circular(10.r),
+        children: [
+          ...items.map((item) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: 12.h),
+              child: PlaySpotSurfaceCard(
+                borderRadius: 18,
+                padding: EdgeInsets.all(15.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 34.w,
+                          height: 34.w,
+                          decoration: BoxDecoration(
+                            color: colors.accentSoft,
+                            borderRadius: BorderRadius.circular(9.r),
+                          ),
+                          child: Icon(
+                            icon,
+                            color: colors.accent,
+                            size: 18.sp,
+                          ),
                         ),
-                        child: Icon(
-                          icon,
-                          color: colors.accent,
-                          size: 20.sp,
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: AppText(
+                            text: item['t'] ?? '',
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.bold,
+                            color: colors.ink,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: AppText(
-                          text: item['t'] ?? '',
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.bold,
-                          color: colors.ink,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 12.h),
-                  AppText(
-                    text: item['c'] ?? '',
-                    fontSize: 13.5.sp,
-                    color: colors.inkSecondary,
-                    height: 1.5,
-                  ),
-                ],
+                      ],
+                    ),
+                    SizedBox(height: 12.h),
+                    AppText(
+                      text: item['c'] ?? '',
+                      fontSize: 13.5.sp,
+                      color: colors.inkSecondary,
+                      height: 1.5,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          );
-        }).toList(),
+            );
+          }),
+          const SafeBottomSpacer(),
+        ],
       ),
     );
   }

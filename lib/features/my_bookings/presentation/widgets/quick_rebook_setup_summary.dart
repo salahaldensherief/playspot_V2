@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../data/models/booking_model.dart';
 import '../quick_rebook_state.dart';
@@ -20,6 +20,7 @@ class QuickRebookSetupSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final isArabic = context.locale.languageCode == 'ar';
     final loungeName = state.lounge?.name ?? booking.loungeName;
     final roomName = state.room?.getDisplayTitle(isArabic) ?? booking.roomName;
@@ -32,11 +33,11 @@ class QuickRebookSetupSummary extends StatelessWidget {
       children: [
         Container(
           width: double.infinity,
-          padding: EdgeInsets.all(14.w),
+          padding: EdgeInsets.all(15.w),
           decoration: BoxDecoration(
-            color: AppColors.backgroundAlt,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: AppColors.borderDefault),
+            color: colors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: colors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +46,7 @@ class QuickRebookSetupSummary extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.storefront_rounded,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                     size: 16.sp,
                   ),
                   SizedBox(width: 8.w),
@@ -54,7 +55,7 @@ class QuickRebookSetupSummary extends StatelessWidget {
                       text: '$loungeName • $roomName',
                       fontSize: 13.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: colors.ink,
                     ),
                   ),
                 ],
@@ -64,7 +65,7 @@ class QuickRebookSetupSummary extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.gamepad_outlined,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     size: 14.sp,
                   ),
                   SizedBox(width: 6.w),
@@ -73,7 +74,7 @@ class QuickRebookSetupSummary extends StatelessWidget {
                       text:
                           '$playMode • ${durationHours.toStringAsFixed(durationHours % 1 == 0 ? 0 : 1)} ${AppStrings.hour.tr()}',
                       fontSize: 11.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                   ),
                 ],
@@ -87,17 +88,17 @@ class QuickRebookSetupSummary extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12.r),
+              color: colors.warningSoft,
+              borderRadius: BorderRadius.circular(14.r),
               border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.3),
+                color: colors.warning.withValues(alpha: 0.35),
               ),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.info_outline_rounded,
-                  color: AppColors.warning,
+                  color: colors.warning,
                   size: 18.sp,
                 ),
                 SizedBox(width: 8.w),
@@ -107,7 +108,7 @@ class QuickRebookSetupSummary extends StatelessWidget {
                       args: [state.removedAddonNames.join(', ')],
                     ),
                     fontSize: 11.sp,
-                    color: AppColors.warning,
+                    color: colors.warning,
                     overflow: TextOverflow.visible,
                   ),
                 ),

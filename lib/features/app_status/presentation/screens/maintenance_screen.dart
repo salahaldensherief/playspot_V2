@@ -12,7 +12,7 @@ import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../art_core/widgets/logo/logo_widget.dart';
 import '../../domain/entities/app_status_entity.dart';
 
@@ -42,18 +42,20 @@ class MaintenanceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = statusEntity?.maintenanceTitle?.isNotEmpty == true
-        ? statusEntity!.maintenanceTitle!
+    final entity = statusEntity;
+    final rawTitle = entity?.maintenanceTitle;
+    final title = (rawTitle != null && rawTitle.isNotEmpty)
+        ? rawTitle
         : AppStrings.maintenanceModeTitle.tr();
 
-    final localizedMessage = statusEntity?.maintenanceMessageFor(
+    final localizedMessage = entity?.maintenanceMessageFor(
       context.locale.languageCode,
     );
-    final message = localizedMessage?.isNotEmpty == true
-        ? localizedMessage!
+    final message = (localizedMessage != null && localizedMessage.isNotEmpty)
+        ? localizedMessage
         : AppStrings.maintenanceModeDesc.tr();
 
-    final expectedTime = statusEntity?.expectedEndTime;
+    final expectedTime = entity?.expectedEndTime;
 
     final colors = PlaySpotColors.of(context);
     return PopScope(
@@ -108,10 +110,8 @@ class MaintenanceScreen extends StatelessWidget {
                   style: TextStyle(
                     color: colors.ink,
                     fontSize: 22.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: context.locale.languageCode == 'ar'
-                        ? FontsManager.arabicFontFamily
-                        : 'Orbitron',
+                    fontWeight: FontWeight.w800,
+                    fontFamily: FontsManager.getFontFamily(context),
                   ),
                 ),
                 12.verticalSpace,
@@ -126,13 +126,12 @@ class MaintenanceScreen extends StatelessWidget {
                 ),
                 if (expectedTime != null) ...[
                   24.verticalSpace,
-                  GlassContainer(
-                    borderRadius: 16.r,
+                  PlaySpotSurfaceCard(
+                    borderRadius: 18,
                     padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
+                      horizontal: 15.w,
                       vertical: 12.h,
                     ),
-                    color: colors.surface,
                     borderColor: colors.accent.withValues(alpha: 0.3),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -181,16 +180,12 @@ class MaintenanceScreen extends StatelessWidget {
                     isEnabled: true,
                     onTap: () => _contactSupport(context),
                   ),
-                  buttonConfig: ButtonConfig(
-                    backgroundColor: colors.accent,
-                    borderRadius: 12.r,
+                  buttonConfig: ButtonConfig.gradient(
+                    gradient: colors.primaryGradient,
+                    glowColor: colors.accent,
+                    borderRadius: 999,
                     width: double.infinity,
                     height: 50.h,
-                    textStyle: TextStyle(
-                      color: colors.onAccent,
-                      fontSize: 15.5.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
                   ),
                 ),
                 16.verticalSpace,

@@ -880,5 +880,14 @@
     "prizeDistribution":  "Prize Distribution",
     "viewBracket":  "View Bracket",
     "championBadge":  "Champion",
-    "tournamentSlots":  "Slots"
+    "tournamentSlots":  "Slots",
+    "earlier":  "Earlier",
+    "changePhoto":  "Change Photo",
+    "nextTier":  "Next",
+    "guestUser":  "Player",
+    "googleLabel":  "Google",
+    "facebookLabel":  "Facebook",
+    "loungesFoundCount":  "{} lounges found",
+    "sortedByLabel":  "Sorted by {}",
+    "registerNow":  "Register"
 }

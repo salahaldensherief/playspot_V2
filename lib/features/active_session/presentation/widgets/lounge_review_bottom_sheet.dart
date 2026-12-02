@@ -4,7 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -92,20 +92,22 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
     return AppStrings.ratingPoor.tr();
   }
 
-  Color _getRatingColor(double rating) {
-    if (rating >= 4.0) return AppColors.warning;
-    if (rating >= 3.0) return Colors.amber;
-    if (rating >= 2.0) return Colors.orange;
-    return AppColors.danger;
+  Color _getRatingColor(PlaySpotColors colors, double rating) {
+    if (rating >= 4.0) return colors.warning;
+    if (rating >= 3.0) return colors.gold;
+    if (rating >= 2.0) return colors.coral;
+    return colors.danger;
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final ratingColor = _getRatingColor(colors, _rating);
     return PopScope(
       canPop: !_submitting,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.cardBackground,
+          color: colors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
         ),
         padding: EdgeInsets.only(
@@ -124,8 +126,8 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                   width: 40.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(2.r),
+                    color: colors.borderStrong,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               ),
@@ -135,7 +137,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                   key: const ValueKey('review-close'),
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   onPressed: _submitting ? null : () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
+                  icon: Icon(Icons.close, color: colors.inkSecondary),
                 ),
               ),
               20.verticalSpace,
@@ -143,7 +145,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                 text: AppStrings.rateExperience.tr(),
                 fontSize: 20.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.ink,
               ),
               8.verticalSpace,
               AppText(
@@ -151,7 +153,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                   args: [widget.loungeName],
                 ),
                 fontSize: 14.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 textAlign: TextAlign.center,
               ),
               24.verticalSpace,
@@ -164,7 +166,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                     text: _rating.toStringAsFixed(1),
                     fontSize: 24.sp,
                     fontWeight: FontWeight.bold,
-                    color: _getRatingColor(_rating),
+                    color: ratingColor,
                   ),
                   8.horizontalSpace,
                   Container(
@@ -173,10 +175,10 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                       vertical: 4.h,
                     ),
                     decoration: BoxDecoration(
-                      color: _getRatingColor(_rating).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12.r),
+                      color: ratingColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: _getRatingColor(_rating).withValues(alpha: 0.3),
+                        color: ratingColor.withValues(alpha: 0.3),
                         width: 1,
                       ),
                     ),
@@ -184,7 +186,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                       text: _getRatingLabel(_rating),
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w600,
-                      color: _getRatingColor(_rating),
+                      color: ratingColor,
                     ),
                   ),
                 ],
@@ -194,7 +196,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                 controller: _commentController,
                 hint: AppStrings.feedbackHint.tr(),
                 maxLines: 3,
-                borderRadius: 16.r,
+                borderRadius: 13.r,
               ),
               if (_error != null)
                 Padding(
@@ -202,7 +204,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                   child: AppText(
                     text: _error ?? '',
                     key: const ValueKey('review-error'),
-                    style: const TextStyle(color: AppColors.danger),
+                    color: colors.danger,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -216,8 +218,14 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
                 ),
                 buttonConfig: ButtonConfig(
                   width: double.infinity,
-                  gradient: _rating > 0 ? AppColors.primaryGradient : null,
-                  backgroundColor: AppColors.backgroundAlt,
+                  gradient: _rating > 0 ? colors.primaryGradient : null,
+                  backgroundColor: colors.surfaceSubtle,
+                  borderRadius: 999,
+                  textStyle: TextStyle(
+                    color: _rating > 0 ? colors.onAccent : colors.inkMuted,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.sp,
+                  ),
                 ),
               ),
             ],

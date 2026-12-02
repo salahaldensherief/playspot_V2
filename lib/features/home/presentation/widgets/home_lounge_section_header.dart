@@ -53,13 +53,10 @@ class _LayoutModeToggle extends StatelessWidget {
           previous.layoutMode != current.layoutMode,
       builder: (context, state) {
         return Container(
-          padding: EdgeInsets.all(2.w),
+          padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
-            color: colors.isDark
-                ? colors.surfaceSunken.withValues(alpha: 0.7)
-                : colors.surfaceSunken,
-            borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(color: colors.border),
+            color: colors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(999),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -102,18 +99,23 @@ class _LayoutIconItem extends StatelessWidget {
     final colors = PlaySpotColors.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8.r),
+      borderRadius: BorderRadius.circular(999),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 8.w),
+        padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 9.w),
         decoration: BoxDecoration(
-          color: isSelected ? colors.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(8.r),
+          color: isSelected
+              ? (colors.isDark ? colors.accent : colors.surface)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: isSelected && !colors.isDark ? colors.cardShadow : const [],
         ),
         child: Icon(
           icon,
           size: 15.sp,
-          color: isSelected ? colors.onAccent : colors.inkSecondary,
+          color: isSelected
+              ? (colors.isDark ? colors.onAccent : colors.ink)
+              : colors.inkSecondary,
         ),
       ),
     );
@@ -130,13 +132,10 @@ class _SortToggle extends StatelessWidget {
       buildWhen: (previous, current) => previous.sortType != current.sortType,
       builder: (context, state) {
         return Container(
-          padding: EdgeInsets.all(2.w),
+          padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
-            color: colors.isDark
-                ? colors.surfaceSunken.withValues(alpha: 0.7)
-                : colors.surfaceSunken,
-            borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(color: colors.border),
+            color: colors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(999),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -181,16 +180,21 @@ class _SortItem extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 10.w),
+        padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 11.w),
         decoration: BoxDecoration(
-          color: isSelected ? colors.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(8.r),
+          color: isSelected
+              ? (colors.isDark ? colors.accent : colors.surface)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: isSelected && !colors.isDark ? colors.cardShadow : const [],
         ),
         child: AppText(
           text: label,
           fontSize: 11.5.sp,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          color: isSelected ? colors.onAccent : colors.inkSecondary,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+          color: isSelected
+              ? (colors.isDark ? colors.onAccent : colors.ink)
+              : colors.inkSecondary,
         ),
       ),
     );

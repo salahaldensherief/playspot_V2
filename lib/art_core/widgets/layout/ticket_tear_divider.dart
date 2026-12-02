@@ -42,7 +42,6 @@ class TicketTearDivider extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.canvas,
                 shape: BoxShape.circle,
-                border: Border.all(color: colors.border),
               ),
             ),
           ),
@@ -54,7 +53,6 @@ class TicketTearDivider extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.canvas,
                 shape: BoxShape.circle,
-                border: Border.all(color: colors.border),
               ),
             ),
           ),

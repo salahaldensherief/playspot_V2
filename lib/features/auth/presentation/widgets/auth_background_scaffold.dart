@@ -1,9 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 
 class AuthBackgroundScaffold extends StatelessWidget {
@@ -72,38 +71,16 @@ class AuthBackgroundScaffold extends StatelessWidget {
                   SizedBox(height: 12.h),
                   Padding(
                     padding: padding ?? EdgeInsets.symmetric(horizontal: 16.w),
-                    child: GlassContainer(
-                      borderRadius: 24.r,
-                      blur: 16,
-                      borderOpacity: 0.12,
-                      borderColor: colors.isDark
-                          ? AppColors.primary.withValues(alpha: 0.3)
-                          : colors.border,
-                      color: colors.isDark
-                          ? AppColors.cardBackground.withValues(alpha: 0.55)
-                          : null,
-                      padding: EdgeInsets.all(20.r),
-                      shadow: colors.isDark
-                          ? [
-                              BoxShadow(
-                                color: AppColors.black.withValues(alpha: 0.4),
-                                blurRadius: 20.r,
-                                spreadRadius: 2.r,
-                                offset: const Offset(0, 10),
-                              ),
-                              BoxShadow(
-                                color: AppColors.neonBlue.withValues(
-                                  alpha: 0.05,
-                                ),
-                                blurRadius: 30.r,
-                                spreadRadius: 1.r,
-                              ),
-                            ]
-                          : colors.cardShadow,
+                    child: PlaySpotSurfaceCard(
+                      borderRadius: 18,
+                      padding: EdgeInsets.all(18.w),
                       child: child,
                     ),
                   ),
-                  if (footer != null) ...[SizedBox(height: 20.h), footer!],
+                  if (footer case final footerWidget?) ...[
+                    SizedBox(height: 20.h),
+                    footerWidget,
+                  ],
                   SizedBox(height: 16.h),
                   const SafeBottomSpacer(),
                 ],
@@ -123,7 +100,7 @@ class AuthBackgroundScaffold extends StatelessWidget {
       child: BackdropFilter(
         filter: _neonOrbBlurFilter,
         child: Container(
-          decoration: const BoxDecoration(color: AppColors.transparent),
+          decoration: const BoxDecoration(color: Colors.transparent),
         ),
       ),
     );
