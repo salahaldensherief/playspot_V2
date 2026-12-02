@@ -50,9 +50,9 @@ class LoyaltyLevelCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(22.r),
             gradient: const LinearGradient(
               colors: [
-                Color(0xFF0C1428),
-                Color(0xFF15254A),
-                Color(0xFF0B1120),
+                Color(0xFF11121F),
+                Color(0xFF1C1E38),
+                Color(0xFF0D0E14),
               ],
               stops: [0.0, 0.52, 1.0],
               begin: AlignmentDirectional.topStart,
@@ -88,8 +88,8 @@ class LoyaltyLevelCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            tierTint.withValues(alpha: 0.24),
-                            const Color(0xFF2563EB).withValues(alpha: 0.12),
+                            tierTint.withValues(alpha: 0.22),
+                            const Color(0xFF6366F1).withValues(alpha: 0.14),
                             Colors.transparent,
                           ],
                         ),
@@ -350,15 +350,15 @@ class LoyaltyLevelCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(999),
                                 gradient: const LinearGradient(
                                   colors: [
-                                    Color(0xFF2563EB),
-                                    Color(0xFF38BDF8),
+                                    Color(0xFF6366F1),
+                                    Color(0xFFA5B4FC),
                                   ],
                                 ),
                                 boxShadow: [
                                   BoxShadow(
                                     color: const Color(
-                                      0xFF38BDF8,
-                                    ).withValues(alpha: 0.45),
+                                      0xFF818CF8,
+                                    ).withValues(alpha: 0.42),
                                     blurRadius: 8,
                                   ),
                                 ],

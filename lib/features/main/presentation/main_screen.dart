@@ -353,7 +353,7 @@ class _MainScreenState extends State<MainScreen> {
     final activeBg = isDark
         ? colors.accent.withValues(alpha: 0.22)
         : colors.accentSoft;
-    final activeFg = isDark ? const Color(0xFF60A5FA) : colors.accent;
+    final activeFg = isDark ? colors.secondaryAccent : colors.accent;
 
     return Expanded(
       flex: isSelected ? 4 : 3,

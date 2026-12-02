@@ -396,7 +396,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                               child: _buildScoreboardPlayer(
                                 colors: colors,
                                 name: p1Name,
-                                avatarColor: const Color(0xFF2563EB),
+                                avatarColor: colors.accent,
                                 isEditable: isEditable,
                                 onDecrement: () => context
                                     .read<TournamentMatchCubit>()
@@ -710,7 +710,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
         height: 28.w,
         decoration: BoxDecoration(
           color: highlight
-              ? const Color(0xFF2563EB)
+              ? PlaySpotColors.of(context).accent
               : Colors.white.withValues(alpha: 0.12),
           shape: BoxShape.circle,
         ),

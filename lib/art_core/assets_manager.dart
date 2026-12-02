@@ -7,13 +7,15 @@ class AssetsManager {
   static const String cancelGif = '$_jsonPath/cancel_gif.gif';
   static const String congratsGif = '$_jsonPath/congrats.json';
   static const String giftsLoading = '$_jsonPath/gifts.gif';
-  static const String joystickIcon = '$_imagePath/playspot_joystick_mark_pro.png';
-  static const String joystickProIcon = '$_imagePath/playspot_joystick_mark_pro.png';
+  static const String joystickIcon = '$_imagePath/playspot_mark_f2_light.svg';
+  static const String joystickProIcon = '$_imagePath/playspot_mark_f2_light.svg';
+  static const String logoMarkF2Light = '$_imagePath/playspot_mark_f2_light.svg';
+  static const String logoMarkF2Dark = '$_imagePath/playspot_mark_f2_dark.svg';
   static const String logoWordmarkLightPro =
       '$_imagePath/playspot_logo_light_pro.png';
   static const String logoWordmarkDarkPro =
       '$_imagePath/playspot_logo_dark_pro.png';
-  static const String appIconPro = '$_imagePath/playspot_icon_pro.png';
+  static const String appIconPro = '$_imagePath/playspot_icon_f2.png';
   static const String vodafoneCashLogo = '$_imagePath/vodafone_cash_logo.png';
   static const String instaPayLogo = '$_imagePath/InstaPay_Logo.png';
 

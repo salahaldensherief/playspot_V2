@@ -56,11 +56,11 @@ class LoungeHeroHeader extends StatelessWidget {
                 begin: AlignmentDirectional.topStart,
                 end: AlignmentDirectional.bottomEnd,
                 colors: colors.isDark
-                    ? const [Color(0xFF172033), Color(0xFF0F172A)]
+                    ? const [Color(0xFF191B2C), Color(0xFF0D0E14)]
                     : const [
-                        Color(0xFF1E3A8A),
-                        Color(0xFF1E293B),
-                        Color(0xFF0F172A),
+                        Color(0xFF312E81),
+                        Color(0xFF1E1B4B),
+                        Color(0xFF0D0E14),
                       ],
               ),
             ),

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:playspot/art_core/assets_manager.dart';
 import '../../theme/play_spot_theme.dart';
 
-/// PlaySpot studio-grade brand identity lockup (`PlaySp[Joystick]t`).
+/// PlaySpot F2 Architectural Brand Identity (`P` + Negative-Space Play + Indigo Pixel).
 ///
-/// Renders the bespoke high-resolution transparent wordmark lockup
-/// (`playspot_logo_light_pro.png` on light surfaces, `playspot_logo_dark_pro.png`
-/// on dark/obsidian surfaces) and the precision-matched obsidian joystick
-/// squircle app emblem (`playspot_icon_pro.png`), with optional subtle
-/// 60fps breathing motion for splash/hero presentation.
+/// Renders as an infinite-resolution pure 2D flat vector SVG mark paired with
+/// clean architectural wordmark typography, automatically adapting between
+/// Light Mode (`#11121A` + `#4F46E5`) and Midnight Obsidian Dark Mode
+/// (`#F5F6FA` + `#818CF8`).
 class LogoWidget extends StatefulWidget {
   final double? width;
   final double? height;
@@ -50,7 +50,7 @@ class _LogoWidgetState extends State<LogoWidget>
       vsync: this,
       duration: const Duration(milliseconds: 2200),
     );
-    _pulse = Tween<double>(begin: 1.0, end: 1.035).animate(
+    _pulse = Tween<double>(begin: 1.0, end: 1.03).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
     );
     if (widget.animate) {
@@ -75,7 +75,7 @@ class _LogoWidgetState extends State<LogoWidget>
     super.dispose();
   }
 
-  bool _useDarkWordmark(PlaySpotColors colors) {
+  bool _useDarkMark(PlaySpotColors colors) {
     final override = widget.textColor ?? widget.color;
     if (override != null) {
       return override.computeLuminance() > 0.5;
@@ -86,40 +86,64 @@ class _LogoWidgetState extends State<LogoWidget>
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final useDarkWordmark = _useDarkWordmark(colors);
+    final useDarkMark = _useDarkMark(colors);
+    final primaryInk =
+        widget.textColor ?? widget.color ?? (useDarkMark ? const Color(0xFFF5F6FA) : colors.ink);
 
-    // Compact App/Auth Squircle Emblem featuring the luminous PlaySpot Joystick
+    // Standalone App Icon Squircle (Auth / Compact Emblem)
     if (!widget.showWordmark) {
       final badgeSize = widget.width ?? 60.w;
       return _wrapPulse(_buildAppIconSquircle(badgeSize, colors));
     }
 
-    final effectiveFontSize = widget.fontSize ?? 26.sp;
-    final wordmarkHeight = widget.height ?? (effectiveFontSize * 1.55);
-    final wordmarkAsset = useDarkWordmark
-        ? AssetsManager.logoWordmarkDarkPro
-        : AssetsManager.logoWordmarkLightPro;
+    final effectiveFontSize = widget.fontSize ?? 22.sp;
+    final markSize = effectiveFontSize * 1.45;
+    final markAsset = useDarkMark
+        ? AssetsManager.logoMarkF2Dark
+        : AssetsManager.logoMarkF2Light;
 
-    final wordmark = Image.asset(
-      wordmarkAsset,
-      height: wordmarkHeight,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.high,
+    final wordmarkText = Text(
+      'PlaySpot',
+      style: TextStyle(
+        fontSize: effectiveFontSize,
+        fontWeight: FontWeight.w800,
+        color: primaryInk,
+        letterSpacing: -0.5,
+        height: 1.0,
+      ),
     );
 
     if (widget.vertical) {
-      final iconSize = widget.width ?? 86.w;
+      final iconSize = widget.width ?? 84.w;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _wrapPulse(_buildAppIconSquircle(iconSize, colors)),
-          SizedBox(height: 18.h),
-          wordmark,
+          SizedBox(height: 16.h),
+          wordmarkText,
         ],
       );
     }
 
-    return _wrapPulse(wordmark);
+    return _wrapPulse(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SvgPicture.asset(
+              markAsset,
+              width: markSize,
+              height: markSize,
+              fit: BoxFit.contain,
+            ),
+            SizedBox(width: (effectiveFontSize * 0.28).clamp(5.0, 10.0)),
+            wordmarkText,
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _wrapPulse(Widget child) {
@@ -138,28 +162,30 @@ class _LogoWidgetState extends State<LogoWidget>
       width: size,
       height: size,
       decoration: BoxDecoration(
+        color: const Color(0xFF0D0E14),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: const Color(0xFF38BDF8).withValues(alpha: 0.28),
+          color: colors.isDark
+              ? const Color(0xFF2E3247)
+              : const Color(0xFF1F2233),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.accent.withValues(alpha: colors.isDark ? 0.34 : 0.22),
-            blurRadius: size * 0.30,
-            offset: Offset(0, size * 0.12),
+            color: const Color(0xFF0D0E14).withValues(
+              alpha: colors.isDark ? 0.45 : 0.18,
+            ),
+            blurRadius: size * 0.26,
+            offset: Offset(0, size * 0.10),
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius - 1),
-        child: Image.asset(
-          AssetsManager.appIconPro,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.high,
-        ),
+      alignment: Alignment.center,
+      child: SvgPicture.asset(
+        AssetsManager.logoMarkF2Dark,
+        width: size * 0.62,
+        height: size * 0.62,
+        fit: BoxFit.contain,
       ),
     );
   }

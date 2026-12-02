@@ -205,7 +205,9 @@ class TournamentCard extends StatelessWidget {
                         child: Container(
                           height: 6.h,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF3B82F6),
+                            color: colors.isDark
+                                ? colors.secondaryAccent
+                                : colors.accent,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -244,7 +246,7 @@ class TournamentCard extends StatelessWidget {
                         vertical: 9.h,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2563EB),
+                        color: colors.accent,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(

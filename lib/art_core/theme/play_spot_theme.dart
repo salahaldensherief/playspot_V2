@@ -55,21 +55,24 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
         (theme.brightness == Brightness.dark ? dark : light);
   }
 
-  /// Obsidian Modern Dark Mode — aligned with PlaySpot Figma Design System.
+  /// Midnight Obsidian Dark Mode — researched WCAG AA 4.5:1 Electric Indigo system.
+  /// Deep indigo-tinted obsidian surfaces (#0D0E14 -> #151722 -> #1E2130) avoid
+  /// pure-black halation; saturated Indigo (#6366F1) anchors filled CTAs with
+  /// crisp white text while desaturated Indigo (#818CF8) handles icons/links.
   static const dark = PlaySpotColors(
-    canvas: Color(0xFF0B0F17),
-    surface: Color(0xFF121826),
-    surfaceRaised: Color(0xFF1B2335),
-    surfaceSunken: Color(0xFF0F1522),
-    border: Color(0xFF242F45),
-    borderStrong: Color(0xFF33415C),
-    ink: Color(0xFFF8FAFC),
-    inkSecondary: Color(0xFF94A3B8),
-    inkMuted: Color(0xFF64748B),
-    accent: Color(0xFF3B82F6),
-    accentSoft: Color(0xFF172554),
-    secondaryAccent: Color(0xFF60A5FA),
-    secondaryAccentSoft: Color(0x1F3B82F6),
+    canvas: Color(0xFF0D0E14),
+    surface: Color(0xFF151722),
+    surfaceRaised: Color(0xFF1E2130),
+    surfaceSunken: Color(0xFF11131C),
+    border: Color(0xFF262A3C),
+    borderStrong: Color(0xFF363B54),
+    ink: Color(0xFFF5F6FA),
+    inkSecondary: Color(0xFFA3A8BD),
+    inkMuted: Color(0xFF6E748C),
+    accent: Color(0xFF6366F1),
+    accentSoft: Color(0x266366F1),
+    secondaryAccent: Color(0xFF818CF8),
+    secondaryAccentSoft: Color(0x22818CF8),
     coral: Color(0xFFF43F5E),
     coralSoft: Color(0x26F43F5E),
     success: Color(0xFF10B981),
@@ -78,27 +81,27 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     onAccent: Color(0xFFFFFFFF),
   );
 
-  /// Minimal Modern Light Mode — aligned with PlaySpot Figma Design System.
-  /// Crisp neutral canvas (#F8F9FB), pure white surfaces, deep charcoal ink,
-  /// and one disciplined Royal Cobalt brand accent (#2563EB).
+  /// DualSense Ceramic Light Mode — PlaySpot P1 Electric Indigo system.
+  /// Cool ceramic canvas (#F4F5F9), pure white cards, deep ink (#11121A),
+  /// and one disciplined Electric Indigo accent (#4F46E5) + Emerald live status.
   static const light = PlaySpotColors(
-    canvas: Color(0xFFF8F9FB),
+    canvas: Color(0xFFF4F5F9),
     surface: Color(0xFFFFFFFF),
     surfaceRaised: Color(0xFFFFFFFF),
-    surfaceSunken: Color(0xFFF1F3F6),
-    border: Color(0xFFE5E7EB),
-    borderStrong: Color(0xFFD1D5DB),
-    ink: Color(0xFF111827),
-    inkSecondary: Color(0xFF4B5563),
-    inkMuted: Color(0xFF6B7280),
-    accent: Color(0xFF2563EB),
-    accentSoft: Color(0xFFEFF6FF),
-    secondaryAccent: Color(0xFF1D4ED8),
-    secondaryAccentSoft: Color(0xFFDBEAFE),
+    surfaceSunken: Color(0xFFECEEF5),
+    border: Color(0xFFE2E5F0),
+    borderStrong: Color(0xFFCBD0E2),
+    ink: Color(0xFF11121A),
+    inkSecondary: Color(0xFF4D5166),
+    inkMuted: Color(0xFF71768E),
+    accent: Color(0xFF4F46E5),
+    accentSoft: Color(0xFFEEF2FF),
+    secondaryAccent: Color(0xFF4338CA),
+    secondaryAccentSoft: Color(0xFFE0E7FF),
     coral: Color(0xFFF43F5E),
     coralSoft: Color(0xFFFFF1F2),
-    success: Color(0xFF047857),
-    warning: Color(0xFFB45309),
+    success: Color(0xFF059669),
+    warning: Color(0xFFD97706),
     danger: Color(0xFFDC2626),
     onAccent: Color(0xFFFFFFFF),
   );
@@ -128,21 +131,21 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     begin: AlignmentDirectional.topStart,
     end: AlignmentDirectional.bottomEnd,
     colors: isDark
-        ? const [Color(0xFF172033), Color(0xFF121826)]
-        : const [Color(0xFF1E293B), Color(0xFF0F172A)],
+        ? const [Color(0xFF191C2B), Color(0xFF11131C)]
+        : const [Color(0xFF181A29), Color(0xFF0D0E14)],
   );
 
   Color get shimmerBase =>
-      isDark ? const Color(0xFF1A1A24) : const Color(0xFFE6ECF7);
+      isDark ? const Color(0xFF191B28) : const Color(0xFFE6E8F2);
   Color get shimmerHighlight =>
-      isDark ? const Color(0xFF252536) : const Color(0xFFF6F8FD);
+      isDark ? const Color(0xFF25283B) : const Color(0xFFF5F6FB);
 
   LinearGradient get primaryGradient => LinearGradient(
     begin: AlignmentDirectional.centerStart,
     end: AlignmentDirectional.centerEnd,
     colors: isDark
-        ? const [Color(0xFF3B82F6), Color(0xFF2563EB)]
-        : const [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+        ? const [Color(0xFF6366F1), Color(0xFF4F46E5)]
+        : const [Color(0xFF4F46E5), Color(0xFF4338CA)],
   );
 
   LinearGradient get coralGradient => const LinearGradient(
@@ -155,20 +158,20 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: isDark
-        ? const [Color(0xFF121826), Color(0xFF1B2335), Color(0xFF0F172A)]
-        : const [Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF1D4ED8)],
+        ? const [Color(0xFF151722), Color(0xFF1E2134), Color(0xFF0D0E14)]
+        : const [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF4338CA)],
   );
 
   List<BoxShadow> get cardShadow => isDark
       ? const []
       : [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+            color: const Color(0xFF11121A).withValues(alpha: 0.05),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+            color: const Color(0xFF11121A).withValues(alpha: 0.03),
             blurRadius: 3,
             offset: const Offset(0, 1),
           ),
@@ -177,16 +180,16 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   List<BoxShadow> get accentButtonShadow => isDark
       ? [
           BoxShadow(
-            color: accent.withValues(alpha: 0.28),
-            blurRadius: 14,
+            color: const Color(0xFF6366F1).withValues(alpha: 0.24),
+            blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ]
       : [
           BoxShadow(
-            color: const Color(0xFF2563EB).withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
+            color: const Color(0xFF4F46E5).withValues(alpha: 0.18),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ];
 

@@ -51,9 +51,9 @@ extension RoomThemeX on RoomModel {
       RoomArchetype.billiards =>
         colors.isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
       RoomArchetype.pingPong =>
-        colors.isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
+        colors.isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
       RoomArchetype.pc =>
-        colors.isDark ? const Color(0xFF60A5FA) : const Color(0xFF1E293B),
+        colors.isDark ? const Color(0xFFA5B4FC) : const Color(0xFF312E81),
       RoomArchetype.standard => colors.accent,
     };
   }
