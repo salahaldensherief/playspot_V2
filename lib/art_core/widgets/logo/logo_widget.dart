@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:playspot/art_core/assets_manager.dart';
 import '../../theme/play_spot_theme.dart';
 
-/// PlaySpot elevated original brand logo (`PlaySp[Joystick]t`).
+/// PlaySpot studio-grade brand identity lockup (`PlaySp[Joystick]t`).
 ///
-/// Faithfully preserves the signature Orbitron `PlaySp` + Arcade Joystick `o` + `t`
-/// identity while upgrading the joystick glyph to a razor-sharp geometric vector SVG
-/// and adding optional lightweight tilt animation and squircle emblem presentation.
+/// Renders the bespoke high-resolution transparent wordmark lockup
+/// (`playspot_logo_light_pro.png` on light surfaces, `playspot_logo_dark_pro.png`
+/// on dark/obsidian surfaces) and the precision-matched obsidian joystick
+/// squircle app emblem (`playspot_icon_pro.png`), with optional subtle
+/// 60fps breathing motion for splash/hero presentation.
 class LogoWidget extends StatefulWidget {
   final double? width;
   final double? height;
@@ -40,24 +41,20 @@ class LogoWidget extends StatefulWidget {
 class _LogoWidgetState extends State<LogoWidget>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _tilt;
+  late final Animation<double> _pulse;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 2200),
     );
-    _tilt = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: 0.08), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: 0.08, end: -0.08), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -0.08, end: 0.0), weight: 1),
-    ]).animate(
+    _pulse = Tween<double>(begin: 1.0, end: 1.035).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
     );
     if (widget.animate) {
-      _controller.repeat(reverse: false);
+      _controller.repeat(reverse: true);
     }
   }
 
@@ -65,7 +62,7 @@ class _LogoWidgetState extends State<LogoWidget>
   void didUpdateWidget(LogoWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animate && !oldWidget.animate) {
-      _controller.repeat();
+      _controller.repeat(reverse: true);
     } else if (!widget.animate && oldWidget.animate) {
       _controller.stop();
       _controller.reset();
@@ -78,121 +75,92 @@ class _LogoWidgetState extends State<LogoWidget>
     super.dispose();
   }
 
+  bool _useDarkWordmark(PlaySpotColors colors) {
+    final override = widget.textColor ?? widget.color;
+    if (override != null) {
+      return override.computeLuminance() > 0.5;
+    }
+    return colors.isDark;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final effectiveFontSize = widget.fontSize ?? 24.sp;
-    final primaryInk = widget.textColor ?? widget.color ?? colors.ink;
+    final useDarkWordmark = _useDarkWordmark(colors);
 
-    // Compact App/Auth Squircle Emblem featuring the signature PlaySpot Joystick
+    // Compact App/Auth Squircle Emblem featuring the luminous PlaySpot Joystick
     if (!widget.showWordmark) {
       final badgeSize = widget.width ?? 60.w;
-      return _buildJoystickSquircle(badgeSize, colors);
+      return _wrapPulse(_buildAppIconSquircle(badgeSize, colors));
     }
 
-    final joystickSize = effectiveFontSize * 1.12;
-    final joystick = _buildAnimatedJoystick(joystickSize);
+    final effectiveFontSize = widget.fontSize ?? 26.sp;
+    final wordmarkHeight = widget.height ?? (effectiveFontSize * 1.55);
+    final wordmarkAsset = useDarkWordmark
+        ? AssetsManager.logoWordmarkDarkPro
+        : AssetsManager.logoWordmarkLightPro;
 
-    final wordmark = Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            'PlaySp',
-            style: TextStyle(
-              fontFamily: 'Orbitron',
-              fontSize: effectiveFontSize,
-              fontWeight: FontWeight.w700,
-              color: primaryInk,
-              letterSpacing: 0.6,
-              height: 1.0,
-            ),
-          ),
-          SizedBox(width: (effectiveFontSize * 0.06).clamp(1.5, 4.0)),
-          Transform.translate(
-            offset: Offset(0, -(effectiveFontSize * 0.07)),
-            child: joystick,
-          ),
-          SizedBox(width: (effectiveFontSize * 0.05).clamp(1.0, 3.5)),
-          Text(
-            't',
-            style: TextStyle(
-              fontFamily: 'Orbitron',
-              fontSize: effectiveFontSize,
-              fontWeight: FontWeight.w700,
-              color: primaryInk,
-              letterSpacing: 0.6,
-              height: 1.0,
-            ),
-          ),
-        ],
-      ),
+    final wordmark = Image.asset(
+      wordmarkAsset,
+      height: wordmarkHeight,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
     );
 
     if (widget.vertical) {
+      final iconSize = widget.width ?? 86.w;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildJoystickSquircle(widget.width ?? 82.w, colors),
-          SizedBox(height: 16.h),
+          _wrapPulse(_buildAppIconSquircle(iconSize, colors)),
+          SizedBox(height: 18.h),
           wordmark,
         ],
       );
     }
 
-    return wordmark;
+    return _wrapPulse(wordmark);
   }
 
-  Widget _buildAnimatedJoystick(double size) {
-    final iconTint = widget.iconColor;
-    final svg = SvgPicture.asset(
-      AssetsManager.joystickProIcon,
-      width: size,
-      height: size,
-      colorFilter: iconTint != null
-          ? ColorFilter.mode(iconTint, BlendMode.srcIn)
-          : null,
-    );
-    if (!widget.animate) return svg;
+  Widget _wrapPulse(Widget child) {
+    if (!widget.animate) return child;
     return AnimatedBuilder(
-      animation: _tilt,
-      builder: (context, child) => Transform.rotate(
-        angle: _tilt.value,
-        alignment: Alignment.bottomCenter,
-        child: child,
-      ),
-      child: svg,
+      animation: _pulse,
+      builder: (context, inner) =>
+          Transform.scale(scale: _pulse.value, child: inner),
+      child: child,
     );
   }
 
-  Widget _buildJoystickSquircle(double size, PlaySpotColors colors) {
-    final radius = size * 0.28;
+  Widget _buildAppIconSquircle(double size, PlaySpotColors colors) {
+    final radius = size * 0.26;
     return Container(
       width: size,
       height: size,
-      alignment: Alignment.center,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1E3A8A), Color(0xFF0F172A), Color(0xFF090D16)],
-        ),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: const Color(0xFF38BDF8).withValues(alpha: 0.35),
-          width: 1.3,
+          color: const Color(0xFF38BDF8).withValues(alpha: 0.28),
+          width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.accent.withValues(alpha: colors.isDark ? 0.34 : 0.24),
-            blurRadius: size * 0.32,
+            color: colors.accent.withValues(alpha: colors.isDark ? 0.34 : 0.22),
+            blurRadius: size * 0.30,
             offset: Offset(0, size * 0.12),
           ),
         ],
       ),
-      child: _buildAnimatedJoystick(size * 0.62),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius - 1),
+        child: Image.asset(
+          AssetsManager.appIconPro,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
+        ),
+      ),
     );
   }
 }

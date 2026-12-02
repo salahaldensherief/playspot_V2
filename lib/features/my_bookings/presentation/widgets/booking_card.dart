@@ -14,8 +14,8 @@ import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/core/constants/booking_status.dart';
 import '../../data/models/booking_model.dart';
-import 'booking_receipt_dialog.dart';
 import 'booking_activity_summary.dart';
+import 'booking_receipt_dialog.dart';
 import 'quick_rebook_bottom_sheet.dart';
 
 class BookingCard extends StatefulWidget {
@@ -98,34 +98,35 @@ class _BookingCardState extends State<BookingCard> {
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     final isUpcoming = widget.booking.isUpcoming;
-
-    final playModeText = widget.booking.playMode != null
-        ? ' (${widget.booking.playMode == 'single' ? AppStrings.singlePlay.tr() : AppStrings.multiPlay.tr()})'
+    final location = widget.booking.loungeLocation.trim();
+    final playMode = widget.booking.playMode;
+    final playModeText = playMode != null
+        ? ' (${playMode == 'single' ? AppStrings.singlePlay.tr() : AppStrings.multiPlay.tr()})'
         : '';
-    final spaceText =
-        widget.booking.spaceType != null && widget.booking.spaceType!.isNotEmpty
-        ? '${widget.booking.spaceType} - '
+    final spaceType = widget.booking.spaceType?.trim();
+    final spaceText = (spaceType != null && spaceType.isNotEmpty)
+        ? '$spaceType · '
         : '';
     final roomSpecsText =
-        "$spaceText${widget.booking.roomName}$playModeText · ${widget.booking.controllersCount} ${AppStrings.controllers.tr()} · ${widget.booking.screenSize}";
+        '$spaceText${widget.booking.roomName}$playModeText · ${widget.booking.controllersCount} ${AppStrings.controllers.tr()} · ${widget.booking.screenSize}';
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 800),
-      curve: Curves.easeInOut,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutCubic,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
           color: _showHighlight ? colors.accent : colors.border,
-          width: _showHighlight ? 1.5.w : 1.0,
+          width: _showHighlight ? 1.5 : 1.0,
         ),
         boxShadow: _showHighlight
             ? [
                 BoxShadow(
-                  color: colors.accent.withValues(alpha: 0.3),
-                  blurRadius: 10.r,
-                  spreadRadius: 1.r,
+                  color: colors.accent.withValues(alpha: 0.22),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ]
             : colors.cardShadow,
@@ -133,124 +134,344 @@ class _BookingCardState extends State<BookingCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Lounge Title Block (Full width, no truncation!)
-          AppText(
-            text: widget.booking.loungeName,
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: colors.ink,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          // 1. Top Header: Lounge Name + Single Crisp Status Pill
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      text: widget.booking.loungeName,
+                      fontSize: 17.sp,
+                      fontWeight: FontWeight.w800,
+                      color: colors.ink,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (location.isNotEmpty) ...[
+                      SizedBox(height: 3.h),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            color: colors.inkMuted,
+                            size: 13.5.sp,
+                          ),
+                          SizedBox(width: 4.w),
+                          Expanded(
+                            child: AppText(
+                              text: location,
+                              fontSize: 12.sp,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              color: colors.inkSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(width: 10.w),
+              _buildStatusBadge(colors),
+            ],
           ),
-          SizedBox(height: 4.h),
 
-          // Location Subtitle
+          SizedBox(height: 10.h),
+
+          // 2. Calm Inline Payment & Method Meta Line (No competing box pileup)
+          _buildPaymentMetaLine(colors),
+
+          SizedBox(height: 12.h),
+
+          // 3. Unified Schedule & Countdown Boarding Strip
+          _buildScheduleStrip(context, colors, isUpcoming: isUpcoming),
+
+          BookingActivitySummary(booking: widget.booking),
+
+          SizedBox(height: 10.h),
+
+          // 4. Clean Typographic Room Specifications Line (Directly on card surface)
           Row(
             children: [
               Icon(
-                Icons.location_on_outlined,
-                color: colors.inkSecondary,
-                size: 14.sp,
+                Icons.sports_esports_outlined,
+                size: 15.sp,
+                color: colors.inkMuted,
               ),
-              SizedBox(width: 4.w),
+              SizedBox(width: 7.w),
               Expanded(
                 child: AppText(
-                  text: widget.booking.loungeLocation,
-                  fontSize: 12.sp,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  text: roomSpecsText,
+                  fontSize: 12.5.sp,
                   color: colors.inkSecondary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
-          ),
-          SizedBox(height: 10.h),
-
-          // 2. Badges Row (Clean Wrap underneath title)
-          _buildBadgesRow(colors),
-          SizedBox(height: 12.h),
-
-          // Keep the visit time ahead of secondary room specifications.
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-            decoration: BoxDecoration(
-              color: colors.surfaceSunken,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: colors.accent.withValues(alpha: 0.2),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.calendar_today_rounded,
-                  color: colors.accent,
-                  size: 15.sp,
-                ),
-                SizedBox(width: 6.w),
-                Flexible(
-                  child: AppText(
-                    text: widget.booking.date.toAppDateString(
-                      locale: context.locale.languageCode,
-                    ),
-                    fontSize: 12.sp,
-                    color: colors.ink,
-                    fontWeight: FontWeight.w600,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(width: 12.w),
-                Icon(
-                  Icons.access_time_filled_rounded,
-                  color: colors.accent,
-                  size: 15.sp,
-                ),
-                SizedBox(width: 6.w),
-                AppText(
-                  text: widget.booking.startDateTime.toAppTimeString(
-                    locale: context.locale.languageCode,
-                  ),
-                  fontSize: 12.sp,
-                  color: colors.ink,
-                  fontWeight: FontWeight.bold,
-                ),
-              ],
-            ),
-          ),
-          BookingActivitySummary(booking: widget.booking),
-          SizedBox(height: 10.h),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-            decoration: BoxDecoration(
-              color: colors.surfaceSunken,
-              borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: colors.border),
-            ),
-            child: AppText(
-              text: roomSpecsText,
-              fontSize: 12.sp,
-              color: colors.inkSecondary,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
           ),
 
           _buildCancellationReasonBanner(colors),
 
           if (isUpcoming) ...[
             SizedBox(height: 12.h),
-            _buildCountdownBanner(colors),
-            SizedBox(height: 10.h),
-            _buildLatePolicyBanner(colors),
+            _buildNoticeCallout(colors),
             SizedBox(height: 14.h),
-
             _buildActions(true, colors),
           ] else ...[
             SizedBox(height: 14.h),
             _buildActions(false, colors),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentMetaLine(PlaySpotColors colors) {
+    final paymentStatus = widget.booking.paymentStatus.toLowerCase();
+    final (Color payColor, String payText) = switch (paymentStatus) {
+      'paid' => (colors.success, AppStrings.paid.tr()),
+      'partial' || 'partially_paid' => (
+        colors.accent,
+        AppStrings.partiallyPaid.tr(),
+      ),
+      'refunded' => (colors.secondaryAccent, AppStrings.refunded.tr()),
+      'pending' => (colors.warning, AppStrings.verificationPending.tr()),
+      _ => (colors.warning, AppStrings.unpaid.tr()),
+    };
+
+    final method = widget.booking.paymentMethod?.toLowerCase();
+    final paymentMethodText = switch (method) {
+      'cash' => AppStrings.cashAtLounge.tr(),
+      'mixed' => AppStrings.mixedPayment.tr(),
+      _ => AppStrings.manualTransfer.tr(),
+    };
+
+    return Wrap(
+      spacing: 8.w,
+      runSpacing: 6.h,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7.w,
+              height: 7.w,
+              decoration: BoxDecoration(
+                color: payColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            SizedBox(width: 6.w),
+            AppText(
+              text: payText,
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w600,
+              color: payColor,
+            ),
+          ],
+        ),
+        AppText(
+          text: '·',
+          fontSize: 12.sp,
+          color: colors.inkMuted,
+        ),
+        AppText(
+          text: paymentMethodText,
+          fontSize: 12.sp,
+          color: colors.inkSecondary,
+        ),
+        if (widget.booking.isFirstBooking == true)
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+            decoration: BoxDecoration(
+              color: colors.accentSoft,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: AppText(
+              text: AppStrings.firstBooking.tr(),
+              fontSize: 10.5.sp,
+              fontWeight: FontWeight.w700,
+              color: colors.accent,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildScheduleStrip(
+    BuildContext context,
+    PlaySpotColors colors, {
+    required bool isUpcoming,
+  }) {
+    final now = DateTime.now();
+    final diff = widget.booking.startDateTime.difference(now);
+    final hours = diff.inHours;
+    final mins = diff.inMinutes % 60;
+    final countdownText = diff.isNegative
+        ? AppStrings.today.tr()
+        : [
+            if (hours > 0) '$hours${AppStrings.hoursShort.tr()}',
+            '$mins${AppStrings.minutesShort.tr()}',
+          ].join(' ');
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 11.h),
+      decoration: BoxDecoration(
+        color: colors.surfaceSunken,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 34.w,
+            height: 34.w,
+            decoration: BoxDecoration(
+              color: colors.accentSoft,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(
+              Icons.calendar_today_rounded,
+              color: colors.accent,
+              size: 16.sp,
+            ),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppText(
+                  text: widget.booking.date.toAppDateString(
+                    locale: context.locale.languageCode,
+                  ),
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w700,
+                  color: colors.ink,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                SizedBox(height: 2.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 13.sp,
+                      color: colors.inkSecondary,
+                    ),
+                    SizedBox(width: 4.w),
+                    AppText(
+                      text: widget.booking.startDateTime.toAppTimeString(
+                        locale: context.locale.languageCode,
+                      ),
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: colors.inkSecondary,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          if (isUpcoming) ...[
+            SizedBox(width: 8.w),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+              decoration: BoxDecoration(
+                color: colors.accentSoft,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: AppText(
+                text: countdownText,
+                fontSize: 11.5.sp,
+                fontWeight: FontWeight.w800,
+                color: colors.accent,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNoticeCallout(PlaySpotColors colors) {
+    final isPending = widget.booking.status == BookingStatus.pending;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: isPending ? colors.warningSoft : colors.surfaceSunken,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(
+          color: isPending
+              ? colors.warning.withValues(alpha: 0.25)
+              : colors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (isPending) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(top: 1.h),
+                  child: Icon(
+                    Icons.hourglass_top_rounded,
+                    color: colors.warning,
+                    size: 15.sp,
+                  ),
+                ),
+                SizedBox(width: 7.w),
+                Expanded(
+                  child: AppText(
+                    text: AppStrings.bookingStatusPendingDesc.tr(),
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w600,
+                    color: colors.ink,
+                    height: 1.35,
+                    maxLines: 3,
+                  ),
+                ),
+              ],
+            ),
+            Divider(
+              color: colors.warning.withValues(alpha: 0.2),
+              height: 14.h,
+            ),
+          ],
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(top: 1.h),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  color: isPending ? colors.warning : colors.inkMuted,
+                  size: 14.sp,
+                ),
+              ),
+              SizedBox(width: 7.w),
+              Expanded(
+                child: AppText(
+                  text:
+                      '${AppStrings.lateArrivalPolicyTitle.tr()}: ${AppStrings.lateArrivalPolicyDesc.tr()}',
+                  fontSize: 11.sp,
+                  color: colors.inkSecondary,
+                  height: 1.35,
+                  maxLines: 3,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -277,13 +498,13 @@ class _BookingCardState extends State<BookingCard> {
             ),
             buttonConfig: ButtonConfig(
               height: 48,
-              borderRadius: 12,
+              borderRadius: 14,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               backgroundColor: colors.dangerSoft,
-              borderColor: colors.danger.withValues(alpha: .35),
+              borderColor: colors.danger.withValues(alpha: 0.28),
               textStyle: TextStyle(
                 color: colors.danger,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
                 fontSize: 13,
               ),
             ),
@@ -303,15 +524,16 @@ class _BookingCardState extends State<BookingCard> {
             buttonConfig: ButtonConfig(
               height: 48,
               gradient: colors.primaryGradient,
-              borderRadius: 12,
+              borderRadius: 14,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               textStyle: TextStyle(
                 color: colors.onAccent,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w700,
                 fontSize: 13,
               ),
             ),
           );
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -344,124 +566,17 @@ class _BookingCardState extends State<BookingCard> {
     );
   }
 
-  Widget _buildBadgesRow(PlaySpotColors colors) {
-    final method = widget.booking.paymentMethod?.toLowerCase();
-    final paymentMethodText = switch (method) {
-      'cash' => AppStrings.cashAtLounge.tr(),
-      'mixed' => AppStrings.mixedPayment.tr(),
-      _ => AppStrings.manualTransfer.tr(),
-    };
-
-    return Wrap(
-      spacing: 6.w,
-      runSpacing: 6.h,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        _buildStatusBadge(colors),
-        _buildPaymentStatusBadge(colors),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-          decoration: BoxDecoration(
-            color: colors.surfaceSunken,
-            borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(color: colors.border),
-          ),
-          child: AppText(
-            text: paymentMethodText,
-            fontSize: 10.sp,
-            color: colors.inkSecondary,
-          ),
-        ),
-        if (widget.booking.isFirstBooking == true) ...[
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: colors.secondaryAccentSoft,
-              borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(
-                color: colors.secondaryAccent.withValues(alpha: 0.3),
-              ),
-            ),
-            child: AppText(
-              text: AppStrings.firstBooking.tr(),
-              fontSize: 10.sp,
-              fontWeight: FontWeight.bold,
-              color: colors.secondaryAccent,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildPaymentStatusBadge(PlaySpotColors colors) {
-    final paymentStatus = widget.booking.paymentStatus.toLowerCase();
-    Color color;
-    String text;
-    IconData? icon;
-
-    switch (paymentStatus) {
-      case 'paid':
-        color = colors.success;
-        text = AppStrings.paid.tr();
-        icon = Icons.check_circle_outline;
-        break;
-      case 'partial':
-      case 'partially_paid':
-        color = colors.accent;
-        text = AppStrings.partiallyPaid.tr();
-        icon = Icons.timelapse;
-        break;
-      case 'refunded':
-        color = colors.secondaryAccent;
-        text = AppStrings.refunded.tr();
-        icon = Icons.replay;
-        break;
-      case 'pending':
-        color = colors.warning;
-        text = AppStrings.verificationPending.tr();
-        icon = Icons.hourglass_top_rounded;
-        break;
-      case 'unpaid':
-      default:
-        color = colors.warning;
-        text = AppStrings.unpaid.tr();
-        icon = Icons.pending_outlined;
-        break;
-    }
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11.sp, color: color),
-          SizedBox(width: 4.w),
-          AppText(
-            text: text,
-            fontSize: 10.sp,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildCancellationReasonBanner(PlaySpotColors colors) {
-    final reason =
-        widget.booking.rejectionReason ?? widget.booking.cancellationReason;
-    if (reason == null || reason.trim().isEmpty) {
+    final rejectionReason = widget.booking.rejectionReason?.trim();
+    final cancellationReason = widget.booking.cancellationReason?.trim();
+    final reason = (rejectionReason != null && rejectionReason.isNotEmpty)
+        ? rejectionReason
+        : cancellationReason;
+    if (reason == null || reason.isEmpty) {
       return const SizedBox.shrink();
     }
     final isRejection =
-        widget.booking.rejectionReason != null &&
-        widget.booking.rejectionReason!.trim().isNotEmpty;
+        rejectionReason != null && rejectionReason.isNotEmpty;
 
     return Container(
       width: double.infinity,
@@ -470,7 +585,7 @@ class _BookingCardState extends State<BookingCard> {
       decoration: BoxDecoration(
         color: colors.dangerSoft,
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: colors.danger.withValues(alpha: 0.35)),
+        border: Border.all(color: colors.danger.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,7 +595,7 @@ class _BookingCardState extends State<BookingCard> {
                 ? AppStrings.rejectionReason.tr()
                 : AppStrings.cancellationReason.tr(),
             fontSize: 12.sp,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w700,
             color: colors.danger,
           ),
           SizedBox(height: 4.h),
@@ -488,7 +603,7 @@ class _BookingCardState extends State<BookingCard> {
             text: reason,
             fontSize: 11.5.sp,
             color: colors.ink,
-            height: 1.3,
+            height: 1.35,
           ),
         ],
       ),
@@ -496,151 +611,33 @@ class _BookingCardState extends State<BookingCard> {
   }
 
   Widget _buildStatusBadge(PlaySpotColors colors) {
-    Color color;
-    String text;
-
-    switch (widget.booking.status) {
-      case BookingStatus.upcoming:
-        color = colors.success;
-        text = AppStrings.bookingStatusUpcoming.tr();
-        break;
-      case BookingStatus.pending:
-        color = colors.warning;
-        text = AppStrings.bookingStatusPending.tr();
-        break;
-      case BookingStatus.cancelled:
-        color = colors.danger;
-        text = AppStrings.bookingStatusCancelled.tr();
-        break;
-      default:
-        color = colors.inkSecondary;
-        text = AppStrings.bookingStatusCompleted.tr();
-    }
+    final (Color color, String text) = switch (widget.booking.status) {
+      BookingStatus.upcoming => (
+        colors.success,
+        AppStrings.bookingStatusUpcoming.tr(),
+      ),
+      BookingStatus.pending => (
+        colors.warning,
+        AppStrings.bookingStatusPending.tr(),
+      ),
+      BookingStatus.cancelled => (
+        colors.danger,
+        AppStrings.bookingStatusCancelled.tr(),
+      ),
+      _ => (colors.inkSecondary, AppStrings.bookingStatusCompleted.tr()),
+    };
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        color: color.withValues(alpha: colors.isDark ? 0.16 : 0.12),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: AppText(
         text: text,
-        fontSize: 10.sp,
-        fontWeight: FontWeight.bold,
+        fontSize: 11.sp,
+        fontWeight: FontWeight.w700,
         color: color,
-      ),
-    );
-  }
-
-  Widget _buildCountdownBanner(PlaySpotColors colors) {
-    final now = DateTime.now();
-    final diff = widget.booking.startDateTime.difference(now);
-    final hours = diff.inHours;
-    final mins = diff.inMinutes % 60;
-    final timeFormatted = diff.isNegative
-        ? AppStrings.today.tr()
-        : [
-            if (hours > 0) "$hours ${AppStrings.hoursShort.tr()}",
-            "$mins ${AppStrings.minutesShort.tr()}",
-          ].join(' ');
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 8.h),
-      decoration: BoxDecoration(
-        color: colors.surfaceSunken,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: colors.border),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AppText(
-            text: "${AppStrings.startsIn.tr()} ",
-            fontSize: 12.sp,
-            color: colors.inkSecondary,
-          ),
-          AppText(
-            text: timeFormatted,
-            fontSize: 12.sp,
-            fontWeight: FontWeight.bold,
-            color: colors.accent,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLatePolicyBanner(PlaySpotColors colors) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: colors.warningSoft,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: colors.warning.withValues(alpha: 0.25)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.info_outline_rounded,
-                color: colors.warning,
-                size: 16.sp,
-              ),
-              SizedBox(width: 6.w),
-              Expanded(
-                child: AppText(
-                  text: AppStrings.lateArrivalPolicyTitle.tr(),
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                  color: colors.warning,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 4.h),
-          AppText(
-            text: AppStrings.lateArrivalPolicyDesc.tr(),
-            fontSize: 11.sp,
-            color: colors.inkSecondary,
-            height: 1.3,
-            overflow: TextOverflow.visible,
-          ),
-          if (widget.booking.status == BookingStatus.pending) ...[
-            SizedBox(height: 8.h),
-            Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: colors.accentSoft,
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.check_circle_outline_rounded,
-                    color: colors.accent,
-                    size: 14.sp,
-                  ),
-                  SizedBox(width: 6.w),
-                  Expanded(
-                    child: AppText(
-                      text: AppStrings.bookingStatusPendingDesc.tr(),
-                      fontSize: 11.sp,
-                      color: colors.accent,
-                      overflow: TextOverflow.visible,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }
@@ -649,24 +646,23 @@ class _BookingCardState extends State<BookingCard> {
     required bool isPrimary,
     required PlaySpotColors colors,
   }) {
-    final hasProofImage =
-        widget.booking.proofImageUrl != null &&
-        widget.booking.proofImageUrl!.trim().isNotEmpty;
+    final proofUrl = widget.booking.proofImageUrl;
+    final hasProofImage = proofUrl != null && proofUrl.trim().isNotEmpty;
 
     return Tooltip(
       message: AppStrings.bookingDetailsAndReceipt.tr(),
       child: InkWell(
         onTap: () => BookingReceiptDialog.show(context, widget.booking),
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(14.r),
         child: Container(
           width: 48,
           height: 48,
           decoration: BoxDecoration(
             color: isPrimary ? colors.accentSoft : colors.surfaceSunken,
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: BorderRadius.circular(14.r),
             border: Border.all(
               color: isPrimary
-                  ? colors.accent.withValues(alpha: 0.4)
+                  ? colors.accent.withValues(alpha: 0.28)
                   : colors.border,
             ),
           ),
@@ -676,18 +672,19 @@ class _BookingCardState extends State<BookingCard> {
               Icon(
                 Icons.receipt_long_rounded,
                 color: isPrimary ? colors.accent : colors.inkSecondary,
-                size: 22.sp,
+                size: 20.sp,
               ),
               if (hasProofImage)
-                Positioned(
-                  top: 7.h,
-                  right: 7.w,
+                PositionedDirectional(
+                  top: 8.h,
+                  end: 8.w,
                   child: Container(
                     width: 8.w,
                     height: 8.w,
                     decoration: BoxDecoration(
                       color: colors.success,
                       shape: BoxShape.circle,
+                      border: Border.all(color: colors.surface, width: 1.5),
                     ),
                   ),
                 ),

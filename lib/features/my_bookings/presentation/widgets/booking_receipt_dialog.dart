@@ -1,29 +1,27 @@
-import 'package:playspot/art_core/widgets/images/app_images.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/images/app_images.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/core/di.dart';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../data/models/booking_model.dart';
 import '../../domain/usecases/get_booking_timeline_usecase.dart';
 import '../booking_timeline_cubit.dart';
-import 'booking_timeline_widget.dart';
 import 'booking_activity_summary.dart';
 import 'booking_receipt_upload.dart';
+import 'booking_timeline_widget.dart';
 
 class BookingReceiptDialog extends StatefulWidget {
   final BookingModel booking;
@@ -149,15 +147,6 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
             return;
           }
         } catch (_) {}
-
-        try {
-          final pubUrl = Supabase.instance.client.storage
-              .from(bucket)
-              .getPublicUrl(p);
-          if (pubUrl.isNotEmpty && !pubUrl.contains('error')) {
-            // candidate fallback
-          }
-        } catch (_) {}
       }
     }
 
@@ -172,6 +161,7 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
   }
 
   void _showFullScreenImage(BuildContext context, String imageUrl) {
+    final colors = PlaySpotColors.of(context);
     showDialog(
       context: context,
       builder: (_) => Dialog(
@@ -193,7 +183,7 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                     children: [
                       Icon(
                         Icons.broken_image_rounded,
-                        color: AppColors.danger,
+                        color: colors.danger,
                         size: 48.sp,
                       ),
                       SizedBox(height: 8.h),
@@ -207,12 +197,13 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                 ),
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               top: 40.h,
-              right: 16.w,
+              end: 16.w,
               child: CircleAvatar(
                 backgroundColor: Colors.black54,
                 child: IconButton(
+                  tooltip: AppStrings.close.tr(),
                   icon: const Icon(Icons.close_rounded, color: Colors.white),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -226,99 +217,132 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final booking = widget.booking;
+    final resolvedUrl = _resolvedReceiptUrl;
     final hasReceiptImage =
         !_isLoadingUrl &&
-        _resolvedReceiptUrl != null &&
-        _resolvedReceiptUrl!.trim().isNotEmpty;
+        resolvedUrl != null &&
+        resolvedUrl.trim().isNotEmpty;
     final isCash = booking.paymentMethod?.toLowerCase() == 'cash';
+    final canUploadReceipt =
+        !_isLoadingUrl &&
+        !hasReceiptImage &&
+        !isCash &&
+        booking.isUpcoming &&
+        const ['unpaid', 'pending'].contains(booking.paymentStatus);
+    final senderAccount = booking.senderAccount?.trim();
+    final txRef = booking.transactionReference?.trim();
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: GlassContainer(
-        borderRadius: 24,
-        child: SingleChildScrollView(
-          child: Padding(
+      insetPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 24.h),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Container(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(color: colors.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: colors.isDark ? 0.45 : 0.14,
+                ),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: SingleChildScrollView(
             padding: EdgeInsets.all(20.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BookingActivitySummary(booking: booking),
                 // Header Bar
                 Row(
                   children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.receipt_long_rounded,
-                            color: AppColors.neonBlue,
-                            size: 22.sp,
-                          ),
-                          SizedBox(width: 8.w),
-                          Expanded(
-                            child: AppText(
-                              text: AppStrings.bookingDetailsAndReceipt.tr(),
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+                    Container(
+                      width: 38.w,
+                      height: 38.w,
+                      decoration: BoxDecoration(
+                        color: colors.accentSoft,
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Icon(
+                        Icons.receipt_long_rounded,
+                        color: colors.accent,
+                        size: 20.sp,
                       ),
                     ),
-                    IconButton(
-                      tooltip: AppStrings.close.tr(),
-                      icon: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white70,
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: AppText(
+                        text: AppStrings.bookingDetailsAndReceipt.tr(),
+                        fontSize: 16.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: colors.ink,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      onPressed: () => Navigator.pop(context),
+                    ),
+                    SizedBox(width: 6.w),
+                    InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        width: 40.w,
+                        height: 40.w,
+                        decoration: BoxDecoration(
+                          color: colors.surfaceSunken,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Icon(
+                          Icons.close_rounded,
+                          color: colors.inkSecondary,
+                          size: 18.sp,
+                        ),
+                      ),
                     ),
                   ],
                 ),
+
+                BookingActivitySummary(booking: booking),
                 SizedBox(height: 16.h),
 
-                // Receipt Image Container or Fallback
+                // Receipt Proof Card (Loaded / Image / Clean Dropzone)
                 if (_isLoadingUrl) ...[
                   Container(
                     width: double.infinity,
-                    height: 240.h,
+                    height: 168.h,
                     decoration: BoxDecoration(
-                      color: Colors.black45,
+                      color: colors.surfaceSunken,
                       borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: AppColors.neonBlue.withValues(alpha: 0.3),
-                      ),
+                      border: Border.all(color: colors.border),
                     ),
                     child: const Center(child: AppLoader()),
                   ),
                 ] else if (hasReceiptImage) ...[
                   GestureDetector(
-                    onTap: () =>
-                        _showFullScreenImage(context, _resolvedReceiptUrl!),
+                    onTap: () => _showFullScreenImage(context, resolvedUrl),
                     child: Container(
                       width: double.infinity,
-                      height: 240.h,
+                      height: 210.h,
                       decoration: BoxDecoration(
-                        color: Colors.black45,
+                        color: colors.surfaceSunken,
                         borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(
-                          color: AppColors.neonBlue.withValues(alpha: 0.3),
-                        ),
+                        border: Border.all(color: colors.border),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16.r),
+                        borderRadius: BorderRadius.circular(15.r),
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
                             AppImage(
                               borderRadius: 0,
-                              urlImg: _resolvedReceiptUrl!,
+                              urlImg: resolvedUrl,
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
@@ -330,44 +354,45 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                                 children: [
                                   Icon(
                                     Icons.broken_image_outlined,
-                                    color: AppColors.textSecondary,
-                                    size: 36.sp,
+                                    color: colors.inkSecondary,
+                                    size: 34.sp,
                                   ),
                                   SizedBox(height: 6.h),
                                   AppText(
                                     text: AppStrings.receiptImageLoadError.tr(),
                                     fontSize: 12.sp,
-                                    color: AppColors.textSecondary,
+                                    color: colors.inkSecondary,
                                   ),
                                 ],
                               ),
                             ),
-                            // Zoom Overlay Hint
-                            Positioned(
+                            PositionedDirectional(
                               bottom: 10.h,
-                              right: 10.w,
+                              end: 10.w,
                               child: Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: 10.w,
-                                  vertical: 5.h,
+                                  vertical: 6.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.7),
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  border: Border.all(color: Colors.white24),
+                                  color: const Color(
+                                    0xFF0F172A,
+                                  ).withValues(alpha: 0.78),
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
                                       Icons.zoom_in_rounded,
-                                      color: AppColors.neonBlue,
+                                      color: Colors.white,
                                       size: 14.sp,
                                     ),
                                     SizedBox(width: 4.w),
                                     AppText(
                                       text: AppStrings.tapToZoomReceipt.tr(),
-                                      fontSize: 10.sp,
+                                      fontSize: 10.5.sp,
+                                      fontWeight: FontWeight.w600,
                                       color: Colors.white,
                                     ),
                                   ],
@@ -382,126 +407,147 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
                 ] else ...[
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(20.w),
+                    padding: EdgeInsets.all(18.w),
                     decoration: BoxDecoration(
-                      color: AppColors.backgroundAlt,
+                      color: colors.surfaceSunken,
                       borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(color: AppColors.borderDefault),
+                      border: Border.all(
+                        color: canUploadReceipt
+                            ? colors.accent.withValues(alpha: 0.25)
+                            : colors.border,
+                      ),
                     ),
                     child: Column(
                       children: [
-                        Icon(
-                          isCash
-                              ? Icons.payments_outlined
-                              : Icons.receipt_long_outlined,
-                          color: AppColors.textSecondary,
-                          size: 40.sp,
+                        Container(
+                          width: 48.w,
+                          height: 48.w,
+                          decoration: BoxDecoration(
+                            color: colors.accentSoft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isCash
+                                ? Icons.payments_outlined
+                                : Icons.receipt_long_outlined,
+                            color: colors.accent,
+                            size: 24.sp,
+                          ),
                         ),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 10.h),
                         AppText(
                           text: isCash
                               ? AppStrings.cashPaymentAtLounge.tr()
                               : AppStrings.noReceiptImageAttached.tr(),
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white70,
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w700,
+                          color: colors.ink,
                           textAlign: TextAlign.center,
                         ),
+                        if (canUploadReceipt) ...[
+                          SizedBox(height: 14.h),
+                          BookingReceiptUpload(
+                            bookingId: booking.id,
+                            onAttached: (_) {
+                              setState(() => _isLoadingUrl = true);
+                              _loadReceiptUrl();
+                            },
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 ],
 
-                if (!_isLoadingUrl &&
-                    !hasReceiptImage &&
-                    !isCash &&
-                    booking.isUpcoming &&
-                    const ['unpaid', 'pending'].contains(booking.paymentStatus))
-                  BookingReceiptUpload(
-                    bookingId: booking.id,
-                    onAttached: (_) {
-                      setState(() => _isLoadingUrl = true);
-                      _loadReceiptUrl();
-                    },
-                  ),
                 SizedBox(height: 16.h),
 
-                // Details Card
+                // High-Contrast Booking Summary Card
                 Container(
                   padding: EdgeInsets.all(14.w),
                   decoration: BoxDecoration(
-                    color: Colors.black26,
+                    color: colors.surfaceSunken,
                     borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(
-                      color: AppColors.borderDefault.withValues(alpha: 0.5),
-                    ),
+                    border: Border.all(color: colors.border),
                   ),
                   child: Column(
                     children: [
                       _buildDetailRow(
+                        colors: colors,
                         icon: Icons.storefront_rounded,
                         label: AppStrings.loungeVenue.tr(),
                         value: booking.loungeName,
                       ),
-                      Divider(color: Colors.white10, height: 16.h),
+                      Divider(color: colors.border, height: 18.h),
                       _buildDetailRow(
+                        colors: colors,
                         icon: Icons.confirmation_number_outlined,
                         label: AppStrings.bookingId.tr(),
                         value:
-                            "#${booking.id.substring(0, booking.id.length > 8 ? 8 : booking.id.length)}",
+                            '#${booking.id.substring(0, booking.id.length > 8 ? 8 : booking.id.length)}',
                       ),
-                      if (booking.senderAccount != null &&
-                          booking.senderAccount!.isNotEmpty) ...[
-                        Divider(color: Colors.white10, height: 16.h),
+                      if (senderAccount != null &&
+                          senderAccount.isNotEmpty) ...[
+                        Divider(color: colors.border, height: 18.h),
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.phone_android_rounded,
                           label: AppStrings.senderAccount.tr(),
-                          value: booking.senderAccount!,
+                          value: senderAccount,
                         ),
                       ],
-                      if (booking.transactionReference != null &&
-                          booking.transactionReference!.isNotEmpty) ...[
-                        Divider(color: Colors.white10, height: 16.h),
+                      if (txRef != null && txRef.isNotEmpty) ...[
+                        Divider(color: colors.border, height: 18.h),
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.pin_outlined,
                           label: AppStrings.transferReference.tr(),
-                          value: booking.transactionReference!,
+                          value: txRef,
                         ),
                       ],
-                      Divider(color: Colors.white10, height: 16.h),
+                      Divider(color: colors.border, height: 18.h),
                       _buildDetailRow(
-                        icon: Icons.attach_money_rounded,
+                        colors: colors,
+                        icon: Icons.payments_outlined,
                         label: AppStrings.receiptTotalAmount.tr(),
                         value:
-                            "${booking.totalPrice.toStringAsFixed(0)} ${AppStrings.egp.tr()}",
-                        valueColor: AppColors.neonBlue,
+                            '${booking.totalPrice.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
+                        valueColor: colors.accent,
                         isBold: true,
+                        valueSize: 14.sp,
                       ),
-                      Divider(color: Colors.white10, height: 16.h),
+                      Divider(color: colors.border, height: 18.h),
                       _buildDetailRow(
+                        colors: colors,
                         icon: Icons.calendar_today_outlined,
                         label: AppStrings.date.tr(),
-                        value: booking.date.toAppDateString(),
+                        value: booking.date.toAppDateString(
+                          locale: context.locale.languageCode,
+                        ),
                       ),
                     ],
                   ),
                 ),
 
-                SizedBox(height: 16.h),
+                SizedBox(height: 18.h),
 
                 // Booking Timeline Section
                 BookingTimelineWidget(bookingId: booking.id),
 
-                SizedBox(height: 20.h),
+                SizedBox(height: 18.h),
 
-                // Action Close Button
+                // Clean Secondary Close Action
                 AppButton(
                   content: ButtonContent(label: AppStrings.close.tr()),
                   buttonConfig: ButtonConfig(
-                    height: 44.h,
-                    backgroundColor: AppColors.transparent,
-                    borderColor: AppColors.borderDefault,
-                    borderRadius: 12.r,
+                    height: 46.h,
+                    backgroundColor: colors.surfaceSunken,
+                    borderColor: colors.border,
+                    borderRadius: 14.r,
+                    textStyle: TextStyle(
+                      color: colors.ink,
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   behavior: ButtonBehavior.tap(
                     onTap: () => Navigator.pop(context),
@@ -516,24 +562,30 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
   }
 
   Widget _buildDetailRow({
+    required PlaySpotColors colors,
     required IconData icon,
     required String label,
     required String value,
     Color? valueColor,
     bool isBold = false,
+    double? valueSize,
   }) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.textSecondary, size: 16.sp),
+        Icon(icon, color: colors.inkMuted, size: 16.sp),
         SizedBox(width: 8.w),
-        AppText(text: label, fontSize: 12.sp, color: AppColors.textSecondary),
-        SizedBox(width: 8.w),
+        AppText(
+          text: label,
+          fontSize: 12.5.sp,
+          color: colors.inkSecondary,
+        ),
+        SizedBox(width: 10.w),
         Expanded(
           child: AppText(
             text: value,
-            fontSize: 12.sp,
-            fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
-            color: valueColor ?? Colors.white,
+            fontSize: valueSize ?? 12.5.sp,
+            fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+            color: valueColor ?? colors.ink,
             textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
           ),

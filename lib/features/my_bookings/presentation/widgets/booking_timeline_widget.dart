@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -51,6 +51,7 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final lang = _getLangCode(context);
     final isArabic = lang == 'ar';
 
@@ -60,19 +61,20 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
       builder: (context, state) {
         if (state.status == RequestStatus.loading ||
             state.status == RequestStatus.initial) {
-          return _buildLoadingShimmer();
+          return _buildLoadingShimmer(colors);
         }
 
         if (state.status == RequestStatus.failure) {
           return _buildErrorView(
             context,
+            colors,
             state.errorMessage ?? AppStrings.bookingTimelineFailed.tr(),
             isArabic,
           );
         }
 
         if (state.status == RequestStatus.success && state.items.isEmpty) {
-          return _buildEmptyView();
+          return _buildEmptyView(colors);
         }
 
         return Column(
@@ -83,17 +85,29 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
               padding: EdgeInsetsDirectional.only(bottom: 12.h),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.timeline_rounded,
-                    color: AppColors.neonBlue,
-                    size: 20.sp,
+                  Container(
+                    width: 28.w,
+                    height: 28.w,
+                    decoration: BoxDecoration(
+                      color: colors.accentSoft,
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Icon(
+                      Icons.history_rounded,
+                      color: colors.accent,
+                      size: 16.sp,
+                    ),
                   ),
                   SizedBox(width: 8.w),
-                  AppText(
-                    text: AppStrings.bookingTimelineTitle.tr(),
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                  Expanded(
+                    child: AppText(
+                      text: AppStrings.bookingTimelineTitle.tr(),
+                      fontSize: 14.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: colors.ink,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -102,7 +116,7 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: state.items.length,
-              separatorBuilder: (context, index) => SizedBox(height: 4.h),
+              separatorBuilder: (context, index) => SizedBox(height: 2.h),
               itemBuilder: (context, index) {
                 final item = state.items[index];
                 final isLast = index == state.items.length - 1;
@@ -119,23 +133,23 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
     );
   }
 
-  Widget _buildLoadingShimmer() {
+  Widget _buildLoadingShimmer(PlaySpotColors colors) {
     return Shimmer.fromColors(
-      baseColor: Colors.white10,
-      highlightColor: Colors.white24,
+      baseColor: colors.surfaceSunken,
+      highlightColor: colors.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: List.generate(
-          3,
+          2,
           (index) => Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
+            padding: EdgeInsets.symmetric(vertical: 6.h),
             child: Row(
               children: [
                 Container(
-                  width: 32.w,
-                  height: 32.w,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  width: 30.w,
+                  height: 30.w,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceSunken,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -145,12 +159,22 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 120.w,
-                        height: 14.h,
-                        color: Colors.white,
+                        width: 130.w,
+                        height: 12.h,
+                        decoration: BoxDecoration(
+                          color: colors.surfaceSunken,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
                       ),
                       SizedBox(height: 6.h),
-                      Container(width: 80.w, height: 10.h, color: Colors.white),
+                      Container(
+                        width: 90.w,
+                        height: 10.h,
+                        decoration: BoxDecoration(
+                          color: colors.surfaceSunken,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -162,13 +186,18 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
     );
   }
 
-  Widget _buildErrorView(BuildContext context, String error, bool isArabic) {
+  Widget _buildErrorView(
+    BuildContext context,
+    PlaySpotColors colors,
+    String error,
+    bool isArabic,
+  ) {
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: AppColors.danger.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
+        color: colors.dangerSoft,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: colors.danger.withValues(alpha: 0.25)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -177,31 +206,36 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
             children: [
               Icon(
                 Icons.error_outline_rounded,
-                color: AppColors.danger,
-                size: 20.sp,
+                color: colors.danger,
+                size: 18.sp,
               ),
               SizedBox(width: 8.w),
               Expanded(
                 child: AppText(
                   text: error,
-                  fontSize: 13.sp,
-                  color: Colors.white70,
+                  fontSize: 12.5.sp,
+                  color: colors.ink,
+                  maxLines: 3,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 10.h),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: SizedBox(
-              width: 130.w,
-              height: 36.h,
+              width: 120.w,
               child: AppButton(
                 content: ButtonContent(label: AppStrings.retry.tr()),
                 buttonConfig: ButtonConfig(
                   height: 36.h,
-                  backgroundColor: AppColors.danger,
-                  borderRadius: 8.r,
+                  backgroundColor: colors.danger,
+                  borderRadius: 10.r,
+                  textStyle: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                    color: colors.onAccent,
+                  ),
                 ),
                 behavior: ButtonBehavior.tap(
                   onTap: () {
@@ -219,27 +253,28 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
     );
   }
 
-  Widget _buildEmptyView() {
+  Widget _buildEmptyView(PlaySpotColors colors) {
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: AppColors.borderDefault),
+        color: colors.surfaceSunken,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: colors.border),
       ),
       child: Row(
         children: [
           Icon(
             Icons.info_outline_rounded,
-            color: AppColors.warning,
-            size: 20.sp,
+            color: colors.inkSecondary,
+            size: 18.sp,
           ),
           SizedBox(width: 8.w),
           Expanded(
             child: AppText(
               text: AppStrings.noTimelineUpdates.tr(),
-              fontSize: 13.sp,
-              color: Colors.white70,
+              fontSize: 12.5.sp,
+              color: colors.inkSecondary,
+              maxLines: 2,
             ),
           ),
         ],
@@ -294,11 +329,11 @@ class _TimelineTileNode extends StatelessWidget {
     }
   }
 
-  Color _getColor() {
+  Color _getColor(PlaySpotColors colors) {
     switch (item.eventCode.toLowerCase().trim()) {
       case 'booking_created':
       case 'created':
-        return AppColors.neonBlue;
+        return colors.accent;
       case 'booking_confirmed':
       case 'booking_approved':
       case 'approved':
@@ -310,17 +345,17 @@ class _TimelineTileNode extends StatelessWidget {
       case 'booking_extension_approved':
       case 'booking_completed':
       case 'completed':
-        return AppColors.success;
+        return colors.success;
       case 'booking_extension_requested':
       case 'extended':
       case 'extension':
-        return AppColors.warning;
+        return colors.warning;
       case 'booking_extension_rejected':
       case 'booking_cancelled':
       case 'cancelled':
-        return AppColors.danger;
+        return colors.danger;
       default:
-        return AppColors.textSecondary;
+        return colors.inkSecondary;
     }
   }
 
@@ -328,7 +363,7 @@ class _TimelineTileNode extends StatelessWidget {
     try {
       final formattedTime = DateFormat.jm(lang).format(dt);
       final formattedDate = DateFormat.yMMMd(lang).format(dt);
-      return "$formattedDate - $formattedTime";
+      return '$formattedDate · $formattedTime';
     } catch (_) {
       return dt.toIso8601String();
     }
@@ -336,68 +371,71 @@ class _TimelineTileNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _getColor();
+    final colors = PlaySpotColors.of(context);
+    final color = _getColor(colors);
     final icon = _getIcon();
     final title = item.getTitle(lang);
     final timestampText = _formatTimestamp(item.occurredAt);
+    final payload = item.payload;
 
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Timeline Indicator
           Column(
             children: [
               Container(
-                width: 32.w,
-                height: 32.w,
+                width: 30.w,
+                height: 30.w,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
+                  color: color.withValues(alpha: colors.isDark ? 0.18 : 0.12),
                   shape: BoxShape.circle,
-                  border: Border.all(color: color, width: 1.5.w),
+                  border: Border.all(
+                    color: color.withValues(alpha: 0.35),
+                    width: 1.2,
+                  ),
                 ),
-                child: Icon(icon, color: color, size: 16.sp),
+                child: Icon(icon, color: color, size: 15.sp),
               ),
               if (!isLast)
                 Expanded(
                   child: Container(
-                    width: 2.w,
+                    width: 1.5.w,
                     margin: EdgeInsets.symmetric(vertical: 4.h),
-                    color: color.withValues(alpha: 0.3),
+                    color: colors.borderStrong,
                   ),
                 ),
             ],
           ),
-          SizedBox(width: 12.w),
-          // Event Content
+          SizedBox(width: 10.w),
           Expanded(
             child: Container(
-              padding: EdgeInsets.all(10.w),
-              margin: EdgeInsets.only(bottom: isLast ? 0 : 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+              margin: EdgeInsets.only(bottom: isLast ? 0 : 10.h),
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: AppColors.borderDefault),
+                color: colors.surfaceSunken,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: colors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppText(
                     text: title,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontSize: 13.5.sp,
+                    fontWeight: FontWeight.w700,
+                    color: colors.ink,
+                    maxLines: 2,
                   ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 3.h),
                   AppText(
                     text: timestampText,
-                    fontSize: 11.sp,
-                    color: Colors.white60,
+                    fontSize: 11.5.sp,
+                    color: colors.inkSecondary,
                   ),
-                  if (item.payload != null &&
-                      (item.payload?.isNotEmpty ?? false)) ...[
+                  if (payload != null && payload.isNotEmpty) ...[
                     SizedBox(height: 6.h),
-                    _buildPayloadDetails(item.payload ?? const {}),
+                    _buildPayloadDetails(payload, colors),
                   ],
                 ],
               ),
@@ -408,15 +446,20 @@ class _TimelineTileNode extends StatelessWidget {
     );
   }
 
-  Widget _buildPayloadDetails(Map<String, dynamic> payload) {
+  Widget _buildPayloadDetails(
+    Map<String, dynamic> payload,
+    PlaySpotColors colors,
+  ) {
     final entries = payload.entries.where((e) => e.value != null).toList();
     if (entries.isEmpty) return const SizedBox.shrink();
 
     return Container(
-      padding: EdgeInsets.all(6.w),
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(4.r),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(8.r),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,9 +467,9 @@ class _TimelineTileNode extends StatelessWidget {
           final keyStr = e.key.replaceAll('_', ' ');
           final valStr = e.value.toString();
           return AppText(
-            text: "$keyStr: $valStr",
-            fontSize: 10.sp,
-            color: Colors.white70,
+            text: '$keyStr: $valStr',
+            fontSize: 10.5.sp,
+            color: colors.inkSecondary,
           );
         }).toList(),
       ),

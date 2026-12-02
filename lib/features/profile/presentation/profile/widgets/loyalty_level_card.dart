@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/presentation/locale_cubit.dart';
+import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../profile_cubit.dart';
-import '../profile_state.dart';
 import '../profile_reward_labels.dart';
-import 'package:playspot/art_core/presentation/locale_cubit.dart';
+import '../profile_state.dart';
 
 class LoyaltyLevelCard extends StatelessWidget {
   const LoyaltyLevelCard({super.key});
@@ -17,6 +19,8 @@ class LoyaltyLevelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
+    final isRtl = context.locale.languageCode == 'ar';
+
     return BlocBuilder<ProfileCubit, ProfileState>(
       buildWhen: (previous, current) =>
           previous.pointsBalance != current.pointsBalance ||
@@ -29,7 +33,7 @@ class LoyaltyLevelCard extends StatelessWidget {
         final multiplier = status?.multiplier ?? 1.0;
 
         final colors = PlaySpotColors.of(context);
-        final levelColor = _getLevelColor(currentLevel, isDark: colors.isDark);
+        final tierTint = _getTierMetallicColor(currentLevel);
         final levelIcon = _getLevelIcon(currentLevel);
         final progressRatio =
             status?.progressRatio ??
@@ -37,188 +41,365 @@ class LoyaltyLevelCard extends StatelessWidget {
         final remainingPoints =
             status?.pointsRemaining ??
             (nextPoints > points ? (nextPoints - points) : 0);
+        final formattedPoints = NumberFormat.decimalPattern().format(points);
 
         return Container(
           width: double.infinity,
-          margin: EdgeInsets.symmetric(vertical: 12.h),
-          padding: EdgeInsets.all(20.w),
+          margin: EdgeInsets.symmetric(vertical: 10.h),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF111827), Color(0xFF1E293B), Color(0xFF0F172A)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
             borderRadius: BorderRadius.circular(22.r),
+            gradient: const LinearGradient(
+              colors: [
+                Color(0xFF0C1428),
+                Color(0xFF15254A),
+                Color(0xFF0B1120),
+              ],
+              stops: [0.0, 0.52, 1.0],
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+            ),
             border: Border.all(
-              color: colors.isDark
-                  ? colors.borderStrong
-                  : const Color(0xFF1F2937),
+              color: Colors.white.withValues(alpha: 0.14),
               width: 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withValues(
-                  alpha: colors.isDark ? 0.35 : 0.16,
+                color: const Color(0xFF0B1120).withValues(
+                  alpha: colors.isDark ? 0.45 : 0.22,
                 ),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                blurRadius: 22,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Metallic Tier Pill
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 5.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.18),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(levelIcon, color: levelColor, size: 15.sp),
-                        SizedBox(width: 6.w),
-                        AppText(
-                          text: ProfileRewardLabels.level(currentLevel),
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(21.r),
+            child: Stack(
+              children: [
+                // Subtle ambient cobalt/tier sheen orb at top-end
+                PositionedDirectional(
+                  top: -42.h,
+                  end: -34.w,
+                  child: IgnorePointer(
+                    child: Container(
+                      width: 150.w,
+                      height: 150.w,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            tierTint.withValues(alpha: 0.24),
+                            const Color(0xFF2563EB).withValues(alpha: 0.12),
+                            Colors.transparent,
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
+                ),
 
-                  // Multiplier Badge
-                  if (multiplier > 1.0)
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 5.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: const Color(0xFFF59E0B).withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                // Subtle architectural watermark emblem anchoring the end side
+                PositionedDirectional(
+                  end: -14.w,
+                  bottom: 18.h,
+                  child: IgnorePointer(
+                    child: Icon(
+                      levelIcon,
+                      size: 106.sp,
+                      color: Colors.white.withValues(alpha: 0.045),
+                    ),
+                  ),
+                ),
+
+                Padding(
+                  padding: EdgeInsets.all(20.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top Bar: Metallic Tier Pill + Functional Redeem Quick Chip
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(
-                            TablerIcons.bolt,
-                            color: const Color(0xFFFBBF24),
-                            size: 13.sp,
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 11.w,
+                              vertical: 5.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tierTint.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: tierTint.withValues(alpha: 0.38),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  levelIcon,
+                                  color: tierTint,
+                                  size: 14.sp,
+                                ),
+                                SizedBox(width: 6.w),
+                                AppText(
+                                  text: ProfileRewardLabels.level(currentLevel),
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ),
                           ),
-                          SizedBox(width: 4.w),
-                          AppText(
-                            text:
-                                "${multiplier}x ${AppStrings.multiplier.tr()}",
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFFFBBF24),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (multiplier > 1.0) ...[
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 9.w,
+                                    vertical: 5.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(
+                                      0xFFF59E0B,
+                                    ).withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFFF59E0B,
+                                      ).withValues(alpha: 0.38),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        TablerIcons.bolt,
+                                        color: const Color(0xFFFBBF24),
+                                        size: 12.sp,
+                                      ),
+                                      SizedBox(width: 3.w),
+                                      AppText(
+                                        text: '${multiplier}x',
+                                        fontSize: 11.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFFFBBF24),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(width: 6.w),
+                              ],
+                              Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => context.pushNamed(
+                                    RouterKeys.redeemPoints,
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10.w,
+                                      vertical: 5.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.10,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.16,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        AppText(
+                                          text: AppStrings.redeemPoints.tr(),
+                                          fontSize: 11.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white.withValues(
+                                            alpha: 0.92,
+                                          ),
+                                        ),
+                                        SizedBox(width: 2.w),
+                                        Icon(
+                                          isRtl
+                                              ? Icons.chevron_left_rounded
+                                              : Icons.chevron_right_rounded,
+                                          color: Colors.white.withValues(
+                                            alpha: 0.85,
+                                          ),
+                                          size: 15.sp,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ),
-                ],
-              ),
-              SizedBox(height: 16.h),
 
-              // Points Count Big Display
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Icon(Icons.stars_rounded, color: levelColor, size: 28.sp),
-                  SizedBox(width: 8.w),
-                  AppText(
-                    text: points.toString(),
-                    fontSize: 30.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  SizedBox(width: 6.w),
-                  AppText(
-                    text: AppStrings.points.tr(),
-                    fontSize: 14.sp,
-                    color: const Color(0xFF94A3B8),
-                  ),
-                ],
-              ),
-              SizedBox(height: 16.h),
+                      SizedBox(height: 18.h),
 
-              // Next Level Progress & Percentage
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      AppText(
-                        text: AppStrings.nextLevelPoints.tr(),
-                        fontSize: 12.sp,
-                        color: const Color(0xFF94A3B8),
+                      // Hero Points Balance Row
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 40.w,
+                            height: 40.w,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  tierTint.withValues(alpha: 0.34),
+                                  tierTint.withValues(alpha: 0.12),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              border: Border.all(
+                                color: tierTint.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.stars_rounded,
+                              color: tierTint,
+                              size: 22.sp,
+                            ),
+                          ),
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    formattedPoints,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 32.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                      letterSpacing: -0.6,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 7.w),
+                                AppText(
+                                  text: AppStrings.points.tr(),
+                                  fontSize: 13.5.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white.withValues(alpha: 0.65),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      AppText(
-                        text: "${(progressRatio * 100).toInt()}%",
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+
+                      SizedBox(height: 18.h),
+
+                      // Refined Tier Progress Footer
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          AppText(
+                            text: AppStrings.nextLevelPoints.tr(),
+                            fontSize: 11.5.sp,
+                            color: Colors.white.withValues(alpha: 0.68),
+                          ),
+                          AppText(
+                            text: '${(progressRatio * 100).toInt()}%',
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ],
                       ),
+                      SizedBox(height: 8.h),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final fillWidth =
+                              (constraints.maxWidth * progressRatio)
+                                  .clamp(0.0, constraints.maxWidth);
+                          return Container(
+                            width: double.infinity,
+                            height: 6.h,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.13),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            alignment: AlignmentDirectional.centerStart,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 500),
+                              curve: Curves.easeOutCubic,
+                              width: fillWidth,
+                              height: 6.h,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(999),
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFF2563EB),
+                                    Color(0xFF38BDF8),
+                                  ],
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(
+                                      0xFF38BDF8,
+                                    ).withValues(alpha: 0.45),
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      if (remainingPoints > 0) ...[
+                        SizedBox(height: 8.h),
+                        AppText(
+                          text: AppStrings.pointsRemaining.tr(
+                            args: [remainingPoints.toString()],
+                          ),
+                          fontSize: 11.sp,
+                          color: Colors.white.withValues(alpha: 0.62),
+                        ),
+                      ],
                     ],
                   ),
-                  SizedBox(height: 6.h),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: progressRatio,
-                      minHeight: 7.h,
-                      backgroundColor: Colors.white.withValues(alpha: 0.14),
-                      valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  if (remainingPoints > 0)
-                    AppText(
-                      text: AppStrings.pointsRemaining.tr(
-                        args: [remainingPoints.toString()],
-                      ),
-                      fontSize: 11.sp,
-                      color: const Color(0xFF94A3B8),
-                    ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  Color _getLevelColor(String level, {required bool isDark}) {
+  Color _getTierMetallicColor(String level) {
     final lower = level.toLowerCase();
     if (lower.contains('gold') || lower.contains('ذهبي')) {
-      return isDark ? const Color(0xFFFFD700) : const Color(0xFFB45309);
+      return const Color(0xFFFBBF24);
     } else if (lower.contains('silver') || lower.contains('فضي')) {
-      return isDark ? const Color(0xFFC0C0C0) : const Color(0xFF475569);
+      return const Color(0xFFCBD5E1);
     } else if (lower.contains('platinum') || lower.contains('بلاتيني')) {
-      return isDark ? const Color(0xFFE5E4E2) : const Color(0xFF4F46E5);
+      return const Color(0xFFA5B4FC);
     } else if (lower.contains('diamond') || lower.contains('ماسي')) {
-      return isDark ? const Color(0xFF00FFFF) : const Color(0xFF0891B2);
+      return const Color(0xFF38BDF8);
     }
-    return isDark ? const Color(0xFFCD7F32) : const Color(0xFF9A5B13); // Bronze
+    return const Color(0xFFF5A65B); // Luminous Warm Metallic Bronze
   }
 
   IconData _getLevelIcon(String level) {
