@@ -21,36 +21,40 @@ class BackButtonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     return Center(
-      child: Container(
+      child: SizedBox(
         width: 48,
         height: 48,
-        decoration: BoxDecoration(
-          color:
-              backgroundColor ??
-              (colors.isDark
-                  ? Colors.black.withValues(alpha: 0.5)
-                  : colors.surface.withValues(alpha: 0.92)),
-          borderRadius: BorderRadius.circular(10.r),
-          border: colors.isDark ? null : Border.all(color: colors.border),
-          boxShadow: colors.isDark ? const [] : colors.cardShadow,
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-          icon: Icon(
-            icon ?? Icons.arrow_back,
-            color: color ?? colors.ink,
-            size: 20,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap:
+                onPressed ??
+                () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  }
+                },
+            child: Center(
+              child: Container(
+                width: 38.w,
+                height: 38.w,
+                decoration: BoxDecoration(
+                  color: backgroundColor ?? colors.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colors.border),
+                  boxShadow: colors.isDark ? const [] : colors.cardShadow,
+                ),
+                child: Icon(
+                  icon ?? Icons.arrow_back_rounded,
+                  color: color ?? colors.ink,
+                  size: 19.sp,
+                ),
+              ),
+            ),
           ),
-          onPressed:
-              onPressed ??
-              () {
-                if (context.canPop()) {
-                  context.pop();
-                } else if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
         ),
       ),
     );

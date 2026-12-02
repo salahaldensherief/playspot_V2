@@ -84,19 +84,19 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                 builder: (context, hasActiveFilter) => Tooltip(
                   message: AppStrings.filterTournaments.tr(),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12.r),
+                    customBorder: const CircleBorder(),
                     onTap: () => _showFilterSheet(context),
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Container(
-                          width: 40.w,
-                          height: 40.w,
+                          width: 38.w,
+                          height: 38.w,
                           decoration: BoxDecoration(
                             color: hasActiveFilter
                                 ? colors.accentSoft
                                 : colors.surface,
-                            borderRadius: BorderRadius.circular(12.r),
+                            shape: BoxShape.circle,
                             border: Border.all(
                               color: hasActiveFilter
                                   ? (colors.isDark
@@ -104,7 +104,9 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                                         : colors.accent)
                                   : colors.border,
                             ),
-                            boxShadow: colors.cardShadow,
+                            boxShadow: colors.isDark
+                                ? const []
+                                : colors.cardShadow,
                           ),
                           child: Center(
                             child: Icon(
@@ -114,14 +116,14 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                                         ? colors.secondaryAccent
                                         : colors.accent)
                                   : colors.ink,
-                              size: 20.sp,
+                              size: 19.sp,
                             ),
                           ),
                         ),
                         if (hasActiveFilter)
                           PositionedDirectional(
-                            top: -2,
-                            end: -2,
+                            top: -1,
+                            end: -1,
                             child: Container(
                               width: 9.w,
                               height: 9.w,
@@ -148,24 +150,24 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
               child: Tooltip(
                 message: AppStrings.myTournamentHistory.tr(),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12.r),
+                  customBorder: const CircleBorder(),
                   onTap: () {
                     context.pushNamed(RouterKeys.tournamentHistory);
                   },
                   child: Container(
-                    width: 40.w,
-                    height: 40.w,
+                    width: 38.w,
+                    height: 38.w,
                     decoration: BoxDecoration(
                       color: colors.surface,
-                      borderRadius: BorderRadius.circular(12.r),
+                      shape: BoxShape.circle,
                       border: Border.all(color: colors.border),
-                      boxShadow: colors.cardShadow,
+                      boxShadow: colors.isDark ? const [] : colors.cardShadow,
                     ),
                     child: Center(
                       child: Icon(
                         TablerIcons.history,
                         color: colors.ink,
-                        size: 20.sp,
+                        size: 19.sp,
                       ),
                     ),
                   ),

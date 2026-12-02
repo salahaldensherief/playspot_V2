@@ -109,16 +109,18 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
               if (reasonText.isNotEmpty) ...[
                 SizedBox(height: 24.h),
                 PlaySpotSurfaceCard(
-                  borderRadius: 16,
+                  borderRadius: 18,
                   padding: EdgeInsets.all(16.w),
-                  borderColor: colors.danger.withValues(alpha: 0.3),
+                  backgroundColor: colors.dangerSoft,
+                  borderColor: colors.danger.withValues(alpha: 0.4),
+                  elevated: false,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppText(
                         text: AppStrings.bannedReasonLabel.tr(),
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.w800,
                         color: colors.danger,
                       ),
                       SizedBox(height: 6.h),
@@ -146,8 +148,8 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
                   onTap: _contactSupport,
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 52.h,
-                  borderRadius: 14.r,
+                  height: 50.h,
+                  borderRadius: 999,
                   gradient: colors.primaryGradient,
                 ),
               ),
@@ -163,11 +165,11 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
                   },
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 48.h,
+                  height: 46.h,
                   backgroundColor: Colors.transparent,
                   borderColor: colors.borderStrong,
                   isOutlined: true,
-                  borderRadius: 14.r,
+                  borderRadius: 999,
                   textStyle: TextStyle(
                     color: colors.inkSecondary,
                     fontSize: 14.sp,

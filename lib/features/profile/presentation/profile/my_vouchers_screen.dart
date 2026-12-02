@@ -66,10 +66,11 @@ class MyVouchersScreen extends StatelessWidget {
                 border: Border.all(color: colors.border),
               ),
               child: TabBar(
+                splashBorderRadius: BorderRadius.circular(999),
                 indicator: BoxDecoration(
                   color: colors.isDark ? colors.accent : colors.surface,
                   borderRadius: BorderRadius.circular(999),
-                  boxShadow: colors.cardShadow,
+                  boxShadow: colors.isDark ? const [] : colors.cardShadow,
                 ),
                 indicatorSize: TabBarIndicatorSize.tab,
                 dividerColor: Colors.transparent,
@@ -171,7 +172,9 @@ class MyVouchersScreen extends StatelessWidget {
                       label: _getRewardText(voucher),
                       foregroundColor: isFreeHour
                           ? colors.success
-                          : colors.accent,
+                          : (colors.isDark
+                                ? colors.secondaryAccent
+                                : colors.accent),
                       backgroundColor: isFreeHour
                           ? colors.successSoft
                           : colors.accentSoft,
@@ -230,7 +233,11 @@ class MyVouchersScreen extends StatelessWidget {
                         text: code,
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w900,
-                        color: isFreeHour ? colors.success : colors.accent,
+                        color: isFreeHour
+                            ? colors.success
+                            : (colors.isDark
+                                  ? colors.secondaryAccent
+                                  : colors.accent),
                         letterSpacing: 1.2,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
@@ -37,20 +36,20 @@ class _BookingScreenState extends State<BookingScreen> {
           previous.status != current.status &&
           current.status == BookingStatus.error,
       listener: (context, state) {
-        if (state.status == BookingStatus.error && state.errorMessage != null) {
+        final rawError = state.errorMessage;
+        if (state.status == BookingStatus.error && rawError != null) {
           final isEnglish = context.locale.languageCode == 'en';
-          final errorMsg = getBookingErrorMessage(
-            state.errorMessage!,
-            isEnglish,
-          );
+          final errorMsg = getBookingErrorMessage(rawError, isEnglish);
           GameHudToast.show(context, errorMsg, type: ToastType.error);
         }
       },
       child: Scaffold(
         backgroundColor: PlaySpotColors.of(context).canvas,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: PlaySpotColors.of(context).canvas,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
+          centerTitle: true,
           leading: const BackButtonWidget(),
           title: AppText(
             text: widget.params.rooms.length > 1
@@ -58,8 +57,8 @@ class _BookingScreenState extends State<BookingScreen> {
                     args: [widget.params.rooms.length.toString()],
                   )
                 : "${AppStrings.book.tr()} ${widget.params.room.getDisplayTitle(context.locale.languageCode == 'ar')}",
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
+            fontSize: 17.5.sp,
+            fontWeight: FontWeight.w800,
             color: PlaySpotColors.of(context).ink,
           ),
         ),
@@ -67,7 +66,7 @@ class _BookingScreenState extends State<BookingScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: 16.allPadding,
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 20.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -77,25 +76,25 @@ class _BookingScreenState extends State<BookingScreen> {
                       roomPlayModes: widget.params.roomPlayModes,
                     ),
                     AppText(
-                      text: AppStrings.selectTime.tr(),
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      color: PlaySpotColors.of(context).ink,
-                    ),
-                    16.verticalSpace,
-                    TimeSlotGrid(lounge: widget.params.lounge),
-                    24.verticalSpace,
-                    AppText(
                       text: AppStrings.duration.tr(),
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
                       color: PlaySpotColors.of(context).ink,
                     ),
-                    16.verticalSpace,
+                    10.verticalSpace,
                     const DurationSelector(),
-                    32.verticalSpace,
+                    18.verticalSpace,
+                    AppText(
+                      text: AppStrings.selectTime.tr(),
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
+                      color: PlaySpotColors.of(context).ink,
+                    ),
+                    10.verticalSpace,
+                    TimeSlotGrid(lounge: widget.params.lounge),
+                    18.verticalSpace,
                     BookingSessionSummary(params: widget.params),
-                    32.verticalSpace,
+                    24.verticalSpace,
                   ],
                 ),
               ),

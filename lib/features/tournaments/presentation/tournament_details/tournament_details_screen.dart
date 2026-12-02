@@ -301,7 +301,7 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                             SizedBox(width: 8.w),
                             Expanded(
                               child: _buildHeroStatTile(
-                                label: AppStrings.maxParticipants
+                                label: AppStrings.tournamentSlots
                                     .tr()
                                     .toUpperCase(),
                                 value: slotsLabel,
@@ -327,10 +327,11 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
                 ),
                 child: TabBar(
                   controller: _tabController,
+                  splashBorderRadius: BorderRadius.circular(999),
                   indicator: BoxDecoration(
                     color: colors.isDark ? colors.accent : colors.surface,
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: colors.cardShadow,
+                    boxShadow: colors.isDark ? const [] : colors.cardShadow,
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,

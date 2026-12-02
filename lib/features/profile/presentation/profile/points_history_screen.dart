@@ -42,8 +42,10 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
     return Scaffold(
       backgroundColor: colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: colors.canvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        centerTitle: true,
         leading: BackButtonWidget(
           onPressed: () {
             if (context.canPop()) {
@@ -55,8 +57,8 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
         ),
         title: AppText(
           text: AppStrings.pointsHistory.tr(),
-          fontSize: 20.sp,
-          fontWeight: FontWeight.bold,
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w800,
           color: colors.ink,
         ),
       ),
@@ -99,7 +101,7 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
                       .loadPointsHistory(refresh: true),
                   child: ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.all(20.w),
+                    padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 16.h),
                     itemCount: state.pointsHistory.length + 1,
                     separatorBuilder: (context, index) =>
                         SizedBox(height: 12.h),
@@ -146,15 +148,15 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
         final colors = PlaySpotColors.of(context);
         return Container(
           width: double.infinity,
-          margin: EdgeInsets.all(20.w),
-          padding: EdgeInsets.all(22.w),
+          margin: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 20.h),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: [Color(0xFF111827), Color(0xFF1E293B), Color(0xFF0F172A)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(22.r),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
               color: colors.isDark
                   ? colors.borderStrong

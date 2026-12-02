@@ -59,7 +59,7 @@ class TournamentBracketView extends StatelessWidget {
       children: [
         // Bracket Section Header matching Design Board Screen 02
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4.w),
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -107,41 +107,50 @@ class TournamentBracketView extends StatelessWidget {
         SizedBox(height: 12.h),
 
         // Horizontal Scrollable Knockout Bracket Columns
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.only(bottom: 8.h),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var rIdx = 0; rIdx < rounds.length; rIdx++) ...[
-                  if (rIdx > 0)
-                    SizedBox(
-                      width: 22.w,
-                      child: Center(
-                        child: Container(
-                          height: 1.5,
-                          color: colors.borderStrong,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columnWidth = rounds.length == 1
+                ? (constraints.maxWidth - 32.w).clamp(200.w, 380.w)
+                : 196.w;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 8.h),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var rIdx = 0; rIdx < rounds.length; rIdx++) ...[
+                      if (rIdx > 0)
+                        SizedBox(
+                          width: 22.w,
+                          child: Center(
+                            child: Container(
+                              height: 1.5,
+                              color: colors.borderStrong,
+                            ),
+                          ),
+                        ),
+                      _buildRoundColumn(
+                        context: context,
+                        colors: colors,
+                        width: columnWidth,
+                        roundMatches: rounds[rIdx],
+                        isFinalRound:
+                            rIdx == rounds.length - 1 &&
+                            rounds[rIdx].length == 1,
+                        roundTitle: _roundLabel(
+                          roundIndex: rIdx,
+                          totalRounds: rounds.length,
+                          matchCount: rounds[rIdx].length,
                         ),
                       ),
-                    ),
-                  _buildRoundColumn(
-                    context: context,
-                    colors: colors,
-                    roundMatches: rounds[rIdx],
-                    isFinalRound:
-                        rIdx == rounds.length - 1 && rounds[rIdx].length == 1,
-                    roundTitle: _roundLabel(
-                      roundIndex: rIdx,
-                      totalRounds: rounds.length,
-                      matchCount: rounds[rIdx].length,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
         ),
 
         if (bronze != null) ...[
@@ -174,12 +183,13 @@ class TournamentBracketView extends StatelessWidget {
   Widget _buildRoundColumn({
     required BuildContext context,
     required PlaySpotColors colors,
+    required double width,
     required List<TournamentMatchEntity> roundMatches,
     required bool isFinalRound,
     required String roundTitle,
   }) {
     return SizedBox(
-      width: 184.w,
+      width: width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

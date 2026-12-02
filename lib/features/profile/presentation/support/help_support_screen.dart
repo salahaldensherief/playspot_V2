@@ -72,7 +72,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 '';
             return {'q': q.toString(), 'a': a.toString()};
           })
-          .where((f) => f['q']!.isNotEmpty)
+          .where((f) => (f['q'] ?? '').isNotEmpty)
           .toList();
       setState(() {
         _whatsappPhone = settings['whatsapp_phone']?.toString().trim() ?? '';
@@ -140,18 +140,20 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
     return Scaffold(
       backgroundColor: colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: colors.canvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        centerTitle: true,
         leading: const BackButtonWidget(),
         title: AppText(
           text: AppStrings.helpSupportTitle.tr(),
-          fontSize: 20.sp,
-          fontWeight: FontWeight.bold,
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w800,
           color: colors.ink,
         ),
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(20.w),
+        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -170,34 +172,34 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 _supportEmail.isNotEmpty) ...[
               AppText(
                 text: AppStrings.supportContactUs.tr(),
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
+                fontSize: 15.5.sp,
+                fontWeight: FontWeight.w800,
                 color: colors.ink,
               ),
-              SizedBox(height: 14.h),
+              SizedBox(height: 12.h),
               _buildContactActions(),
-              SizedBox(height: 28.h),
+              SizedBox(height: 20.h),
             ],
             AppText(
               text: AppStrings.sendSupportTicket.tr(),
-              fontSize: 18.sp,
-              fontWeight: FontWeight.bold,
+              fontSize: 15.5.sp,
+              fontWeight: FontWeight.w800,
               color: colors.ink,
             ),
-            SizedBox(height: 6.h),
+            SizedBox(height: 4.h),
             AppText(
               text: AppStrings.supportFormIntro.tr(),
-              fontSize: 13.sp,
+              fontSize: 12.5.sp,
               color: colors.inkSecondary,
             ),
-            SizedBox(height: 18.h),
+            SizedBox(height: 14.h),
             _buildSupportForm(categories),
             if (_faqs.isNotEmpty) ...[
-              SizedBox(height: 28.h),
+              SizedBox(height: 20.h),
               AppText(
                 text: AppStrings.faqTitle.tr(),
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
+                fontSize: 15.5.sp,
+                fontWeight: FontWeight.w800,
                 color: colors.ink,
               ),
               SizedBox(height: 14.h),

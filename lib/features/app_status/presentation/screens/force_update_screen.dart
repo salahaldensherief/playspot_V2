@@ -81,52 +81,56 @@ class ForceUpdateScreen extends StatelessWidget {
                   width: 32.w,
                   height: 32.h,
                 ),
-                32.verticalSpace,
+                24.verticalSpace,
                 Container(
-                  width: 110.r,
-                  height: 110.r,
+                  width: 84.w,
+                  height: 84.w,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: colors.accentSoft,
                     border: Border.all(
-                      color: colors.accent.withValues(alpha: 0.45),
+                      color: colors.isDark
+                          ? colors.secondaryAccent
+                          : colors.accent,
                       width: 2.w,
                     ),
                   ),
                   child: Center(
                     child: Icon(
                       TablerIcons.rocket,
-                      color: colors.accent,
-                      size: 52.r,
+                      color: colors.isDark
+                          ? colors.secondaryAccent
+                          : colors.accent,
+                      size: 38.sp,
                     ),
                   ),
                 ),
-                28.verticalSpace,
+                20.verticalSpace,
                 AppText(
                   text: title,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colors.ink,
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                12.verticalSpace,
+                10.verticalSpace,
                 AppText(
                   text: message,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: colors.inkSecondary,
-                    fontSize: 14.sp,
+                    fontSize: 13.5.sp,
                     height: 1.5,
                   ),
                 ),
-                24.verticalSpace,
+                20.verticalSpace,
                 PlaySpotSurfaceCard(
-                  borderRadius: 16,
+                  borderRadius: 18,
                   padding: EdgeInsets.symmetric(
-                    horizontal: 20.w,
-                    vertical: 12.h,
+                    horizontal: 18.w,
+                    vertical: 11.h,
                   ),
                   borderColor: colors.accent.withValues(alpha: 0.3),
                   child: FittedBox(
@@ -144,17 +148,21 @@ class ForceUpdateScreen extends StatelessWidget {
                         ),
                         12.horizontalSpace,
                         Icon(
-                          TablerIcons.arrow_right,
-                          color: colors.accent,
-                          size: 18.r,
+                          Icons.arrow_forward_rounded,
+                          color: colors.isDark
+                              ? colors.secondaryAccent
+                              : colors.accent,
+                          size: 18.sp,
                         ),
                         12.horizontalSpace,
                         AppText(
                           text: 'v$minVersion+',
                           style: TextStyle(
-                            color: colors.accent,
+                            color: colors.isDark
+                                ? colors.secondaryAccent
+                                : colors.accent,
                             fontSize: 14.sp,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
@@ -176,7 +184,8 @@ class ForceUpdateScreen extends StatelessWidget {
                     gradient: colors.primaryGradient,
                     glowColor: colors.accent,
                     width: double.infinity,
-                    height: 52.h,
+                    height: 50.h,
+                    borderRadius: 999,
                   ),
                 ),
                 16.verticalSpace,

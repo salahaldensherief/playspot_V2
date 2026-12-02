@@ -114,8 +114,8 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                 // Top Brand & Language / Skip Bar
                 Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 20.w,
-                    vertical: 12.h,
+                    horizontal: 16.w,
+                    vertical: 10.h,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -185,7 +185,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                         decoration: BoxDecoration(
                                           color: colors.surface,
                                           borderRadius: BorderRadius.circular(
-                                            28.r,
+                                            24.r,
                                           ),
                                           border: Border.all(
                                             color: item.accentColor.withValues(
@@ -208,7 +208,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                         ),
                                         child: ClipRRect(
                                           borderRadius: BorderRadius.circular(
-                                            27.r,
+                                            23.r,
                                           ),
                                           child: Image.asset(
                                             item.image,
@@ -217,7 +217,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 28.h),
+                                    SizedBox(height: 24.h),
                                     PlaySpotEntrance(
                                       key: ValueKey('onb_txt_$index'),
                                       offsetY: 10,
@@ -227,13 +227,13 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                           AppText(
                                             text: item.title,
                                             color: colors.ink,
-                                            fontSize: 23.sp,
+                                            fontSize: 21.sp,
                                             fontWeight: FontWeight.w900,
                                             textAlign: TextAlign.center,
                                             maxLines: 2,
-                                            height: 1.2,
+                                            height: 1.25,
                                           ),
-                                          SizedBox(height: 10.h),
+                                          SizedBox(height: 8.h),
                                           Padding(
                                             padding: EdgeInsets.symmetric(
                                               horizontal: 6.w,
@@ -241,7 +241,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                                             child: AppText(
                                               color: colors.inkSecondary,
                                               text: item.desc,
-                                              fontSize: 14.sp,
+                                              fontSize: 13.5.sp,
                                               fontWeight: FontWeight.w500,
                                               textAlign: TextAlign.center,
                                               maxLines: 3,
@@ -274,9 +274,9 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 260),
                         curve: Curves.easeOutCubic,
-                        margin: EdgeInsets.symmetric(horizontal: 4.w),
-                        width: active ? 28.w : 8.w,
-                        height: 8.h,
+                        margin: EdgeInsets.symmetric(horizontal: 3.w),
+                        width: active ? 26.w : 7.w,
+                        height: 7.h,
                         decoration: BoxDecoration(
                           color: active
                               ? currentAccent

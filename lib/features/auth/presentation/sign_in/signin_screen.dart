@@ -44,29 +44,40 @@ class SignInScreen extends StatelessWidget {
                 child: PlaySpotEntrance(
                   index: 1,
                   child: PlaySpotSurfaceCard(
-                    borderRadius: 24,
-                    padding: EdgeInsets.fromLTRB(18.w, 22.h, 18.w, 22.h),
+                    borderRadius: 22,
+                    padding: EdgeInsets.all(18.w),
                     child: Column(
                       children: [
                         const SocialSection(),
-                        SizedBox(height: 18.h),
+                        SizedBox(height: 16.h),
                         const SignInForm(),
-                        SizedBox(height: 20.h),
+                        SizedBox(height: 18.h),
                         const SignInButton(),
                       ],
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 16.h),
               PlaySpotEntrance(
                 index: 2,
-                child: AppText(
-                  color: colors.accent,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w700,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
                   onTap: () => context.goNamed(RouterKeys.signUp),
-                  text: AppStrings.dontHaveAccount.tr(),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
+                    child: AppText(
+                      color: colors.isDark
+                          ? colors.secondaryAccent
+                          : colors.accent,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                      text: AppStrings.dontHaveAccount.tr(),
+                    ),
+                  ),
                 ),
               ),
               SizedBox(height: 16.h),

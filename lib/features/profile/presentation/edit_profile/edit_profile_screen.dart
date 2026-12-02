@@ -8,7 +8,6 @@ import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/avatar_picker/avatar_picker_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
@@ -50,7 +49,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Scaffold(
         backgroundColor: PlaySpotColors.of(context).canvas,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: PlaySpotColors.of(context).canvas,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
           title: AppText(
@@ -58,25 +58,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             style: TextStyle(
               color: PlaySpotColors.of(context).ink,
               fontSize: 18.sp,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
             ),
           ),
           leading: const BackButtonWidget(),
         ),
         body: SingleChildScrollView(
-          padding: 20.allPadding,
+          padding: EdgeInsets.all(16.w),
           child: Column(
             children: [
               const _AvatarSection(),
-              24.verticalSpace,
+              18.verticalSpace,
               PlaySpotSurfaceCard(
                 padding: EdgeInsets.all(16.w),
-                borderRadius: 20.r,
+                borderRadius: 18,
                 child: _FormSection(),
               ),
-              24.verticalSpace,
+              18.verticalSpace,
               const _SaveButton(),
-              16.verticalSpace,
+              14.verticalSpace,
               const _DeleteAccountButton(),
               const SafeBottomSpacer(),
             ],
@@ -201,7 +201,7 @@ class _DeleteAccountButton extends StatelessWidget {
         backgroundColor: Colors.transparent,
         borderColor: colors.danger.withValues(alpha: 0.35),
         isOutlined: true,
-        borderRadius: 12.r,
+        borderRadius: 999,
         textStyle: TextStyle(
           color: colors.danger,
           fontSize: 13.5.sp,

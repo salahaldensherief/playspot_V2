@@ -45,10 +45,10 @@ class NotificationSettingsScreen extends StatelessWidget {
                         previous.status != current.status,
                     builder: (context, state) {
                       return ListView(
-                        padding: 20.allPadding,
+                        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
                         children: [
                           const ThemeModeSelector(),
-                          20.verticalSpace,
+                          16.verticalSpace,
                           _buildSettingsGroup(
                             context: context,
                             title: AppStrings.general.tr(),
@@ -71,7 +71,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          24.verticalSpace,
+                          16.verticalSpace,
                           _buildSettingsGroup(
                             context: context,
                             title: AppStrings.notifications.tr(),
@@ -190,14 +190,14 @@ class NotificationSettingsScreen extends StatelessWidget {
   Widget _buildAppBar(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     return Padding(
-      padding: 16.horizontalPadding + 20.verticalPadding,
+      padding: EdgeInsets.fromLTRB(12.w, 8.h, 16.w, 8.h),
       child: Row(
         children: [
           const BackButtonWidget(),
-          16.horizontalSpace,
+          12.horizontalSpace,
           AppText(
             text: AppStrings.settings.tr(),
-            fontSize: 20.sp,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
             color: colors.ink,
           ),

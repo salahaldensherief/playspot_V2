@@ -881,4 +881,5 @@ class AppStrings {
   static const String prizeDistribution = "prizeDistribution";
   static const String viewBracket = "viewBracket";
   static const String championBadge = "championBadge";
+  static const String tournamentSlots = "tournamentSlots";
 }

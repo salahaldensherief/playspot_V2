@@ -180,18 +180,18 @@ class _SplashScreenState extends State<SplashScreen>
                 child: LogoWidget(
                   animate: true,
                   vertical: true,
-                  width: 86.w,
+                  width: 90.w,
                   fontSize: 34.sp,
                 ),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 14.h),
               FadeTransition(
                 opacity: _fadeAnim,
                 child: Text(
                   AppStrings.splashTagline.tr(),
                   style: TextStyle(
                     color: colors.inkSecondary,
-                    fontSize: 15.sp,
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

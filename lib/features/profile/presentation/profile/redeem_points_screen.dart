@@ -56,7 +56,10 @@ class RedeemPointsScreen extends StatelessWidget {
           );
         } else if (state.status == ProfileStatus.claimReferralResult &&
             state.claimResult != null) {
-          _handleClaimReferralResult(context, state.claimResult!);
+          final claimResult = state.claimResult;
+          if (claimResult != null) {
+            _handleClaimReferralResult(context, claimResult);
+          }
         } else if (state.status == ProfileStatus.error &&
             (state.errorMessage?.isNotEmpty ?? false)) {
           GameHudToast.show(
@@ -69,8 +72,10 @@ class RedeemPointsScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: colors.canvas,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: colors.canvas,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
+          centerTitle: true,
           leading: BackButtonWidget(
             onPressed: () {
               if (context.canPop()) {
@@ -84,8 +89,8 @@ class RedeemPointsScreen extends StatelessWidget {
             text: AppStrings.loyaltyDashboard.tr(),
             style: TextStyle(
               color: colors.ink,
-              fontWeight: FontWeight.bold,
-              fontSize: 20.sp,
+              fontWeight: FontWeight.w800,
+              fontSize: 18.sp,
             ),
           ),
         ),
@@ -108,26 +113,26 @@ class RedeemPointsScreen extends StatelessWidget {
             }
 
             return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 20.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const LoyaltyLevelCard(),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 14.h),
 
                   const ReferralCard(),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 16.h),
 
                   const LoyaltyMissionsSection(),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 16.h),
 
                   AppText(
                     text: AppStrings.redeemPoints.tr(),
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w800,
                     color: colors.ink,
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 10.h),
 
                   if (state.redemptionOptions.isEmpty)
                     Center(
@@ -143,7 +148,7 @@ class RedeemPointsScreen extends StatelessWidget {
                     Column(
                       children: state.redemptionOptions.map((option) {
                         return Padding(
-                          padding: EdgeInsets.only(bottom: 16.h),
+                          padding: EdgeInsets.only(bottom: 12.h),
                           child: _buildRedemptionCard(
                             context,
                             colors,

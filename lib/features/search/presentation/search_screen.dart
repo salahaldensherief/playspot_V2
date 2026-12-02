@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
+import 'package:playspot/art_core/widgets/chips/play_spot_filter_pill.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text_field/app_text_field.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
@@ -127,10 +128,10 @@ class _SearchScreenState extends State<SearchScreen> {
                   }
 
                   return ListView.separated(
-                    padding: EdgeInsets.all(16.w),
+                    padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 16.h),
                     itemCount: lounges.length + 1,
                     separatorBuilder: (context, index) =>
-                        SizedBox(height: 16.h),
+                        SizedBox(height: 12.h),
                     itemBuilder: (context, index) {
                       if (index == lounges.length) {
                         return const SafeBottomSpacer();
@@ -150,10 +151,11 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildAppBar(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.fromLTRB(12.w, 8.h, 16.w, 6.h),
       child: Row(
         children: [
           const BackButtonWidget(),
+          SizedBox(width: 6.w),
           Expanded(
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _searchController,
@@ -161,17 +163,19 @@ class _SearchScreenState extends State<SearchScreen> {
                 return AppTextField(
                   controller: _searchController,
                   hint: AppStrings.searchLoungesHint.tr(),
-                  borderRadius: 25.r,
+                  borderRadius: 999,
                   onChanged: _onSearchChanged,
+                  prefixIcon: Icons.search_rounded,
                   contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 6.h,
+                    horizontal: 14.w,
+                    vertical: 10.h,
                   ),
                   suffixIcon: value.text.isNotEmpty
                       ? IconButton(
                           icon: Icon(
                             Icons.clear,
                             color: colors.inkSecondary,
+                            size: 18.sp,
                           ),
                           onPressed: () {
                             _searchController.clear();
@@ -183,21 +187,21 @@ class _SearchScreenState extends State<SearchScreen> {
               },
             ),
           ),
-          SizedBox(width: 8.w),
-          if (_hasActiveFilters)
+          if (_hasActiveFilters) ...[
+            SizedBox(width: 4.w),
             IconButton(
               onPressed: _resetAllFilters,
               tooltip: AppStrings.clearSearchFilters.tr(),
               icon: const Icon(Icons.filter_alt_off_outlined),
-              color: colors.accent,
+              color: colors.isDark ? colors.secondaryAccent : colors.accent,
             ),
+          ],
         ],
       ),
     );
   }
 
   Widget _buildCategories() {
-    final colors = PlaySpotColors.of(context);
     final filters = [
       {'label': AppStrings.all.tr(), 'isAll': true},
       {'label': AppStrings.openNow.tr(), 'isOpenNow': true},
@@ -206,7 +210,7 @@ class _SearchScreenState extends State<SearchScreen> {
     ];
 
     return SizedBox(
-      height: 40.h,
+      height: 38.h,
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         scrollDirection: Axis.horizontal,
@@ -225,7 +229,9 @@ class _SearchScreenState extends State<SearchScreen> {
             isSelected = _sortFilterIndex == filter['sortIndex'];
           }
 
-          return GestureDetector(
+          return PlaySpotFilterPill(
+            label: label,
+            selected: isSelected,
             onTap: () {
               setState(() {
                 if (filter['isAll'] == true) {
@@ -240,29 +246,6 @@ class _SearchScreenState extends State<SearchScreen> {
               });
               _runSearch();
             },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: EdgeInsets.symmetric(horizontal: 14.w),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? (colors.isDark ? colors.accentSoft : colors.accent)
-                    : colors.surface,
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(
-                  color: isSelected ? colors.accent : colors.border,
-                  width: isSelected ? 1.2 : 1.0,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: AppText(
-                text: label,
-                fontSize: 13.sp,
-                color: isSelected
-                    ? (colors.isDark ? colors.accent : colors.onAccent)
-                    : colors.ink,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
-            ),
           );
         },
       ),

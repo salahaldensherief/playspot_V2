@@ -45,12 +45,12 @@ class SignUpScreen extends StatelessWidget {
                 child: PlaySpotEntrance(
                   index: 1,
                   child: PlaySpotSurfaceCard(
-                    borderRadius: 24,
-                    padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 22.h),
+                    borderRadius: 22,
+                    padding: EdgeInsets.all(16.w),
                     child: Column(
                       children: [
                         const SignupSocialSection(),
-                        SizedBox(height: 18.h),
+                        SizedBox(height: 14.h),
                         BlocSelector<SignupCubit, SignupState, String?>(
                           selector: (state) => state.params.avatarUrl,
                           builder: (context, _) {
@@ -61,24 +61,35 @@ class SignUpScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        SizedBox(height: 18.h),
+                        SizedBox(height: 14.h),
                         SignUpForm(cubit: context.read<SignupCubit>()),
-                        SizedBox(height: 20.h),
+                        SizedBox(height: 16.h),
                         const SignupButton(),
                       ],
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 16.h),
               PlaySpotEntrance(
                 index: 2,
-                child: AppText(
-                  color: colors.accent,
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w700,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
                   onTap: () => context.goNamed(RouterKeys.signIn),
-                  text: AppStrings.alreadyHaveAccount.tr(),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
+                    child: AppText(
+                      color: colors.isDark
+                          ? colors.secondaryAccent
+                          : colors.accent,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                      text: AppStrings.alreadyHaveAccount.tr(),
+                    ),
+                  ),
                 ),
               ),
               SizedBox(height: 16.h),

@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/app_router.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
@@ -66,17 +65,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           previous.liveBookingStatus != current.liveBookingStatus ||
           previous.isHoldExpired != current.isHoldExpired,
       listener: (context, state) {
+        final confirmedBooking = state.confirmedBooking;
         if (state.liveBookingStatus == BookingStatus.upcoming &&
-            state.confirmedBooking != null) {
-          BookingConfirmedDialog.show(context, state.confirmedBooking!);
+            confirmedBooking != null) {
+          BookingConfirmedDialog.show(context, confirmedBooking);
           return;
         }
 
+        final rejectionReason = state.rejectionReason;
         if (state.liveBookingStatus == BookingStatus.cancelled &&
-            state.rejectionReason != null) {
+            rejectionReason != null) {
           BookingRejectedDialog.show(
             context: context,
-            rejectionReason: state.rejectionReason!,
+            rejectionReason: rejectionReason,
             onRetry: () {},
             onCancel: () => context.pop(),
           );
@@ -117,41 +118,43 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       child: Scaffold(
         backgroundColor: PlaySpotColors.of(context).canvas,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: PlaySpotColors.of(context).canvas,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
+          centerTitle: true,
           leading: const BackButtonWidget(),
           title: AppText(
             text: AppStrings.orderSummary.tr(),
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w800,
             color: PlaySpotColors.of(context).ink,
           ),
         ),
         body: SingleChildScrollView(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const CheckoutCountdownTimerWidget(),
-              SizedBox(height: 16.h),
+              SizedBox(height: 14.h),
               CheckoutSummaryCard(params: widget.params),
-              SizedBox(height: 20.h),
+              SizedBox(height: 14.h),
               CheckoutVoucherSection(
                 voucherController: _voucherController,
                 onVoucherChanged: () => setState(() {}),
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 18.h),
               AppText(
                 text: AppStrings.paymentMethod.tr(),
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w800,
                 color: PlaySpotColors.of(context).ink,
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 10.h),
               const CheckoutPaymentMethodsSection(),
               SizedBox(height: 14.h),
               CheckoutLateArrivalBanner(lounge: widget.params.lounge),
-              SizedBox(height: 24.h),
+              SizedBox(height: 18.h),
               const _SecuredPaymentNote(),
               const SafeBottomSpacer(extraPadding: 140, androidOnly: false),
             ],
@@ -200,15 +203,20 @@ class _SecuredPaymentNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.shield_outlined, color: AppColors.neonBlue, size: 16.sp),
+        Icon(
+          Icons.shield_outlined,
+          color: colors.isDark ? colors.secondaryAccent : colors.accent,
+          size: 16.sp,
+        ),
         SizedBox(width: 8.w),
         AppText(
           text: AppStrings.securedPayment.tr(),
           fontSize: 12.sp,
-          color: AppColors.textSecondary,
+          color: colors.inkSecondary,
         ),
       ],
     );

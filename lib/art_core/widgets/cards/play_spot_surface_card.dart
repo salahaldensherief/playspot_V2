@@ -24,7 +24,7 @@ class PlaySpotSurfaceCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 16,
+    this.borderRadius = 18,
     this.backgroundColor,
     this.borderColor,
     this.borderWidth = 1,

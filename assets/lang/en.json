@@ -879,5 +879,6 @@
     "filterTournaments":  "Filter Tournaments",
     "prizeDistribution":  "Prize Distribution",
     "viewBracket":  "View Bracket",
-    "championBadge":  "Champion"
+    "championBadge":  "Champion",
+    "tournamentSlots":  "Slots"
 }

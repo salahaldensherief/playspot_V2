@@ -38,13 +38,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return Scaffold(
       backgroundColor: colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: colors.canvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        centerTitle: true,
         leading: const BackButtonWidget(),
         title: AppText(
           text: AppStrings.favoritesTitle.tr(),
           color: colors.ink,
-          fontWeight: FontWeight.bold,
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w800,
         ),
       ),
       body: AppRefreshIndicator(
@@ -80,7 +83,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ? 4
                 : width >= 600
                 ? 3
-                : width < 390 || textScale > 1.3
+                : width < 340 || textScale > 1.3
                 ? 1
                 : 2;
 

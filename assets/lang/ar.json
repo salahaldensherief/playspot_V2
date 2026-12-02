@@ -879,5 +879,6 @@
     "filterTournaments":  "تصفية البطولات",
     "prizeDistribution":  "توزيع الجوائز",
     "viewBracket":  "عرض الشجرة",
-    "championBadge":  "البطل"
+    "championBadge":  "البطل",
+    "tournamentSlots":  "المقاعد"
 }
