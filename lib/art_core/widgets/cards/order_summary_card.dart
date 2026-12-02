@@ -227,26 +227,35 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                     ],
                   ),
                 ),
-                // Additional session info rows (~36px height)
+                // Additional session info rows (responsive wrapping for long room/activity names)
                 for (var row in widget.sessionDetailsRows)
-                  SizedBox(
-                    height: 34.h,
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6.h),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
+                          flex: 2,
                           child: AppText(
                             text: row['label']?.toString() ?? '',
                             fontSize: 13.sp,
                             color: colors.inkSecondary,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        SizedBox(width: 8.w),
-                        AppText(
-                          text: row['value']?.toString() ?? '',
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w500,
-                          color: row['color'] ?? colors.ink,
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          flex: 3,
+                          child: AppText(
+                            text: row['value']?.toString() ?? '',
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                            color: row['color'] ?? colors.ink,
+                            textAlign: TextAlign.end,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),

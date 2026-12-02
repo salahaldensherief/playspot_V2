@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -42,10 +42,12 @@ class _LoungeDetailsBottomBarState extends State<LoungeDetailsBottomBar> {
             a.availabilityLoadFailed != b.availabilityLoadFailed ||
             a.bookedRoomIds != b.bookedRoomIds,
         builder: (context, state) {
+          final colors = PlaySpotColors.of(context);
           final selection = LoungeBookingSelection(
             state,
             state.lounge ?? widget.lounge,
           );
+          final isActive = selection.isEnabled && !_checkingMenu;
           return StickyBottomBar(
             child: AppButton(
               content: ButtonContent(
@@ -55,27 +57,26 @@ class _LoungeDetailsBottomBarState extends State<LoungeDetailsBottomBar> {
                       : _label(state),
                   textAlign: TextAlign.center,
                   fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: selection.isEnabled && !_checkingMenu
-                      ? AppColors.black
-                      : AppColors.textSecondary,
+                  fontWeight: FontWeight.w700,
+                  color: isActive ? colors.onAccent : colors.inkMuted,
                 ),
               ),
               behavior: ButtonBehavior.tap(
-                isEnabled: selection.isEnabled && !_checkingMenu,
+                isEnabled: isActive,
                 onTap: () => _book(context),
               ),
               buttonConfig: ButtonConfig(
                 width: double.infinity,
-                height: 56 * MediaQuery.textScalerOf(context).scale(1),
-                borderRadius: 15,
-                gradient: AppColors.primaryGradient,
-                glowColor: AppColors.neonBlueAlt,
-                backgroundColor: AppColors.neonBlue,
-                borderColor: AppColors.neonBlue,
+                height: 52 * MediaQuery.textScalerOf(context).scale(1),
+                borderRadius: 14,
+                gradient: isActive ? colors.primaryGradient : null,
+                backgroundColor: isActive
+                    ? colors.accent
+                    : colors.surfaceSunken,
+                borderColor: isActive ? colors.accent : colors.border,
                 textStyle: const TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

@@ -2,10 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:playspot/art_core/theme/play_spot_icons.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
-import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
-import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../../data/models/notification_model.dart';
 
@@ -26,150 +23,167 @@ class NotificationItem extends StatelessWidget {
     final displayTitle = notification.getTitle(lang);
     final displayBody = notification.getBody(lang);
     final isUnread = !notification.isRead;
+    final (IconData iconData, Color iconColor) = _resolveIconAndColor(colors);
+    final formattedTime = DateFormat(
+      'dd MMM · hh:mm a',
+      lang,
+    ).format(notification.createdAt);
 
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
-      child: PlaySpotSurfaceCard(
-        onTap: onTap,
-        borderRadius: 18.r,
-        padding: EdgeInsets.all(14.w),
-        backgroundColor: isUnread ? colors.accentSoft : colors.surface,
-        borderColor: isUnread
-            ? colors.accent.withValues(alpha: 0.35)
-            : colors.border,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildIconContainer(colors),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18.r),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18.r),
+              border: Border.all(
+                color: isUnread
+                    ? colors.accent.withValues(alpha: colors.isDark ? 0.4 : 0.3)
+                    : colors.border,
+              ),
+              boxShadow: colors.cardShadow,
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: AppText(
-                          text: displayTitle,
-                          fontSize: 14.sp,
-                          fontWeight: isUnread
-                              ? FontWeight.w800
-                              : FontWeight.w700,
-                          color: colors.ink,
-                          overflow: TextOverflow.visible,
-                        ),
-                      ),
-                      if (isUnread)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            top: 4.h,
-                            start: 8.w,
-                          ),
-                          child: Container(
-                            width: 8.w,
-                            height: 8.w,
+                  if (isUnread)
+                    Container(
+                      width: 3.5.w,
+                      color: colors.isDark
+                          ? colors.secondaryAccent
+                          : colors.accent,
+                    ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.all(14.w),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 42.w,
+                            height: 42.w,
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: colors.accent,
-                              shape: BoxShape.circle,
+                              color: iconColor.withValues(
+                                alpha: colors.isDark ? 0.16 : 0.11,
+                              ),
+                              borderRadius: BorderRadius.circular(13.r),
+                            ),
+                            child: Icon(
+                              iconData,
+                              color: iconColor,
+                              size: 20.sp,
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: 4.h),
-                  AppText(
-                    text: displayBody,
-                    fontSize: 12.5.sp,
-                    color: colors.inkSecondary,
-                    height: 1.4,
-                    overflow: TextOverflow.visible,
-                  ),
-                  SizedBox(height: 8.h),
-                  AppText(
-                    text: DateFormat(
-                      'dd MMM, hh:mm a',
-                    ).format(notification.createdAt),
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w600,
-                    color: colors.inkMuted,
+                          SizedBox(width: 12.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: AppText(
+                                        text: displayTitle,
+                                        fontSize: 14.sp,
+                                        fontWeight: isUnread
+                                            ? FontWeight.w800
+                                            : FontWeight.w700,
+                                        color: colors.ink,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (isUnread) ...[
+                                      SizedBox(width: 8.w),
+                                      Container(
+                                        margin: EdgeInsets.only(top: 5.h),
+                                        width: 8.w,
+                                        height: 8.w,
+                                        decoration: BoxDecoration(
+                                          color: colors.isDark
+                                              ? colors.secondaryAccent
+                                              : colors.accent,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                SizedBox(height: 4.h),
+                                AppText(
+                                  text: displayBody,
+                                  fontSize: 12.5.sp,
+                                  color: colors.inkSecondary,
+                                  height: 1.4,
+                                  maxLines: 4,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                SizedBox(height: 8.h),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.schedule_rounded,
+                                      size: 12.sp,
+                                      color: colors.inkMuted,
+                                    ),
+                                    SizedBox(width: 4.w),
+                                    AppText(
+                                      text: formattedTime,
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: colors.inkMuted,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildIconContainer(PlaySpotColors colors) {
-    String? luxuryAsset;
-    IconData iconData = TablerIcons.bell;
-    Color iconColor = colors.accent;
-
+  (IconData, Color) _resolveIconAndColor(PlaySpotColors colors) {
+    final activeAccent = colors.isDark ? colors.secondaryAccent : colors.accent;
     switch (notification.type) {
       case NotificationType.booking:
         if (notification.status == 'pending') {
-          iconColor = colors.warning;
-          iconData = TablerIcons.calendar_time;
+          return (TablerIcons.calendar_time, colors.warning);
         } else if (notification.status == 'upcoming') {
-          iconColor = colors.success;
-          luxuryAsset = PlaySpotIcons.bookingCal;
+          return (Icons.event_available_rounded, colors.success);
         } else if (notification.status == 'cancelled') {
-          iconColor = colors.danger;
-          iconData = TablerIcons.calendar_x;
-        } else {
-          iconColor = colors.accent;
-          luxuryAsset = PlaySpotIcons.bookingCal;
+          return (TablerIcons.calendar_x, colors.danger);
         }
-        break;
+        return (Icons.calendar_today_rounded, activeAccent);
       case NotificationType.offer:
-        iconColor = colors.secondaryAccent;
-        luxuryAsset = PlaySpotIcons.voucherStub;
-        break;
+        return (Icons.local_offer_rounded, activeAccent);
       case NotificationType.loyalty:
-        iconColor = colors.gold;
-        luxuryAsset = PlaySpotIcons.loyaltyPass;
-        break;
+        return (Icons.stars_rounded, colors.gold);
       case NotificationType.tournament:
-        iconColor = colors.gold;
-        luxuryAsset = PlaySpotIcons.trophy;
-        break;
+        return (Icons.emoji_events_rounded, colors.gold);
       case NotificationType.canteen:
-        iconColor = colors.accent;
-        luxuryAsset = PlaySpotIcons.canteenCup;
-        break;
+        return (Icons.local_cafe_rounded, activeAccent);
       case NotificationType.staff:
-        iconData = TablerIcons.user_check;
-        iconColor = colors.success;
-        break;
+        return (TablerIcons.user_check, colors.success);
       case NotificationType.system:
-        iconData = TablerIcons.info_circle;
-        iconColor = colors.ink;
-        break;
+        return (TablerIcons.info_circle, colors.inkSecondary);
       case NotificationType.kyc:
-        iconColor = colors.accent;
-        luxuryAsset = PlaySpotIcons.shieldVerified;
-        break;
+        return (Icons.verified_user_rounded, activeAccent);
     }
-
-    return Container(
-      width: 40.w,
-      height: 40.w,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: iconColor.withValues(alpha: 0.22),
-          width: 1,
-        ),
-      ),
-      child: luxuryAsset != null
-          ? PlaySpotSvgIcon(luxuryAsset, size: 22.w)
-          : Icon(iconData, color: iconColor, size: 18.sp),
-    );
   }
 }

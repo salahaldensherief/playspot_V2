@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/cards/order_summary_card.dart';
 import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
@@ -22,6 +22,10 @@ class CheckoutSummaryCard extends StatelessWidget {
           previous.discountAmount != current.discountAmount ||
           previous.serverQuote != current.serverQuote,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
+        final accentValueColor = colors.isDark
+            ? colors.secondaryAccent
+            : colors.accent;
         final isArabic = context.locale.languageCode == 'ar';
         final quote = state.serverQuote;
         if (params.roomActivityIds.isNotEmpty && quote == null) {
@@ -61,7 +65,7 @@ class CheckoutSummaryCard extends StatelessWidget {
           sessionRows.add({
             'label': AppStrings.selectedRooms.tr(),
             'value': params.rooms.map((r) => r.getName(isArabic)).join(' + '),
-            'color': AppColors.neonBlue,
+            'color': accentValueColor,
           });
         }
 
@@ -71,16 +75,17 @@ class CheckoutSummaryCard extends StatelessWidget {
             'value': params.playMode == 'single'
                 ? AppStrings.singlePlay.tr()
                 : AppStrings.multiPlay.tr(),
-            'color': AppColors.neonBlue,
+            'color': accentValueColor,
           });
         }
 
-        if (params.extraControllers != null && params.extraControllers! > 0) {
+        final extraControllers = params.extraControllers;
+        if (extraControllers != null && extraControllers > 0) {
           sessionRows.add({
             'label': AppStrings.extraControllers.tr(),
             'value':
-                "${params.extraControllers}x (+${params.extraControllersChargePerHour.toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()})",
-            'color': AppColors.warning,
+                "${extraControllers}x (+${params.extraControllersChargePerHour.toStringAsFixed(2)} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()})",
+            'color': colors.warning,
           });
         }
 
@@ -170,7 +175,7 @@ class CheckoutSummaryCard extends StatelessWidget {
           title: params.lounge.name,
           subtitle: roomSubtitle,
           statusText: AppStrings.pendingConfirmation.tr(),
-          statusColor: AppColors.warning,
+          statusColor: colors.warning,
           baseCostLabel: params.roomActivityIds.isNotEmpty
               ? AppStrings.originalActivityPrice.tr()
               : AppStrings.originalRoomPrice.tr(),

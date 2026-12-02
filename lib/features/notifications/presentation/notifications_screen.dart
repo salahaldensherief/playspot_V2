@@ -266,8 +266,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _buildAppBar(BuildContext context) {
     final colors = PlaySpotColors.of(context);
+    final iconAccent = colors.isDark ? colors.secondaryAccent : colors.accent;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -275,8 +276,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           Expanded(
             child: AppText(
               text: AppStrings.notifications.tr(),
-              fontSize: 20.sp,
-              fontWeight: FontWeight.bold,
+              fontSize: 19.sp,
+              fontWeight: FontWeight.w800,
               color: colors.ink,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -284,16 +285,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
           ),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
                 onPressed: _onRefresh,
                 tooltip: AppStrings.refreshNotifications.tr(),
                 icon: Icon(
                   TablerIcons.refresh,
-                  color: colors.accent,
+                  color: iconAccent,
+                  size: 19.sp,
                 ),
                 style: IconButton.styleFrom(
-                  backgroundColor: colors.accentSoft,
+                  backgroundColor: colors.surface,
+                  side: BorderSide(color: colors.border),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
@@ -307,10 +311,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       ? () => context.read<NotificationsCubit>().markAllAsRead()
                       : null,
                   tooltip: AppStrings.markAllAsRead.tr(),
-                  icon: const Icon(TablerIcons.checks),
+                  icon: Icon(TablerIcons.checks, size: 19.sp),
                   style: IconButton.styleFrom(
-                    foregroundColor: colors.accent,
-                    backgroundColor: colors.accentSoft,
+                    foregroundColor: hasUnread ? iconAccent : colors.inkMuted,
+                    backgroundColor: hasUnread
+                        ? colors.accentSoft
+                        : colors.surface,
+                    side: BorderSide(
+                      color: hasUnread
+                          ? colors.accent.withValues(alpha: 0.3)
+                          : colors.border,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),

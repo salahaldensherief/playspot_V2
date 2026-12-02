@@ -83,13 +83,7 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
                   : colors.border,
             ),
             boxShadow: colors.isDark
-                ? [
-                    BoxShadow(
-                      color: AppColors.neonBlue.withValues(alpha: 0.05),
-                      blurRadius: 15,
-                      spreadRadius: 1,
-                    ),
-                  ]
+                ? const []
                 : colors.cardShadow,
           ),
           child: Column(
@@ -101,18 +95,27 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
                     _buildShiftFilterChip(0, AppStrings.all.tr()),
                     if (hasMorning) ...[
                       SizedBox(width: 6.w),
-                      _buildShiftFilterChip(1, "☀️ ${AppStrings.morning.tr()}"),
+                      _buildShiftFilterChip(
+                        1,
+                        AppStrings.morning.tr(),
+                        icon: Icons.wb_sunny_outlined,
+                      ),
                     ],
                     if (hasAfternoon) ...[
                       SizedBox(width: 6.w),
                       _buildShiftFilterChip(
                         2,
-                        "🌆 ${AppStrings.afternoon.tr()}",
+                        AppStrings.afternoon.tr(),
+                        icon: Icons.wb_twilight_rounded,
                       ),
                     ],
                     if (hasNight) ...[
                       SizedBox(width: 6.w),
-                      _buildShiftFilterChip(3, "🌙 ${AppStrings.evening.tr()}"),
+                      _buildShiftFilterChip(
+                        3,
+                        AppStrings.evening.tr(),
+                        icon: Icons.nightlight_outlined,
+                      ),
                     ],
                   ],
                 ),
@@ -225,29 +228,45 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
     );
   }
 
-  Widget _buildShiftFilterChip(int index, String label) {
+  Widget _buildShiftFilterChip(int index, String label, {IconData? icon}) {
     final colors = PlaySpotColors.of(context);
     final isSelected = _shiftFilter == index;
+    final fgColor = isSelected
+        ? (colors.isDark ? colors.secondaryAccent : colors.accent)
+        : colors.inkSecondary;
+
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _shiftFilter = index),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(vertical: 6.h),
+          padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 7.h),
           decoration: BoxDecoration(
             color: isSelected ? colors.accentSoft : colors.surfaceSunken,
-            borderRadius: BorderRadius.circular(8.r),
+            borderRadius: BorderRadius.circular(10.r),
             border: Border.all(
               color: isSelected ? colors.accent : colors.border,
             ),
           ),
-          child: Center(
-            child: AppText(
-              text: label,
-              fontSize: 10.sp,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? colors.accent : colors.inkSecondary,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 12.sp, color: fgColor),
+                SizedBox(width: 4.w),
+              ],
+              Flexible(
+                child: AppText(
+                  text: label,
+                  fontSize: 10.5.sp,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: fgColor,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ),
       ),

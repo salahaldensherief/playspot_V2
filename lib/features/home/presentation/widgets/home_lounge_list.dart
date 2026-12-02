@@ -17,14 +17,14 @@ class HomeLoungeList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final crossAxisCount = screenWidth >= 680 ? 2 : 1;
 
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (previous, current) =>
           previous.isLoungesLoading != current.isLoungesLoading ||
           previous.status != current.status ||
           previous.nearestLounges != current.nearestLounges ||
-          previous.sortType != current.sortType,
+          previous.sortType != current.sortType ||
+          previous.layoutMode != current.layoutMode,
       builder: (context, state) {
         if (state.isLoungesLoading ||
             (state.status == HomeStatus.loading &&
@@ -72,6 +72,9 @@ class HomeLoungeList extends StatelessWidget {
           );
         }
 
+        final isGrid = state.layoutMode == LoungeLayoutMode.grid;
+        final crossAxisCount = isGrid ? (screenWidth >= 900 ? 3 : 2) : 1;
+
         if (crossAxisCount == 1) {
           return SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -105,9 +108,9 @@ class HomeLoungeList extends StatelessWidget {
           sliver: SliverGrid(
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: crossAxisCount,
-              crossAxisSpacing: 16.w,
-              mainAxisSpacing: 16.h,
-              mainAxisExtent: 268.h,
+              crossAxisSpacing: 12.w,
+              mainAxisSpacing: 12.h,
+              mainAxisExtent: 236.h,
             ),
             delegate: SliverChildBuilderDelegate(
               (context, index) {
@@ -117,6 +120,7 @@ class HomeLoungeList extends StatelessWidget {
                   key: ValueKey(lounge.id),
                   lounge: lounge,
                   heroTag: heroTag,
+                  compact: true,
                   onTap: () {
                     context.pushNamed(
                       RouterKeys.loungeDetails,

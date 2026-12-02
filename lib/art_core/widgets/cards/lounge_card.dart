@@ -19,8 +19,15 @@ class LoungeCard extends StatefulWidget {
   final LoungeModel lounge;
   final VoidCallback? onTap;
   final String? heroTag;
+  final bool compact;
 
-  const LoungeCard({super.key, required this.lounge, this.onTap, this.heroTag});
+  const LoungeCard({
+    super.key,
+    required this.lounge,
+    this.onTap,
+    this.heroTag,
+    this.compact = false,
+  });
 
   @override
   State<LoungeCard> createState() => _LoungeCardState();
@@ -106,7 +113,9 @@ class _LoungeCardState extends State<LoungeCard> {
                 // 2. Clean Editorial Content Body
                 Container(
                   color: colors.surface,
-                  padding: EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 12.h),
+                  padding: widget.compact
+                      ? EdgeInsets.fromLTRB(10.w, 9.h, 10.w, 10.h)
+                      : EdgeInsets.fromLTRB(14.w, 12.h, 14.w, 12.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -117,7 +126,7 @@ class _LoungeCardState extends State<LoungeCard> {
                           Expanded(
                             child: AppText(
                               text: lounge.name,
-                              fontSize: 15.5.sp,
+                              fontSize: widget.compact ? 13.sp : 15.5.sp,
                               fontWeight: FontWeight.w800,
                               color: colors.ink,
                               maxLines: 1,
@@ -125,10 +134,10 @@ class _LoungeCardState extends State<LoungeCard> {
                             ),
                           ),
                           if (lounge.rating > 0) ...[
-                            SizedBox(width: 8.w),
+                            SizedBox(width: widget.compact ? 4.w : 8.w),
                             Container(
                               padding: EdgeInsetsDirectional.symmetric(
-                                horizontal: 8.w,
+                                horizontal: widget.compact ? 6.w : 8.w,
                                 vertical: 3.h,
                               ),
                               decoration: BoxDecoration(
@@ -141,12 +150,12 @@ class _LoungeCardState extends State<LoungeCard> {
                                   Icon(
                                     Icons.star_rounded,
                                     color: colors.warning,
-                                    size: 13.sp,
+                                    size: widget.compact ? 11.5.sp : 13.sp,
                                   ),
-                                  SizedBox(width: 3.w),
+                                  SizedBox(width: 2.w),
                                   AppText(
                                     text: lounge.rating.toStringAsFixed(1),
-                                    fontSize: 11.5.sp,
+                                    fontSize: widget.compact ? 10.5.sp : 11.5.sp,
                                     fontWeight: FontWeight.w800,
                                     color: colors.warning,
                                   ),
@@ -156,42 +165,43 @@ class _LoungeCardState extends State<LoungeCard> {
                           ],
                         ],
                       ),
-                      SizedBox(height: 5.h),
+                      SizedBox(height: widget.compact ? 4.h : 5.h),
 
                       // Location + Distance
                       _buildLocationRow(colors),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: widget.compact ? 7.h : 10.h),
 
                       Divider(color: colors.border, height: 1),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: widget.compact ? 7.h : 10.h),
 
                       // Amenities + Price Pill
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              if (lounge.categoryIcons.isNotEmpty)
-                                ...lounge.categoryIcons
-                                    .take(4)
-                                    .map(
-                                      (iconKey) => LoungeCategoryIcon(
-                                        icon: LoungeHelper.getIconFromKey(
-                                          iconKey,
+                          if (!widget.compact)
+                            Row(
+                              children: [
+                                if (lounge.categoryIcons.isNotEmpty)
+                                  ...lounge.categoryIcons
+                                      .take(4)
+                                      .map(
+                                        (iconKey) => LoungeCategoryIcon(
+                                          icon: LoungeHelper.getIconFromKey(
+                                            iconKey,
+                                          ),
                                         ),
-                                      ),
-                                    )
-                              else ...[
-                                const LoungeCategoryIcon(
-                                  icon: Icons.videogame_asset_outlined,
-                                ),
-                                const LoungeCategoryIcon(
-                                  icon: Icons.computer_outlined,
-                                ),
+                                      )
+                                else ...[
+                                  const LoungeCategoryIcon(
+                                    icon: Icons.videogame_asset_outlined,
+                                  ),
+                                  const LoungeCategoryIcon(
+                                    icon: Icons.computer_outlined,
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
-                          _buildPriceInfo(colors),
+                            ),
+                          Flexible(child: _buildPriceInfo(colors)),
                         ],
                       ),
                     ],

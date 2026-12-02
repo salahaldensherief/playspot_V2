@@ -203,6 +203,11 @@ class HomeCubit extends Cubit<HomeState> {
     getHomeData();
   }
 
+  void changeLayoutMode(LoungeLayoutMode mode) {
+    if (state.layoutMode == mode) return;
+    _safeEmit(state.copyWith(layoutMode: mode));
+  }
+
   void loadMore() => getHomeData(isLoadMore: true);
 
   Future<void> _detectLocation(

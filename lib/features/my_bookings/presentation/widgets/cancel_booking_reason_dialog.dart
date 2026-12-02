@@ -2,6 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class CancelBookingReasonDialog extends StatefulWidget {
@@ -104,30 +108,46 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
                   fontSize: 12,
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: AppText(
-                        text: AppStrings.keepBooking.tr(),
-                        color: colors.inkSecondary,
+                    child: AppButton(
+                      content: ButtonContent(label: AppStrings.keepBooking.tr()),
+                      buttonConfig: ButtonConfig(
+                        height: 46,
+                        borderRadius: 12,
+                        backgroundColor: colors.surfaceSunken,
+                        borderColor: colors.border,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        textStyle: TextStyle(
+                          color: colors.ink,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      behavior: ButtonBehavior.tap(
+                        onTap: () => Navigator.of(context).pop(),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: FilledButton(
-                      onPressed: _submit,
-                      style: FilledButton.styleFrom(
+                    child: AppButton(
+                      content: ButtonContent(label: AppStrings.yesCancel.tr()),
+                      buttonConfig: ButtonConfig(
+                        height: 46,
+                        borderRadius: 12,
                         backgroundColor: colors.danger,
-                        minimumSize: const Size.fromHeight(48),
+                        borderColor: colors.danger,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        textStyle: TextStyle(
+                          color: colors.onAccent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                      child: AppText(
-                        text: AppStrings.yesCancel.tr(),
-                        color: colors.onAccent,
-                      ),
+                      behavior: ButtonBehavior.tap(onTap: _submit),
                     ),
                   ),
                 ],
