@@ -6,16 +6,18 @@ class CategoryModel extends Equatable {
   final String nameAr;
   final String nameEn;
   final String iconKey;
+  final String? imageUrl;
 
   const CategoryModel({
     required this.id,
     required this.nameAr,
     required this.nameEn,
     required this.iconKey,
+    this.imageUrl,
   });
 
   @override
-  List<Object?> get props => [id, nameAr, nameEn, iconKey];
+  List<Object?> get props => [id, nameAr, nameEn, iconKey, imageUrl];
 
   String getName(bool isArabic) {
     final preferred = isArabic ? nameAr : nameEn;
@@ -57,6 +59,7 @@ class CategoryModel extends Equatable {
   }
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
+    final rawImg = json['image_url']?.toString().trim();
     return CategoryModel(
       id: json['id']?.toString() ?? '',
       nameAr:
@@ -66,6 +69,7 @@ class CategoryModel extends Equatable {
           '',
       nameEn: json['name_en']?.toString() ?? json['name']?.toString() ?? '',
       iconKey: json['icon_key']?.toString() ?? '',
+      imageUrl: rawImg != null && rawImg.isNotEmpty ? rawImg : null,
     );
   }
 
@@ -75,6 +79,7 @@ class CategoryModel extends Equatable {
       'name_ar': nameAr,
       'name_en': nameEn,
       'icon_key': iconKey,
+      if (imageUrl != null) 'image_url': imageUrl,
     };
   }
 }

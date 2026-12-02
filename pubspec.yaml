@@ -118,6 +118,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/categories/
     - assets/icons/
     - assets/icons/playspot/
     #    - assets/animations/
