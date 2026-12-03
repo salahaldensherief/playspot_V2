@@ -20,9 +20,7 @@ import '../sign_up/signup_cubit.dart';
 import '../sign_up/signup_state.dart';
 
 class OTPVerificationScreen extends StatefulWidget {
-  final bool isSignUp;
-
-  const OTPVerificationScreen({super.key, this.isSignUp = true});
+  const OTPVerificationScreen({super.key});
 
   @override
   State<OTPVerificationScreen> createState() => _OTPVerificationScreenState();

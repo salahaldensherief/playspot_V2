@@ -130,13 +130,14 @@ class BookingState extends Equatable {
     bool isArabic,
   ) {
     // If dynamic priceQuote exists from server, use its exact server-authoritative numbers!
-    if (priceQuote != null &&
+    final quote = priceQuote;
+    if (quote != null &&
         params.rooms.length <= 1 &&
         roomActivityIds.isEmpty) {
-      final double serverTotal = priceQuote!.total;
-      final double roomSub = priceQuote!.roomSubtotal;
-      final double extraControllersSub = priceQuote!.extraControllersAmount;
-      final double discountSub = priceQuote!.discountAmount;
+      final double serverTotal = quote.total;
+      final double roomSub = quote.roomSubtotal;
+      final double extraControllersSub = quote.extraControllersAmount;
+      final double discountSub = quote.discountAmount;
       final durationHours = durationMinutes / 60.0;
 
       return {
@@ -151,9 +152,9 @@ class BookingState extends Equatable {
             calculateExtrasPrice(params) +
             extraControllersSub,
         'durationHours': durationHours,
-        'segments': priceQuote!.segments,
-        'hasPeak': priceQuote!.hasPeak,
-        'currency': priceQuote!.currency,
+        'segments': quote.segments,
+        'hasPeak': quote.hasPeak,
+        'currency': quote.currency,
         'roomsBreakdown': <Map<String, dynamic>>[
           {
             'room': params.room,
@@ -269,8 +270,9 @@ class BookingState extends Equatable {
   }
 
   double calculateAppliedRate(BookingDetailsParams params) {
-    if (priceQuote != null && priceQuote!.segments.isNotEmpty) {
-      return priceQuote!.segments.first.rate;
+    final quote = priceQuote;
+    if (quote != null && quote.segments.isNotEmpty) {
+      return quote.segments.first.rate;
     }
     final offerInfo = BookingOfferInfo.resolve(
       room: params.room,
@@ -282,8 +284,9 @@ class BookingState extends Equatable {
   }
 
   double calculateOriginalRate(BookingDetailsParams params) {
-    if (priceQuote != null && priceQuote!.segments.isNotEmpty) {
-      return priceQuote!.segments.first.baseRate;
+    final quote = priceQuote;
+    if (quote != null && quote.segments.isNotEmpty) {
+      return quote.segments.first.baseRate;
     }
     return playMode == PlayMode.single
         ? params.room.hourlyRateSingle
@@ -291,8 +294,9 @@ class BookingState extends Equatable {
   }
 
   double calculateExtraControllersCharge(BookingDetailsParams params) {
-    if (priceQuote != null) {
-      return priceQuote!.extraControllersAmount;
+    final quote = priceQuote;
+    if (quote != null) {
+      return quote.extraControllersAmount;
     }
     return extraControllersCount * params.room.extraControllerPrice;
   }

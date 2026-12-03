@@ -96,7 +96,10 @@ class HomeHeader extends StatelessWidget {
     );
     final identity = greeting + 2.h + location;
     final points = _lineHeight(context, '$pointsBalance', 12.sp) + 16.h + 2;
-    final firstRow = math.max(identity, math.max(points, 38.h + 2));
+    final firstRow = math.max(
+      identity,
+      math.max(points, math.max(48.0, 38.w + 2)),
+    );
     final searchText =
         TextPainter(
           text: TextSpan(

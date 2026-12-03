@@ -40,6 +40,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final _voucherController = TextEditingController();
+  bool _allowPop = false;
 
   @override
   void initState() {
@@ -57,9 +58,45 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
+  void _popNow() {
+    if (!mounted) return;
+    setState(() => _allowPop = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
+  void _handleBackAttempt() {
+    final state = context.read<CheckoutCubit>().state;
+    if (state.status == CheckoutStatus.loading) return;
+    final hasActiveHold =
+        state.holdToken != null &&
+        !state.isHoldExpired &&
+        state.createdBookingId == null;
+    if (!hasActiveHold) {
+      _popNow();
+      return;
+    }
+    AppDialog.show(
+      context,
+      type: AppDialogType.confirm,
+      title: AppStrings.leaveCheckoutTitle,
+      description: AppStrings.leaveCheckoutMessage,
+      confirmText: AppStrings.leaveCheckoutAction,
+      cancelText: AppStrings.cancel,
+      onConfirm: _popNow,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<CheckoutCubit, CheckoutState>(
+    return PopScope(
+      canPop: _allowPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBackAttempt();
+      },
+      child: BlocListener<CheckoutCubit, CheckoutState>(
       listenWhen: (previous, current) =>
           previous.status != current.status ||
           previous.liveBookingStatus != current.liveBookingStatus ||
@@ -78,7 +115,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           BookingRejectedDialog.show(
             context: context,
             rejectionReason: rejectionReason,
-            onRetry: () {},
+            onRetry: () => context.read<CheckoutCubit>().retryAfterRejection(),
             onCancel: () => context.pop(),
           );
           return;
@@ -122,7 +159,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
-          leading: const BackButtonWidget(),
+          leading: BackButtonWidget(onPressed: _handleBackAttempt),
           title: AppText(
             text: AppStrings.orderSummary.tr(),
             fontSize: 18.sp,
@@ -161,6 +198,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
         ),
         bottomSheet: CheckoutBottomPayBar(params: widget.params),
+      ),
       ),
     );
   }

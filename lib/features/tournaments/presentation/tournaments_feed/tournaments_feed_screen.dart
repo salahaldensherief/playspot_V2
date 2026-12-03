@@ -509,6 +509,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
     final colors = PlaySpotColors.of(context);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
@@ -517,7 +518,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
         value: cubit,
         child: SafeArea(
           top: false,
-          child: Padding(
+          child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(18.w, 12.h, 18.w, 20.h),
             child: BlocBuilder<TournamentsFeedCubit, TournamentsFeedState>(
               buildWhen: (prev, curr) =>
@@ -543,14 +544,19 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        AppText(
-                          text: AppStrings.filterTournaments.tr(),
-                          color: colors.ink,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w800,
+                        Expanded(
+                          child: AppText(
+                            text: AppStrings.filterTournaments.tr(),
+                            color: colors.ink,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w800,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         if (state.selectedStatus != null ||
-                            state.selectedGame != null)
+                            state.selectedGame != null) ...[
+                          SizedBox(width: 8.w),
                           AppButton(
                             content: ButtonContent(
                               label: AppStrings.clearTournamentFilters.tr(),
@@ -562,7 +568,8 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                               },
                             ),
                             buttonConfig: ButtonConfig(
-                              width: 112.w,
+                              width: null,
+                              padding: EdgeInsets.symmetric(horizontal: 10.w),
                               height: 34.h,
                               backgroundColor: Colors.transparent,
                               textStyle: TextStyle(
@@ -574,6 +581,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                               ),
                             ),
                           ),
+                        ],
                       ],
                     ),
                     SizedBox(height: 12.h),

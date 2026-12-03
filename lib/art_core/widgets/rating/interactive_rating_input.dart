@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'rating_display_widget.dart';
 
 /// Interactive rating input widget allowing users to select half-star increments
@@ -12,7 +11,7 @@ class InteractiveRatingInput extends StatefulWidget {
   final double step;
   final double starSize;
   final double spacing;
-  final Color filledColor;
+  final Color? filledColor;
   final Color? unfilledColor;
 
   const InteractiveRatingInput({
@@ -24,7 +23,7 @@ class InteractiveRatingInput extends StatefulWidget {
     this.step = 0.5,
     this.starSize = 44,
     this.spacing = 8,
-    this.filledColor = AppColors.warning,
+    this.filledColor,
     this.unfilledColor,
   });
 

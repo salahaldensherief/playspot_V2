@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/core/services/network_connectivity_service.dart';
 
@@ -65,11 +65,13 @@ class _NetworkStatusWrapperState extends State<NetworkStatusWrapper> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return ValueListenableBuilder<bool>(
       valueListenable: NetworkConnectivityService().isConnectedNotifier,
       builder: (context, isConnected, _) {
         final isOffline = !isConnected;
         final showBanner = isOffline || _showRestoredBanner;
+        final bannerColor = isOffline ? colors.danger : colors.success;
 
         return Column(
           children: [
@@ -86,14 +88,10 @@ class _NetworkStatusWrapperState extends State<NetworkStatusWrapper> {
                     right: 16.w,
                   ),
                   decoration: BoxDecoration(
-                    color: isOffline
-                        ? AppColors.danger.withAlpha((255 * 0.92).round())
-                        : AppColors.success.withAlpha((255 * 0.92).round()),
+                    color: bannerColor.withAlpha((255 * 0.92).round()),
                     boxShadow: [
                       BoxShadow(
-                        color:
-                            (isOffline ? AppColors.danger : AppColors.success)
-                                .withAlpha((255 * 0.4).round()),
+                        color: bannerColor.withAlpha((255 * 0.4).round()),
                         blurRadius: 10,
                         spreadRadius: 2,
                       ),
@@ -104,7 +102,7 @@ class _NetworkStatusWrapperState extends State<NetworkStatusWrapper> {
                     children: [
                       Icon(
                         isOffline ? TablerIcons.wifi_off : TablerIcons.wifi,
-                        color: Colors.white,
+                        color: colors.onAccent,
                         size: 18.sp,
                       ),
                       SizedBox(width: 8.w),

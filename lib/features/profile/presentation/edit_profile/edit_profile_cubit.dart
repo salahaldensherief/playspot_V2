@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
 import 'package:playspot/features/profile/data/models/profile_params.dart';
@@ -23,6 +22,15 @@ class EditProfileCubit extends Cubit<EditProfileState> {
 
   EditProfileCubit(this._profileRepository, this._authRepository)
     : super(const EditProfileState());
+
+  bool get hasUnsavedChanges {
+    final user = state.user;
+    if (user == null) return state.avatarFile != null;
+    return state.avatarFile != null ||
+        nameController.text.trim() != (user.name ?? '').trim() ||
+        phoneController.text.trim() != (user.phone ?? '').trim() ||
+        emailController.text.trim() != (user.email ?? '').trim();
+  }
 
   Future<void> init({bool isArabic = false}) async {
     if (isClosed) return;
@@ -97,7 +105,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
     if (pickedFile != null && !isClosed) {
       emit(
         state.copyWith(
-          avatarFile: File(pickedFile.path),
+          avatarFile: pickedFile,
           status: EditProfileStatus.initial,
         ),
       );
@@ -133,7 +141,9 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         if (!isClosed) {
           try {
             sl<ProfileCubit>().updateUser(user);
-          } catch (_) {}
+          } catch (e) {
+            AppLogger.debug('EditProfileCubit ProfileCubit sync skipped: $e');
+          }
           emit(
             state.copyWith(
               status: EditProfileStatus.success,

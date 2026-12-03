@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:playspot/features/auth/data/models/user_model.dart';
 
 enum EditProfileStatus {
@@ -14,7 +14,7 @@ enum EditProfileStatus {
 class EditProfileState extends Equatable {
   final EditProfileStatus status;
   final UserModel? user;
-  final File? avatarFile;
+  final XFile? avatarFile;
   final String? errorMessage;
 
   const EditProfileState({
@@ -27,7 +27,7 @@ class EditProfileState extends Equatable {
   EditProfileState copyWith({
     EditProfileStatus? status,
     UserModel? user,
-    File? avatarFile,
+    XFile? avatarFile,
     bool clearAvatarFile = false,
     String? errorMessage,
   }) {
@@ -40,5 +40,10 @@ class EditProfileState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [status, user, avatarFile, errorMessage];
+  List<Object?> get props => [
+    status,
+    user,
+    avatarFile?.path,
+    errorMessage,
+  ];
 }

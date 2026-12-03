@@ -1,9 +1,5 @@
 import 'dart:async';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:playspot/art_core/router/app_router.dart';
-import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/core/models/paginated_response.dart';
 import 'package:playspot/features/notifications/data/models/notification_model.dart';
@@ -147,10 +143,11 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     if (_inactive || _subscription != null) return;
     _subscription = _repository.subscribeToNewNotifications().listen((record) {
       if (_inactive) return;
-      if (_lastLang != null) {
+      final lang = _lastLang;
+      if (lang != null) {
         final newNotification = NotificationModel.fromRawRecord(
           record,
-          _lastLang!,
+          lang,
         );
 
         // Add to list locally
@@ -167,7 +164,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         // Show Toast safely
         GameHudToast.show(
           null,
-          newNotification.getBody(_lastLang!),
+          newNotification.getBody(lang),
           type: ToastType.info,
         );
 
@@ -197,15 +194,16 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
       if (!_processedActiveSessionIds.contains(sessionKey)) {
         _processedActiveSessionIds.add(sessionKey);
-
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_inactive) return;
-          final context = AppRouter.navigatorKey.currentContext;
-          if (context != null) {
-            context.pushNamed(RouterKeys.activeSession);
-          }
-        });
+        if (!_inactive) {
+          emit(state.copyWith(pendingActiveSessionKey: sessionKey));
+        }
       }
+    }
+  }
+
+  void clearPendingActiveSessionNavigation() {
+    if (!_inactive && state.pendingActiveSessionKey != null) {
+      emit(state.copyWith(clearPendingActiveSession: true));
     }
   }
 

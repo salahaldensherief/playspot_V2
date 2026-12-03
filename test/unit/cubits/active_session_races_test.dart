@@ -12,7 +12,6 @@ import 'package:playspot/features/active_session/domain/entities/active_session.
 import 'package:playspot/features/active_session/domain/entities/order_item.dart';
 import 'package:playspot/features/active_session/data/models/active_session_model.dart';
 import 'package:playspot/features/active_session/data/models/canteen_menu_data_model.dart';
-import 'package:playspot/features/active_session/domain/usecases/extend_session_time_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/get_active_session_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/get_canteen_menu_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/get_upsell_suggestions_usecase.dart';
@@ -92,7 +91,6 @@ void main() {
       getActiveSessionUseCase: GetActiveSessionUseCase(repo),
       watchUserActiveSessionUseCase: WatchUserActiveSessionUseCase(repo),
       streamActiveSessionUseCase: StreamActiveSessionUseCase(repo),
-      extendSessionTimeUseCase: ExtendSessionTimeUseCase(repo),
       requestSessionExtensionUseCase: RequestSessionExtensionUseCase(repo),
       placeSessionOrderUseCase: PlaceSessionOrderUseCase(repo),
       getCanteenMenuUseCase: GetCanteenMenuUseCase(repo),

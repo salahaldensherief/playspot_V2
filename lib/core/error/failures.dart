@@ -6,7 +6,7 @@ abstract class Failure extends Equatable {
   const Failure(this.message);
 
   @override
-  List<Object> get props => [message];
+  List<Object?> get props => [message];
 }
 
 class ServerFailure extends Failure {
@@ -38,7 +38,7 @@ class PriceChangedFailure extends Failure {
   }) : super(message);
 
   @override
-  List<Object> get props => [message, oldPrice, newPrice];
+  List<Object?> get props => [message, oldPrice, newPrice, newQuote];
 }
 
 class CanteenOutOfStockFailure extends Failure {

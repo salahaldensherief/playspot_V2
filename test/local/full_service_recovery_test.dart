@@ -141,11 +141,13 @@ void main() {
               // ignore: avoid_print
               print('Realtime status event: ${event.newRecord['status']}');
               if (event.newRecord['status'] == 'in_progress' &&
-                  !started.isCompleted)
+                  !started.isCompleted) {
                 started.complete();
+              }
               if (event.newRecord['status'] == 'completed' &&
-                  !completed.isCompleted)
+                  !completed.isCompleted) {
                 completed.complete();
+              }
             },
           );
       addTearDown(() => cashier.removeChannel(channel));

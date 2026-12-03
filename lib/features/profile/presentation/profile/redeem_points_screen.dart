@@ -20,8 +20,6 @@ import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/core/di.dart';
-import 'package:playspot/features/auth/presentation/sign_up/signup_cubit.dart';
 import 'package:playspot/features/profile/data/models/claim_referral_result.dart';
 import 'package:playspot/features/profile/data/models/redemption_option_model.dart';
 
@@ -195,10 +193,23 @@ class RedeemPointsScreen extends StatelessWidget {
           title: AppStrings.confirmEmailFirst.tr(),
           description: AppStrings.confirmEmailFirst.tr(),
           confirmText: AppStrings.resendVerificationEmail.tr(),
-          onConfirm: () {
-            try {
-              sl<SignupCubit>().resendSignupOTP();
-            } catch (_) {}
+          onConfirm: () async {
+            final res = await context
+                .read<ProfileCubit>()
+                .resendVerificationEmail();
+            if (!context.mounted) return;
+            res.fold(
+              (failure) => GameHudToast.show(
+                context,
+                failure.message.tr(),
+                type: ToastType.error,
+              ),
+              (_) => GameHudToast.show(
+                context,
+                AppStrings.otpSentTo.tr(),
+                type: ToastType.success,
+              ),
+            );
           },
         );
         break;

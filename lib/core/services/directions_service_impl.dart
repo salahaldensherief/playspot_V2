@@ -1,4 +1,5 @@
 import 'package:url_launcher/url_launcher.dart';
+import '../../art_core/utils/app_logger.dart';
 import '../models/geo_coordinates.dart';
 import 'directions_service.dart';
 import 'directions_url_launcher.dart';
@@ -28,7 +29,9 @@ class DirectionsServiceImpl implements DirectionsService {
     ]) {
       try {
         if (await launcher.launch(uri, mode)) return true;
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('DirectionsServiceImpl launch($mode) failed: $e');
+      }
     }
     return false;
   }

@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:dartz/dartz.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/models/paginated_response.dart';
 import 'package:playspot/features/tournaments/domain/entities/tournament_entity.dart';
@@ -49,7 +49,7 @@ abstract class TournamentsRepository {
     required String userId,
     required double amount,
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   });
 
   Future<Either<Failure, TournamentParticipantEntity?>> checkInParticipant(
@@ -61,7 +61,7 @@ abstract class TournamentsRepository {
     required String tournamentId,
     required int player1Score,
     required int player2Score,
-    File? proofFile,
+    XFile? proofFile,
   });
 
   Future<Either<Failure, void>> confirmMatchResult(String matchId);

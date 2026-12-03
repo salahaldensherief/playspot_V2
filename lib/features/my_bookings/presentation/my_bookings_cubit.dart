@@ -18,9 +18,9 @@ class MyBookingsCubit extends Cubit<MyBookingsState> {
     Duration staleDuration = const Duration(seconds: 10),
     bool force = false,
   }) async {
+    final lastFetch = _lastFetchTime;
     final isStale =
-        _lastFetchTime == null ||
-        DateTime.now().difference(_lastFetchTime!) > staleDuration;
+        lastFetch == null || DateTime.now().difference(lastFetch) > staleDuration;
 
     if (!force && !isStale && state.status == MyBookingsStatus.success) {
       return;
@@ -48,7 +48,7 @@ class MyBookingsCubit extends Cubit<MyBookingsState> {
         emit(state.copyWith(status: MyBookingsStatus.loading));
       }
 
-      final result = await _repository.getMyBookings();
+      final result = await _repository.getMyBookings(forceRefresh: force);
       if (isClosed) return;
 
       result.fold(

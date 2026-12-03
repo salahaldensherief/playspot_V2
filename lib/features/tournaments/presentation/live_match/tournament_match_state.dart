@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../domain/entities/tournament_entity.dart';
 
 enum MatchScreenStatus { initial, loading, success, failure }
@@ -9,7 +9,7 @@ class TournamentMatchState extends Equatable {
   final TournamentMatchEntity? match;
   final int player1Score;
   final int player2Score;
-  final File? proofFile;
+  final XFile? proofFile;
   final bool isSubmittingResult;
   final bool isConfirmingResult;
   final bool isSubmittingDispute;
@@ -34,7 +34,8 @@ class TournamentMatchState extends Equatable {
     TournamentMatchEntity? match,
     int? player1Score,
     int? player2Score,
-    File? proofFile,
+    XFile? proofFile,
+    bool clearProofFile = false,
     bool? isSubmittingResult,
     bool? isConfirmingResult,
     bool? isSubmittingDispute,
@@ -46,7 +47,7 @@ class TournamentMatchState extends Equatable {
       match: match ?? this.match,
       player1Score: player1Score ?? this.player1Score,
       player2Score: player2Score ?? this.player2Score,
-      proofFile: proofFile ?? this.proofFile,
+      proofFile: clearProofFile ? null : (proofFile ?? this.proofFile),
       isSubmittingResult: isSubmittingResult ?? this.isSubmittingResult,
       isConfirmingResult: isConfirmingResult ?? this.isConfirmingResult,
       isSubmittingDispute: isSubmittingDispute ?? this.isSubmittingDispute,
@@ -61,7 +62,7 @@ class TournamentMatchState extends Equatable {
     match,
     player1Score,
     player2Score,
-    proofFile,
+    proofFile?.path,
     isSubmittingResult,
     isConfirmingResult,
     isSubmittingDispute,

@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import '../../domain/entities/lounge_operating_status.dart';
 import '../../../home/data/models/category_model.dart';
 import '../../../home/data/models/lounge_model.dart';
@@ -6,7 +7,7 @@ import 'room_model.dart';
 import 'review_model.dart';
 
 /// Parameters for updating booking availability and lounge data in UI
-class UpdateBookingsParams {
+class UpdateBookingsParams extends Equatable {
   final String loungeId;
   final DateTime date;
   final List<RoomModel> rooms;
@@ -16,7 +17,7 @@ class UpdateBookingsParams {
   final List<ReviewModel>? reviews;
   final LoungeOperatingStatus? operatingStatus;
 
-  UpdateBookingsParams({
+  const UpdateBookingsParams({
     required this.loungeId,
     required this.date,
     required this.rooms,
@@ -26,4 +27,16 @@ class UpdateBookingsParams {
     this.reviews,
     this.operatingStatus,
   });
+
+  @override
+  List<Object?> get props => [
+    loungeId,
+    date,
+    rooms,
+    extras,
+    lounge,
+    deviceCategories,
+    reviews,
+    operatingStatus,
+  ];
 }

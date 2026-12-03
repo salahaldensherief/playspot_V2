@@ -113,108 +113,114 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
               onRefresh: () async {
                 await context.read<TournamentHistoryCubit>().loadHistory();
               },
-              child: ListView(
+              child: ListView.builder(
                 padding: EdgeInsets.all(16.w),
-                children: [
-                  // 3-Column Stats Trio — 1:1 with Screen 04 of Design Board 51885
-                  Row(
-                    children: [
-                      Expanded(
-                        child: PlaySpotSurfaceCard(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 12.h,
-                          ),
-                          borderRadius: 18,
-                          child: Column(
-                            children: [
-                              AppText(
-                                text: '$totalCount',
-                                color: colors.ink,
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w800,
+                itemCount: state.participations.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Column(
+                      children: [
+                        // 3-Column Stats Trio — 1:1 with Screen 04 of Design Board 51885
+                        Row(
+                          children: [
+                            Expanded(
+                              child: PlaySpotSurfaceCard(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 12.h,
+                                ),
+                                borderRadius: 18,
+                                child: Column(
+                                  children: [
+                                    AppText(
+                                      text: '$totalCount',
+                                      color: colors.ink,
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    SizedBox(height: 2.h),
+                                    AppText(
+                                      text: AppStrings.tournaments.tr(),
+                                      color: colors.inkMuted,
+                                      fontSize: 10.5.sp,
+                                      fontWeight: FontWeight.w600,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              SizedBox(height: 2.h),
-                              AppText(
-                                text: AppStrings.tournaments.tr(),
-                                color: colors.inkMuted,
-                                fontSize: 10.5.sp,
-                                fontWeight: FontWeight.w600,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: PlaySpotSurfaceCard(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 12.h,
+                                ),
+                                borderRadius: 18,
+                                child: Column(
+                                  children: [
+                                    AppText(
+                                      text: '$checkedInCount',
+                                      color: colors.warning,
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    SizedBox(height: 2.h),
+                                    AppText(
+                                      text: AppStrings.confirmed.tr(),
+                                      color: colors.inkMuted,
+                                      fontSize: 10.5.sp,
+                                      fontWeight: FontWeight.w600,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
-                          ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: PlaySpotSurfaceCard(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 12.h,
+                                ),
+                                borderRadius: 18,
+                                child: Column(
+                                  children: [
+                                    AppText(
+                                      text: '$completedCount',
+                                      color: colors.success,
+                                      fontSize: 18.sp,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                    SizedBox(height: 2.h),
+                                    AppText(
+                                      text: AppStrings.tournamentCompleted.tr(),
+                                      color: colors.inkMuted,
+                                      fontSize: 10.5.sp,
+                                      fontWeight: FontWeight.w600,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: PlaySpotSurfaceCard(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 12.h,
-                          ),
-                          borderRadius: 18,
-                          child: Column(
-                            children: [
-                              AppText(
-                                text: '$checkedInCount',
-                                color: colors.warning,
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              SizedBox(height: 2.h),
-                              AppText(
-                                text: AppStrings.confirmed.tr(),
-                                color: colors.inkMuted,
-                                fontSize: 10.5.sp,
-                                fontWeight: FontWeight.w600,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: PlaySpotSurfaceCard(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.w,
-                            vertical: 12.h,
-                          ),
-                          borderRadius: 18,
-                          child: Column(
-                            children: [
-                              AppText(
-                                text: '$completedCount',
-                                color: colors.success,
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              SizedBox(height: 2.h),
-                              AppText(
-                                text: AppStrings.tournamentCompleted.tr(),
-                                color: colors.inkMuted,
-                                fontSize: 10.5.sp,
-                                fontWeight: FontWeight.w600,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 14.h),
-
-                  // Result Cards
-                  for (final item in state.participations) ...[
-                    _buildHistoryCard(context, colors, item),
-                    SizedBox(height: 12.h),
-                  ],
-                ],
+                        SizedBox(height: 14.h),
+                      ],
+                    );
+                  }
+                  final item = state.participations[index - 1];
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 12.h),
+                    child: _buildHistoryCard(context, colors, item),
+                  );
+                },
               ),
             );
           },

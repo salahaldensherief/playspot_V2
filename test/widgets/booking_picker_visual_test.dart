@@ -18,7 +18,6 @@ import 'package:playspot/features/lounge_details/presentation/lounge_details/wid
 import 'package:playspot/features/booking/presentation/booking_cubit.dart';
 import 'package:playspot/features/booking/presentation/booking_state.dart';
 import 'package:playspot/features/booking/presentation/widgets/time_slot_grid.dart';
-import 'package:playspot/features/booking/presentation/widgets/time_slot_tile.dart';
 import 'package:playspot/features/booking/domain/entities/room_slot_price.dart';
 import '../support/local_translations_loader.dart';
 import '../support/mock_booking_cubit.dart';
@@ -211,8 +210,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await mount(tester, 360, 'ar', 1);
     verifyNever(() => bookingCubit.selectStartTime(any()));
-    await tester.ensureVisible(find.byType(TimeSlotTile).first);
-    await tester.tap(find.byType(TimeSlotTile).first);
+    final slotDate = now.add(const Duration(days: 1));
+    final firstSlot = find.byKey(
+      ValueKey('${slotDate.year}-${slotDate.month}-${slotDate.day}_10:0'),
+    );
+    await tester.ensureVisible(firstSlot);
+    await tester.tap(firstSlot);
     await tester.pump();
     verify(
       () => bookingCubit.selectStartTime(const TimeOfDay(hour: 10, minute: 0)),

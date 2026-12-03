@@ -280,8 +280,8 @@ class LoyaltyLevelCard extends StatelessWidget {
                               textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Flexible(
-                                  child: Text(
-                                    formattedPoints,
+                                  child: AppText(
+                                    text: formattedPoints,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(

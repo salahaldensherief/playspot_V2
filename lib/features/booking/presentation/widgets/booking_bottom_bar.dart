@@ -139,13 +139,13 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
 
                           if (isAvailable && mounted) {
                             final currentState = cubit.state;
-                            if (currentState.startTime == null) return;
+                            final startTime = currentState.startTime;
+                            if (startTime == null) return;
 
                             final params = widget.params;
                             final room = params.room;
                             final lounge = params.lounge;
 
-                            final startTime = currentState.startTime!;
                             final holdToken = currentState.holdToken;
                             final holdExpiresAt = currentState.holdExpiresAt;
                             final heldStartAt = currentState.heldStartAt;

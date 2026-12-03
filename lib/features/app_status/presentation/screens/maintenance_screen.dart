@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/utils/app_logger.dart';
 import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
@@ -37,7 +38,9 @@ class MaintenanceScreen extends StatelessWidget {
           await launchUrl(telUri);
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('MaintenanceScreen support launch failed: $e');
+    }
   }
 
   @override

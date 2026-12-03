@@ -58,6 +58,9 @@ class ForgotPasswordBottomSheetContent extends StatelessWidget {
             );
           }
         },
+        buildWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.errorMessage != current.errorMessage,
         builder: (context, state) {
           final colors = PlaySpotColors.of(context);
           return SingleChildScrollView(

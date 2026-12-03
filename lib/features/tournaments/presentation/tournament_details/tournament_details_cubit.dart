@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:developer' as dev;
-import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/error/failures.dart';
@@ -163,7 +163,7 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
 
   Future<void> submitPayment({
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   }) async {
     final tournament = state.tournament;
     final userParticipant = state.userParticipant;
@@ -204,7 +204,11 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
           return;
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      dev.log(
+        'TournamentDetailsCubit pre-check participant lookup failed: $e',
+      );
+    }
 
     emit(state.copyWith(isSubmittingPayment: true));
 

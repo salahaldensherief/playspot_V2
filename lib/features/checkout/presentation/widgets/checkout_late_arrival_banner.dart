@@ -89,7 +89,7 @@ class CheckoutLateArrivalBanner extends StatelessWidget {
                       AppText(
                         text: noticeText,
                         fontSize: 12.sp,
-                        color: Colors.white.withValues(alpha: 0.90),
+                        color: colors.inkSecondary,
                         height: 1.4,
                         overflow: TextOverflow.visible,
                       ),

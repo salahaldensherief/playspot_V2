@@ -79,6 +79,7 @@ class MyVouchersScreen extends StatelessWidget {
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
                     dividerColor: Colors.transparent,
+                    labelPadding: EdgeInsets.symmetric(horizontal: 4.w),
                     labelColor: colors.isDark ? colors.onAccent : colors.ink,
                     unselectedLabelColor: colors.inkSecondary,
                     labelStyle: TextStyle(
@@ -201,7 +202,12 @@ class MyVouchersScreen extends StatelessWidget {
                       fontSize: 11,
                     ),
                     if (!isInactive)
-                      _buildExpiryCountdown(colors, voucher['expires_at']),
+                      Flexible(
+                        child: _buildExpiryCountdown(
+                          colors,
+                          voucher['expires_at'],
+                        ),
+                      ),
                   ],
                 ),
                 SizedBox(height: 10.h),

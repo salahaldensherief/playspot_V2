@@ -233,6 +233,12 @@ class _MenuBottomSheetState extends State<MenuBottomSheet> {
           Navigator.of(context).pop();
         }
       },
+      buildWhen: (previous, current) =>
+          previous.menu != current.menu ||
+          previous.combos != current.combos ||
+          previous.unavailableItems != current.unavailableItems ||
+          previous.orderStatus != current.orderStatus ||
+          previous.session != current.session,
       builder: (context, state) {
         final extras = state.menu;
         final combos = state.combos;

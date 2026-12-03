@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import '../../../../core/cache/preference_manager.dart';
 import '../../../../core/notifications/push_notification_service.dart';
 import '../../data/models/notification_settings_model.dart';
@@ -145,6 +146,8 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
           );
         }
       }, (_) {});
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('NotificationSettingsCubit._syncSetting failed: $e');
+    }
   }
 }

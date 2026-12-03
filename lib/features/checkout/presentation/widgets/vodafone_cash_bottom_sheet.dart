@@ -5,8 +5,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/assets_manager.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/art_core/widgets/bottom_sheets/payment_method_selector_row.dart';
+import 'package:playspot/art_core/widgets/bottom_sheets/payment_receipt_picker_card.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -93,7 +95,6 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
   bool _hasVodafoneCash = false;
   bool _hasInstaPay = false;
   XFile? _receiptFile;
-  Uint8List? _receiptBytes;
   bool _isUploading = false;
 
   @override
@@ -105,8 +106,9 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
     _hasVodafoneCash = _vodafoneCashNumber.isNotEmpty;
     _hasInstaPay = _instaPayAccount.isNotEmpty;
 
-    if (widget.initialMethod != null && widget.initialMethod!.isNotEmpty) {
-      _selectedMethod = widget.initialMethod!;
+    final initialMethod = widget.initialMethod;
+    if (initialMethod != null && initialMethod.isNotEmpty) {
+      _selectedMethod = initialMethod;
     } else if (_hasVodafoneCash) {
       _selectedMethod = 'Vodafone Cash';
     } else if (_hasInstaPay) {
@@ -147,7 +149,11 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
             });
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug(
+          'VodafoneCashBottomSheet._fetchFallbackSettingsIfNeeded failed: $e',
+        );
+      }
     }
   }
 
@@ -179,11 +185,8 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
         source,
       );
       if (compressedFile != null && mounted) {
-        final bytes = await compressedFile.readAsBytes();
-        if (!mounted) return;
         setState(() {
           _receiptFile = compressedFile;
-          _receiptBytes = bytes;
         });
       }
     } catch (e) {
@@ -232,23 +235,18 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
   void _handleSubmit() {
     if (_isUploading || _activeDestination.isEmpty) return;
 
-    final isArabic = context.locale.languageCode == 'ar';
     final senderAccount = _senderAccountController.text.trim();
     final transRef = _transactionRefController.text.trim();
 
     final accountError = PaymentFormValidators.validateSenderAccount(
       senderAccount,
-      isArabic: isArabic,
     );
     if (accountError != null) {
       GameHudToast.show(context, accountError, type: ToastType.error);
       return;
     }
 
-    final refError = PaymentFormValidators.validateTransactionReference(
-      transRef,
-      isArabic: isArabic,
-    );
+    final refError = PaymentFormValidators.validateTransactionReference(transRef);
     if (refError != null) {
       GameHudToast.show(context, refError, type: ToastType.error);
       return;
@@ -318,42 +316,12 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
           SizedBox(height: 16.h),
 
           if (showMethodSelector) ...[
-            AppText(
-              text: AppStrings.paymentMethod.tr(),
-              fontSize: 14.sp,
-              fontWeight: FontWeight.bold,
-              color: colors.ink,
-            ),
-            SizedBox(height: 8.h),
-            Row(
-              children: [
-                if (_hasVodafoneCash)
-                  Expanded(
-                    child: _buildMethodTile(
-                      colors: colors,
-                      title: 'Vodafone Cash',
-                      isSelected: _selectedMethod == 'Vodafone Cash',
-                      imagePath: AssetsManager.vodafoneCashLogo,
-                      imageFit: BoxFit.cover,
-                      imageBorderRadius: 6.r,
-                      onTap: () =>
-                          setState(() => _selectedMethod = 'Vodafone Cash'),
-                    ),
-                  ),
-                if (_hasVodafoneCash && _hasInstaPay) SizedBox(width: 12.w),
-                if (_hasInstaPay)
-                  Expanded(
-                    child: _buildMethodTile(
-                      colors: colors,
-                      title: 'InstaPay',
-                      isSelected: _selectedMethod == 'InstaPay',
-                      imagePath: AssetsManager.instaPayLogo,
-                      imageBgColor: Colors.white,
-                      imageBorderRadius: 4.r,
-                      onTap: () => setState(() => _selectedMethod = 'InstaPay'),
-                    ),
-                  ),
-              ],
+            PaymentMethodSelectorRow(
+              hasVodafoneCash: _hasVodafoneCash,
+              hasInstaPay: _hasInstaPay,
+              selectedMethod: _selectedMethod,
+              onSelectMethod: (method) =>
+                  setState(() => _selectedMethod = method),
             ),
             SizedBox(height: 16.h),
           ],
@@ -483,110 +451,11 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
           ),
           SizedBox(height: 16.h),
 
-          AppText(
-            text: AppStrings.uploadReceipt.tr(),
-            fontSize: 14.sp,
-            fontWeight: FontWeight.bold,
-            color: colors.ink,
+          PaymentReceiptPickerCard(
+            receiptFile: _receiptFile,
+            onPickSource: _pickReceipt,
+            onClear: () => setState(() => _receiptFile = null),
           ),
-          SizedBox(height: 8.h),
-
-          if (_receiptBytes case final receiptBytes?) ...[
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14.r),
-                  child: Image.memory(
-                    receiptBytes,
-                    height: 150.h,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 8,
-                  end: 8,
-                  child: CircleAvatar(
-                    backgroundColor: Colors.black.withValues(alpha: 0.7),
-                    radius: 16,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                      onPressed: () => setState(() => _receiptFile = null),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ] else ...[
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: () => _pickReceipt(ImageSource.gallery),
-                    borderRadius: BorderRadius.circular(12.r),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: 20.h),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceSunken,
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Column(
-                        children: [
-                          Icon(
-                            TablerIcons.photo,
-                            color: colors.accent,
-                            size: 24.sp,
-                          ),
-                          SizedBox(height: 6.h),
-                          AppText(
-                            text: AppStrings.selectReceiptImage.tr(),
-                            fontSize: 11.sp,
-                            color: colors.inkSecondary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: InkWell(
-                    onTap: () => _pickReceipt(ImageSource.camera),
-                    borderRadius: BorderRadius.circular(12.r),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: 20.h),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceSunken,
-                        borderRadius: BorderRadius.circular(12.r),
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Column(
-                        children: [
-                          Icon(
-                            TablerIcons.camera,
-                            color: colors.purple,
-                            size: 24.sp,
-                          ),
-                          SizedBox(height: 6.h),
-                          AppText(
-                            text: AppStrings.camera.tr(),
-                            fontSize: 11.sp,
-                            color: colors.inkSecondary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
           SizedBox(height: 20.h),
 
           Row(
@@ -636,76 +505,6 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
           ),
           SizedBox(height: 16.h),
         ],
-      ),
-    );
-  }
-
-  Widget _buildMethodTile({
-    required PlaySpotColors colors,
-    required String title,
-    required bool isSelected,
-    String? imagePath,
-    BoxFit imageFit = BoxFit.contain,
-    Color? imageBgColor,
-    double? imageBorderRadius,
-    IconData? icon,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: isSelected ? colors.accentSoft : colors.surfaceSubtle,
-          borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(
-            color: isSelected ? colors.accent : colors.border,
-            width: isSelected ? 1.5 : 1.0,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (imagePath != null)
-              Container(
-                decoration: BoxDecoration(
-                  color: imageBgColor ?? Colors.transparent,
-                  borderRadius: BorderRadius.circular(imageBorderRadius ?? 4.r),
-                ),
-                padding: imageBgColor != null
-                    ? EdgeInsets.all(2.w)
-                    : EdgeInsets.zero,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(imageBorderRadius ?? 4.r),
-                  child: Image.asset(
-                    imagePath,
-                    width: 20.w,
-                    height: 20.w,
-                    fit: imageFit,
-                  ),
-                ),
-              )
-            else if (icon != null)
-              Icon(
-                icon,
-                color: isSelected ? colors.accent : colors.inkSecondary,
-                size: 18.sp,
-              ),
-            SizedBox(width: 6.w),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: AppText(
-                  text: title,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? colors.accent : colors.ink,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

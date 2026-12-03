@@ -62,7 +62,7 @@ void main() {
         ),
       );
       expect(resolvedLight.isDark, isFalse);
-      expect(resolvedLight.accent, const Color(0xFF2563EB));
+      expect(resolvedLight.accent, PlaySpotColors.light.accent);
 
       late PlaySpotColors resolvedDark;
       await tester.pumpWidget(
@@ -78,7 +78,7 @@ void main() {
         ),
       );
       expect(resolvedDark.isDark, isTrue);
-      expect(resolvedDark.accent, const Color(0xFF3B82F6));
+      expect(resolvedDark.accent, PlaySpotColors.dark.accent);
     });
   });
 }

@@ -5,6 +5,7 @@ import '../../domain/entities/active_session.dart';
 import '../../domain/entities/order_item.dart';
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/utils/app_logger.dart';
 import '../../../../art_core/widgets/cards/order_summary_card.dart';
 import '../../../../art_core/widgets/layout/dashed_divider.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
@@ -237,7 +238,9 @@ class BillingBreakdownWidget extends StatelessWidget {
     } catch (_) {
       try {
         isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('BillingBreakdownWidget locale lookup skipped: $e');
+      }
     }
 
     final canteenItems = session.orders.map((order) {
@@ -282,7 +285,9 @@ class BillingBreakdownWidget extends StatelessWidget {
     } catch (_) {
       try {
         isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('BillingBreakdownWidget locale lookup skipped: $e');
+      }
     }
     final displayName = isArabic
         ? (order.nameAr ?? order.name)
@@ -291,7 +296,9 @@ class BillingBreakdownWidget extends StatelessWidget {
     String currency = 'EGP';
     try {
       currency = AppStrings.egp.tr();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('BillingBreakdownWidget currency fallback to EGP: $e');
+    }
 
     return SizedBox(
       height: 36.h,

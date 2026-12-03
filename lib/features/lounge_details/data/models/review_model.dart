@@ -100,10 +100,8 @@ class ReviewModel extends Equatable {
 
   static DateTime _parseDate(dynamic dateRaw) {
     if (dateRaw == null) return DateTime.now();
-    try {
-      if (dateRaw is String) return DateTime.parse(dateRaw);
-      if (dateRaw is int) return DateTime.fromMillisecondsSinceEpoch(dateRaw);
-    } catch (_) {}
+    if (dateRaw is String) return DateTime.tryParse(dateRaw) ?? DateTime.now();
+    if (dateRaw is int) return DateTime.fromMillisecondsSinceEpoch(dateRaw);
     return DateTime.now();
   }
 }

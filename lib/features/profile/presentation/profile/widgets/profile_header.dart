@@ -1,9 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
@@ -21,7 +23,7 @@ class ProfileHeader extends StatelessWidget {
       builder: (context, state) {
         final user = state.user;
         final profileImageUrl = user?.avatarUrl;
-        final name = user?.name ?? "User";
+        final name = user?.name ?? AppStrings.guestUser.tr();
         final phone = user?.phone ?? "";
         final parts = name
             .trim()

@@ -11,7 +11,6 @@ import 'package:playspot/art_core/helper/screens_size_handler.dart';
 import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
-import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
 import 'package:playspot/core/constants/booking_status.dart';
 import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
 import 'package:playspot/features/my_bookings/presentation/widgets/booking_card.dart';
@@ -109,7 +108,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(
-            find.text(booking.date.toAppDateString(locale: language)),
+            find.text(DateFormat('EEE, d MMM', language).format(booking.date)),
             findsOneWidget,
           );
           if (language == 'ar') {

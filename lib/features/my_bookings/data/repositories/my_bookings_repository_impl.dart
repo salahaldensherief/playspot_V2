@@ -1,6 +1,8 @@
 import 'package:dartz/dartz.dart';
+import '../../../../core/datasources/local/app_cache_local_data_source.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/models/paginated_response.dart';
+import '../../../../art_core/utils/app_logger.dart';
 import '../../../../core/utils/repository_helper.dart';
 import '../../domain/entities/booking_timeline_item.dart';
 import '../../domain/repositories/my_bookings_repository.dart';
@@ -11,12 +13,45 @@ class MyBookingsRepositoryImpl
     with RepositoryHelper
     implements MyBookingsRepository {
   final MyBookingsRemoteDataSource _remoteDataSource;
+  final AppCacheLocalDataSource _cacheLocalDataSource;
 
-  MyBookingsRepositoryImpl(this._remoteDataSource);
+  MyBookingsRepositoryImpl(
+    this._remoteDataSource,
+    this._cacheLocalDataSource,
+  );
 
   @override
-  Future<Either<Failure, List<BookingModel>>> getMyBookings() async {
-    return await callRepository(() => _remoteDataSource.getMyBookings());
+  Future<Either<Failure, List<BookingModel>>> getMyBookings({
+    bool forceRefresh = false,
+  }) async {
+    if (!forceRefresh) {
+      final cached = _cacheLocalDataSource.getCachedMyBookings();
+      if (cached != null && cached.isNotEmpty) {
+        // Refresh local cache in background while rendering cached bookings immediately.
+        _remoteDataSource
+            .getMyBookings()
+            .then((bookings) => _cacheLocalDataSource.cacheMyBookings(bookings))
+            .catchError((Object e) {
+              AppLogger.debug(
+                'MyBookingsRepositoryImpl background refresh failed: $e',
+              );
+            });
+        return Right(cached);
+      }
+    }
+
+    final result = await callRepository(() => _remoteDataSource.getMyBookings());
+    if (result.isRight()) {
+      final bookings = result.getOrElse(() => const []);
+      await _cacheLocalDataSource.cacheMyBookings(bookings);
+      return result;
+    }
+
+    final fallback = _cacheLocalDataSource.getCachedMyBookings();
+    if (fallback != null && fallback.isNotEmpty) {
+      return Right(fallback);
+    }
+    return result;
   }
 
   @override
@@ -40,9 +75,13 @@ class MyBookingsRepositoryImpl
     String bookingId,
     String reason,
   ) async {
-    return await callRepository(
+    final result = await callRepository(
       () => _remoteDataSource.cancelBooking(bookingId, reason),
     );
+    if (result.isRight()) {
+      await _cacheLocalDataSource.invalidateMyBookings();
+    }
+    return result;
   }
 
   @override

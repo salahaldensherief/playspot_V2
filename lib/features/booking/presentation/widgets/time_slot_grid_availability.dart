@@ -80,7 +80,8 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
   }
 
   bool _isPartOfCurrentSelection(TimeOfDay slot, BookingState state) {
-    if (state.startTime == null) return false;
+    final startTime = state.startTime;
+    if (startTime == null) return false;
 
     DateTime resolve(TimeOfDay value) => const OperationalSlotClock().resolve(
       businessDate: state.selectedDate,
@@ -88,7 +89,7 @@ extension _TimeSlotAvailability on _TimeSlotGridState {
       opensAt: widget.lounge.openingTime,
       closesAt: widget.lounge.closingTime,
     );
-    final start = resolve(state.startTime!);
+    final start = resolve(startTime);
     final candidate = resolve(slot);
     return !candidate.isBefore(start) &&
         candidate.isBefore(start.add(Duration(minutes: state.durationMinutes)));

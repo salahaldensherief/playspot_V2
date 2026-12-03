@@ -30,6 +30,7 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _isInitialized = false;
+  bool _allowPop = false;
 
   @override
   void didChangeDependencies() {
@@ -41,49 +42,84 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
+  void _popNow() {
+    if (!mounted) return;
+    setState(() => _allowPop = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
+  void _handleBackAttempt() {
+    final cubit = context.read<EditProfileCubit>();
+    if (cubit.state.status == EditProfileStatus.loading) return;
+    if (!cubit.hasUnsavedChanges) {
+      _popNow();
+      return;
+    }
+    AppDialog.show(
+      context,
+      type: AppDialogType.confirm,
+      title: AppStrings.discardChangesTitle,
+      description: AppStrings.discardChangesMessage,
+      confirmText: AppStrings.discardAction,
+      cancelText: AppStrings.cancel,
+      onConfirm: _popNow,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<EditProfileCubit, EditProfileState>(
-      listenWhen: (previous, current) => previous.status != current.status,
-      listener: _handleStateChange,
-      child: Scaffold(
-        backgroundColor: PlaySpotColors.of(context).canvas,
-        appBar: AppBar(
+    return PopScope(
+      canPop: _allowPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBackAttempt();
+      },
+      child: BlocListener<EditProfileCubit, EditProfileState>(
+        listenWhen: (previous, current) => previous.status != current.status,
+        listener: _handleStateChange,
+        child: Scaffold(
           backgroundColor: PlaySpotColors.of(context).canvas,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: true,
-          title: AppText(
-            text: AppStrings.editProfile.tr(),
-            style: TextStyle(
-              color: PlaySpotColors.of(context).ink,
-              fontSize: 18.sp,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          leading: const BackButtonWidget(),
-        ),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.all(16.w),
-          child: Column(
-            children: [
-              const _AvatarSection(),
-              16.verticalSpace,
-              PlaySpotSurfaceCard(
-                padding: EdgeInsets.all(15.w),
-                borderRadius: 18,
-                child: Column(
-                  children: [
-                    _FormSection(),
-                    16.verticalSpace,
-                    const _SaveButton(),
-                  ],
-                ),
+          appBar: AppBar(
+            backgroundColor: PlaySpotColors.of(context).canvas,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            title: AppText(
+              text: AppStrings.editProfile.tr(),
+              style: TextStyle(
+                color: PlaySpotColors.of(context).ink,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w800,
               ),
-              14.verticalSpace,
-              const _DeleteAccountButton(),
-              const SafeBottomSpacer(),
-            ],
+            ),
+            leading: BackButtonWidget(onPressed: _handleBackAttempt),
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(16.w),
+              child: Column(
+                children: [
+                  const _AvatarSection(),
+                  16.verticalSpace,
+                  PlaySpotSurfaceCard(
+                    padding: EdgeInsets.all(15.w),
+                    borderRadius: 18,
+                    child: Column(
+                      children: [
+                        _FormSection(),
+                        16.verticalSpace,
+                        const _SaveButton(),
+                      ],
+                    ),
+                  ),
+                  14.verticalSpace,
+                  const _DeleteAccountButton(),
+                  const SafeBottomSpacer(),
+                ],
+              ),
+            ),
           ),
         ),
       ),

@@ -9,6 +9,12 @@ import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/services/supabase_storage_service.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
 import 'package:playspot/features/booking/domain/repositories/booking_repository.dart';
+import 'package:playspot/features/checkout/data/repositories/checkout_repository_impl.dart';
+import 'package:playspot/features/checkout/domain/usecases/get_checkout_bookings_count_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/manage_checkout_hold_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/quote_checkout_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/submit_checkout_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/watch_checkout_booking_usecase.dart';
 import 'package:playspot/features/checkout/presentation/checkout_cubit.dart';
 import 'package:playspot/features/checkout/presentation/checkout_state.dart';
 import 'package:playspot/features/lounge_details/data/models/room_model.dart';
@@ -48,11 +54,18 @@ void main() {
     profileRepository = MockProfileRepository();
     preferenceManager = MockPreferenceManager();
     storageService = MockStorageService();
-    cubit = CheckoutCubit(
+    final repository = CheckoutRepositoryImpl(
       bookingRepository,
       profileRepository,
-      preferenceManager: preferenceManager,
-      storageService: storageService,
+      preferenceManager,
+      storageService,
+    );
+    cubit = CheckoutCubit(
+      GetCheckoutBookingsCountUseCase(repository),
+      QuoteCheckoutUseCase(repository),
+      SubmitCheckoutUseCase(repository),
+      ManageCheckoutHoldUseCase(repository),
+      WatchCheckoutBookingUseCase(repository),
     );
   });
 

@@ -105,13 +105,14 @@ class _AppTextState extends State<AppText> {
     final textStyle = _getTextStyle();
     final displayText = widget.text.isNotNullOrEmptyX ? widget.text : "";
 
-    if (widget.showAllTextOnTap && widget.maxLines != null) {
+    final maxLines = widget.maxLines;
+    if (widget.showAllTextOnTap && maxLines != null) {
       return LayoutBuilder(
         builder: (context, constraints) {
           final isOverflowing = _isTextOverflowing(
             displayText,
             textStyle,
-            widget.maxLines!,
+            maxLines,
             constraints.maxWidth,
           );
 
@@ -174,8 +175,9 @@ class _AppTextState extends State<AppText> {
   }
 
   TextDirection _getTextDirection() {
-    if (widget.textDirection != null) {
-      return widget.textDirection!;
+    final explicitDirection = widget.textDirection;
+    if (explicitDirection != null) {
+      return explicitDirection;
     }
 
     if (widget.text.isEmpty) {

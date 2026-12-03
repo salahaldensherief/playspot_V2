@@ -1,15 +1,16 @@
-import 'dart:io';
+import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 
 /// Parameters for creating a new user account
-class SignUpParams {
+class SignUpParams extends Equatable {
   final String email;
   final String password;
   final String name;
   final String phone;
-  final File? avatarFile;
+  final XFile? avatarFile;
   final String? referralCode;
 
-  SignUpParams({
+  const SignUpParams({
     required this.email,
     required this.password,
     required this.name,
@@ -17,17 +18,30 @@ class SignUpParams {
     this.avatarFile,
     this.referralCode,
   });
+
+  @override
+  List<Object?> get props => [
+    email,
+    password,
+    name,
+    phone,
+    avatarFile?.path,
+    referralCode,
+  ];
 }
 
 /// Parameters for completing user profile
-class CompleteProfileParams {
+class CompleteProfileParams extends Equatable {
   final String userId;
   final String phone;
-  final File? avatarFile;
+  final XFile? avatarFile;
 
-  CompleteProfileParams({
+  const CompleteProfileParams({
     required this.userId,
     required this.phone,
     this.avatarFile,
   });
+
+  @override
+  List<Object?> get props => [userId, phone, avatarFile?.path];
 }

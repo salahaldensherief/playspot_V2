@@ -154,8 +154,11 @@ class ProfileCubit extends Cubit<ProfileState> {
               user: user,
               pointsBalance: points,
               totalBookingsCount: totalBookings,
-              redemptionOptions: optionsRes.fold((l) => [], (r) => r),
-              myVouchers: vouchersRes.fold((l) => [], (r) => r),
+              redemptionOptions: optionsRes.fold(
+                (l) => state.redemptionOptions,
+                (r) => r,
+              ),
+              myVouchers: vouchersRes.fold((l) => state.myVouchers, (r) => r),
               pointsHistory: historyGeneration == _pointsHistoryGeneration
                   ? historyRes.fold((l) => state.pointsHistory, (r) => r.items)
                   : state.pointsHistory,
@@ -176,8 +179,14 @@ class ProfileCubit extends Cubit<ProfileState> {
                   ? historyRes.isLeft()
                   : state.pointsHistoryFailed,
               loyaltyStatus: loyaltyStatus,
-              loyaltyMissions: missionsRes.fold((l) => [], (r) => r),
-              referralStats: statsRes.fold((l) => null, (r) => r),
+              loyaltyMissions: missionsRes.fold(
+                (l) => state.loyaltyMissions,
+                (r) => r,
+              ),
+              referralStats: statsRes.fold(
+                (l) => state.referralStats,
+                (r) => r,
+              ),
             ),
           );
         }
@@ -219,10 +228,11 @@ class ProfileCubit extends Cubit<ProfileState> {
     final isOAuth =
         supabaseUser.appMetadata['provider'] != 'email' &&
         supabaseUser.appMetadata['provider'] != null;
+    final email = supabaseUser.email;
     final isEmailConfirmed =
         supabaseUser.emailConfirmedAt != null ||
         isOAuth ||
-        (supabaseUser.email == null || supabaseUser.email!.isEmpty);
+        (email == null || email.isEmpty);
 
     if (!isEmailConfirmed) {
       // Do not call claim_referral_code before email confirmation!
@@ -298,6 +308,16 @@ class ProfileCubit extends Cubit<ProfileState> {
         }
       },
     );
+  }
+
+  Future<Either<Failure, void>> resendVerificationEmail() async {
+    final email =
+        (state.user?.email ?? _authRepository.getCurrentUser()?.email ?? '')
+            .trim();
+    if (email.isEmpty) {
+      return const Left(AuthFailure(AppStrings.somethingWentWrong));
+    }
+    return _authRepository.resendSignupOTP(email);
   }
 
   Future<void> logout() async {

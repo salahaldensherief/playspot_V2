@@ -19,14 +19,17 @@ class SvgIconWidget extends StatelessWidget {
     this.onTap,
   });
 
+  ColorFilter? get _colorFilter => switch (color) {
+    final c? => ColorFilter.mode(c, BlendMode.srcIn),
+    null => null,
+  };
+
   Widget _buildNetworkSvg() {
     return SvgPicture.network(
       path,
       width: width,
       height: height,
-      colorFilter: color == null
-          ? null
-          : ColorFilter.mode(color!, BlendMode.srcIn),
+      colorFilter: _colorFilter,
       matchTextDirection: matchTextDirection,
     );
   }
@@ -36,9 +39,7 @@ class SvgIconWidget extends StatelessWidget {
       path,
       width: width,
       height: height,
-      colorFilter: color == null
-          ? null
-          : ColorFilter.mode(color!, BlendMode.srcIn),
+      colorFilter: _colorFilter,
       matchTextDirection: matchTextDirection,
     );
   }

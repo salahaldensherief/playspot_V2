@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +12,7 @@ import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
 import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
+import '../../../../art_core/widgets/images/x_file_image.dart';
 import '../../../../art_core/widgets/notifications/game_hud_toast.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 
@@ -21,7 +20,7 @@ class TournamentPaymentBottomSheet extends StatefulWidget {
   final double entryFee;
   final String? vodafoneCashNumber;
   final String? instaPayAccount;
-  final Function(String paymentMethod, File receiptFile) onSubmit;
+  final Function(String paymentMethod, XFile receiptFile) onSubmit;
 
   const TournamentPaymentBottomSheet({
     super.key,
@@ -36,7 +35,7 @@ class TournamentPaymentBottomSheet extends StatefulWidget {
     required double entryFee,
     String? vodafoneCashNumber,
     String? instaPayAccount,
-    required Function(String paymentMethod, File receiptFile) onSubmit,
+    required Function(String paymentMethod, XFile receiptFile) onSubmit,
   }) {
     final colors = PlaySpotColors.of(context);
     return showModalBottomSheet(
@@ -67,7 +66,7 @@ class _TournamentPaymentBottomSheetState
   String _instaPayAccount = '';
   bool _hasVodafoneCash = false;
   bool _hasInstaPay = false;
-  File? _receiptFile;
+  XFile? _receiptFile;
   bool _isUploading = false;
 
   final ImagePicker _picker = ImagePicker();
@@ -110,8 +109,7 @@ class _TournamentPaymentBottomSheetState
       );
 
       if (picked != null) {
-        final file = File(picked.path);
-        final length = await file.length();
+        final length = await picked.length();
         if (length > 5 * 1024 * 1024) {
           if (mounted) {
             GameHudToast.show(
@@ -123,7 +121,7 @@ class _TournamentPaymentBottomSheetState
           return;
         }
         setState(() {
-          _receiptFile = file;
+          _receiptFile = picked;
         });
       }
     } catch (e) {
@@ -327,8 +325,8 @@ class _TournamentPaymentBottomSheetState
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
-                  child: Image.file(
-                    receiptFile,
+                  child: XFileImage(
+                    file: receiptFile,
                     height: 150.h,
                     width: double.infinity,
                     fit: BoxFit.cover,

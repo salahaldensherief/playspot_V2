@@ -72,15 +72,18 @@ class _DeadlineViewState extends State<_DeadlineView> {
   }
 
   void _notifyExpiry() {
+    final onExpired = widget.onExpired;
+    final clock = _clock;
     if (!_enabled ||
-        widget.onExpired == null ||
+        onExpired == null ||
+        clock == null ||
         _notifiedDeadline == widget.deadline) {
       return;
     }
-    final now = _clock!.value;
+    final now = clock.value;
     if (now.isBefore(widget.deadline)) return;
     _notifiedDeadline = widget.deadline;
-    widget.onExpired!();
+    onExpired();
   }
 
   @override

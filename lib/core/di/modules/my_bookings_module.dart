@@ -14,7 +14,7 @@ void initMyBookingsModule() {
   );
 
   sl.registerLazySingleton<MyBookingsRepository>(
-    () => MyBookingsRepositoryImpl(sl()),
+    () => MyBookingsRepositoryImpl(sl(), sl()),
   );
 
   sl.registerLazySingleton<GetBookingTimelineUseCase>(

@@ -11,6 +11,7 @@ class NotificationsState extends Equatable {
   final bool isLoadingMore;
   final int page;
   final int totalCount;
+  final String? pendingActiveSessionKey;
 
   const NotificationsState({
     this.notifications = const [],
@@ -20,6 +21,7 @@ class NotificationsState extends Equatable {
     this.isLoadingMore = false,
     this.page = 1,
     this.totalCount = 0,
+    this.pendingActiveSessionKey,
   });
 
   NotificationsState copyWith({
@@ -30,6 +32,8 @@ class NotificationsState extends Equatable {
     bool? isLoadingMore,
     int? page,
     int? totalCount,
+    String? pendingActiveSessionKey,
+    bool clearPendingActiveSession = false,
   }) {
     return NotificationsState(
       notifications: notifications ?? this.notifications,
@@ -39,6 +43,9 @@ class NotificationsState extends Equatable {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       page: page ?? this.page,
       totalCount: totalCount ?? this.totalCount,
+      pendingActiveSessionKey: clearPendingActiveSession
+          ? null
+          : (pendingActiveSessionKey ?? this.pendingActiveSessionKey),
     );
   }
 
@@ -53,5 +60,6 @@ class NotificationsState extends Equatable {
     isLoadingMore,
     page,
     totalCount,
+    pendingActiveSessionKey,
   ];
 }

@@ -13,14 +13,18 @@ void main() {
   test('pending refresh after disposal does not emit or fetch again', () async {
     final repository = _Repository();
     final pending = Completer<Either<Failure, List<BookingModel>>>();
-    when(() => repository.getMyBookings()).thenAnswer((_) => pending.future);
+    when(
+      () => repository.getMyBookings(forceRefresh: any(named: 'forceRefresh')),
+    ).thenAnswer((_) => pending.future);
     final cubit = MyBookingsCubit(repository);
     final refresh = cubit.getMyBookings();
     await cubit.getMyBookings();
     await cubit.close();
     pending.complete(const Right([]));
     await refresh;
-    verify(() => repository.getMyBookings()).called(1);
+    verify(
+      () => repository.getMyBookings(forceRefresh: any(named: 'forceRefresh')),
+    ).called(1);
   });
   test('late cancellation failure is ignored after disposal', () async {
     final repository = _Repository();
@@ -33,6 +37,8 @@ void main() {
     await cubit.close();
     pending.complete(const Left(ServerFailure('fixture')));
     await cancel;
-    verifyNever(() => repository.getMyBookings());
+    verifyNever(
+      () => repository.getMyBookings(forceRefresh: any(named: 'forceRefresh')),
+    );
   });
 }

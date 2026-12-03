@@ -51,12 +51,11 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
           previous.session?.loungeName != current.session?.loungeName ||
           previous.session?.deviceName != current.session?.deviceName,
       builder: (context, state) {
-        if (state.status != ActiveSessionStatus.loaded ||
-            state.session == null) {
+        final session = state.session;
+        if (state.status != ActiveSessionStatus.loaded || session == null) {
           return const SizedBox.shrink();
         }
 
-        final session = state.session!;
         final colors = PlaySpotColors.of(context);
 
         return Padding(
@@ -131,11 +130,15 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                                 },
                               ),
                               SizedBox(width: 6.w),
-                              AppText(
-                                text: AppStrings.liveNow.tr(),
-                                fontSize: 10.sp,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF34D399),
+                              Flexible(
+                                child: AppText(
+                                  text: AppStrings.liveNow.tr(),
+                                  fontSize: 10.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF34D399),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                           ),
@@ -172,13 +175,17 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          AppText(
-                            text: AppStrings.joinNow.tr(),
-                            fontSize: 11.5.sp,
-                            fontWeight: FontWeight.w700,
-                            color: colors.isDark
-                                ? Colors.white
-                                : const Color(0xFF111827),
+                          Flexible(
+                            child: AppText(
+                              text: AppStrings.joinNow.tr(),
+                              fontSize: 11.5.sp,
+                              fontWeight: FontWeight.w700,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              color: colors.isDark
+                                  ? Colors.white
+                                  : const Color(0xFF111827),
+                            ),
                           ),
                           SizedBox(width: 4.w),
                           Icon(

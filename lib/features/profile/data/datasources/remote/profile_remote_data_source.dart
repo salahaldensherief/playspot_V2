@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:playspot/core/di.dart';
@@ -86,7 +87,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           'consume_voucher',
           params: {'p_voucher_id': code, 'p_booking_id': bookingId},
         );
-      } catch (_) {}
+      } catch (fallbackError) {
+        AppLogger.debug(
+          '[ProfileDS] consume_voucher fallback error: $fallbackError',
+        );
+      }
     }
   }
 
@@ -96,7 +101,8 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       final response = await _supabase.rpc('get_my_vouchers');
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
-      return [];
+      AppLogger.debug('[ProfileDS] get_my_vouchers error: $e');
+      rethrow;
     }
   }
 
@@ -184,7 +190,8 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .map((e) => RedemptionOptionModel.fromJson(e))
           .toList();
     } catch (e) {
-      return [];
+      AppLogger.debug('[ProfileDS] getRedemptionOptions error: $e');
+      rethrow;
     }
   }
 
@@ -211,10 +218,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       final userId = user.id;
 
       String? avatarUrl;
-      if (params.avatarFile != null) {
+      final avatarFile = params.avatarFile;
+      if (avatarFile != null) {
         avatarUrl = await _storageService.uploadAvatar(
           userId: userId,
-          file: params.avatarFile!,
+          file: avatarFile,
         );
       }
 
@@ -243,8 +251,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
 
       AppLogger.debug(' [Profile] Profile updated');
 
+      final refreshedUser = _supabase.auth.currentUser ?? user;
       return UserModel.fromSupabaseUser(
-        _supabase.auth.currentUser!.toJson(),
+        refreshedUser.toJson(),
       ).copyWith(name: params.name, phone: params.phone, avatarUrl: avatarUrl);
     } on AppException {
       rethrow;
@@ -314,7 +323,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       if (e.status == 422) {
         AppLogger.debug('[Profile] City not in cities table yet.');
       } else if (e.status == 401 || e.status == 403) {
-        throw const AppException('انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى');
+        throw AppException(AppStrings.sessionExpired.tr());
       }
     } catch (e) {
       AppLogger.debug('[Profile] Edge function invoke exception: $e');
@@ -350,7 +359,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
               .update({'referral_code': fallbackCode})
               .eq('id', user.id);
           userModel = userModel.copyWith(referralCode: fallbackCode);
-        } catch (_) {}
+        } catch (e) {
+          AppLogger.debug(
+            'ProfileRemoteDataSource backfill referral_code failed: $e',
+          );
+        }
       }
       return userModel;
     } catch (e) {
@@ -503,8 +516,8 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       }).toList();
     } catch (e) {
       AppLogger.debug('[Profile] Error fetching loyalty missions: $e');
+      rethrow;
     }
-    return [];
   }
 
   @override
@@ -528,7 +541,8 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       refCode =
           profile?['referral_code']?.toString() ??
           'PLAY-${user.id.substring(0, 6).toUpperCase()}';
-    } catch (_) {
+    } catch (e) {
+      AppLogger.debug('[ProfileDS] referral_code lookup error: $e');
       refCode = 'PLAY-${user.id.substring(0, 6).toUpperCase()}';
     }
 
@@ -538,8 +552,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final referralsRes = await _supabase
           .from('referrals')
-          .select('*')
-          .eq('referrer_id', user.id);
+          .select('id, reward_points, points, points_awarded')
+          .eq('referrer_id', user.id)
+          .range(0, 199);
 
       final list = referralsRes as List;
       count = list.length;
@@ -572,7 +587,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
             points += ((tx['points']) as num?)?.toInt() ?? 0;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug(
+          'ProfileRemoteDataSource getReferralStats points lookup failed: $e',
+        );
+      }
     }
 
     return UserReferralStatsModel(

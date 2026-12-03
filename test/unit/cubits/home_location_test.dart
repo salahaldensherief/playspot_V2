@@ -323,7 +323,7 @@ void main() {
       final estimated = cubit.state.nearestLounges.single;
       expect(estimated.distance, 0);
       expect(estimated.distanceIsApproximate, true);
-      expect(estimated.getFormattedDistance(isArabic: false), '≈ 0 m');
+      expect(estimated.getFormattedDistance(isArabic: false), '~ 0 m');
       expect(cubit.state.isLoungesLoading, false);
       final fresh = LoungeModel.fromJson({
         'id': 'venue',

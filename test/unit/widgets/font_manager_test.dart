@@ -56,12 +56,12 @@ void main() {
       final factor = language == 'ar' ? 1.12 : 1.0;
       expect(inherited?.fontSize, closeTo(18 * factor, 0.001));
       expect(overridden?.fontSize, closeTo(12 * factor, 0.001));
-      expect(inherited?.fontWeight, FontWeight.bold);
-      expect(inherited?.fontFamily, language == 'ar' ? 'Tajawal' : 'Orbitron');
-      if (language == 'en') {
-        expect(inherited?.fontFamilyFallback, contains('Tajawal'));
-        expect(overridden?.fontFamilyFallback, contains('Tajawal'));
-      }
+      expect(
+        inherited?.fontWeight,
+        language == 'ar' ? FontWeight.bold : FontWeight.w600,
+      );
+      expect(inherited?.fontFamily, 'Tajawal');
+      expect(overridden?.fontFamily, 'Tajawal');
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }

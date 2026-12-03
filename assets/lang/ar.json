@@ -889,5 +889,15 @@
     "facebookLabel":  "Facebook",
     "loungesFoundCount":  "تم العثور على {} صالة",
     "sortedByLabel":  "ترتيب حسب {}",
-    "registerNow":  "سجّل الآن"
+    "registerNow":  "سجّل الآن",
+    "sessionExpired":  "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+    "avatarTooLarge":  "يجب أن يكون حجم الصورة أقل من 2 ميجابايت",
+    "invalidSenderAccount":  "يرجى إدخال رقم محفظة مصري صحيح (11 رقم) أو عنوان InstaPay (مثال: name@instapay)",
+    "invalidTransactionReference":  "يرجى إدخال رقم مرجعي صحيح للعملية (6 أرقام/حروف على الأقل بدون قيم وهمية)",
+    "discardChangesTitle":  "تجاهل التغييرات؟",
+    "discardChangesMessage":  "لديك تغييرات غير محفوظة. هل تريد المغادرة بدون حفظ؟",
+    "discardAction":  "تجاهل",
+    "leaveCheckoutTitle":  "إلغاء إتمام الحجز؟",
+    "leaveCheckoutMessage":  "المغادرة الآن ستلغي حجز الموعد المؤقت الخاص بك. هل تريد المتابعة؟",
+    "leaveCheckoutAction":  "مغادرة الدفع"
 }

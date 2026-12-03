@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/core/services/location_service.dart';
 import 'package:playspot/features/profile/domain/repositories/profile_repository.dart';
 import '../../domain/usecases/get_tournaments_usecase.dart';
@@ -36,7 +37,9 @@ class TournamentsFeedCubit extends Cubit<TournamentsFeedState> {
     Position? position;
     try {
       position = await _locationService.getCurrentLocation();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('TournamentsFeedCubit location lookup skipped: $e');
+    }
     if (isClosed || requestGeneration != _requestGeneration) return;
 
     final bool locationDisabled = position == null;

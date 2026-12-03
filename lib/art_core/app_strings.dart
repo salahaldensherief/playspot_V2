@@ -891,4 +891,16 @@ class AppStrings {
   static const String loungesFoundCount = "loungesFoundCount";
   static const String sortedByLabel = "sortedByLabel";
   static const String registerNow = "registerNow";
+  static const String loungeRoomsSection = "lounge_rooms_section";
+  static const String loungeNoMatchingRooms = "lounge_no_matching_rooms";
+  static const String sessionExpired = "sessionExpired";
+  static const String avatarTooLarge = "avatarTooLarge";
+  static const String invalidSenderAccount = "invalidSenderAccount";
+  static const String invalidTransactionReference = "invalidTransactionReference";
+  static const String discardChangesTitle = "discardChangesTitle";
+  static const String discardChangesMessage = "discardChangesMessage";
+  static const String discardAction = "discardAction";
+  static const String leaveCheckoutTitle = "leaveCheckoutTitle";
+  static const String leaveCheckoutMessage = "leaveCheckoutMessage";
+  static const String leaveCheckoutAction = "leaveCheckoutAction";
 }

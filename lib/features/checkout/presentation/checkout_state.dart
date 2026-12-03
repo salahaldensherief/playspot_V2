@@ -122,6 +122,7 @@ class CheckoutState extends Equatable {
     BookingStatus? liveBookingStatus,
     String? rejectionReason,
     BookingModel? confirmedBooking,
+    bool clearCreatedBooking = false,
     PriceChangedFailure? priceChangedFailure,
     bool clearPriceChangedFailure = false,
   }) {
@@ -149,10 +150,18 @@ class CheckoutState extends Equatable {
       isHoldExpired: isHoldExpired ?? this.isHoldExpired,
       holdExpiresAt: clearHold ? null : (holdExpiresAt ?? this.holdExpiresAt),
       holdToken: clearHold ? null : (holdToken ?? this.holdToken),
-      createdBookingId: createdBookingId ?? this.createdBookingId,
-      liveBookingStatus: liveBookingStatus ?? this.liveBookingStatus,
-      rejectionReason: rejectionReason ?? this.rejectionReason,
-      confirmedBooking: confirmedBooking ?? this.confirmedBooking,
+      createdBookingId: clearCreatedBooking
+          ? null
+          : (createdBookingId ?? this.createdBookingId),
+      liveBookingStatus: clearCreatedBooking
+          ? null
+          : (liveBookingStatus ?? this.liveBookingStatus),
+      rejectionReason: clearCreatedBooking
+          ? null
+          : (rejectionReason ?? this.rejectionReason),
+      confirmedBooking: clearCreatedBooking
+          ? null
+          : (confirmedBooking ?? this.confirmedBooking),
       priceChangedFailure: clearPriceChangedFailure
           ? null
           : (priceChangedFailure ?? this.priceChangedFailure),

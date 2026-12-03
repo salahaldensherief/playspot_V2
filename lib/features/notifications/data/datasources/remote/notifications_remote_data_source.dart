@@ -111,14 +111,18 @@ class NotificationsRemoteDataSourceImpl
   }
 
   void _cleanupRealtime() {
-    if (_channel != null) {
+    final channel = _channel;
+    if (channel != null) {
       try {
-        _client.removeChannel(_channel!);
-      } catch (_) {}
+        _client.removeChannel(channel);
+      } catch (e) {
+        dev.log('NotificationsRemoteDataSource removeChannel failed: $e');
+      }
       _channel = null;
     }
-    if (_activeController != null && !_activeController!.isClosed) {
-      _activeController!.close();
+    final controller = _activeController;
+    if (controller != null && !controller.isClosed) {
+      controller.close();
       _activeController = null;
     }
   }

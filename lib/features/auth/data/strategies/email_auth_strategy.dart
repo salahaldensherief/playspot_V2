@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../domain/strategies/auth_strategy.dart';
 import '../models/user_model.dart';
 import '../../../../art_core/exceptions/app_exceptions.dart';
+import '../../../../art_core/utils/app_logger.dart';
 import '../datasources/remote/auth_profile_initializer.dart';
 
 class EmailAuthStrategy implements AuthStrategy {
@@ -63,7 +64,9 @@ class EmailAuthStrategy implements AuthStrategy {
         if (map.containsKey('message')) {
           return map['message'].toString();
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('EmailAuthStrategy JSON message parse failed: $e');
+      }
     }
     return msg;
   }

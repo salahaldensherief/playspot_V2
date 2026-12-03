@@ -13,8 +13,9 @@ class ProfileRewardLabels {
       _ => null,
     };
     if (key != null) return 'profile_rewards.$key'.tr();
-    return description?.trim().isNotEmpty == true
-        ? description!.trim()
+    final trimmed = description?.trim() ?? '';
+    return trimmed.isNotEmpty
+        ? trimmed
         : 'profile_rewards.transaction'.tr();
   }
 

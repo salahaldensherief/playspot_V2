@@ -5,7 +5,9 @@ import '../../data/models/booking_model.dart';
 import '../entities/booking_timeline_item.dart';
 
 abstract class MyBookingsRepository {
-  Future<Either<Failure, List<BookingModel>>> getMyBookings();
+  Future<Either<Failure, List<BookingModel>>> getMyBookings({
+    bool forceRefresh = false,
+  });
   Future<Either<Failure, PaginatedResponse<BookingModel>>>
   getLoungeBookingsPage({
     required String loungeId,

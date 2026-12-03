@@ -14,6 +14,7 @@ class ActiveSessionState extends Equatable {
   final ActiveSessionStatus status;
   final ActiveSession? session;
   final ActiveSession? completedSession;
+  final ActiveSession? pendingReviewSession;
   final List<ExtraModel> menu;
   final List<CanteenCombo> combos;
   final List<UpsellSuggestion> upsellSuggestions;
@@ -29,6 +30,7 @@ class ActiveSessionState extends Equatable {
     this.status = ActiveSessionStatus.initial,
     this.session,
     this.completedSession,
+    this.pendingReviewSession,
     this.menu = const [],
     this.combos = const [],
     this.upsellSuggestions = const [],
@@ -45,6 +47,7 @@ class ActiveSessionState extends Equatable {
     ActiveSessionStatus? status,
     Object? session = _unchanged,
     Object? completedSession = _unchanged,
+    Object? pendingReviewSession = _unchanged,
     List<ExtraModel>? menu,
     List<CanteenCombo>? combos,
     List<UpsellSuggestion>? upsellSuggestions,
@@ -64,6 +67,9 @@ class ActiveSessionState extends Equatable {
       completedSession: identical(completedSession, _unchanged)
           ? this.completedSession
           : completedSession as ActiveSession?,
+      pendingReviewSession: identical(pendingReviewSession, _unchanged)
+          ? this.pendingReviewSession
+          : pendingReviewSession as ActiveSession?,
       menu: menu ?? this.menu,
       combos: combos ?? this.combos,
       upsellSuggestions: upsellSuggestions ?? this.upsellSuggestions,
@@ -85,6 +91,7 @@ class ActiveSessionState extends Equatable {
     status,
     session,
     completedSession,
+    pendingReviewSession,
     menu,
     combos,
     upsellSuggestions,

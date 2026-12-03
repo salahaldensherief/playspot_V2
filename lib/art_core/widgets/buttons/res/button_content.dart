@@ -34,8 +34,8 @@ class ButtonContentWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        if (content.icon != null) ...[
-          content.icon!,
+        if (content.icon case final icon?) ...[
+          icon,
           const SizedBox(width: 6.0),
         ],
         Flexible(

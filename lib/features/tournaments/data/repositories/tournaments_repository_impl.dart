@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:dartz/dartz.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/models/paginated_response.dart';
 import 'package:playspot/core/utils/repository_helper.dart';
@@ -103,7 +103,7 @@ class TournamentsRepositoryImpl
     required String userId,
     required double amount,
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   }) {
     return callRepository(
       () => _remoteDataSource.submitTournamentPayment(
@@ -132,7 +132,7 @@ class TournamentsRepositoryImpl
     required String tournamentId,
     required int player1Score,
     required int player2Score,
-    File? proofFile,
+    XFile? proofFile,
   }) {
     return callRepository(
       () => _remoteDataSource.submitMatchResult(

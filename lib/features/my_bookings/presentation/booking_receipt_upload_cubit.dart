@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:playspot/core/services/supabase_storage_service.dart';
@@ -5,10 +6,13 @@ import 'package:playspot/features/booking/domain/repositories/booking_repository
 
 enum ReceiptUploadStatus { idle, uploading, attached, failed }
 
-class ReceiptUploadState {
+class ReceiptUploadState extends Equatable {
   final ReceiptUploadStatus status;
   final String? path;
   const ReceiptUploadState(this.status, {this.path});
+
+  @override
+  List<Object?> get props => [status, path];
 }
 
 /// Recover proof attachment for an existing booking; never repeats checkout or

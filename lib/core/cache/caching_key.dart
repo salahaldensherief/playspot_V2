@@ -39,6 +39,7 @@ class CachingKey {
   static const String categoriesCache = 'CACHED_CATEGORIES_V2';
   static const String promotionsCache = 'CACHED_PROMOTIONS';
   static const String cachedLounges = 'CACHED_LOUNGES';
+  static const String myBookingsCache = 'CACHED_MY_BOOKINGS';
   static const String currentAddress = 'CURRENT_ADDRESS';
   static const String reviewedBookings = 'REVIEWED_BOOKINGS';
 }

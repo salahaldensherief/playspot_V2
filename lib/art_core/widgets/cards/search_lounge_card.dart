@@ -21,9 +21,8 @@ class SearchLoungeCard extends StatelessWidget {
     final isArabic = context.locale.languageCode == 'ar';
     final heroTag = 'lounge_${lounge.id}_search';
     final distance = lounge.getFormattedDistance(isArabic: isArabic);
-    final location = lounge.city?.trim().isNotEmpty == true
-        ? lounge.city!.trim()
-        : (lounge.location?.trim() ?? '');
+    final city = lounge.city?.trim() ?? '';
+    final location = city.isNotEmpty ? city : (lounge.location?.trim() ?? '');
     final metaParts = <String>[
       if (location.isNotEmpty) location,
       if (lounge.rating > 0) lounge.rating.toStringAsFixed(1),

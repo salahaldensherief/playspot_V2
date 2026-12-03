@@ -52,16 +52,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('Infinity'), findsNothing);
         expect(find.textContaining('NaN'), findsNothing);
+        final distanceLabel = language == 'ar' ? '~ 250 م' : '~ 250 m';
         expect(
-          find.byIcon(Icons.location_on_outlined),
+          find.textContaining(distanceLabel),
           available ? findsOneWidget : findsNothing,
         );
-        if (available) {
-          expect(
-            find.text(language == 'ar' ? '≈ 250 م' : '≈ 250 m'),
-            findsOneWidget,
-          );
-        }
         expect(tester.takeException(), isNull);
       });
     }

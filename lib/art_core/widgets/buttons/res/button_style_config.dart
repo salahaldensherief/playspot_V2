@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../theme/app_colors.dart';
 
 abstract class ButtonStyleConfig {
-  Color get backgroundColor;
-  Color get disabledColor;
+  Color? get backgroundColor;
+  Color? get disabledColor;
   TextStyle get textStyle;
   double get borderRadius;
   double? get width;
@@ -18,15 +17,15 @@ abstract class ButtonStyleConfig {
 }
 
 abstract class ButtonAnimationConfig {
-  Color get loadingColor;
+  Color? get loadingColor;
   Duration get animationDuration;
 }
 
 class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
   @override
-  final Color backgroundColor;
+  final Color? backgroundColor;
   @override
-  final Color disabledColor;
+  final Color? disabledColor;
   @override
   final TextStyle textStyle;
   @override
@@ -40,7 +39,7 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
   @override
   final EdgeInsets margin;
   @override
-  final Color loadingColor;
+  final Color? loadingColor;
   @override
   final Duration animationDuration;
   @override
@@ -54,9 +53,7 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
 
   ButtonConfig({
     this.backgroundColor = Colors.transparent,
-    this.disabledColor = const Color(
-      0x0DFFFFFF,
-    ), // white.withAlpha((255 * 0.05).round())
+    this.disabledColor,
     this.gradient,
     this.glowColor,
     this.borderColor,
@@ -66,20 +63,16 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.height = 48.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
     this.margin = EdgeInsets.zero,
-    this.loadingColor = AppColors.white,
+    this.loadingColor,
     this.animationDuration = const Duration(milliseconds: 200),
     this.isOutlined = false,
   }) : textStyle =
            textStyle ??
-           const TextStyle(
-             color: Colors.white,
-             fontSize: 13.5,
-             fontWeight: FontWeight.w700,
-           );
+           const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700);
 
   ButtonConfig.secondary({
-    Color? backgroundColor,
-    this.disabledColor = AppColors.splashHint,
+    this.backgroundColor,
+    this.disabledColor,
     this.gradient,
     this.glowColor,
     this.borderColor,
@@ -89,21 +82,16 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.height = 48.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
     this.margin = EdgeInsets.zero,
-    this.loadingColor = AppColors.primary,
+    this.loadingColor,
     this.animationDuration = const Duration(milliseconds: 200),
     this.isOutlined = false,
-  }) : backgroundColor = backgroundColor ?? AppColors.cardBackground,
-       textStyle =
+  }) : textStyle =
            textStyle ??
-           TextStyle(
-             color: AppColors.primary,
-             fontSize: 14.sp,
-             fontWeight: FontWeight.w700,
-           );
+           TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
 
   ButtonConfig.outlined({
-    this.backgroundColor = AppColors.primary,
-    this.disabledColor = AppColors.black,
+    this.backgroundColor = Colors.transparent,
+    this.disabledColor,
     this.gradient,
     this.glowColor,
     this.borderColor,
@@ -113,39 +101,29 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.height = 48.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
     this.margin = EdgeInsets.zero,
-    this.loadingColor = AppColors.primary,
+    this.loadingColor,
     this.animationDuration = const Duration(milliseconds: 200),
     this.isOutlined = true,
   }) : textStyle =
            textStyle ??
-           TextStyle(
-             color: AppColors.primary,
-             fontSize: 14.sp,
-             fontWeight: FontWeight.w700,
-           );
+           TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
 
   ButtonConfig.gradient({
     required Gradient this.gradient,
     this.glowColor,
-    this.disabledColor = AppColors.disableButton,
+    this.disabledColor,
     TextStyle? textStyle,
     this.borderRadius = 999.0,
     this.width,
     this.height = 48.0,
     this.borderColor,
-
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0),
     this.margin = EdgeInsets.zero,
-    this.loadingColor = AppColors.white,
+    this.loadingColor,
     this.animationDuration = const Duration(milliseconds: 200),
   }) : backgroundColor = Colors.transparent,
        isOutlined = false,
-
        textStyle =
            textStyle ??
-           TextStyle(
-             color: Colors.white,
-             fontSize: 14.sp,
-             fontWeight: FontWeight.w700,
-           );
+           TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
 }

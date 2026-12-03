@@ -1,17 +1,18 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/core/cache/preference_manager.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/auth/data/models/auth_params.dart';
 import 'package:playspot/features/auth/data/models/user_model.dart';
+import 'package:playspot/features/auth/data/services/post_auth_location_sync.dart';
 import 'package:playspot/features/profile/domain/repositories/profile_repository.dart';
 import 'package:playspot/features/profile/data/models/claim_referral_result.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/notifications/push_notification_service.dart';
 import '../../../../core/config/local_acceptance.dart';
@@ -29,7 +30,7 @@ class SignupCubit extends Cubit<SignupState> {
   final TextEditingController referralCodeController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  File? avatarFile;
+  XFile? avatarFile;
 
   SignupCubit(this._authRepository, this._profileRepository)
     : super(SignupState.init()) {
@@ -38,7 +39,9 @@ class SignupCubit extends Cubit<SignupState> {
       if (pendingCode.isNotEmpty) {
         referralCodeController.text = pendingCode;
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('SignupCubit pending referral code read failed: $e');
+    }
   }
 
   Future<void> _onSignupSuccess() async {
@@ -49,7 +52,9 @@ class SignupCubit extends Cubit<SignupState> {
       }
     }
     await _claimPendingReferralCode();
-    if (!localAcceptance) unawaited(_updateLocationAfterAuth());
+    if (!localAcceptance) {
+      unawaited(PostAuthLocationSync.run(_profileRepository, label: 'signup'));
+    }
   }
 
   Future<void> _claimPendingReferralCode() async {
@@ -65,29 +70,6 @@ class SignupCubit extends Cubit<SignupState> {
         await preferences.clearPendingReferralCode();
       }
     });
-  }
-
-  Future<void> _updateLocationAfterAuth() async {
-    try {
-      for (int i = 0; i < 5; i++) {
-        final user = Supabase.instance.client.auth.currentUser;
-        if (user == null) return;
-        try {
-          final res = await Supabase.instance.client
-              .from('profiles')
-              .select('id')
-              .eq('id', user.id)
-              .maybeSingle();
-          if (res != null) {
-            await _profileRepository.updateUserLocation();
-            break;
-          }
-        } catch (_) {}
-        await Future.delayed(const Duration(seconds: 1));
-      }
-    } catch (e) {
-      AppLogger.debug('Background location update error after signup: $e');
-    }
   }
 
   void setUserId(String id) {
@@ -121,18 +103,17 @@ class SignupCubit extends Cubit<SignupState> {
       maxHeight: 1024,
     );
     if (picked != null && !isClosed) {
-      final file = File(picked.path);
-      final length = await file.length();
+      final length = await picked.length();
       if (length > 2 * 1024 * 1024) {
         emit(
           state.copyWith(
             status: SignupStatus.failure,
-            errorMessage: 'Avatar image must be under 2MB',
+            errorMessage: AppStrings.avatarTooLarge.tr(),
           ),
         );
         return;
       }
-      avatarFile = file;
+      avatarFile = picked;
       emit(
         state.copyWith(params: state.params.copyWith(avatarUrl: picked.path)),
       );

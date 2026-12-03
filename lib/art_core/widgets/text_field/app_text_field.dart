@@ -237,6 +237,11 @@ class _AppTextFieldState extends State<AppTextField> {
                     vertical: 12.h,
                     horizontal: 14.w,
                   ),
+              helperText: widget.validator == null ? null : ' ',
+              helperStyle: TextStyle(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w600,
+              ),
               errorText: widget.errorText,
               errorStyle: TextStyle(
                 color: colors.danger,

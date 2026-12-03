@@ -10,11 +10,8 @@ import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/core/cache/preference_manager.dart';
 import 'package:playspot/core/di.dart';
-import 'package:playspot/core/services/supabase_storage_service.dart';
 import 'package:playspot/core/utils/image_picker_utils.dart';
-import 'package:playspot/features/booking/domain/repositories/booking_repository.dart';
 import '../booking_receipt_upload_cubit.dart';
 
 class BookingReceiptUpload extends StatelessWidget {
@@ -31,12 +28,7 @@ class BookingReceiptUpload extends StatelessWidget {
     final colors = PlaySpotColors.of(context);
 
     return BlocProvider(
-      create: (_) => BookingReceiptUploadCubit(
-        storage: sl<StorageService>(),
-        bookings: sl<BookingRepository>(),
-        bookingId: bookingId,
-        currentUserId: sl<PreferenceManager>().userId,
-      ),
+      create: (_) => sl<BookingReceiptUploadCubit>(param1: bookingId),
       child: BlocConsumer<BookingReceiptUploadCubit, ReceiptUploadState>(
         listenWhen: (previous, current) =>
             previous.status != current.status || previous.path != current.path,
@@ -100,7 +92,7 @@ class BookingReceiptUpload extends StatelessWidget {
                   ),
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 46.h,
+                  height: 48.h,
                   borderRadius: 14.r,
                   gradient: colors.primaryGradient,
                   textStyle: TextStyle(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
@@ -39,7 +40,9 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
           settings['whatsapp_phone']?.toString().trim() ??
           settings['support_phone']?.toString().trim() ??
           '';
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('BannedAccountScreen support settings lookup failed: $e');
+    }
 
     if (mounted) {
       setState(() => _isLoadingSupport = false);

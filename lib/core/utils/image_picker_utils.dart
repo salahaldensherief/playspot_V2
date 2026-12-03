@@ -1,14 +1,13 @@
-import 'dart:io';
 import 'package:image_picker/image_picker.dart';
+import '../../art_core/utils/app_logger.dart';
 
 /// Helper utility for client-side image picking & target compression (< 1080p and ~80% quality)
 class ImagePickerUtils {
   static final ImagePicker _picker = ImagePicker();
 
   /// Picks an image from [source] and compresses it on device targeting < 1080p and ~80% quality.
-  static Future<File?> pickAndCompressImage(ImageSource source) async {
-    final picked = await pickAndCompressXFile(source);
-    return picked == null ? null : File(picked.path);
+  static Future<XFile?> pickAndCompressImage(ImageSource source) {
+    return pickAndCompressXFile(source);
   }
 
   /// Keep the plugin's cross-platform file; web paths are blob URLs, not dart:io.
@@ -24,7 +23,9 @@ class ImagePickerUtils {
       if (picked != null) {
         return picked;
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('ImagePickerUtils.pickAndCompressXFile failed: $e');
+    }
     return null;
   }
 }

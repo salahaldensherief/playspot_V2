@@ -30,7 +30,8 @@ class MyBookingsRemoteDataSourceImpl implements MyBookingsRemoteDataSource {
           '*, lounges(*), rooms(name, name_en, controllers_count, screen_size, space_types(label, name)), canteen_orders(*, canteen_order_items(*, extras(id, name, name_ar, name_en, price)))',
         )
         .eq('user_id', userId)
-        .order('date', ascending: false);
+        .order('date', ascending: false)
+        .range(0, 99);
 
     return (response as List).map((e) => BookingModel.fromJson(e)).toList();
   }

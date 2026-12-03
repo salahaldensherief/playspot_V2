@@ -72,13 +72,17 @@ class SocialAuthServiceImpl implements SocialAuthService {
   Future<void> googleSignOut() async {
     try {
       await GoogleSignIn.instance.signOut();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('SocialAuthService.googleSignOut failed: $e');
+    }
   }
 
   @override
   Future<void> facebookSignOut() async {
     try {
       await FacebookAuth.instance.logOut();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('SocialAuthService.facebookSignOut failed: $e');
+    }
   }
 }

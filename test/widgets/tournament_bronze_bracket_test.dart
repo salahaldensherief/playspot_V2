@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/features/tournaments/data/models/tournament_model.dart';
@@ -48,13 +49,16 @@ void main() {
         ];
         String? opened;
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Directionality(
-                textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-                child: TournamentBracketView(
-                  matches: matches,
-                  onMatchTap: (m) => opened = m.id,
+          ScreenUtilInit(
+            designSize: const Size(390, 844),
+            builder: (_, _) => MaterialApp(
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                  child: TournamentBracketView(
+                    matches: matches,
+                    onMatchTap: (m) => opened = m.id,
+                  ),
                 ),
               ),
             ),

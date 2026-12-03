@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
@@ -68,7 +69,9 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
         if (res != null) {
           raw = res['receipt_url']?.toString().trim();
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('BookingReceiptDialog fallback receipt fetch failed: $e');
+      }
     }
 
     if (raw == null ||
@@ -146,7 +149,9 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
             }
             return;
           }
-        } catch (_) {}
+        } catch (e) {
+        AppLogger.debug('BookingReceiptDialog fallback receipt fetch failed: $e');
+      }
       }
     }
 

@@ -5,6 +5,8 @@ import '../../../features/home/data/models/category_model.dart';
 import '../../../features/home/data/models/promo_model.dart';
 import '../../../features/lounge_details/data/models/room_model.dart';
 import '../../../features/lounge_details/data/models/extra_model.dart';
+import '../../../features/my_bookings/data/models/booking_model.dart';
+import '../../../art_core/utils/app_logger.dart';
 
 abstract class AppCacheLocalDataSource {
   // Lounge Profile Cache
@@ -31,6 +33,11 @@ abstract class AppCacheLocalDataSource {
   Future<void> cachePromotions(List<PromoModel> promotions);
   List<PromoModel>? getCachedPromotions();
   Future<void> invalidatePromotions();
+
+  // My Bookings Cache
+  Future<void> cacheMyBookings(List<BookingModel> bookings);
+  List<BookingModel>? getCachedMyBookings();
+  Future<void> invalidateMyBookings();
 
   // Clear all cache on Logout
   Future<void> clearAllCache();
@@ -163,6 +170,34 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
   }
 
   @override
+  Future<void> cacheMyBookings(List<BookingModel> bookings) async {
+    final jsonList = bookings.map((b) => b.toJson()).toList();
+    await _box.write(CachingKey.myBookingsCache, jsonList);
+  }
+
+  @override
+  List<BookingModel>? getCachedMyBookings() {
+    final rawList = _box.read(CachingKey.myBookingsCache);
+    if (rawList == null || rawList is! List) return null;
+    try {
+      return rawList
+          .whereType<Map>()
+          .map((e) => BookingModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (e) {
+      AppLogger.debug(
+        'AppCacheLocalDataSourceImpl.getCachedMyBookings decode failed: $e',
+      );
+      return null;
+    }
+  }
+
+  @override
+  Future<void> invalidateMyBookings() async {
+    await _box.remove(CachingKey.myBookingsCache);
+  }
+
+  @override
   Future<void> clearAllCache() async {
     final keys = _box.getKeys<Iterable<String>>();
     final keysToRemove = keys
@@ -172,7 +207,8 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
               k.startsWith(CachingKey.loungeRoomsPrefix) ||
               k.startsWith(CachingKey.loungeExtrasPrefix) ||
               k == CachingKey.categoriesCache ||
-              k == CachingKey.promotionsCache,
+              k == CachingKey.promotionsCache ||
+              k == CachingKey.myBookingsCache,
         )
         .toList();
 

@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart' hide State;
 import '../../../art_core/app_strings.dart';
 import 'dart:async';
 import 'dart:developer' as dev;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/core/services/play_spot_live_activity_service.dart';
@@ -15,10 +14,8 @@ import '../domain/entities/active_session.dart';
 import '../domain/entities/order_item.dart';
 import '../domain/entities/out_of_stock_item.dart';
 import '../domain/entities/upsell_suggestion.dart';
-import '../domain/usecases/extend_session_time_usecase.dart';
 import '../domain/usecases/get_active_session_usecase.dart';
 import '../domain/usecases/get_canteen_menu_usecase.dart';
-import '../domain/usecases/get_lounge_menu_usecase.dart';
 import '../domain/usecases/get_upsell_suggestions_usecase.dart';
 import '../domain/usecases/place_session_order_usecase.dart';
 import '../domain/usecases/record_upsell_event_usecase.dart';
@@ -28,9 +25,6 @@ import '../domain/usecases/stream_active_session_usecase.dart';
 import '../domain/usecases/submit_lounge_review_usecase.dart';
 import '../domain/usecases/watch_user_active_session_usecase.dart';
 import 'active_session_state.dart';
-import 'widgets/lounge_review_bottom_sheet.dart';
-import '../../../../art_core/router/app_router.dart';
-import '../../../../art_core/widgets/layout/app_bottom_sheet.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../core/cache/caching_key.dart';
 
@@ -73,10 +67,8 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     required GetActiveSessionUseCase getActiveSessionUseCase,
     required WatchUserActiveSessionUseCase watchUserActiveSessionUseCase,
     required StreamActiveSessionUseCase streamActiveSessionUseCase,
-    ExtendSessionTimeUseCase? extendSessionTimeUseCase,
     required RequestSessionExtensionUseCase requestSessionExtensionUseCase,
     required PlaceSessionOrderUseCase placeSessionOrderUseCase,
-    GetLoungeMenuUseCase? getLoungeMenuUseCase,
     required GetCanteenMenuUseCase getCanteenMenuUseCase,
     required GetUpsellSuggestionsUseCase getUpsellSuggestionsUseCase,
     required RecordUpsellEventUseCase recordUpsellEventUseCase,
@@ -158,34 +150,11 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     }
   }
 
-  void _showGlobalReviewBottomSheet(ActiveSession session) {
-    if (isClosed ||
-        _hasBeenReviewed(session.bookingId) ||
-        !_reviewPromptBookings.add(session.bookingId)) {
-      return;
+  void releaseReviewPrompt(String bookingId) {
+    _reviewPromptBookings.remove(bookingId);
+    if (!isClosed && state.pendingReviewSession?.bookingId == bookingId) {
+      emit(state.copyWith(pendingReviewSession: null));
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = AppRouter.navigatorKey.currentContext;
-      if (isClosed || context == null || !context.mounted) {
-        _reviewPromptBookings.remove(session.bookingId);
-        return;
-      }
-      AppBottomSheet.show(
-        context: context,
-        enableDrag: false,
-        isDismissible: false,
-        child: LoungeReviewBottomSheet(
-          loungeName: session.loungeName.isNotEmpty
-              ? session.loungeName
-              : session.roomName,
-          onSubmit: (rating, comment) => submitReview(
-            rating: rating,
-            comment: comment,
-            reviewSession: session,
-          ),
-        ),
-      ).whenComplete(() => _reviewPromptBookings.remove(session.bookingId));
-    });
   }
 
   Future<void> loadActiveSession({String? bookingId}) async {
@@ -251,40 +220,42 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
           _subscribeToRealtime(session.bookingId);
           loadMenu(session.loungeId);
           loadUpsellSuggestions(session.bookingId);
-
-          try {
-            if (session.isOpenTime) {
-              LocalNotificationService.instance
-                  .cancelActiveSessionNotification();
-              NativeNotificationService.instance.cancelCustomNotification();
-              PlaySpotLiveActivityService.instance.endActivity();
-            } else {
-              PlaySpotLiveActivityService.instance.startActivity(
-                sessionId: session.bookingId,
-                hallName: session.loungeName.isNotEmpty
-                    ? session.loungeName
-                    : 'PlaySpot Lounge',
-                deviceName: session.deviceName.isNotEmpty
-                    ? session.deviceName
-                    : session.roomName,
-                endTimeTimestamp:
-                    session.endTime.millisecondsSinceEpoch ~/ 1000,
-              );
-
-              final notificationId =
-                  session.bookingId.hashCode.abs() & 0x7FFFFFFF;
-              LocalNotificationService.instance.scheduleSessionExpiryWarning(
-                id: notificationId,
-                loungeName: session.loungeName.isNotEmpty
-                    ? session.loungeName
-                    : 'Lounge',
-                expiryTime: session.endTime,
-              );
-            }
-          } catch (_) {}
+          _syncLiveActivity(session);
         }
       },
     );
+  }
+
+  void _syncLiveActivity(ActiveSession session, {String fallbackLounge = 'Lounge'}) {
+    try {
+      if (session.isOpenTime) {
+        LocalNotificationService.instance.cancelActiveSessionNotification();
+        NativeNotificationService.instance.cancelCustomNotification();
+        PlaySpotLiveActivityService.instance.endActivity();
+      } else {
+        PlaySpotLiveActivityService.instance.startActivity(
+          sessionId: session.bookingId,
+          hallName: session.loungeName.isNotEmpty
+              ? session.loungeName
+              : 'PlaySpot Lounge',
+          deviceName: session.deviceName.isNotEmpty
+              ? session.deviceName
+              : session.roomName,
+          endTimeTimestamp: session.endTime.millisecondsSinceEpoch ~/ 1000,
+        );
+
+        final notificationId = session.bookingId.hashCode.abs() & 0x7FFFFFFF;
+        LocalNotificationService.instance.scheduleSessionExpiryWarning(
+          id: notificationId,
+          loungeName: session.loungeName.isNotEmpty
+              ? session.loungeName
+              : fallbackLounge,
+          expiryTime: session.endTime,
+        );
+      }
+    } catch (e) {
+      dev.log('[LIVESESSION_CUBIT] Live activity sync skipped: $e');
+    }
   }
 
   void clearUnavailableItems() {
@@ -343,13 +314,17 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     _realtimeSubscription = null;
   }
 
-  void _clearSession({ActiveSession? completed}) {
+  void _clearSession({
+    ActiveSession? completed,
+    ActiveSession? pendingReviewSession,
+  }) {
     ++_sessionLoadVersion;
     _resetSessionScope();
     emit(
       ActiveSessionState(
         status: ActiveSessionStatus.empty,
         completedSession: completed,
+        pendingReviewSession: pendingReviewSession,
       ),
     );
   }
@@ -372,10 +347,14 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     LocalNotificationService.instance.cancelActiveSessionNotification();
     NativeNotificationService.instance.cancelCustomNotification();
     PlaySpotLiveActivityService.instance.endActivity();
-    _clearSession(completed: ended);
-    if (status == BookingStatus.completed) {
-      _showGlobalReviewBottomSheet(ended);
+    ActiveSession? reviewSession;
+    if (status == BookingStatus.completed &&
+        !isClosed &&
+        !_hasBeenReviewed(ended.bookingId) &&
+        _reviewPromptBookings.add(ended.bookingId)) {
+      reviewSession = ended;
     }
+    _clearSession(completed: ended, pendingReviewSession: reviewSession);
     return true;
   }
 }

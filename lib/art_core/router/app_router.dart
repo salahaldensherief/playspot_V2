@@ -71,7 +71,7 @@ import '../../features/app_status/domain/entities/app_status_entity.dart';
 import '../../features/app_status/presentation/cubit/app_status_cubit.dart';
 import '../../core/notifications/notification_router.dart';
 import '../presentation/locale_cubit.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -166,7 +166,7 @@ class AppRouter {
         return null;
       }
 
-      final isPhoneMissing = user.phone == null || user.phone!.trim().isEmpty;
+      final isPhoneMissing = (user.phone?.trim().isEmpty ?? true);
       if (isPhoneMissing &&
           !isAuthPath &&
           currentPath != RouterKeys.bannedAccount) {
@@ -316,7 +316,7 @@ class AppRouter {
                 pageBuilder: (context, state) => _buildPage(
                   context: context,
                   state: state,
-                  child: const OTPVerificationScreen(isSignUp: true),
+                  child: const OTPVerificationScreen(),
                 ),
               ),
             ],
@@ -425,11 +425,10 @@ class AppRouter {
                       final extraMap = state.extra is Map<String, dynamic>
                           ? state.extra as Map<String, dynamic>
                           : null;
+                      final tabParam = state.uri.queryParameters['tab'];
                       final initialTab =
                           extraMap?['initialTab'] as int? ??
-                          (state.uri.queryParameters['tab'] != null
-                              ? int.tryParse(state.uri.queryParameters['tab']!)
-                              : null);
+                          (tabParam != null ? int.tryParse(tabParam) : null);
                       final highlightedId =
                           extraMap?['highlightedBookingId'] as String? ??
                           state.uri.queryParameters['id'];
@@ -526,9 +525,9 @@ class AppRouter {
                     return _buildPage(
                       context: context,
                       state: state,
-                      child: const Scaffold(
-                        backgroundColor: AppColors.scaffoldBackground,
-                        body: SizedBox.shrink(),
+                      child: Scaffold(
+                        backgroundColor: PlaySpotColors.of(context).canvas,
+                        body: const SizedBox.shrink(),
                       ),
                     );
                   }
@@ -578,9 +577,9 @@ class AppRouter {
                     return _buildPage(
                       context: context,
                       state: state,
-                      child: const Scaffold(
-                        backgroundColor: AppColors.scaffoldBackground,
-                        body: SizedBox.shrink(),
+                      child: Scaffold(
+                        backgroundColor: PlaySpotColors.of(context).canvas,
+                        body: const SizedBox.shrink(),
                       ),
                     );
                   }
@@ -756,11 +755,10 @@ class AppRouter {
                   final extraMap = state.extra is Map<String, dynamic>
                       ? state.extra as Map<String, dynamic>
                       : null;
+                  final tabParam = state.uri.queryParameters['tab'];
                   final initialTab =
                       extraMap?['initialTab'] as int? ??
-                      (state.uri.queryParameters['tab'] != null
-                          ? int.tryParse(state.uri.queryParameters['tab']!)
-                          : null);
+                      (tabParam != null ? int.tryParse(tabParam) : null);
                   return _buildPage(
                     context: context,
                     state: state,

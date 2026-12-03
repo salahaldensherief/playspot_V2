@@ -22,8 +22,12 @@ import 'package:playspot/features/my_bookings/presentation/my_bookings_screen.da
 
 import '../../../art_core/presentation/locale_cubit.dart';
 import '../../../art_core/router/router_keys.dart';
+import '../../../art_core/widgets/layout/app_bottom_sheet.dart';
 import '../../active_session/presentation/active_session_cubit.dart';
 import '../../active_session/presentation/active_session_state.dart';
+import '../../active_session/presentation/widgets/lounge_review_bottom_sheet.dart';
+import '../../notifications/presentation/notifications_cubit.dart';
+import '../../notifications/presentation/notifications_state.dart';
 import '../../my_bookings/presentation/my_bookings_cubit.dart';
 import '../../app_status/domain/entities/app_status_type.dart';
 import '../../app_status/presentation/cubit/app_status_cubit.dart';
@@ -167,6 +171,7 @@ class _MainScreenState extends State<MainScreen> {
     return MultiBlocListener(
       listeners: [
         BlocListener<LocaleCubit, Locale>(
+          listenWhen: (previous, current) => previous != current,
           listener: (context, locale) {
             _refreshModuleData(_selectedIndex, force: true);
           },
@@ -179,7 +184,45 @@ class _MainScreenState extends State<MainScreen> {
           listener: (context, state) {
             try {
               context.pushNamed(RouterKeys.activeSession);
-            } catch (_) {}
+            } catch (e) {
+              AppLogger.debug('Active session navigation skipped: $e');
+            }
+          },
+        ),
+        BlocListener<ActiveSessionCubit, ActiveSessionState>(
+          listenWhen: (prev, curr) =>
+              prev.pendingReviewSession != curr.pendingReviewSession &&
+              curr.pendingReviewSession != null,
+          listener: (context, state) {
+            final session = state.pendingReviewSession;
+            if (session == null) return;
+            final cubit = context.read<ActiveSessionCubit>();
+            AppBottomSheet.show(
+              context: context,
+              enableDrag: false,
+              isDismissible: false,
+              child: LoungeReviewBottomSheet(
+                loungeName: session.loungeName.isNotEmpty
+                    ? session.loungeName
+                    : session.roomName,
+                onSubmit: (rating, comment) => cubit.submitReview(
+                  rating: rating,
+                  comment: comment,
+                  reviewSession: session,
+                ),
+              ),
+            ).whenComplete(() => cubit.releaseReviewPrompt(session.bookingId));
+          },
+        ),
+        BlocListener<NotificationsCubit, NotificationsState>(
+          listenWhen: (prev, curr) =>
+              prev.pendingActiveSessionKey != curr.pendingActiveSessionKey &&
+              curr.pendingActiveSessionKey != null,
+          listener: (context, state) {
+            context
+                .read<NotificationsCubit>()
+                .clearPendingActiveSessionNavigation();
+            context.pushNamed(RouterKeys.activeSession);
           },
         ),
         BlocListener<ProfileCubit, ProfileState>(

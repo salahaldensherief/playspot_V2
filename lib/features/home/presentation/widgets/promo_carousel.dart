@@ -91,14 +91,16 @@ class _PromoCarouselState extends State<PromoCarousel> {
                         promo: promo,
                         onTap: () {
                           final roomId = promo.roomId;
+                          final deepLink = promo.deepLink;
+                          final loungeId = promo.loungeId;
                           if (roomId != null && roomId.isNotEmpty) {
                             context.pushNamed(
                               RouterKeys.roomDetails,
                               pathParameters: {'roomId': roomId},
                             );
-                          } else if (promo.deepLink != null &&
-                              promo.deepLink!.contains('/room/')) {
-                            final parts = promo.deepLink!.split('/room/');
+                          } else if (deepLink != null &&
+                              deepLink.contains('/room/')) {
+                            final parts = deepLink.split('/room/');
                             if (parts.length > 1 &&
                                 parts[1].trim().isNotEmpty) {
                               context.pushNamed(
@@ -106,14 +108,13 @@ class _PromoCarouselState extends State<PromoCarousel> {
                                 pathParameters: {'roomId': parts[1].trim()},
                               );
                             }
-                          } else if (promo.deepLink == 'tournaments' ||
+                          } else if (deepLink == 'tournaments' ||
                               promo.id == 'tournaments') {
                             context.pushNamed(RouterKeys.tournaments);
-                          } else if (promo.loungeId != null &&
-                              promo.loungeId!.isNotEmpty) {
+                          } else if (loungeId != null && loungeId.isNotEmpty) {
                             context.pushNamed(
                               RouterKeys.loungeDetails,
-                              extra: {'loungeId': promo.loungeId},
+                              extra: {'loungeId': loungeId},
                             );
                           }
                         },

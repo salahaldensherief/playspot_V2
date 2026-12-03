@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:playspot/art_core/helper/screens_size_handler.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
@@ -77,15 +78,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               );
             }
 
-            final width = MediaQuery.sizeOf(context).width;
             final textScale = MediaQuery.textScalerOf(context).scale(1);
-            final columns = width >= 900
-                ? 4
-                : width >= 600
-                ? 3
-                : width < 340 || textScale > 1.3
-                ? 1
-                : 2;
+            final columns = DeviceTypeHelper.gridColumnCount(
+              context,
+              textScale: textScale,
+            );
 
             return CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),

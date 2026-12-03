@@ -228,8 +228,9 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
     final type = (item['type'] ?? item['transaction_type'] ?? '').toString();
     final localizedDescription =
         item[isArabic ? 'description_ar' : 'description_en']?.toString();
-    final description = localizedDescription?.trim().isNotEmpty == true
-        ? localizedDescription!
+    final description = localizedDescription != null &&
+            localizedDescription.trim().isNotEmpty
+        ? localizedDescription
         : ProfileRewardLabels.transaction(
             type,
             item['description']?.toString(),

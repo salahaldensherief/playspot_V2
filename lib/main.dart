@@ -8,8 +8,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:playspot/art_core/helper/screens_size_handler.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/theme/app_theme.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 
 import 'dart:developer' as dev;
 
@@ -47,11 +47,11 @@ void main() async {
   if (localAcceptance) GoogleFonts.config.allowRuntimeFetching = false;
 
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
       statusBarBrightness: Brightness.dark,
-      systemNavigationBarColor: AppColors.scaffoldBackground,
+      systemNavigationBarColor: PlaySpotColors.dark.canvas,
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
@@ -150,11 +150,11 @@ final _appRouter = AppRouter();
 
 final _arTheme = AppTheme.buildDark(fontFamily: 'Tajawal');
 
-final _enTheme = AppTheme.buildDark(fontFamily: 'Roboto');
+final _enTheme = AppTheme.buildDark(fontFamily: 'Tajawal');
 
 final _arLightTheme = AppTheme.buildLight(fontFamily: 'Tajawal');
 
-final _enLightTheme = AppTheme.buildLight(fontFamily: 'Roboto');
+final _enLightTheme = AppTheme.buildLight(fontFamily: 'Tajawal');
 
 class _MyAppState extends State<MyApp> {
   @override
@@ -172,34 +172,61 @@ class _MyAppState extends State<MyApp> {
       builder: (context, child) {
         return AnimatedBuilder(
           animation: ThemeModeController.instance,
-          builder: (context, _) => MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            title: 'PlaySpot',
-            locale: context.locale,
-            supportedLocales: context.supportedLocales,
-            localizationsDelegates: [
-              ...context.localizationDelegates,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            theme: context.locale.languageCode == 'ar'
-                ? _arLightTheme
-                : _enLightTheme,
-            darkTheme: context.locale.languageCode == 'ar'
-                ? _arTheme
-                : _enTheme,
-            themeMode: ThemeModeController.instance.mode,
-            scrollBehavior: const MaterialScrollBehavior().copyWith(
-              physics: const BouncingScrollPhysics(),
-            ),
-            routerConfig: _appRouter.router,
-            builder: (context, child) {
-              return NetworkStatusWrapper(
-                child: child ?? const SizedBox.shrink(),
-              );
-            },
-          ),
+          builder: (context, _) {
+            final mode = ThemeModeController.instance.mode;
+            final platformBrightness = MediaQuery.platformBrightnessOf(context);
+            final isDark =
+                mode == ThemeMode.dark ||
+                (mode == ThemeMode.system &&
+                    platformBrightness == Brightness.dark);
+            final overlayStyle = isDark
+                ? const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.light,
+                    statusBarBrightness: Brightness.dark,
+                    systemNavigationBarColor: Color(0xFF0B0C10),
+                    systemNavigationBarIconBrightness: Brightness.light,
+                  )
+                : const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.dark,
+                    statusBarBrightness: Brightness.light,
+                    systemNavigationBarColor: Color(0xFFF6F7FB),
+                    systemNavigationBarIconBrightness: Brightness.dark,
+                  );
+
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: overlayStyle,
+              child: MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                title: 'PlaySpot',
+                locale: context.locale,
+                supportedLocales: context.supportedLocales,
+                localizationsDelegates: [
+                  ...context.localizationDelegates,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                theme: context.locale.languageCode == 'ar'
+                    ? _arLightTheme
+                    : _enLightTheme,
+                darkTheme: context.locale.languageCode == 'ar'
+                    ? _arTheme
+                    : _enTheme,
+                themeMode: mode,
+                scrollBehavior: const MaterialScrollBehavior().copyWith(
+                  physics: const BouncingScrollPhysics(),
+                ),
+                routerConfig: _appRouter.router,
+                builder: (context, child) {
+                  return NetworkStatusWrapper(
+                    child: child ?? const SizedBox.shrink(),
+                  );
+                },
+              ),
+            );
+          },
         );
       },
     );

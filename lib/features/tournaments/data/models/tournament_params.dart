@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../domain/entities/tournament_entity.dart';
 
 /// Parameters for querying the tournaments feed
@@ -37,7 +37,7 @@ class SubmitTournamentPaymentParams extends Equatable {
   final String userId;
   final double amount;
   final String paymentMethod;
-  final File receiptFile;
+  final XFile receiptFile;
 
   const SubmitTournamentPaymentParams({
     required this.participantId,
@@ -55,7 +55,7 @@ class SubmitTournamentPaymentParams extends Equatable {
     userId,
     amount,
     paymentMethod,
-    receiptFile,
+    receiptFile.path,
   ];
 }
 
@@ -65,7 +65,7 @@ class SubmitMatchResultParams extends Equatable {
   final String tournamentId;
   final int player1Score;
   final int player2Score;
-  final File? proofFile;
+  final XFile? proofFile;
 
   const SubmitMatchResultParams({
     required this.matchId,
@@ -81,7 +81,7 @@ class SubmitMatchResultParams extends Equatable {
     tournamentId,
     player1Score,
     player2Score,
-    proofFile,
+    proofFile?.path,
   ];
 }
 

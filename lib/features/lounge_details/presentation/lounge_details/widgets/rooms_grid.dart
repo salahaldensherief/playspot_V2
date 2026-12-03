@@ -52,7 +52,7 @@ class RoomsGrid extends StatelessWidget {
           return SliverAppStateView(
             type: AppStateViewType.error,
             title: state.availabilityLoadFailed
-                ? 'room_availability_unavailable'
+                ? AppStrings.roomAvailabilityUnavailable
                 : AppStrings.errorLoadingRooms,
             onRetry: () => context.read<LoungeDetailsCubit>().getLoungeDetails(
               state.lounge?.id ?? "",
@@ -63,7 +63,7 @@ class RoomsGrid extends StatelessWidget {
         if (state.rooms.isEmpty || state.filteredRooms.isEmpty) {
           return SliverAppStateView(
             type: AppStateViewType.empty,
-            title: 'lounge_no_matching_rooms',
+            title: AppStrings.loungeNoMatchingRooms,
             onRetry: () => context.read<LoungeDetailsCubit>().getLoungeDetails(
               state.lounge?.id ?? '',
             ),

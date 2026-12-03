@@ -72,7 +72,10 @@ class AppStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    context.watch<LocaleCubit>();
+    EasyLocalization.of(context);
+    try {
+      context.watch<LocaleCubit>();
+    } on ProviderNotFoundException catch (_) {}
     final colors = PlaySpotColors.of(context);
     return Center(
       child: Padding(
@@ -98,10 +101,10 @@ class AppStateView extends StatelessWidget {
               color: colors.ink,
               textAlign: TextAlign.center,
             ),
-            if (subtitle != null) ...[
+            if (subtitle case final sub?) ...[
               SizedBox(height: AppSizes.s8),
               AppText(
-                text: _safeTranslate(subtitle!),
+                text: _safeTranslate(sub),
                 fontSize: 14.sp,
                 color: colors.inkSecondary,
                 textAlign: TextAlign.center,
@@ -114,7 +117,7 @@ class AppStateView extends StatelessWidget {
                   body: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: AppText(
-                      text: _safeTranslate(actionLabel!),
+                      text: _safeTranslate(actionLabel ?? ''),
                       fontSize: 13.5.sp,
                       fontWeight: FontWeight.bold,
                       color: colors.onAccent,

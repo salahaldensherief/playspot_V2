@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,13 +10,7 @@ import '../../../../art_core/router/router_keys.dart';
 import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/bottom_sheets/manual_payment_bottom_sheet.dart';
-import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/back_button_widget.dart';
-import '../../../../art_core/widgets/buttons/directions_button.dart';
-import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
-import '../../../../art_core/widgets/buttons/res/button_content.dart';
-import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
-import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../art_core/widgets/layout/app_dialog.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
@@ -28,6 +21,7 @@ import '../bracket/tournament_bracket_view.dart';
 import '../widgets/tournament_status_badge.dart';
 import 'tournament_details_cubit.dart';
 import 'tournament_details_state.dart';
+import 'widgets/tournament_details_action_panel.dart';
 import 'widgets/tournament_overview_card.dart';
 import 'widgets/tournament_participants_card.dart';
 import 'widgets/tournament_prize_podium_card.dart';
@@ -95,6 +89,16 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
           }
         }
       },
+      buildWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.tournament != current.tournament ||
+          previous.userParticipant != current.userParticipant ||
+          previous.prizes != current.prizes ||
+          previous.matches != current.matches ||
+          previous.isRegistering != current.isRegistering ||
+          previous.isSubmittingPayment != current.isSubmittingPayment ||
+          previous.isCheckingIn != current.isCheckingIn ||
+          previous.isWithdrawing != current.isWithdrawing,
       builder: (context, state) {
         if (state.status == TournamentDetailsStatus.loading &&
             state.tournament == null) {
@@ -436,17 +440,15 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
               ),
 
               // 4. Sticky Bottom Action Bar (1:1 with Screen 02 of Design Board 51885)
-              if (_buildActionButtons(context, state, colors)
-                  case final actionBar?)
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 16.h),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    border: Border(top: BorderSide(color: colors.border)),
-                  ),
-                  child: SafeArea(top: false, child: actionBar),
+              TournamentDetailsActionPanel(
+                state: state,
+                onOpenPaymentModal: (isRetry) => _openPaymentModal(
+                  context,
+                  tournament,
+                  isRetry: isRetry,
                 ),
+                onConfirmWithdrawal: () => _confirmWithdrawal(context),
+              ),
             ],
           ),
         );
@@ -499,341 +501,6 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
             overflow: TextOverflow.ellipsis,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget? _buildActionButtons(
-    BuildContext context,
-    TournamentDetailsState state,
-    PlaySpotColors colors,
-  ) {
-    final tournament = state.tournament;
-    final participant = state.userParticipant;
-    if (tournament == null) return null;
-
-    final regClosesAt = tournament.registrationClosesAt;
-    final isRegistrationClosed =
-        (regClosesAt != null && DateTime.now().isAfter(regClosesAt)) ||
-        tournament.status == TournamentStatus.registrationClosed ||
-        tournament.status == TournamentStatus.completed ||
-        tournament.status == TournamentStatus.cancelled;
-
-    if (participant != null &&
-        (participant.status == ParticipantStatus.expired ||
-            participant.status == ParticipantStatus.withdrawn ||
-            participant.status == ParticipantStatus.cancelled ||
-            participant.status == ParticipantStatus.eliminated ||
-            participant.status == ParticipantStatus.noShow)) {
-      if (tournament.status == TournamentStatus.registrationOpen &&
-          !isRegistrationClosed) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: 7.h, horizontal: 12.w),
-              decoration: BoxDecoration(
-                color: colors.dangerSoft,
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    TablerIcons.info_circle,
-                    color: colors.danger,
-                    size: 16.sp,
-                  ),
-                  SizedBox(width: 8.w),
-                  AppText(
-                    text: participant.status == ParticipantStatus.withdrawn
-                        ? AppStrings.withdrawSuccess.tr()
-                        : participant.status.name.tr(),
-                    color: colors.danger,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.5.sp,
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 10.h),
-            AppButton(
-              buttonConfig: ButtonConfig.gradient(
-                gradient: colors.primaryGradient,
-                glowColor: colors.accent,
-                width: double.infinity,
-                borderRadius: 999,
-              ),
-              content: ButtonContent(
-                label: AppStrings.registerForTournament.tr(),
-              ),
-              behavior: TapBehavior(
-                isLoading: state.isRegistering,
-                onTap: () => context
-                    .read<TournamentDetailsCubit>()
-                    .registerForTournament(),
-              ),
-            ),
-          ],
-        );
-      }
-      return Center(
-        child: AppText(
-          text: participant.status == ParticipantStatus.withdrawn
-              ? AppStrings.withdrawSuccess.tr()
-              : participant.status.name.tr(),
-          color: colors.danger,
-          fontWeight: FontWeight.bold,
-          fontSize: 13.5.sp,
-        ),
-      );
-    }
-
-    if (state.canCheckIn) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppButton(
-            buttonConfig: ButtonConfig.gradient(
-              gradient: colors.primaryGradient,
-              glowColor: colors.accent,
-              width: double.infinity,
-              borderRadius: 999,
-            ),
-            content: ButtonContent(label: AppStrings.checkIn.tr()),
-            behavior: TapBehavior(
-              isLoading: state.isCheckingIn,
-              onTap: () => context.read<TournamentDetailsCubit>().checkIn(),
-            ),
-          ),
-          SizedBox(height: 8.h),
-          Row(
-            children: [
-              Expanded(child: _buildDirectionsButton(context, tournament)),
-              SizedBox(width: 8.w),
-              Expanded(child: _buildWithdrawButton(context, state, colors)),
-            ],
-          ),
-        ],
-      );
-    }
-
-    if (participant != null && participant.checkedIn) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                TablerIcons.circle_check,
-                color: colors.success,
-                size: 18.sp,
-              ),
-              SizedBox(width: 6.w),
-              AppText(
-                text: AppStrings.checkedIn.tr(),
-                color: colors.success,
-                fontWeight: FontWeight.bold,
-                fontSize: 14.sp,
-              ),
-            ],
-          ),
-          SizedBox(height: 10.h),
-          Row(
-            children: [
-              Expanded(child: _buildDirectionsButton(context, tournament)),
-              SizedBox(width: 8.w),
-              Expanded(child: _buildWithdrawButton(context, state, colors)),
-            ],
-          ),
-        ],
-      );
-    }
-
-    if (participant != null &&
-        participant.paymentStatus == PaymentStatus.rejected) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PlaySpotSurfaceCard(
-            padding: EdgeInsets.all(10.w),
-            borderRadius: 12,
-            backgroundColor: colors.dangerSoft,
-            borderColor: colors.danger.withValues(alpha: 0.35),
-            elevated: false,
-            child: Column(
-              children: [
-                AppText(
-                  text: AppStrings.paymentRejected.tr(),
-                  color: colors.danger,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13.sp,
-                ),
-                if (participant.paymentRejectionReason case final reason?
-                    when reason.isNotEmpty) ...[
-                  SizedBox(height: 4.h),
-                  AppText(
-                    text: AppStrings.paymentRejectedReason.tr(args: [reason]),
-                    color: colors.inkSecondary,
-                    fontSize: 12.sp,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          SizedBox(height: 10.h),
-          AppButton(
-            buttonConfig: ButtonConfig.gradient(
-              gradient: colors.primaryGradient,
-              glowColor: colors.accent,
-              width: double.infinity,
-              borderRadius: 999,
-            ),
-            content: ButtonContent(label: AppStrings.uploadReceipt.tr()),
-            behavior: TapBehavior(
-              isLoading: state.isSubmittingPayment,
-              onTap: () =>
-                  _openPaymentModal(context, tournament, isRetry: true),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (participant != null &&
-        participant.paymentStatus == PaymentStatus.pending) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PlaySpotSurfaceCard(
-            padding: EdgeInsets.all(10.w),
-            borderRadius: 12,
-            backgroundColor: colors.warningSoft,
-            borderColor: colors.warning.withValues(alpha: 0.35),
-            elevated: false,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(TablerIcons.clock, color: colors.warning, size: 17.sp),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: AppText(
-                    text: AppStrings.manualTransfer.tr(),
-                    color: colors.warning,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.5.sp,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 10.h),
-          Row(
-            children: [
-              Expanded(child: _buildDirectionsButton(context, tournament)),
-              SizedBox(width: 8.w),
-              Expanded(child: _buildWithdrawButton(context, state, colors)),
-            ],
-          ),
-        ],
-      );
-    }
-
-    if (participant == null &&
-        tournament.status == TournamentStatus.registrationOpen &&
-        !isRegistrationClosed) {
-      final feeLabel = tournament.entryFee > 0
-          ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
-          : AppStrings.freeEntry.tr();
-      return Row(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppText(
-                text: feeLabel,
-                color: colors.ink,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w800,
-              ),
-              AppText(
-                text: AppStrings.entryFee.tr(),
-                color: colors.inkMuted,
-                fontSize: 11.sp,
-              ),
-            ],
-          ),
-          SizedBox(width: 14.w),
-          Expanded(
-            child: AppButton(
-              buttonConfig: ButtonConfig.gradient(
-                gradient: colors.primaryGradient,
-                glowColor: colors.accent,
-                borderRadius: 999,
-                height: 46.h,
-              ),
-              content: ButtonContent(
-                label: AppStrings.registerForTournament.tr(),
-              ),
-              behavior: TapBehavior(
-                isLoading: state.isRegistering,
-                onTap: () {
-                  if (tournament.entryFee > 0) {
-                    _openPaymentModal(context, tournament);
-                  } else {
-                    context
-                        .read<TournamentDetailsCubit>()
-                        .registerForTournament();
-                  }
-                },
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return null;
-  }
-
-  Widget _buildDirectionsButton(
-    BuildContext context,
-    TournamentEntity tournament,
-  ) {
-    return DirectionsButton(
-      lat: tournament.latitude,
-      lng: tournament.longitude,
-      height: 44.h,
-      isPrimary: false,
-    );
-  }
-
-  Widget _buildWithdrawButton(
-    BuildContext context,
-    TournamentDetailsState state,
-    PlaySpotColors colors,
-  ) {
-    return AppButton(
-      buttonConfig: ButtonConfig(
-        backgroundColor: Colors.transparent,
-        borderColor: colors.danger.withValues(alpha: 0.5),
-        isOutlined: true,
-        height: 44.h,
-        borderRadius: 999,
-        textStyle: TextStyle(
-          color: colors.danger,
-          fontWeight: FontWeight.w700,
-          fontSize: 13.sp,
-        ),
-      ),
-      content: ButtonContent(label: AppStrings.withdrawFromTournament.tr()),
-      behavior: TapBehavior(
-        isLoading: state.isWithdrawing,
-        onTap: () => _confirmWithdrawal(context),
       ),
     );
   }

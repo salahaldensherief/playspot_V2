@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:dartz/dartz.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:playspot/core/error/failures.dart';
 import '../repositories/tournaments_repository.dart';
 
@@ -13,7 +13,7 @@ class SubmitMatchResultUseCase {
     required String tournamentId,
     required int player1Score,
     required int player2Score,
-    File? proofFile,
+    XFile? proofFile,
   }) {
     return repository.submitMatchResult(
       matchId: matchId,

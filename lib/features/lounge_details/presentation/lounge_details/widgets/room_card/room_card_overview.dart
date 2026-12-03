@@ -1,3 +1,4 @@
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,7 @@ class RoomCardOverview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final arabic = context.locale.languageCode == 'ar';
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -44,13 +46,17 @@ class RoomCardOverview extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: room.themeColor.withValues(alpha: 0.12),
+                  color: data.isAvailable
+                      ? room.themeColor.withValues(alpha: 0.12)
+                      : colors.surfaceSubtle,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: AppText(
                   text: data.availabilityKey.tr(),
                   style: TextStyle(
-                    color: data.isAvailable ? room.themeColor : Colors.white70,
+                    color: data.isAvailable
+                        ? room.themeColor
+                        : colors.inkSecondary,
                   ),
                 ),
               ),

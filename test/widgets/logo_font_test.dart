@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/local_translations_loader.dart';
 
 void main() {
-  testWidgets('splash wordmark keeps Orbitron in Arabic', (tester) async {
+  testWidgets('F2 splash wordmark keeps PlaySpot LTR styling in Arabic', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
     await tester.pumpWidget(
@@ -30,10 +32,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    for (final wordmarkPart in ['PlaySp', 't']) {
-      final text = tester.widget<Text>(find.text(wordmarkPart));
-      expect(text.style?.fontFamily, 'Orbitron');
-      expect(text.style?.fontWeight, FontWeight.w400);
-    }
+    final text = tester.widget<Text>(find.text('PlaySpot'));
+    expect(text.style?.fontWeight, FontWeight.w800);
   });
 }

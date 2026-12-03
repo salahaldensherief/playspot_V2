@@ -77,15 +77,17 @@ void main() {
       expect(cubit.state.errorMessage, 'Prizes unavailable');
     },
   );
-  test('a realtime failure is visible while retaining loaded data', () async {
-    await cubit.init('t1');
-    final next = cubit.stream.firstWhere((s) => s.errorMessage != null);
-    updates.addError(StateError('fixture network failure'));
-    final state = await next;
-    expect(state.tournament, tournament);
-    expect(state.status, TournamentDetailsStatus.success);
-    expect(state.errorMessage, isNotEmpty);
-  });
+  test(
+    'a realtime failure degrades silently while retaining loaded data',
+    () async {
+      await cubit.init('t1');
+      updates.addError(StateError('fixture network failure'));
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.tournament, tournament);
+      expect(cubit.state.status, TournamentDetailsStatus.success);
+      expect(cubit.state.errorMessage, isNull);
+    },
+  );
   test('a late load cannot replace a newer selected tournament', () async {
     final delayed = Completer<Either<Failure, TournamentEntity>>();
     when(

@@ -44,12 +44,13 @@ class ForgotPasswordCubit extends Cubit<ForgotPasswordState> {
 
   Future<void> verifyOTP() async {
     final otp = otpController.text.trim();
-    if (otp.isEmpty || state.email == null) return;
+    final email = state.email;
+    if (otp.isEmpty || email == null) return;
 
     emit(state.copyWith(status: ForgotPasswordStatus.loading));
 
     final result = await _authRepository.verifyPasswordResetOTP(
-      email: state.email!,
+      email: email,
       otp: otp,
     );
 

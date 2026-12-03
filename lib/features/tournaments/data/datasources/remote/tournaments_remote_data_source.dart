@@ -1,5 +1,5 @@
 import 'dart:developer' as dev;
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'tournament_evidence_upload.dart';
 import 'tournament_match_roster.dart';
 
@@ -47,7 +47,7 @@ abstract class TournamentsRemoteDataSource {
     required String userId,
     required double amount,
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   });
 
   Future<TournamentParticipantModel?> checkInParticipant(String participantId);
@@ -57,7 +57,7 @@ abstract class TournamentsRemoteDataSource {
     required String tournamentId,
     required int player1Score,
     required int player2Score,
-    File? proofFile,
+    XFile? proofFile,
   });
 
   Future<void> confirmMatchResult(String matchId);
@@ -354,12 +354,15 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
     required String userId,
     required double amount,
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   }) async {
+    final fileName = receiptFile.name.isNotEmpty
+        ? receiptFile.name
+        : receiptFile.path;
     final upload = TournamentEvidenceUpload(
       tournamentId: tournamentId,
       scopeId: userId,
-      filePath: receiptFile.path,
+      filePath: fileName,
     );
     final storagePath = upload.path;
 
@@ -421,7 +424,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
     required String tournamentId,
     required int player1Score,
     required int player2Score,
-    File? proofFile,
+    XFile? proofFile,
   }) async {
     final currentUser = _client.auth.currentUser;
     if (currentUser == null) {
@@ -431,10 +434,13 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
     String? proofUrl;
 
     if (proofFile != null) {
+      final fileName = proofFile.name.isNotEmpty
+          ? proofFile.name
+          : proofFile.path;
       final upload = TournamentEvidenceUpload(
         tournamentId: tournamentId,
         scopeId: matchId,
-        filePath: proofFile.path,
+        filePath: fileName,
       );
       final storagePath = upload.path;
 
@@ -594,7 +600,8 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           .from('tournament_participants')
           .select('*, tournaments(*)')
           .eq('user_id', userId)
-          .order('created_at', ascending: false);
+          .order('created_at', ascending: false)
+          .range(0, 99);
 
       return (response as List).cast<Map<String, dynamic>>();
     } catch (e) {

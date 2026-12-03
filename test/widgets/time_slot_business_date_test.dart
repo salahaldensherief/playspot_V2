@@ -38,7 +38,9 @@ void main() {
             home: Scaffold(
               body: BlocProvider<BookingCubit>.value(
                 value: cubit,
-                child: TimeSlotGrid(lounge: lounge),
+                child: SingleChildScrollView(
+                  child: TimeSlotGrid(lounge: lounge),
+                ),
               ),
             ),
           ),
@@ -90,7 +92,9 @@ void main() {
               home: Scaffold(
                 body: BlocProvider<BookingCubit>.value(
                   value: cubit,
-                  child: TimeSlotGrid(lounge: lounge),
+                  child: SingleChildScrollView(
+                    child: TimeSlotGrid(lounge: lounge),
+                  ),
                 ),
               ),
             ),

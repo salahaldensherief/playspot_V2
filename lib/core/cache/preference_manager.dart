@@ -142,7 +142,8 @@ class PreferenceManager {
               k.startsWith(CachingKey.loungeRoomsPrefix) ||
               k.startsWith(CachingKey.loungeExtrasPrefix) ||
               k == CachingKey.categoriesCache ||
-              k == CachingKey.promotionsCache,
+              k == CachingKey.promotionsCache ||
+              k == CachingKey.myBookingsCache,
         )
         .toList();
 

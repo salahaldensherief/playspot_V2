@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/profile/data/datasources/remote/support_remote_data_source.dart';
 import 'package:playspot/features/profile/presentation/support/help_support_screen.dart';
@@ -203,7 +204,7 @@ void main() {
         expect(find.textContaining('01012345678'), findsNothing);
         fixture.fail = false;
         await tester.tap(
-          find.widgetWithText(TextButton, AppStrings.retry.tr()),
+          find.widgetWithText(AppButton, AppStrings.retry.tr()),
         );
         await tester.pumpAndSettle();
         expect(fixture.loads, 2);
@@ -239,7 +240,7 @@ void main() {
         expect(find.text('supportDataLoadFailed'.tr()), findsOneWidget);
         fixture.fail = false;
         await tester.tap(
-          find.widgetWithText(TextButton, AppStrings.retry.tr()),
+          find.widgetWithText(AppButton, AppStrings.retry.tr()),
         );
         await tester.pumpAndSettle();
         expect(fixture.loads, 2);

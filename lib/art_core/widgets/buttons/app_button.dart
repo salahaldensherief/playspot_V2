@@ -5,7 +5,6 @@ import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/play_spot_theme.dart';
 
 class AppButton extends StatefulWidget {
@@ -100,48 +99,24 @@ class _AppButtonState extends State<AppButton>
     );
   }
 
-  bool _isLegacyPrimaryGradient(Gradient? gradient) {
-    if (gradient == AppColors.primaryGradient) return true;
-    if (gradient is LinearGradient && gradient.colors.length == 2) {
-      return gradient.colors[0] == AppColors.neonBlue &&
-          gradient.colors[1] == AppColors.neonPurple;
-    }
-    return false;
-  }
-
   Gradient? _resolveGradient(BuildContext context) {
-    final gradient = widget.buttonConfig.gradient;
-    if (gradient == null) return null;
-    final colors = PlaySpotColors.of(context);
-    if (_isLegacyPrimaryGradient(gradient)) {
-      return colors.primaryGradient;
-    }
-    return gradient;
+    return widget.buttonConfig.gradient;
   }
 
   Color _resolveBackgroundColor(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     final bg = widget.buttonConfig.backgroundColor;
-    if (colors.isDark) return bg;
-    if (bg == AppColors.neonBlue ||
-        bg == AppColors.primary ||
-        bg == AppColors.buttonPrimary) {
-      return colors.accent;
-    }
-    if (bg == AppColors.cardBackground ||
-        bg == AppColors.mutedBackground ||
-        bg == AppColors.buttonPrimary2) {
-      return colors.surface;
-    }
-    if (bg == AppColors.danger) return colors.danger;
-    if (bg == AppColors.success) return colors.success;
-    return bg;
+    if (bg != null) return bg;
+    return widget.buttonConfig.isOutlined ? Colors.transparent : colors.surface;
   }
 
   Color _resolveDisabledColor(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    if (colors.isDark) return widget.buttonConfig.disabledColor;
-    return colors.surfaceSunken;
+    final explicit = widget.buttonConfig.disabledColor;
+    if (explicit != null && colors.isDark) return explicit;
+    return colors.isDark
+        ? Colors.white.withAlpha((255 * 0.05).round())
+        : colors.surfaceSunken;
   }
 
   Decoration _buildDecoration(BuildContext context) {
@@ -150,24 +125,15 @@ class _AppButtonState extends State<AppButton>
     final resolvedGradient = _resolveGradient(context);
 
     if (widget.buttonConfig.isOutlined) {
-      final rawBorder = widget.buttonConfig.borderColor ?? resolvedBg;
-      final effectiveBorder = !colors.isDark &&
-              (rawBorder == AppColors.primary ||
-                  rawBorder == AppColors.neonBlue ||
-                  rawBorder == AppColors.borderDefault)
-          ? colors.accent
-          : rawBorder;
+      final effectiveBorder =
+          widget.buttonConfig.borderColor ??
+          (resolvedBg != Colors.transparent ? resolvedBg : colors.accent);
       return BoxDecoration(
-        color: (widget.buttonConfig.backgroundColor == AppColors.primary ||
-                widget.buttonConfig.backgroundColor == AppColors.neonBlue)
-            ? Colors.transparent
-            : resolvedBg,
+        color: resolvedBg,
         border: Border.all(
           color: widget.behavior.isEnabled
               ? effectiveBorder
-              : colors.isDark
-              ? widget.buttonConfig.disabledColor
-              : colors.borderStrong,
+              : (widget.buttonConfig.disabledColor ?? colors.borderStrong),
           width: colors.isDark ? 0.5 : 1.2,
         ),
         borderRadius: BorderRadius.circular(widget.buttonConfig.borderRadius),
@@ -193,11 +159,7 @@ class _AppButtonState extends State<AppButton>
               )
             : widget.buttonConfig.borderColor != null
             ? Border.all(
-                color: !colors.isDark &&
-                        widget.buttonConfig.borderColor ==
-                            AppColors.borderDefault
-                    ? colors.border
-                    : widget.buttonConfig.borderColor!,
+                color: widget.buttonConfig.borderColor ?? colors.border,
                 width: 1,
               )
             : isLightSurfaceButton
@@ -208,14 +170,8 @@ class _AppButtonState extends State<AppButton>
             ? [
                 if (widget.buttonConfig.glowColor != null)
                   BoxShadow(
-                    color:
-                        ((widget.buttonConfig.glowColor == AppColors.neonBlue ||
-                                    widget.buttonConfig.glowColor ==
-                                        AppColors.primary)
-                                ? colors.accent
-                                : (widget.buttonConfig.glowColor ??
-                                      colors.accent))
-                            .withAlpha((255 * 0.24).round()),
+                    color: (widget.buttonConfig.glowColor ?? colors.accent)
+                        .withAlpha((255 * 0.24).round()),
                     blurRadius: 14,
                     offset: const Offset(0, 4),
                   )
@@ -223,7 +179,7 @@ class _AppButtonState extends State<AppButton>
                   ...colors.accentButtonShadow
                 else
                   BoxShadow(
-                    color: AppColors.black.withAlpha((255 * 0.04).round()),
+                    color: colors.ink.withAlpha((255 * 0.04).round()),
                     blurRadius: 3.0,
                     offset: const Offset(0, 2),
                   ),
@@ -239,6 +195,7 @@ class _AppButtonState extends State<AppButton>
     final resolvedBg = _resolveBackgroundColor(context);
     final isTransparentOrSurface =
         resolvedBg == Colors.transparent || resolvedBg == colors.surface;
+    final baseColor = widget.buttonConfig.textStyle.color;
 
     Color? resolvedTextColor;
     if (!widget.behavior.isEnabled) {
@@ -247,36 +204,36 @@ class _AppButtonState extends State<AppButton>
           : colors.inkMuted;
     } else if (resolvedGradient != null) {
       resolvedTextColor = colors.onAccent;
-    } else if (!colors.isDark && widget.buttonConfig.isOutlined) {
-      final baseColor = widget.buttonConfig.textStyle.color;
-      if (baseColor == null ||
-          baseColor == AppColors.primary ||
-          baseColor == AppColors.neonBlue ||
-          baseColor == Colors.white) {
+    } else if (widget.buttonConfig.isOutlined) {
+      if (baseColor == null || (!colors.isDark && baseColor == Colors.white)) {
         resolvedTextColor = colors.accent;
       }
-    } else if (!colors.isDark && isTransparentOrSurface) {
-      final baseColor = widget.buttonConfig.textStyle.color;
-      if (baseColor == Colors.white || baseColor == AppColors.textPrimary) {
+    } else if (isTransparentOrSurface) {
+      if (baseColor == null) {
+        resolvedTextColor =
+            widget.buttonConfig.backgroundColor == null &&
+                resolvedBg == colors.surface
+            ? colors.accent
+            : colors.ink;
+      } else if (!colors.isDark && baseColor == Colors.white) {
         resolvedTextColor = colors.ink;
-      } else if (baseColor == AppColors.primary ||
-          baseColor == AppColors.neonBlue) {
-        resolvedTextColor = colors.accent;
       }
-    } else if (!colors.isDark &&
-        (resolvedBg == colors.accent ||
-            resolvedBg == colors.danger ||
-            resolvedBg == colors.success)) {
+    } else if (baseColor == null ||
+        (!colors.isDark &&
+            (resolvedBg == colors.accent ||
+                resolvedBg == colors.danger ||
+                resolvedBg == colors.success))) {
       resolvedTextColor = colors.onAccent;
     }
 
-    final resolvedLoadingColor = !colors.isDark &&
-            (widget.buttonConfig.loadingColor == AppColors.primary ||
-                widget.buttonConfig.loadingColor == AppColors.neonBlue)
-        ? colors.accent
-        : (!colors.isDark && resolvedGradient != null)
-        ? colors.onAccent
-        : widget.buttonConfig.loadingColor;
+    final resolvedLoadingColor =
+        widget.buttonConfig.loadingColor ??
+        ((resolvedGradient != null ||
+                resolvedBg == colors.accent ||
+                resolvedBg == colors.danger ||
+                resolvedBg == colors.success)
+            ? colors.onAccent
+            : colors.accent);
 
     return AnimatedSwitcher(
       duration: widget.buttonConfig.animationDuration,

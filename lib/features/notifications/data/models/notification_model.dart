@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 
 enum NotificationType {
   booking,
@@ -211,7 +212,9 @@ class NotificationModel extends Equatable {
         if (decoded is Map) {
           return Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('NotificationModel._parseData JSON decode failed: $e');
+      }
     }
     return null;
   }

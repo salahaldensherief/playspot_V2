@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:playspot/core/di.dart';
-import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/features/auth/data/services/post_auth_location_sync.dart';
 import 'package:playspot/features/profile/presentation/profile/profile_cubit.dart';
 import 'signin_state.dart';
 
@@ -31,29 +30,8 @@ class SignInCubit extends Cubit<LoginState> {
       }
     }
     await sl<ProfileCubit>().claimPendingReferralCode();
-    if (!localAcceptance) unawaited(_updateLocationAfterAuth());
-  }
-
-  Future<void> _updateLocationAfterAuth() async {
-    try {
-      for (int i = 0; i < 5; i++) {
-        final user = Supabase.instance.client.auth.currentUser;
-        if (user == null) return;
-        try {
-          final res = await Supabase.instance.client
-              .from('profiles')
-              .select('id')
-              .eq('id', user.id)
-              .maybeSingle();
-          if (res != null) {
-            await _profileRepository.updateUserLocation();
-            break;
-          }
-        } catch (_) {}
-        await Future.delayed(const Duration(seconds: 1));
-      }
-    } catch (e) {
-      AppLogger.debug('Background location update error after login: $e');
+    if (!localAcceptance) {
+      unawaited(PostAuthLocationSync.run(_profileRepository, label: 'login'));
     }
   }
 

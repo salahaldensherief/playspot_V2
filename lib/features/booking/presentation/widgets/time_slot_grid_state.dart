@@ -14,7 +14,9 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = context.locale.languageCode == 'ar';
+    final isArabic = FontsManager.isArabic(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(14.0) / 14.0;
+    final slotAspectRatio = textScale > 1.25 ? 1.25 : 1.55;
     return BlocBuilder<BookingCubit, BookingState>(
       buildWhen: (previous, current) =>
           previous.status != current.status ||
@@ -166,7 +168,7 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
                   crossAxisCount: 3,
                   crossAxisSpacing: 8.w,
                   mainAxisSpacing: 8.h,
-                  childAspectRatio: 1.55,
+                  childAspectRatio: slotAspectRatio,
                 ),
                 itemBuilder: (context, index) {
                   final slot = filteredSlots[index];
@@ -186,6 +188,7 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
                   final isWaitlisted = _waitlistedSlotKeys.contains(slotKey);
 
                   return _buildGridSlotCell(
+                    key: ValueKey(slotKey),
                     colors: colors,
                     timeLabel: _formatTime(slot),
                     booked: isBooked,
@@ -261,6 +264,7 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
   }
 
   Widget _buildGridSlotCell({
+    Key? key,
     required PlaySpotColors colors,
     required String timeLabel,
     required bool booked,
@@ -296,6 +300,7 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
         : colors.ink;
 
     return Opacity(
+      key: key,
       opacity: booked && !waitlisted ? 0.45 : 1.0,
       child: Material(
         color: bgColor,
@@ -312,45 +317,50 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
                 width: selected ? 1.5 : 1.0,
               ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppText(
-                  text: timeLabel,
-                  fontSize: 12.sp,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
-                  color: textColor,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (hourlyRate != null && !booked) ...[
-                  SizedBox(height: 2.h),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   AppText(
-                    text: '${hourlyRate.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
-                    fontSize: 9.5.sp,
-                    fontWeight: FontWeight.w600,
-                    color: selected
-                        ? colors.onAccent.withValues(alpha: 0.85)
-                        : peak
-                        ? colors.warning
-                        : colors.inkMuted,
+                    text: timeLabel,
+                    fontSize: 12.sp,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                    color: textColor,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ] else if (booked) ...[
-                  SizedBox(height: 2.h),
-                  AppText(
-                    text: waitlisted
-                        ? AppStrings.waitlistJoined.tr()
-                        : AppStrings.booked.tr(),
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w600,
-                    color: waitlisted ? colors.warning : colors.inkMuted,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (hourlyRate != null && !booked) ...[
+                    SizedBox(height: 2.h),
+                    AppText(
+                      text:
+                          '${hourlyRate.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
+                      fontSize: 9.5.sp,
+                      fontWeight: FontWeight.w600,
+                      color: selected
+                          ? colors.onAccent.withValues(alpha: 0.85)
+                          : peak
+                          ? colors.warning
+                          : colors.inkMuted,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ] else if (booked) ...[
+                    SizedBox(height: 2.h),
+                    AppText(
+                      text: waitlisted
+                          ? AppStrings.waitlistJoined.tr()
+                          : AppStrings.booked.tr(),
+                      fontSize: 9.sp,
+                      fontWeight: FontWeight.w600,
+                      color: waitlisted ? colors.warning : colors.inkMuted,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

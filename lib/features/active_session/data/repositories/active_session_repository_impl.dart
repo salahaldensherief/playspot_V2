@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../art_core/app_strings.dart';
+import '../../../../art_core/utils/app_logger.dart';
 import '../../../../core/datasources/local/app_cache_local_data_source.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/models/paginated_response.dart';
@@ -105,7 +106,11 @@ class ActiveSessionRepositoryImpl
                   .toList();
             }
           }
-        } catch (_) {}
+        } catch (parseErr) {
+          AppLogger.debug(
+            'ActiveSessionRepositoryImpl out-of-stock details parse failed: $parseErr',
+          );
+        }
         return Left(
           CanteenOutOfStockFailure(
             message: AppStrings.outOfStockError.tr(),

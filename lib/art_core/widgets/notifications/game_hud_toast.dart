@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/router/app_router.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 enum ToastType { success, error, warning, info }
@@ -109,16 +109,16 @@ class _GameHudToastState extends State<GameHudToast>
     super.dispose();
   }
 
-  Color get _statusColor {
+  Color _resolveStatusColor(PlaySpotColors colors) {
     switch (widget.type) {
       case ToastType.success:
-        return AppColors.neonBlue;
+        return colors.success;
       case ToastType.error:
-        return AppColors.danger;
+        return colors.danger;
       case ToastType.warning:
-        return AppColors.warning;
+        return colors.warning;
       case ToastType.info:
-        return AppColors.neonPurple;
+        return colors.isDark ? colors.secondaryAccent : colors.accent;
     }
   }
 
@@ -137,6 +137,8 @@ class _GameHudToastState extends State<GameHudToast>
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final statusColor = _resolveStatusColor(colors);
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -158,33 +160,27 @@ class _GameHudToastState extends State<GameHudToast>
                         vertical: 12.h,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withAlpha((255 * 0.7).round()),
+                        color: colors.surface.withValues(
+                          alpha: colors.isDark ? 0.92 : 0.96,
+                        ),
                         borderRadius: BorderRadius.circular(16.r),
                         border: Border.all(
-                          color: _statusColor.withAlpha((255 * 0.5).round()),
+                          color: statusColor.withValues(alpha: 0.45),
                           width: 1.5,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: _statusColor.withAlpha((255 * 0.2).round()),
-                            blurRadius: 15,
-                            spreadRadius: 2,
-                          ),
-                        ],
+                        boxShadow: colors.cardShadow,
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: EdgeInsets.all(6.w),
                             decoration: BoxDecoration(
-                              color: _statusColor.withAlpha(
-                                (255 * 0.1).round(),
-                              ),
+                              color: statusColor.withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               _icon,
-                              color: _statusColor,
+                              color: statusColor,
                               size: 20.sp,
                             ),
                           ),
@@ -192,7 +188,7 @@ class _GameHudToastState extends State<GameHudToast>
                           Expanded(
                             child: AppText(
                               text: widget.message,
-                              color: Colors.white,
+                              color: colors.ink,
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
                               maxLines: 2,

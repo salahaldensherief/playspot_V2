@@ -1,15 +1,16 @@
-import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../core/cache/app_cache_manager.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import 'image_decode_size.dart';
 
 class AppImage extends StatelessWidget {
@@ -135,8 +136,8 @@ class AppImage extends StatelessWidget {
                 child: GestureDetector(
                   onVerticalDragUpdate: (details) {},
                   onVerticalDragEnd: (details) {
-                    if (details.primaryVelocity != null &&
-                        details.primaryVelocity! > 200) {
+                    final velocity = details.primaryVelocity;
+                    if (velocity != null && velocity > 200) {
                       Navigator.pop(context);
                     }
                   },
@@ -178,6 +179,8 @@ class AppImage extends StatelessWidget {
       return _buildNetworkImage();
     } else if (cleanUrl.startsWith('assets')) {
       return Image.asset(cleanUrl, fit: BoxFit.contain);
+    } else if (kIsWeb) {
+      return _buildNetworkImage();
     } else {
       return Image.file(File(cleanUrl), fit: BoxFit.contain);
     }
@@ -220,6 +223,9 @@ class AppImage extends StatelessWidget {
   Widget _buildLocalImage({String? path}) {
     final isAsset =
         urlImg.startsWith('assets') || (path?.startsWith('assets') ?? false);
+    if (!isAsset && kIsWeb) {
+      return _buildNetworkImage();
+    }
     final imageWidget = isAsset
         ? Image.asset(
             path ?? urlImg,
@@ -279,8 +285,9 @@ class AppImage extends StatelessWidget {
 
   /// Builds an error widgets if the image fails to load or the URL is invalid.
   Widget _buildError() {
-    if (errorWidget != null) {
-      return errorWidget!;
+    final customError = errorWidget;
+    if (customError != null) {
+      return customError;
     }
     if (useLogo60IXIfError) {
       return Icon(TablerIcons.device_gamepad, weight: width, color: color);
@@ -288,9 +295,10 @@ class AppImage extends StatelessWidget {
     if (useFirstNameIfError) {
       return _buildImageForFirstName();
     }
-    if (errorImagePath != null && errorImagePath!.isNotEmpty) {
+    final fallbackPath = errorImagePath;
+    if (fallbackPath != null && fallbackPath.isNotEmpty) {
       return Image.asset(
-        errorImagePath!,
+        fallbackPath,
         width: width,
         height: height,
         fit: fit,
@@ -327,6 +335,7 @@ class AppImage extends StatelessWidget {
 
   Widget _buildImageForFirstName() {
     final isCircle = boxShape == BoxShape.circle;
+    final fallbackName = nameIfError;
     return Container(
       height: height,
       width: width,
@@ -339,14 +348,16 @@ class AppImage extends StatelessWidget {
         shape: boxShape ?? BoxShape.rectangle,
       ),
       child: FittedBox(
-        child: AppText(
-          text: nameIfError == null || nameIfError!.isEmpty
-              ? "G"
-              : nameIfError?.substring(0, 1).toUpperCase() ?? "G",
-          style: TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w600,
-            fontSize: 20.sp,
+        child: Builder(
+          builder: (context) => AppText(
+            text: fallbackName == null || fallbackName.isEmpty
+                ? "G"
+                : fallbackName.substring(0, 1).toUpperCase(),
+            style: TextStyle(
+              color: PlaySpotColors.of(context).accent,
+              fontWeight: FontWeight.w600,
+              fontSize: 20.sp,
+            ),
           ),
         ),
       ),

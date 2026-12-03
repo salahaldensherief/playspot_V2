@@ -48,11 +48,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
   @override
   void initState() {
     super.initState();
-    final initIdx =
-        (widget.initialTabIndex != null &&
-            widget.initialTabIndex! >= 0 &&
-            widget.initialTabIndex! <= 2)
-        ? widget.initialTabIndex!
+    final requestedTab = widget.initialTabIndex;
+    final initIdx = (requestedTab != null && requestedTab >= 0 && requestedTab <= 2)
+        ? requestedTab
         : 0;
     _tabController = TabController(
       length: 3,
@@ -74,11 +72,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     if (widget.highlightedBookingId != oldWidget.highlightedBookingId ||
         widget.initialTabIndex != oldWidget.initialTabIndex) {
       _hasHighlighted = false;
-      if (widget.initialTabIndex != null &&
-          widget.initialTabIndex! >= 0 &&
-          widget.initialTabIndex! <= 2 &&
-          _tabController.index != widget.initialTabIndex) {
-        _tabController.animateTo(widget.initialTabIndex!);
+      final requestedTab = widget.initialTabIndex;
+      if (requestedTab != null &&
+          requestedTab >= 0 &&
+          requestedTab <= 2 &&
+          _tabController.index != requestedTab) {
+        _tabController.animateTo(requestedTab);
       }
       final state = context.read<MyBookingsCubit>().state;
       _checkAndHighlightBooking(state);
@@ -105,11 +104,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       }
     }
 
+    final requestedTab = widget.initialTabIndex;
     if (targetTabIndex == -1 &&
-        widget.initialTabIndex != null &&
-        widget.initialTabIndex! >= 0 &&
-        widget.initialTabIndex! <= 2) {
-      targetTabIndex = widget.initialTabIndex!;
+        requestedTab != null &&
+        requestedTab >= 0 &&
+        requestedTab <= 2) {
+      targetTabIndex = requestedTab;
     }
 
     if (targetTabIndex != -1 && !_hasHighlighted) {
@@ -124,9 +124,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           final key =
               _cardKeys['${_tabController.index}_$targetId'] ??
               _cardKeys[targetId];
-          if (key != null && key.currentContext != null) {
+          final cardContext = key?.currentContext;
+          if (cardContext != null) {
             Scrollable.ensureVisible(
-              key.currentContext!,
+              cardContext,
               duration: const Duration(milliseconds: 500),
               curve: Curves.easeInOut,
               alignment: 0.3,

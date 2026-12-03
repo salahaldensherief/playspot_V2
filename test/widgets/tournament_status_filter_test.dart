@@ -50,7 +50,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip(AppStrings.filterByStatus.tr()));
+      await tester.tap(find.byTooltip(AppStrings.filterTournaments.tr()));
       await tester.pumpAndSettle();
       await tester.tap(find.text(AppStrings.registrationOpen.tr()).last);
       await tester.pumpAndSettle();

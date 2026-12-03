@@ -61,7 +61,7 @@ class LoungeDetailsContent extends StatelessWidget {
             const CategorySelector(),
             const SliverToBoxAdapter(child: SpaceTypeSelector()),
             const SliverSectionHeader(
-              title: 'lounge_rooms_section',
+              title: AppStrings.loungeRoomsSection,
               compact: true,
             ),
             const RoomsGrid(),

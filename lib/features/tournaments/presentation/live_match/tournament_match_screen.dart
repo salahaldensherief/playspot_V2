@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,6 +20,7 @@ import '../../../../art_core/widgets/notifications/game_hud_toast.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../domain/entities/tournament_entity.dart';
 import '../widgets/match_countdown_timer.dart';
+import '../widgets/match_proof_upload_box.dart';
 import 'tournament_match_cubit.dart';
 import 'tournament_match_state.dart';
 
@@ -76,7 +75,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
       );
 
       if (picked != null && mounted) {
-        context.read<TournamentMatchCubit>().setProofFile(File(picked.path));
+        context.read<TournamentMatchCubit>().setProofFile(picked);
       }
     } catch (e) {
       if (mounted) {
@@ -230,6 +229,15 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
           );
         }
       },
+      buildWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.match != current.match ||
+          previous.player1Score != current.player1Score ||
+          previous.player2Score != current.player2Score ||
+          previous.proofFile != current.proofFile ||
+          previous.isSubmittingResult != current.isSubmittingResult ||
+          previous.isConfirmingResult != current.isConfirmingResult ||
+          previous.isSubmittingDispute != current.isSubmittingDispute,
       builder: (context, state) {
         if (state.status == MatchScreenStatus.loading && state.match == null) {
           return Scaffold(
@@ -605,137 +613,13 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                           ),
                           SizedBox(height: 12.h),
 
-                          if (state.proofFile case final proofFile?) ...[
-                            Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(14.r),
-                                  child: Image.file(
-                                    proofFile,
-                                    height: 180.h,
-                                    width: double.infinity,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                PositionedDirectional(
-                                  top: 8.h,
-                                  end: 8.w,
-                                  child: CircleAvatar(
-                                    backgroundColor: const Color(0xCC0F172A),
-                                    child: IconButton(
-                                      icon: Icon(
-                                        Icons.close,
-                                        color: colors.onDarkSurface,
-                                        size: 18.sp,
-                                      ),
-                                      onPressed: () => context
-                                          .read<TournamentMatchCubit>()
-                                          .setProofFile(null),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ] else ...[
-                            CustomPaint(
-                              painter: _DashedRRectPainter(
-                                color: colors.borderStrong,
-                                radius: 14.r,
-                              ),
-                              child: Container(
-                                padding: EdgeInsets.all(18.w),
-                                decoration: BoxDecoration(
-                                  color: colors.surfaceSubtle,
-                                  borderRadius: BorderRadius.circular(14.r),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Icon(
-                                      TablerIcons.camera_plus,
-                                      color: colors.isDark
-                                          ? colors.secondaryAccent
-                                          : colors.accent,
-                                      size: 28.sp,
-                                    ),
-                                    SizedBox(height: 8.h),
-                                    AppText(
-                                      text: AppStrings.uploadMatchProof.tr(),
-                                      color: colors.ink,
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w700,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    SizedBox(height: 3.h),
-                                    AppText(
-                                      text: AppStrings.uploadProofHint.tr(),
-                                      color: colors.inkMuted,
-                                      fontSize: 11.sp,
-                                      fontWeight: FontWeight.w500,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    SizedBox(height: 8.h),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        InkWell(
-                                          onTap: () => _pickProofImage(
-                                            ImageSource.camera,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                          child: ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              minHeight: 48,
-                                            ),
-                                            child: Center(
-                                              child: PlaySpotStatusPill(
-                                                label: AppStrings.camera.tr(),
-                                                foregroundColor: colors.isDark
-                                                    ? colors.secondaryAccent
-                                                    : colors.accent,
-                                                backgroundColor:
-                                                    colors.accentSoft,
-                                                icon: TablerIcons.camera,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(width: 10.w),
-                                        InkWell(
-                                          onTap: () => _pickProofImage(
-                                            ImageSource.gallery,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            999,
-                                          ),
-                                          child: ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              minHeight: 48,
-                                            ),
-                                            child: Center(
-                                              child: PlaySpotStatusPill(
-                                                label: AppStrings.gallery.tr(),
-                                                foregroundColor:
-                                                    colors.inkSecondary,
-                                                backgroundColor:
-                                                    colors.surfaceSubtle,
-                                                borderColor: colors.border,
-                                                icon: TablerIcons.photo,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
+                          MatchProofUploadBox(
+                            proofFile: state.proofFile,
+                            onPickSource: _pickProofImage,
+                            onClear: () => context
+                                .read<TournamentMatchCubit>()
+                                .setProofFile(null),
+                          ),
 
                           SizedBox(height: 16.h),
                           AppButton(
@@ -919,40 +803,4 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
       ),
     );
   }
-}
-
-class _DashedRRectPainter extends CustomPainter {
-  final Color color;
-  final double radius;
-
-  const _DashedRRectPainter({required this.color, required this.radius});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
-
-    final rrect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(radius),
-    );
-    final path = Path()..addRRect(rrect);
-
-    const dashWidth = 5.0;
-    const dashSpace = 4.0;
-    for (final metric in path.computeMetrics()) {
-      double distance = 0.0;
-      while (distance < metric.length) {
-        final next = (distance + dashWidth).clamp(0.0, metric.length);
-        canvas.drawPath(metric.extractPath(distance, next), paint);
-        distance = next + dashSpace;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedRRectPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.radius != radius;
 }

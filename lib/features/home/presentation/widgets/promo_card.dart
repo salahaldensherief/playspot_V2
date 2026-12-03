@@ -21,8 +21,8 @@ class PromoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
     final isArabic = context.locale.languageCode == 'ar';
-    final hasImage =
-        promo.imageUrl != null && promo.imageUrl!.trim().isNotEmpty;
+    final imageUrl = promo.imageUrl?.trim() ?? '';
+    final hasImage = imageUrl.isNotEmpty;
     final tag = promo.getTag(isArabic);
     final title = promo.getTitle(isArabic);
 
@@ -47,7 +47,7 @@ class PromoCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppSizes.r24),
                   child: AppImage(
                     borderRadius: 0,
-                    urlImg: promo.imageUrl!,
+                    urlImg: imageUrl,
                     fit: BoxFit.cover,
                     placeholderWidget: Container(
                       decoration: BoxDecoration(

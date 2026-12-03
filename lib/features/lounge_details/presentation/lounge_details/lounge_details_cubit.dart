@@ -50,7 +50,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
     emit(
       LoungeDetailsState(
         lounge: lounge,
-        selectedCategory: ids?.length == 1 ? ids!.single : '',
+        selectedCategory: ids != null && ids.length == 1 ? ids.single : '',
       ),
     );
     getLoungeDetails(lounge.id);
@@ -176,45 +176,46 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
       );
       emit(state.copyWith(operatingStatus: operatingStatus));
 
-      if (rooms == null) {
-        if (state.rooms.isNotEmpty) {
-          rooms = state.rooms;
-        } else {
-          throw Exception('Critical room data loading failed');
-        }
-      }
-
+      var resolvedRooms =
+          rooms ??
+          (state.rooms.isNotEmpty
+              ? state.rooms
+              : throw Exception('Critical room data loading failed'));
       final discoveryIds = state.discoverySelectionCleared
           ? null
           : state.lounge?.discoveryActivityIds;
       if (discoveryIds != null) {
-        rooms = rooms!.where(state.matchesDiscovery).toList();
+        resolvedRooms = resolvedRooms.where(state.matchesDiscovery).toList();
       }
       final date = state.selectedDate ?? DateTime.now();
 
-      final lounge = state.lounge!;
-      final currentLounge = reviews == null
-          ? lounge
+      final loadedLounge = state.lounge;
+      if (loadedLounge == null) {
+        throw Exception('Lounge details missing');
+      }
+      final loadedReviews = reviews;
+      final currentLounge = loadedReviews == null
+          ? loadedLounge
           : LoungeModel.fromJson({
-              ...lounge.toJson(),
-              'total_reviews': reviews!.length,
-              'rating': reviews!.isEmpty
+              ...loadedLounge.toJson(),
+              'total_reviews': loadedReviews.length,
+              'rating': loadedReviews.isEmpty
                   ? 0
-                  : reviews!.fold<double>(
+                  : loadedReviews.fold<double>(
                           0,
                           (sum, review) => sum + review.rating,
                         ) /
-                        reviews!.length,
+                        loadedReviews.length,
             });
 
       final updateParams = UpdateBookingsParams(
         loungeId: loungeId,
         date: date,
-        rooms: rooms!,
+        rooms: resolvedRooms,
         extras: extras ?? [],
         lounge: currentLounge,
         deviceCategories: deviceCategories ?? [],
-        reviews: reviews,
+        reviews: loadedReviews,
         operatingStatus: operatingStatus,
       );
 
@@ -237,7 +238,8 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
   /// Non-flickering date selection: Only sets `isDateLoading: true` without toggling global status to loading
   Future<void> selectDate(DateTime date) async {
     HapticFeedback.selectionClick();
-    if (state.rooms.isEmpty || state.lounge == null) {
+    final currentLounge = state.lounge;
+    if (state.rooms.isEmpty || currentLounge == null) {
       emit(state.copyWith(selectedDate: date));
       return;
     }
@@ -248,11 +250,11 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
     try {
       await _updateBookings(
         UpdateBookingsParams(
-          loungeId: state.lounge!.id,
+          loungeId: currentLounge.id,
           date: date,
           rooms: state.rooms,
           extras: state.extras,
-          lounge: state.lounge!,
+          lounge: currentLounge,
           deviceCategories: state.deviceCategories,
           reviews: state.reviews,
         ),

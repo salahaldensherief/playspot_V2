@@ -14,10 +14,8 @@ import 'package:playspot/features/active_session/domain/entities/order_item.dart
 import 'package:playspot/features/active_session/domain/entities/out_of_stock_item.dart';
 import 'package:playspot/features/active_session/domain/entities/upsell_suggestion.dart';
 import 'package:playspot/features/active_session/data/models/canteen_menu_data_model.dart';
-import 'package:playspot/features/active_session/domain/usecases/extend_session_time_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/get_active_session_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/get_canteen_menu_usecase.dart';
-import 'package:playspot/features/active_session/domain/usecases/get_lounge_menu_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/get_upsell_suggestions_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/place_session_order_usecase.dart';
 import 'package:playspot/features/active_session/domain/usecases/record_upsell_event_usecase.dart';
@@ -113,12 +111,10 @@ void main() {
         mockRepository,
       ),
       streamActiveSessionUseCase: StreamActiveSessionUseCase(mockRepository),
-      extendSessionTimeUseCase: ExtendSessionTimeUseCase(mockRepository),
       requestSessionExtensionUseCase: RequestSessionExtensionUseCase(
         mockRepository,
       ),
       placeSessionOrderUseCase: PlaceSessionOrderUseCase(mockRepository),
-      getLoungeMenuUseCase: GetLoungeMenuUseCase(mockRepository),
       getCanteenMenuUseCase: GetCanteenMenuUseCase(mockRepository),
       getUpsellSuggestionsUseCase: GetUpsellSuggestionsUseCase(mockRepository),
       recordUpsellEventUseCase: RecordUpsellEventUseCase(mockRepository),

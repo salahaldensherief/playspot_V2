@@ -1,3 +1,4 @@
+import 'package:playspot/art_core/utils/app_logger.dart';
 import '../../domain/entities/active_session.dart';
 import '../../domain/entities/order_item.dart';
 import 'order_item_model.dart';
@@ -176,7 +177,9 @@ class ActiveSessionModel extends ActiveSession {
             parsedOrders.add(
               OrderItemModel.fromJson(Map<String, dynamic>.from(item)),
             );
-          } catch (_) {}
+          } catch (e) {
+            AppLogger.debug('[ActiveSessionModel] Skipped booking item: $e');
+          }
         }
       }
     }
@@ -197,7 +200,11 @@ class ActiveSessionModel extends ActiveSession {
                   map['status'] = orderStatus;
                 }
                 parsedOrders.add(OrderItemModel.fromJson(map));
-              } catch (_) {}
+              } catch (e) {
+                AppLogger.debug(
+                  '[ActiveSessionModel] Skipped canteen item: $e',
+                );
+              }
             }
           }
         }
@@ -227,11 +234,11 @@ class ActiveSessionModel extends ActiveSession {
       final rawOpenEnd =
           json['open_time_ended_at'] ?? json['open_time_closed_at'];
       if (rawOpenEnd != null && rawOpenEnd.toString().isNotEmpty) {
-        try {
-          final parsed = DateTime.parse(rawOpenEnd.toString().trim());
+        final parsed = DateTime.tryParse(rawOpenEnd.toString().trim());
+        if (parsed != null) {
           final local = _asLoungeTime(json, parsed);
           if (!local.isBefore(startTime)) openTimeEndedAt = local;
-        } catch (_) {}
+        }
       }
     }
 
@@ -284,26 +291,19 @@ class ActiveSessionModel extends ActiveSession {
         timeStr =
             "${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}:00";
       }
-      try {
-        final fullIso = "${dateStr}T$timeStr";
-        final parsed = DateTime.parse(fullIso);
-        return _asLoungeTime(json, parsed);
-      } catch (_) {}
+      final parsed = DateTime.tryParse('${dateStr}T$timeStr');
+      if (parsed != null) return _asLoungeTime(json, parsed);
     }
 
     final rawStartAt = json['start_at'] ?? json['startAt'];
     if (rawStartAt != null && rawStartAt.toString().isNotEmpty) {
-      try {
-        final parsed = DateTime.parse(rawStartAt.toString().trim());
-        return _asLoungeTime(json, parsed);
-      } catch (_) {}
+      final parsed = DateTime.tryParse(rawStartAt.toString().trim());
+      if (parsed != null) return _asLoungeTime(json, parsed);
     }
 
     if (rawStartTime != null && rawStartTime.toString().contains('T')) {
-      try {
-        final parsed = DateTime.parse(rawStartTime.toString().trim());
-        return _asLoungeTime(json, parsed);
-      } catch (_) {}
+      final parsed = DateTime.tryParse(rawStartTime.toString().trim());
+      if (parsed != null) return _asLoungeTime(json, parsed);
     }
 
     return DateTime.now();
@@ -321,11 +321,11 @@ class ActiveSessionModel extends ActiveSession {
       final rawOpenEnd =
           json['open_time_ended_at'] ?? json['open_time_closed_at'];
       if (rawOpenEnd != null && rawOpenEnd.toString().isNotEmpty) {
-        try {
-          final parsed = DateTime.parse(rawOpenEnd.toString().trim());
+        final parsed = DateTime.tryParse(rawOpenEnd.toString().trim());
+        if (parsed != null) {
           final local = _asLoungeTime(json, parsed);
           if (!local.isBefore(defaultStart)) return local;
-        } catch (_) {}
+        }
       }
 
       final isCompleted =
@@ -361,30 +361,29 @@ class ActiveSessionModel extends ActiveSession {
         timeStr =
             "${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}:00";
       }
-      try {
-        final fullIso = "${dateStr}T$timeStr";
-        final parsed = DateTime.parse(fullIso);
+      final parsed = DateTime.tryParse('${dateStr}T$timeStr');
+      if (parsed != null) {
         final local = _asLoungeTime(json, parsed);
         if (local.isAfter(defaultStart)) return local;
         return local.add(const Duration(days: 1));
-      } catch (_) {}
+      }
     }
 
     final rawEndAt = json['end_at'] ?? json['endAt'];
     if (rawEndAt != null && rawEndAt.toString().isNotEmpty) {
-      try {
-        final parsed = DateTime.parse(rawEndAt.toString().trim());
+      final parsed = DateTime.tryParse(rawEndAt.toString().trim());
+      if (parsed != null) {
         final local = _asLoungeTime(json, parsed);
         if (local.isAfter(defaultStart)) return local;
-      } catch (_) {}
+      }
     }
 
     if (rawEndTime != null && rawEndTime.toString().contains('T')) {
-      try {
-        final parsed = DateTime.parse(rawEndTime.toString().trim());
+      final parsed = DateTime.tryParse(rawEndTime.toString().trim());
+      if (parsed != null) {
         final local = _asLoungeTime(json, parsed);
         if (local.isAfter(defaultStart)) return local;
-      } catch (_) {}
+      }
     }
 
     return defaultStart.add(Duration(minutes: fallbackMinutes));
@@ -413,7 +412,10 @@ class ActiveSessionModel extends ActiveSession {
         parsed.minute,
         parsed.second,
       ).toLocal();
-    } catch (_) {
+    } catch (e) {
+      AppLogger.debug(
+        '[ActiveSessionModel] Unrecognized timezone $timezone: $e',
+      );
       return parsed;
     }
   }

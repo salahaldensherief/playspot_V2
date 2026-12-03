@@ -29,9 +29,10 @@ class RoomRatePresentation extends Equatable {
         .where((a) => a.id == activityId)
         .firstOrNull;
     if (activity != null) {
-      final base = mode == 'multi'
-          ? activity.multiRate ?? activity.singleRate!
-          : activity.singleRate!;
+      final fallbackSingle = activity.singleRate ??
+          room.calculateOriginalRate(playMode: 'single', extraControllers: 0);
+      final base =
+          mode == 'multi' ? (activity.multiRate ?? fallbackSingle) : fallbackSingle;
       final effectiveBase = lounge == null
           ? base
           : BookingOfferInfo.resolve(
@@ -56,9 +57,10 @@ class RoomRatePresentation extends Equatable {
               )
               .map(
                 (a) => mode == 'multi'
-                    ? a.multiRate ?? a.singleRate!
-                    : a.singleRate!,
+                    ? (a.multiRate ?? a.singleRate)
+                    : a.singleRate,
               )
+              .nonNulls
               .toList();
     if (matching.isNotEmpty) {
       final rate =

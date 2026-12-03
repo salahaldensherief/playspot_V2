@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/widgets/layout/dashed_divider.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
@@ -83,15 +84,23 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
     } catch (_) {
       try {
         isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('OrderSummaryCard locale lookup skipped: $e');
+      }
     }
 
     String currency = widget.currencySymbol ?? 'EGP';
     try {
       currency = widget.currencySymbol ?? AppStrings.egp.tr();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('OrderSummaryCard currency fallback to EGP: $e');
+    }
 
-    final maxVisibleCanteenItems = 3;
+    final colors = PlaySpotColors.of(context);
+    const maxVisibleCanteenItems = 3;
+    final subtitle = widget.subtitle;
+    final statusText = widget.statusText;
+    final statusColor = widget.statusColor ?? colors.success;
     final hasMoreCanteen = widget.canteenItems.length > maxVisibleCanteenItems;
     final displayedCanteenItems = (_isCanteenExpanded || !hasMoreCanteen)
         ? widget.canteenItems
@@ -100,8 +109,6 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
     final canteenSubtotal = widget.canteenItems
         .where((item) => item.status?.toLowerCase() != 'cancelled')
         .fold<double>(0.0, (sum, item) => sum + item.effectiveTotal);
-
-    final colors = PlaySpotColors.of(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -130,10 +137,10 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         fontWeight: FontWeight.bold,
                         color: colors.ink,
                       ),
-                      if (widget.subtitle != null) ...[
+                      if (subtitle != null) ...[
                         SizedBox(height: 3.h),
                         AppText(
-                          text: widget.subtitle!,
+                          text: subtitle,
                           fontSize: 12.sp,
                           color: colors.inkSecondary,
                           maxLines: 2,
@@ -143,7 +150,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                     ],
                   ),
                 ),
-                if (widget.statusText != null) ...[
+                if (statusText != null) ...[
                   SizedBox(width: 8.w),
                   Flexible(
                     child: Container(
@@ -152,19 +159,17 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                         vertical: 5.h,
                       ),
                       decoration: BoxDecoration(
-                        color: (widget.statusColor ?? colors.success)
-                            .withValues(alpha: 0.15),
+                        color: statusColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
-                          color: (widget.statusColor ?? colors.success)
-                              .withValues(alpha: 0.4),
+                          color: statusColor.withValues(alpha: 0.4),
                         ),
                       ),
                       child: AppText(
-                        text: widget.statusText!,
+                        text: statusText,
                         fontSize: 11.5.sp,
                         fontWeight: FontWeight.bold,
-                        color: widget.statusColor ?? colors.success,
+                        color: statusColor,
                       ),
                     ),
                   ),
@@ -345,10 +350,10 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          if (item.status != null &&
-                              item.status!.isNotEmpty) ...[
+                          if (item.status case final itemStatus?
+                              when itemStatus.isNotEmpty) ...[
                             SizedBox(width: 4.w),
-                            _buildOrderStatusBadge(item.status!, colors),
+                            _buildOrderStatusBadge(itemStatus, colors),
                           ],
                           SizedBox(width: 6.w),
                           AppText(

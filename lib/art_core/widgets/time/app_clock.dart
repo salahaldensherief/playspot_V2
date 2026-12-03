@@ -11,8 +11,10 @@ class AppClock extends StatefulWidget {
 
   static ValueListenable<DateTime> of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_ClockScope>();
-    assert(scope != null, 'AppClock is required above this context.');
-    return scope!.now;
+    if (scope == null) {
+      throw FlutterError('AppClock is required above this context.');
+    }
+    return scope.now;
   }
 
   @override

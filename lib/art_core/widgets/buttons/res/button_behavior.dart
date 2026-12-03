@@ -161,8 +161,8 @@ class DebouncedTapBehavior implements ButtonBehavior {
     if (!isEnabled || isLoading) return;
 
     final now = DateTime.now();
-    if (_lastTapTime != null &&
-        now.difference(_lastTapTime!) < debounceDuration) {
+    final lastTap = _lastTapTime;
+    if (lastTap != null && now.difference(lastTap) < debounceDuration) {
       return; // Suppress rapid click
     }
     _lastTapTime = now;

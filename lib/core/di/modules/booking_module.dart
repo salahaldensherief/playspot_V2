@@ -13,8 +13,18 @@ import '../../../features/booking/domain/usecases/join_booking_waitlist_usecase.
 import '../../../features/booking/domain/usecases/quote_booking_price_usecase.dart';
 import '../../../features/booking/domain/strategies/booking_slot_strategy.dart';
 import '../../../features/booking/presentation/booking_cubit.dart';
+import '../../../features/checkout/data/repositories/checkout_repository_impl.dart';
+import '../../../features/checkout/domain/repositories/checkout_repository.dart';
+import '../../../features/checkout/domain/usecases/get_checkout_bookings_count_usecase.dart';
+import '../../../features/checkout/domain/usecases/manage_checkout_hold_usecase.dart';
+import '../../../features/checkout/domain/usecases/quote_checkout_usecase.dart';
+import '../../../features/checkout/domain/usecases/submit_checkout_usecase.dart';
+import '../../../features/checkout/domain/usecases/watch_checkout_booking_usecase.dart';
 import '../../../features/checkout/presentation/checkout_cubit.dart';
+import '../../../features/my_bookings/presentation/booking_receipt_upload_cubit.dart';
 import '../../../features/my_bookings/presentation/quick_rebook_cubit.dart';
+import '../../cache/preference_manager.dart';
+import '../../services/supabase_storage_service.dart';
 import '../../../features/my_bookings/domain/usecases/build_quick_rebook_checkout_usecase.dart';
 import '../../../features/my_bookings/domain/usecases/get_quick_rebook_slots_usecase.dart';
 import '../../../features/my_bookings/domain/usecases/prepare_quick_rebook_usecase.dart';
@@ -70,13 +80,27 @@ void initBookingModule() {
     ),
   );
 
+  sl.registerLazySingleton<CheckoutRepository>(
+    () => CheckoutRepositoryImpl(sl(), sl(), sl(), sl()),
+  );
+  sl.registerLazySingleton<GetCheckoutBookingsCountUseCase>(
+    () => GetCheckoutBookingsCountUseCase(sl()),
+  );
+  sl.registerLazySingleton<QuoteCheckoutUseCase>(
+    () => QuoteCheckoutUseCase(sl()),
+  );
+  sl.registerLazySingleton<SubmitCheckoutUseCase>(
+    () => SubmitCheckoutUseCase(sl()),
+  );
+  sl.registerLazySingleton<ManageCheckoutHoldUseCase>(
+    () => ManageCheckoutHoldUseCase(sl()),
+  );
+  sl.registerLazySingleton<WatchCheckoutBookingUseCase>(
+    () => WatchCheckoutBookingUseCase(sl()),
+  );
+
   sl.registerFactory<CheckoutCubit>(
-    () => CheckoutCubit(
-      sl(),
-      sl(),
-      preferenceManager: sl(),
-      storageService: sl(),
-    ),
+    () => CheckoutCubit(sl(), sl(), sl(), sl(), sl()),
   );
 
   sl.registerLazySingleton<PrepareQuickRebookUseCase>(
@@ -96,6 +120,15 @@ void initBookingModule() {
       prepareQuickRebook: sl(),
       getQuickRebookSlots: sl(),
       buildQuickRebookCheckout: sl(),
+    ),
+  );
+
+  sl.registerFactoryParam<BookingReceiptUploadCubit, String, void>(
+    (bookingId, _) => BookingReceiptUploadCubit(
+      storage: sl<StorageService>(),
+      bookings: sl<BookingRepository>(),
+      bookingId: bookingId,
+      currentUserId: sl<PreferenceManager>().userId,
     ),
   );
 }

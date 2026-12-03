@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/core/error/failures.dart';
 
@@ -73,8 +72,8 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
     emit(state.copyWith(player2Score: score < 0 ? 0 : score));
   }
 
-  void setProofFile(File? file) {
-    emit(state.copyWith(proofFile: file));
+  void setProofFile(XFile? file) {
+    emit(state.copyWith(proofFile: file, clearProofFile: file == null));
   }
 
   Future<void> submitResult() async {

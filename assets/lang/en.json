@@ -889,5 +889,15 @@
     "facebookLabel":  "Facebook",
     "loungesFoundCount":  "{} lounges found",
     "sortedByLabel":  "Sorted by {}",
-    "registerNow":  "Register"
+    "registerNow":  "Register",
+    "sessionExpired":  "Your session has expired. Please sign in again.",
+    "avatarTooLarge":  "Avatar image must be under 2MB",
+    "invalidSenderAccount":  "Please enter a valid 11-digit Egyptian phone or InstaPay handle (e.g., name@instapay)",
+    "invalidTransactionReference":  "Please enter a valid transaction reference (at least 6 characters, no dummy values)",
+    "discardChangesTitle":  "Discard Changes?",
+    "discardChangesMessage":  "You have unsaved changes. Leave without saving?",
+    "discardAction":  "Discard",
+    "leaveCheckoutTitle":  "Cancel Checkout?",
+    "leaveCheckoutMessage":  "Leaving now will release your held time slot. Continue?",
+    "leaveCheckoutAction":  "Leave Checkout"
 }

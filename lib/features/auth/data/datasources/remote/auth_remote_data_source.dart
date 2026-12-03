@@ -79,7 +79,9 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         if (map.containsKey('message')) {
           return map['message'].toString();
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug('AuthRemoteDataSource JSON message parse failed: $e');
+      }
     }
     return msg;
   }
