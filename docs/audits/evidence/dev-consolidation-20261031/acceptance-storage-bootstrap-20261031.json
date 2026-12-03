@@ -1,0 +1,35 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "sourceSha256": "a3057c2c0efd5a07b0c879182b4c941133d05c663e10e975aa1a7442902fde4c",
+  "bucket": [
+    {
+      "id": "payment-proofs",
+      "public": false,
+      "file_size_limit": "5242880",
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "application/pdf"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "policyname": "playspot_local_receipt_insert",
+      "cmd": "INSERT",
+      "roles": "{authenticated}"
+    },
+    {
+      "policyname": "playspot_local_receipt_read",
+      "cmd": "SELECT",
+      "roles": "{authenticated}"
+    },
+    {
+      "policyname": "playspot_local_receipt_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}"
+    }
+  ],
+  "limitation": "Local-only initialization; API authorization tests required; no hosted migration or legacy-policy replay"
+}

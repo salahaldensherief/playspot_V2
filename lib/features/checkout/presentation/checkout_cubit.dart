@@ -1,45 +1,55 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
-import 'package:playspot/core/cache/preference_manager.dart';
 import 'package:playspot/core/constants/booking_status.dart';
-import 'package:playspot/core/di.dart';
-import 'package:playspot/core/services/supabase_storage_service.dart';
+import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
-import 'package:playspot/features/booking/domain/repositories/booking_repository.dart';
+import 'package:playspot/features/checkout/domain/usecases/get_checkout_bookings_count_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/manage_checkout_hold_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/quote_checkout_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/submit_checkout_usecase.dart';
+import 'package:playspot/features/checkout/domain/usecases/watch_checkout_booking_usecase.dart';
 import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
-import 'package:playspot/features/profile/domain/repositories/profile_repository.dart';
 
 import 'checkout_state.dart';
 
 class CheckoutCubit extends Cubit<CheckoutState> {
-  final BookingRepository _bookingRepository;
-  final ProfileRepository _profileRepository;
-  final PreferenceManager _preferenceManager;
-  final StorageService _storageService;
+  final GetCheckoutBookingsCountUseCase _getBookingsCountUseCase;
+  final QuoteCheckoutUseCase _quoteCheckoutUseCase;
+  final SubmitCheckoutUseCase _submitCheckoutUseCase;
+  final ManageCheckoutHoldUseCase _manageHoldUseCase;
+  final WatchCheckoutBookingUseCase _watchBookingUseCase;
 
   CheckoutParams? _checkoutParams;
   Timer? _holdTimer;
   StreamSubscription<BookingModel>? _realtimeSubscription;
+  bool _closing = false;
+  bool _paymentInFlight = false;
+  int _quoteRequestVersion = 0;
+  int _initRequestVersion = 0;
+  int _bookingStatusVersion = 0;
+  bool get _inactive => _closing || isClosed;
 
   CheckoutCubit(
-    this._bookingRepository,
-    this._profileRepository, {
-    PreferenceManager? preferenceManager,
-    StorageService? storageService,
-  }) : _preferenceManager = preferenceManager ?? sl<PreferenceManager>(),
-       _storageService = storageService ?? sl<StorageService>(),
-       super(const CheckoutState());
+    this._getBookingsCountUseCase,
+    this._quoteCheckoutUseCase,
+    this._submitCheckoutUseCase,
+    this._manageHoldUseCase,
+    this._watchBookingUseCase,
+  ) : super(const CheckoutState());
 
   @override
   Future<void> close() async {
+    if (_closing) return;
+    _closing = true;
+    ++_quoteRequestVersion;
+    ++_initRequestVersion;
     _holdTimer?.cancel();
-    _realtimeSubscription?.cancel();
+    await _realtimeSubscription?.cancel();
     await _releaseHold();
     return super.close();
   }
@@ -71,7 +81,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     );
 
     _holdTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (isClosed) {
+      if (_inactive) {
         timer.cancel();
         return;
       }
@@ -92,13 +102,13 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     final holdToken = state.holdToken;
     if (holdToken == null || holdToken.isEmpty) return;
 
-    final result = await _bookingRepository.releaseBookingHold(holdToken);
+    final result = await _manageHoldUseCase.release(holdToken);
     result.fold(
       (failure) => AppLogger.warning(
         'Failed to release booking hold: ${failure.message}',
       ),
       (_) {
-        if (!isClosed) {
+        if (!_inactive && state.holdToken == holdToken) {
           emit(state.copyWith(clearHold: true));
         }
       },
@@ -114,7 +124,20 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     CheckoutParams params, {
     int? completedBookingsCount,
   }) async {
+    if (_inactive || _paymentInFlight) return;
+    ++_quoteRequestVersion;
+    final initVersion = ++_initRequestVersion;
     _checkoutParams = params;
+    _holdTimer?.cancel();
+    ++_bookingStatusVersion;
+    unawaited(_realtimeSubscription?.cancel());
+    _realtimeSubscription = null;
+    emit(
+      CheckoutState(
+        status: CheckoutStatus.loading,
+        selectedMethod: state.selectedMethod,
+      ),
+    );
 
     final lounge = params.lounge;
     final holdToken = params.holdToken;
@@ -140,12 +163,13 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
     int userBookingsCount = completedBookingsCount ?? 0;
     if (completedBookingsCount == null) {
-      final result = await _profileRepository.getTotalBookingsCount();
+      final result = await _getBookingsCountUseCase();
       result.fold(
         (_) => userBookingsCount = 0,
         (count) => userBookingsCount = count,
       );
     }
+    if (_inactive || initVersion != _initRequestVersion) return;
 
     final allowCash = lounge.allowCashPayment;
     var isCashEnabled = true;
@@ -172,6 +196,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   }
 
   void selectPaymentMethod(PaymentMethod method) {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
     if (method == PaymentMethod.cash &&
         (!state.allowCashPayment || !state.isCashEnabled)) {
       HapticFeedback.vibrate();
@@ -183,59 +208,65 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   }
 
   void updateSenderWalletNumber(String value) {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
     emit(state.copyWith(senderWalletNumber: value.trim()));
   }
 
   void listenToBookingStatus(String bookingId) {
+    if (_inactive) return;
     _realtimeSubscription?.cancel();
+    final subscriptionVersion = ++_bookingStatusVersion;
     emit(state.copyWith(createdBookingId: bookingId));
 
-    _realtimeSubscription = _bookingRepository
-        .watchBookingStatus(bookingId)
-        .listen(
-          (updatedBooking) {
-            if (isClosed) return;
+    _realtimeSubscription = _watchBookingUseCase(bookingId).listen(
+      (updatedBooking) {
+        if (_inactive || subscriptionVersion != _bookingStatusVersion) {
+          return;
+        }
 
-            if (updatedBooking.status == BookingStatus.upcoming) {
-              emit(
-                state.copyWith(
-                  liveBookingStatus: BookingStatus.upcoming,
-                  confirmedBooking: updatedBooking,
-                ),
-              );
-            } else if (updatedBooking.status == BookingStatus.cancelled) {
-              emit(
-                state.copyWith(
-                  liveBookingStatus: BookingStatus.cancelled,
-                  rejectionReason:
-                      updatedBooking.rejectionReason ??
-                      updatedBooking.cancellationReason ??
-                      AppStrings.bookingRejectedByLounge.tr(),
-                ),
-              );
-            } else {
-              emit(state.copyWith(liveBookingStatus: updatedBooking.status));
-            }
-          },
-          onError: (error, stackTrace) {
-            AppLogger.error(
-              'Booking status realtime stream error',
-              error,
-              stackTrace,
-            );
-            if (isClosed) return;
-
-            emit(
-              state.copyWith(
-                status: CheckoutStatus.failure,
-                errorMessage: AppStrings.realtimeConnectionLost.tr(),
-              ),
-            );
-          },
+        if (updatedBooking.status == BookingStatus.upcoming) {
+          emit(
+            state.copyWith(
+              liveBookingStatus: BookingStatus.upcoming,
+              confirmedBooking: updatedBooking,
+            ),
+          );
+        } else if (updatedBooking.status == BookingStatus.cancelled) {
+          emit(
+            state.copyWith(
+              liveBookingStatus: BookingStatus.cancelled,
+              rejectionReason:
+                  updatedBooking.rejectionReason ??
+                  updatedBooking.cancellationReason ??
+                  AppStrings.bookingRejectedByLounge.tr(),
+            ),
+          );
+        } else {
+          emit(state.copyWith(liveBookingStatus: updatedBooking.status));
+        }
+      },
+      onError: (error, stackTrace) {
+        AppLogger.error(
+          'Booking status realtime stream error',
+          error,
+          stackTrace,
         );
+        if (_inactive || subscriptionVersion != _bookingStatusVersion) {
+          return;
+        }
+
+        emit(
+          state.copyWith(
+            status: CheckoutStatus.failure,
+            errorMessage: AppStrings.realtimeConnectionLost.tr(),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> applyVoucher(String code) async {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
     final cleanCode = code.trim().toUpperCase();
     if (cleanCode.isEmpty) return;
 
@@ -244,6 +275,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   }
 
   Future<void> selectVoucher(Map<String, dynamic> voucher) async {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
     final code =
         (voucher['code'] ?? voucher['id'])?.toString().trim().toUpperCase() ??
         '';
@@ -253,6 +285,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   }
 
   Future<void> removeVoucher() async {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
     HapticFeedback.lightImpact();
     emit(state.copyWith(clearVoucher: true, status: CheckoutStatus.loading));
     await _refreshServerQuote();
@@ -267,7 +300,93 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     );
   }
 
+  /// Resets the rejected booking state and attempts to acquire a fresh hold so
+  /// the customer can choose another payment method without restarting from scratch.
+  Future<void> retryAfterRejection() async {
+    if (_inactive || _paymentInFlight) return;
+    ++_bookingStatusVersion;
+    ++_quoteRequestVersion;
+    await _realtimeSubscription?.cancel();
+    _realtimeSubscription = null;
+
+    final params = _checkoutParams;
+    if (params == null) {
+      emit(
+        state.copyWith(
+          status: CheckoutStatus.failure,
+          clearCreatedBooking: true,
+          clearHold: true,
+          isHoldExpired: true,
+          remainingSeconds: 0,
+          errorMessage: AppStrings.holdExpiredMessage.tr(),
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: CheckoutStatus.loading,
+        clearCreatedBooking: true,
+        clearPriceChangedFailure: true,
+        paymentProofUploadFailed: false,
+        paymentProofAttached: false,
+      ),
+    );
+
+    final roomIds = (params.rooms.isNotEmpty ? params.rooms : [params.room])
+        .map((r) => r.id)
+        .toList();
+    final startTime = params.effectiveStartAt;
+    final endTime = startTime.add(Duration(minutes: params.duration));
+
+    final holdResult = await _manageHoldUseCase.acquire(
+      roomIds: roomIds,
+      startTime: startTime,
+      endTime: endTime,
+    );
+    if (_inactive) return;
+
+    String? holdFailureMessage;
+    Map<String, dynamic>? holdData;
+    holdResult.fold(
+      (failure) => holdFailureMessage = failure.message,
+      (data) => holdData = data,
+    );
+
+    final token = holdData?['hold_token']?.toString();
+    final expiresAt = DateTime.tryParse(
+      holdData?['hold_expires_at']?.toString() ??
+          holdData?['expires_at']?.toString() ??
+          '',
+    );
+
+    if (holdFailureMessage != null ||
+        holdData?['success'] != true ||
+        token == null ||
+        token.isEmpty ||
+        expiresAt == null) {
+      emit(
+        state.copyWith(
+          status: CheckoutStatus.failure,
+          clearHold: true,
+          isHoldExpired: true,
+          remainingSeconds: 0,
+          errorMessage: holdFailureMessage ?? AppStrings.holdExpiredMessage.tr(),
+        ),
+      );
+      return;
+    }
+
+    _startHoldTimerUntil(expiresAt, token);
+    await _refreshServerQuote(
+      voucherCode: state.selectedVoucher?['code']?.toString(),
+    );
+  }
+
   Future<void> _refreshServerQuote({String? voucherCode}) async {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
+    final requestVersion = ++_quoteRequestVersion;
     final params = _checkoutParams;
     final holdToken = state.holdToken ?? params?.holdToken;
 
@@ -275,19 +394,15 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       return;
     }
 
-    final cleanVoucher = voucherCode?.trim().toUpperCase();
     emit(state.copyWith(status: CheckoutStatus.loading));
 
-    final result = await _bookingRepository.quoteBookingCheckout(
+    final result = await _quoteCheckoutUseCase(
       holdToken: holdToken,
-      roomRequests: _buildRoomRequests(params),
-      extraItems: _buildExtraItems(params),
-      voucherCode: cleanVoucher == null || cleanVoucher.isEmpty
-          ? null
-          : cleanVoucher,
+      params: params,
+      voucherCode: voucherCode,
     );
 
-    if (isClosed) return;
+    if (_inactive || requestVersion != _quoteRequestVersion) return;
 
     result.fold(
       (failure) {
@@ -299,6 +414,18 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         );
       },
       (quote) {
+        final deposit = quote['reservation_deposit'];
+        final requiresTransfer =
+            (quote['activity_quote_id'] != null ||
+                params.roomActivityIds.isNotEmpty) &&
+            deposit is Map &&
+            deposit['required'] == true &&
+            (deposit['amount'] as num? ?? 0) > 0;
+        final cashEnabled =
+            state.allowCashPayment &&
+            !(params.lounge.requirePrepaidFirstTime &&
+                state.completedBookingsCount == 0) &&
+            !requiresTransfer;
         final voucherDiscount =
             (quote['voucher_discount'] as num?)?.toDouble() ?? 0.0;
         final quotedVoucherCode = quote['voucher_code']?.toString();
@@ -306,7 +433,16 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         emit(
           state.copyWith(
             status: CheckoutStatus.initial,
+            clearPriceChangedFailure: true,
             serverQuote: quote,
+            isCashEnabled: cashEnabled,
+            cashDisabledReason: requiresTransfer
+                ? AppStrings.activityDepositTransferReason
+                : '',
+            selectedMethod:
+                requiresTransfer && state.selectedMethod == PaymentMethod.cash
+                ? PaymentMethod.vodafoneCash
+                : state.selectedMethod,
             selectedVoucher:
                 quotedVoucherCode == null || quotedVoucherCode.isEmpty
                 ? null
@@ -320,57 +456,26 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     );
   }
 
-  List<Map<String, dynamic>> _buildRoomRequests(CheckoutParams params) {
-    final rooms = params.rooms.isNotEmpty ? params.rooms : [params.room];
-
-    return rooms.map((room) {
-      final breakdown = params.roomsBreakdown.firstWhere(
-        (item) => item['roomId']?.toString() == room.id,
-        orElse: () => const <String, dynamic>{},
-      );
-
-      final playMode =
-          breakdown['playMode']?.toString() ??
-          (rooms.length == 1 ? params.playMode : null) ??
-          'single';
-
-      final extraControllers =
-          (breakdown['extraControllers'] as num?)?.toInt() ??
-          (rooms.length == 1 ? params.extraControllers : null) ??
-          0;
-
-      return <String, dynamic>{
-        'room_id': room.id,
-        'play_mode': playMode,
-        'extra_controllers': extraControllers,
-      };
-    }).toList();
-  }
-
-  List<Map<String, dynamic>> _buildExtraItems(CheckoutParams params) {
-    return params.addOns.map((item) {
-      final extraId =
-          item['extra_id'] ??
-          item['id'] ??
-          item['product_id'] ??
-          item['item_id'];
-
-      return <String, dynamic>{
-        'extra_id': extraId?.toString() ?? '',
-        'quantity': (item['quantity'] as num?)?.toInt() ?? 1,
-      };
-    }).toList();
-  }
-
   Future<void> processPayment(
     CheckoutParams checkoutParams, {
     bool isArabic = false,
-    File? receiptFile,
+    XFile? receiptFile,
     String? paymentMethod,
     String? senderWalletPhone,
     String? senderAccount,
     String? transactionReference,
   }) async {
+    if (_inactive ||
+        _paymentInFlight ||
+        state.createdBookingId != null ||
+        state.status == CheckoutStatus.loading) {
+      return;
+    }
+    if (state.priceChangedFailure != null) {
+      return;
+    }
+    ++_quoteRequestVersion;
+
     final holdToken = state.holdToken ?? checkoutParams.holdToken;
     if (state.isHoldExpired || holdToken == null || holdToken.isEmpty) {
       emit(
@@ -382,126 +487,153 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       return;
     }
 
-    emit(state.copyWith(status: CheckoutStatus.loading));
-
-    final method =
-        (paymentMethod?.toLowerCase() == 'cash' ||
-            state.selectedMethod == PaymentMethod.cash)
-        ? 'cash'
-        : 'manual_transfer';
-
-    final effectiveAccount =
-        senderAccount ?? senderWalletPhone ?? state.senderWalletNumber;
-
-    final voucherCode = state.selectedVoucher?['code']
-        ?.toString()
-        .trim()
-        .toUpperCase();
-
-    final result = await _bookingRepository.createBookingCheckout(
-      holdToken: holdToken,
-      roomRequests: _buildRoomRequests(checkoutParams),
-      extraItems: _buildExtraItems(checkoutParams),
-      voucherCode: voucherCode == null || voucherCode.isEmpty
-          ? null
-          : voucherCode,
-      paymentMethod: method,
-      senderWalletPhone: method == 'manual_transfer' ? effectiveAccount : null,
-      receiptUrl: null,
-    );
-
-    if (isClosed) return;
-
-    String? checkoutError;
-    Map<String, dynamic>? checkoutData;
-    result.fold(
-      (failure) => checkoutError = failure.message,
-      (data) => checkoutData = data,
-    );
-
-    if (checkoutError != null || checkoutData == null) {
+    if (checkoutParams.roomActivityIds.isNotEmpty &&
+        state.serverQuote?['activity_quote_id'] == null) {
       emit(
         state.copyWith(
           status: CheckoutStatus.failure,
-          errorMessage: checkoutError ?? AppStrings.somethingWentWrong.tr(),
+          errorMessage: AppStrings.activityPriceAtCheckout.tr(),
         ),
       );
       return;
     }
-
-    final primaryBookingId = checkoutData!['primary_booking_id']?.toString();
-    final quote = checkoutData!['quote'];
-
-    if (primaryBookingId == null || primaryBookingId.isEmpty) {
+    _paymentInFlight = true;
+    try {
       emit(
         state.copyWith(
-          status: CheckoutStatus.failure,
-          errorMessage: AppStrings.somethingWentWrong.tr(),
+          status: CheckoutStatus.loading,
+          paymentProofUploadFailed: false,
+          paymentProofAttached: false,
+          clearPriceChangedFailure: true,
         ),
       );
-      return;
-    }
 
-    _clearLocalHold();
+      final method =
+          (paymentMethod == null
+              ? state.selectedMethod == PaymentMethod.cash
+              : paymentMethod.toLowerCase() == 'cash')
+          ? 'cash'
+          : 'manual_transfer';
 
-    if (receiptFile != null && method == 'manual_transfer') {
-      try {
-        final userId = _preferenceManager.userId();
-        if (userId == null || userId.isEmpty) {
-          throw StateError('Authenticated user id is missing');
-        }
-
-        final receiptPath = await _storageService.uploadPaymentProof(
-          userId: userId,
-          bookingId: primaryBookingId,
-          file: receiptFile,
-        );
-
-        if (receiptPath == null || receiptPath.isEmpty) {
-          throw StateError('Payment proof upload returned an empty path');
-        }
-
-        final attachResult = await _bookingRepository.attachBookingReceipt(
-          bookingId: primaryBookingId,
-          receiptPath: receiptPath,
-        );
-
-        String? attachError;
-        attachResult.fold((failure) => attachError = failure.message, (_) {});
-
-        final resolvedAttachError = attachError;
-        if (resolvedAttachError != null) {
-          throw StateError(resolvedAttachError);
-        }
-      } catch (error, stackTrace) {
-        AppLogger.error(
-          'Payment proof attach failed for booking $primaryBookingId',
-          error,
-          stackTrace,
-        );
-
+      if (method == 'cash' &&
+          (state.serverQuote?['activity_quote_id'] != null ||
+              checkoutParams.roomActivityIds.isNotEmpty) &&
+          state.serverDepositRequired &&
+          (state.serverDeposit ?? 0) > 0) {
         emit(
           state.copyWith(
             status: CheckoutStatus.failure,
-            createdBookingId: primaryBookingId,
+            errorMessage: AppStrings.activityDepositTransferReason.tr(),
+          ),
+        );
+        return;
+      }
+      final effectiveAccount =
+          senderAccount ?? senderWalletPhone ?? state.senderWalletNumber;
+
+      final voucherCode = state.selectedVoucher?['code']?.toString();
+      final activityQuoteId = state.serverQuote?['activity_quote_id']
+          ?.toString();
+
+      final result = await _submitCheckoutUseCase.createCheckout(
+        holdToken: holdToken,
+        params: checkoutParams,
+        paymentMethod: method,
+        activityQuoteId: activityQuoteId,
+        voucherCode: voucherCode,
+        senderWalletPhone: method == 'manual_transfer'
+            ? effectiveAccount
+            : null,
+      );
+
+      if (_inactive) return;
+
+      String? checkoutError;
+      Map<String, dynamic>? checkoutData;
+      result.fold((failure) {
+        if (failure is PriceChangedFailure) {
+          emit(
+            state.copyWith(
+              status: CheckoutStatus.failure,
+              priceChangedFailure: failure,
+              errorMessage: failure.message,
+            ),
+          );
+        } else {
+          checkoutError = failure.message;
+        }
+      }, (data) => checkoutData = data);
+
+      if (state.priceChangedFailure != null) {
+        return;
+      }
+
+      final data = checkoutData;
+      if (checkoutError != null || data == null) {
+        emit(
+          state.copyWith(
+            status: CheckoutStatus.failure,
+            errorMessage: checkoutError ?? AppStrings.somethingWentWrong.tr(),
+          ),
+        );
+        return;
+      }
+
+      final primaryBookingId = data['primary_booking_id']?.toString();
+      final quote = data['quote'];
+
+      if (primaryBookingId == null || primaryBookingId.isEmpty) {
+        emit(
+          state.copyWith(
+            status: CheckoutStatus.failure,
             errorMessage: AppStrings.somethingWentWrong.tr(),
           ),
         );
         return;
       }
+
+      _clearLocalHold();
+
+      if (receiptFile != null && method == 'manual_transfer') {
+        final proofResult = await _submitCheckoutUseCase.uploadAndAttachProof(
+          bookingId: primaryBookingId,
+          receiptFile: receiptFile,
+        );
+        if (_inactive) return;
+
+        proofResult.fold(
+          (failure) {
+            AppLogger.error(
+              'Payment proof attach failed for booking $primaryBookingId: ${failure.message}',
+            );
+            // The authoritative checkout already committed the booking. Treat
+            // the receipt as a follow-up failure so the user cannot mistake an
+            // existing booking for a failed checkout and submit it again.
+            emit(
+              state.copyWith(
+                createdBookingId: primaryBookingId,
+                paymentProofUploadFailed: true,
+              ),
+            );
+          },
+          (_) => emit(state.copyWith(paymentProofAttached: true)),
+        );
+      }
+
+      if (quote is Map) {
+        emit(state.copyWith(serverQuote: Map<String, dynamic>.from(quote)));
+      }
+
+      listenToBookingStatus(primaryBookingId);
+
+      emit(
+        state.copyWith(
+          status: CheckoutStatus.success,
+          createdBookingId: primaryBookingId,
+        ),
+      );
+    } finally {
+      _paymentInFlight = false;
     }
-
-    if (quote is Map) {
-      emit(state.copyWith(serverQuote: Map<String, dynamic>.from(quote)));
-    }
-
-    listenToBookingStatus(primaryBookingId);
-
-    emit(
-      state.copyWith(
-        status: CheckoutStatus.success,
-        createdBookingId: primaryBookingId,
-      ),
-    );
   }
 }

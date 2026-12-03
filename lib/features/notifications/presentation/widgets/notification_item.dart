@@ -2,9 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import '../../data/models/notification_model.dart';
 
 class NotificationItem extends StatelessWidget {
@@ -19,75 +18,93 @@ class NotificationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final lang = context.locale.languageCode;
     final displayTitle = notification.getTitle(lang);
     final displayBody = notification.getBody(lang);
+    final isUnread = !notification.isRead;
+    final (IconData iconData, Color iconColor) = _resolveIconAndColor(colors);
+    final relativeTime = _formatRelativeTime(notification.createdAt, lang);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: EdgeInsets.only(bottom: 12.h),
-        child: GlassContainer(
-          borderRadius: 20,
-          borderOpacity: notification.isRead ? 0.05 : 0.2,
-          child: Padding(
-            padding: EdgeInsets.all(16.w),
+    return Padding(
+      padding: EdgeInsets.only(bottom: 10.h),
+      child: Material(
+        color: isUnread
+            ? colors.accentSoft.withValues(alpha: colors.isDark ? 0.35 : 0.45)
+            : colors.surface,
+        borderRadius: BorderRadius.circular(18.r),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: EdgeInsets.all(14.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18.r),
+              border: Border.all(
+                color: isUnread
+                    ? colors.accent.withValues(alpha: colors.isDark ? 0.45 : 0.3)
+                    : colors.border,
+              ),
+              boxShadow: colors.cardShadow,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildIconContainer(),
-                SizedBox(width: 16.w),
+                Container(
+                  width: 40.w,
+                  height: 40.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isUnread
+                        ? colors.accent
+                        : iconColor.withValues(
+                            alpha: colors.isDark ? 0.16 : 0.11,
+                          ),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Icon(
+                    iconData,
+                    color: isUnread ? colors.onAccent : iconColor,
+                    size: 19.sp,
+                  ),
+                ),
+                SizedBox(width: 12.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
                             child: AppText(
                               text: displayTitle,
-                              fontSize: 15.sp,
-                              fontWeight: notification.isRead ? FontWeight.w600 : FontWeight.bold,
-                              color: Colors.white,
-                              overflow: TextOverflow.visible,
+                              fontSize: 13.5.sp,
+                              fontWeight: isUnread
+                                  ? FontWeight.w800
+                                  : FontWeight.w700,
+                              color: colors.ink,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          if (!notification.isRead)
-                            Padding(
-                              padding: EdgeInsetsDirectional.only(top: 4.h, start: 8.w),
-                              child: Container(
-                                width: 8.w,
-                                height: 8.h,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.neonBlue,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.neonBlue,
-                                      blurRadius: 6,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                          SizedBox(width: 8.w),
+                          AppText(
+                            text: relativeTime,
+                            fontSize: 10.5.sp,
+                            fontWeight: FontWeight.w600,
+                            color: colors.inkMuted,
+                          ),
                         ],
                       ),
-                      SizedBox(height: 6.h),
+                      SizedBox(height: 4.h),
                       AppText(
                         text: displayBody,
-                        fontSize: 13.sp,
-                        color: AppColors.textSecondary,
+                        fontSize: 12.sp,
+                        color: colors.inkSecondary,
                         height: 1.4,
-                        overflow: TextOverflow.visible,
-                      ),
-                      SizedBox(height: 10.h),
-                      AppText(
-                        text: DateFormat('dd MMM, hh:mm a').format(notification.createdAt),
-                        fontSize: 11.sp,
-                        color: AppColors.textSecondary.withValues(alpha: 0.6),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -100,71 +117,47 @@ class NotificationItem extends StatelessWidget {
     );
   }
 
-  Widget _buildIconContainer() {
-    IconData iconData;
-    Color iconColor;
+  String _formatRelativeTime(DateTime createdAt, String lang) {
+    final diff = DateTime.now().difference(createdAt);
+    if (diff.inMinutes < 1) return lang == 'ar' ? 'الآن' : 'now';
+    if (diff.inMinutes < 60) {
+      return lang == 'ar' ? 'منذ ${diff.inMinutes}د' : '${diff.inMinutes}m';
+    }
+    if (diff.inHours < 24) {
+      return lang == 'ar' ? 'منذ ${diff.inHours}س' : '${diff.inHours}h';
+    }
+    if (diff.inDays < 7) {
+      return lang == 'ar' ? 'منذ ${diff.inDays}ي' : '${diff.inDays}d';
+    }
+    return DateFormat('dd MMM', lang).format(createdAt);
+  }
 
+  (IconData, Color) _resolveIconAndColor(PlaySpotColors colors) {
+    final activeAccent = colors.isDark ? colors.secondaryAccent : colors.accent;
     switch (notification.type) {
       case NotificationType.booking:
-        iconData = TablerIcons.calendar_check;
         if (notification.status == 'pending') {
-          iconColor = AppColors.warning;
-          iconData = TablerIcons.calendar_time;
+          return (TablerIcons.calendar_time, colors.warning);
         } else if (notification.status == 'upcoming') {
-          iconColor = AppColors.success;
-          iconData = TablerIcons.calendar_check;
+          return (Icons.event_available_rounded, colors.success);
         } else if (notification.status == 'cancelled') {
-          iconColor = AppColors.danger;
-          iconData = TablerIcons.calendar_x;
-        } else {
-          iconColor = AppColors.neonBlue;
+          return (TablerIcons.calendar_x, colors.danger);
         }
-        break;
+        return (Icons.calendar_today_rounded, activeAccent);
       case NotificationType.offer:
-        iconData = TablerIcons.discount_2;
-        iconColor = AppColors.neonPurple;
-        break;
+        return (Icons.local_offer_rounded, activeAccent);
       case NotificationType.loyalty:
-        iconData = TablerIcons.stars;
-        iconColor = AppColors.warning;
-        break;
+        return (Icons.stars_rounded, colors.gold);
       case NotificationType.tournament:
-        iconData = TablerIcons.trophy;
-        iconColor = AppColors.neonPurple;
-        break;
+        return (Icons.emoji_events_rounded, colors.gold);
       case NotificationType.canteen:
-        iconData = TablerIcons.cup;
-        iconColor = AppColors.neonBlue;
-        break;
+        return (Icons.local_cafe_rounded, activeAccent);
       case NotificationType.staff:
-        iconData = TablerIcons.user_check;
-        iconColor = AppColors.success;
-        break;
+        return (TablerIcons.user_check, colors.success);
       case NotificationType.system:
-        iconData = TablerIcons.info_circle;
-        iconColor = Colors.white;
-        break;
+        return (TablerIcons.info_circle, colors.inkSecondary);
       case NotificationType.kyc:
-        iconData = TablerIcons.shield_check;
-        iconColor = AppColors.neonBlue;
-        break;
+        return (Icons.verified_user_rounded, activeAccent);
     }
-
-    return Container(
-      padding: EdgeInsets.all(10.w),
-      decoration: BoxDecoration(
-        color: iconColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: iconColor.withValues(alpha: 0.2),
-          width: 1,
-        ),
-      ),
-      child: Icon(
-        iconData,
-        color: iconColor,
-        size: 18.sp,
-      ),
-    );
   }
 }

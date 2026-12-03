@@ -1,0 +1,16 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "postgres": "17.11",
+  "migration": "20261101145645_room_partial_save_preserves_equipment.sql",
+  "oldPartialLossReproduced": false,
+  "partialSavePreservesEquipmentAndRates": true,
+  "explicitRemovalPreserved": true,
+  "unauthorizedCustomerDenied": true,
+  "wrongBranchDenied": true,
+  "inactiveOwnerDenied": true,
+  "metadataAndAclPreserved": true,
+  "idempotent": true,
+  "fixtureRolledBack": true,
+  "applied": false,
+  "releaseGate": "HOLD"
+}

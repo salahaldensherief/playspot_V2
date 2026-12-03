@@ -1,3 +1,4 @@
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,13 +6,14 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/utils/app_logger.dart';
 import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../art_core/widgets/logo/logo_widget.dart';
 import '../../domain/entities/app_status_entity.dart';
 
@@ -36,25 +38,33 @@ class MaintenanceScreen extends StatelessWidget {
           await launchUrl(telUri);
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('MaintenanceScreen support launch failed: $e');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = statusEntity?.maintenanceTitle?.isNotEmpty == true
-        ? statusEntity!.maintenanceTitle!
+    final entity = statusEntity;
+    final rawTitle = entity?.maintenanceTitle;
+    final title = (rawTitle != null && rawTitle.isNotEmpty)
+        ? rawTitle
         : AppStrings.maintenanceModeTitle.tr();
 
-    final message = statusEntity?.maintenanceMessage?.isNotEmpty == true
-        ? statusEntity!.maintenanceMessage!
+    final localizedMessage = entity?.maintenanceMessageFor(
+      context.locale.languageCode,
+    );
+    final message = (localizedMessage != null && localizedMessage.isNotEmpty)
+        ? localizedMessage
         : AppStrings.maintenanceModeDesc.tr();
 
-    final expectedTime = statusEntity?.expectedEndTime;
+    final expectedTime = entity?.expectedEndTime;
 
+    final colors = PlaySpotColors.of(context);
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
@@ -64,7 +74,7 @@ class MaintenanceScreen extends StatelessWidget {
                 const Spacer(),
                 LogoWidget(
                   animate: false,
-                  iconColor: AppColors.primary,
+                  iconColor: colors.accent,
                   fontSize: 32.sp,
                   width: 32.w,
                   height: 32.h,
@@ -75,14 +85,14 @@ class MaintenanceScreen extends StatelessWidget {
                   height: 110.r,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.cardBackground,
+                    color: colors.surface,
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.6),
+                      color: colors.accent.withValues(alpha: 0.6),
                       width: 2.w,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.3),
+                        color: colors.accent.withValues(alpha: 0.25),
                         blurRadius: 20.r,
                         spreadRadius: 2.r,
                       ),
@@ -91,58 +101,55 @@ class MaintenanceScreen extends StatelessWidget {
                   child: Center(
                     child: Icon(
                       TablerIcons.tools,
-                      color: AppColors.primary,
+                      color: colors.accent,
                       size: 52.r,
                     ),
                   ),
                 ),
                 28.verticalSpace,
-                Text(
-                  title,
+                AppText(
+                  text: title,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                     fontSize: 22.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: context.locale.languageCode == 'ar'
-                        ? FontsManager.arabicFontFamily
-                        : 'Orbitron',
+                    fontWeight: FontWeight.w800,
+                    fontFamily: FontsManager.getFontFamily(context),
                   ),
                 ),
                 12.verticalSpace,
-                Text(
-                  message,
+                AppText(
+                  text: message,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 14.sp,
                     height: 1.5,
                   ),
                 ),
                 if (expectedTime != null) ...[
                   24.verticalSpace,
-                  GlassContainer(
-                    borderRadius: 16.r,
+                  PlaySpotSurfaceCard(
+                    borderRadius: 18,
                     padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
+                      horizontal: 15.w,
                       vertical: 12.h,
                     ),
-                    color: AppColors.cardBackground.withValues(alpha: 0.8),
-                    borderColor: AppColors.primary.withValues(alpha: 0.3),
+                    borderColor: colors.accent.withValues(alpha: 0.3),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           TablerIcons.clock,
-                          color: AppColors.primary,
+                          color: colors.accent,
                           size: 20.r,
                         ),
                         10.horizontalSpace,
                         Flexible(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(
-                              AppStrings.expectedReturnTime.tr(
+                            child: AppText(
+                              text: AppStrings.expectedReturnTime.tr(
                                 args: [
                                   DateFormat(
                                     'yyyy-MM-dd hh:mm a',
@@ -151,7 +158,7 @@ class MaintenanceScreen extends StatelessWidget {
                                 ],
                               ),
                               style: TextStyle(
-                                color: AppColors.primary,
+                                color: colors.accent,
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -168,7 +175,7 @@ class MaintenanceScreen extends StatelessWidget {
                     label: AppStrings.contactSupport.tr(),
                     icon: Icon(
                       TablerIcons.brand_whatsapp,
-                      color: AppColors.scaffoldBackground,
+                      color: colors.onAccent,
                       size: 20.r,
                     ),
                   ),
@@ -176,16 +183,12 @@ class MaintenanceScreen extends StatelessWidget {
                     isEnabled: true,
                     onTap: () => _contactSupport(context),
                   ),
-                  buttonConfig: ButtonConfig(
-                    backgroundColor: AppColors.primary,
-                    borderRadius: 12.r,
+                  buttonConfig: ButtonConfig.gradient(
+                    gradient: colors.primaryGradient,
+                    glowColor: colors.accent,
+                    borderRadius: 999,
                     width: double.infinity,
                     height: 50.h,
-                    textStyle: TextStyle(
-                      color: AppColors.scaffoldBackground,
-                      fontSize: 15.5.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
                   ),
                 ),
                 16.verticalSpace,

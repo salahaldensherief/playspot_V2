@@ -4,17 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:share_plus/share_plus.dart';
 import '../profile_cubit.dart';
 import '../profile_state.dart';
 
@@ -30,245 +29,240 @@ class ReferralCard extends StatelessWidget {
       builder: (context, state) {
         final user = state.user;
         final stats = state.referralStats;
-        final referralCode = (stats?.referralCode.isNotEmpty ?? false)
-            ? stats!.referralCode
+        final statsCode = stats?.referralCode ?? '';
+        final referralCode = statsCode.isNotEmpty
+            ? statsCode
             : (user?.referralCode ?? 'PLAYSPOT');
         final invitedCount = stats?.invitedUsersCount ?? 0;
         final pointsEarned = stats?.referralPointsEarned ?? 0;
 
-        return GlassContainer(
-          borderRadius: 24.r,
-          child: Container(
-            padding: EdgeInsets.all(20.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24.r),
-              border: Border.all(
-                color: AppColors.neonPurple.withValues(alpha: 0.3),
-                width: 1.5,
-              ),
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.neonPurple.withValues(alpha: 0.15),
-                  AppColors.neonBlue.withValues(alpha: 0.08),
+        final colors = PlaySpotColors.of(context);
+
+        return Container(
+          padding: EdgeInsets.all(15.w),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: colors.border),
+            boxShadow: colors.cardShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Editorial Header
+              Row(
+                children: [
+                  Container(
+                    width: 42.w,
+                    height: 42.w,
+                    decoration: BoxDecoration(
+                      color: colors.accentSoft,
+                      borderRadius: BorderRadius.circular(13.r),
+                    ),
+                    child: Icon(
+                      Icons.card_giftcard_rounded,
+                      color: colors.accent,
+                      size: 21.sp,
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          text: AppStrings.inviteFriends.tr(),
+                          fontSize: 16.5.sp,
+                          fontWeight: FontWeight.w800,
+                          color: colors.ink,
+                        ),
+                        SizedBox(height: 2.h),
+                        AppText(
+                          text: AppStrings.yourReferralCode.tr(),
+                          fontSize: 12.sp,
+                          color: colors.inkSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(10.w),
-                      decoration: BoxDecoration(
-                        color: AppColors.neonPurple.withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.neonPurple.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Icon(
-                        TablerIcons.gift,
-                        color: AppColors.neonPurple,
-                        size: 22.sp,
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppText(
-                            text: AppStrings.inviteFriends.tr(),
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                          SizedBox(height: 2.h),
-                          AppText(
-                            text: AppStrings.yourReferralCode.tr(),
-                            fontSize: 12.sp,
-                            color: AppColors.textSecondary,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+
+              SizedBox(height: 10.h),
+
+              AppText(
+                text: AppStrings.referralSubtitle.tr(),
+                fontSize: 12.5.sp,
+                color: colors.inkSecondary,
+                height: 1.45,
+                maxLines: 3,
+              ),
+
+              SizedBox(height: 14.h),
+
+              // Unified Single Two-Column Stats Strip (Calm, Balanced, Zero Border Clash)
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(color: colors.border),
                 ),
-                SizedBox(height: 12.h),
-                AppText(
-                  text: AppStrings.referralSubtitle.tr(),
-                  fontSize: 13.sp,
-                  color: AppColors.textSecondary,
-                  height: 1.4,
-                  maxLines: 5,
-                ),
-                SizedBox(height: 16.h),
-                // Referral Stats Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBackground.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(16.r),
-                          border: Border.all(
-                            color: AppColors.neonPurple.withValues(alpha: 0.3),
-                          ),
-                        ),
+                child: IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      Expanded(
                         child: Column(
                           children: [
                             AppText(
                               text: invitedCount.toString(),
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.neonBlue,
+                              fontSize: 19.sp,
+                              fontWeight: FontWeight.w800,
+                              color: colors.ink,
                             ),
-                            SizedBox(height: 4.h),
+                            SizedBox(height: 2.h),
                             AppText(
                               text: AppStrings.invitedUsers.tr(),
                               fontSize: 11.sp,
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                               textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBackground.withValues(alpha: 0.8),
-                          borderRadius: BorderRadius.circular(16.r),
-                          border: Border.all(
-                            color: AppColors.warning.withValues(alpha: 0.3),
-                          ),
-                        ),
+                      VerticalDivider(
+                        width: 20.w,
+                        thickness: 1,
+                        color: colors.borderStrong,
+                      ),
+                      Expanded(
                         child: Column(
                           children: [
                             AppText(
-                              text: "+$pointsEarned",
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.warning,
+                              text: '+$pointsEarned',
+                              fontSize: 19.sp,
+                              fontWeight: FontWeight.w800,
+                              color: colors.accent,
                             ),
-                            SizedBox(height: 4.h),
+                            SizedBox(height: 2.h),
                             AppText(
                               text: AppStrings.pointsEarnedFromReferrals.tr(),
                               fontSize: 11.sp,
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                               textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                SizedBox(height: 16.h),
-                // Referral Code Box
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(
-                      color: AppColors.neonPurple.withValues(alpha: 0.4),
-                      width: 1,
+              ),
+
+              SizedBox(height: 12.h),
+
+              // Sleek Ticket Code Pill with Integrated Copy Action
+              Container(
+                padding: EdgeInsetsDirectional.fromSTEB(14.w, 6.h, 6.w, 6.h),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(
+                    color: colors.accent.withValues(
+                      alpha: colors.isDark ? 0.3 : 0.22,
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Icon(
-                              TablerIcons.ticket,
-                              color: AppColors.warning,
-                              size: 20.sp,
-                            ),
-                            SizedBox(width: 8.w),
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerStart,
-                                child: AppText(
-                                  text: referralCode,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.neonBlue,
-                                  letterSpacing: 1.1,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      TablerIcons.ticket,
+                      color: colors.accent,
+                      size: 18.sp,
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: AppText(
+                        text: referralCode,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.8,
+                        color: colors.ink,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      SizedBox(width: 8.w),
-                      InkWell(
-                        onTap: () => _copyCode(context, referralCode),
-                        borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    SizedBox(width: 8.w),
+                    InkWell(
+                      onTap: () => _copyCode(context, referralCode),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        alignment: Alignment.center,
                         child: Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 6.h,
+                            horizontal: 12.w,
+                            vertical: 8.h,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.neonBlue.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(
-                              color: AppColors.neonBlue.withValues(alpha: 0.3),
-                            ),
+                            color: colors.isDark ? colors.accent : colors.ink,
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
                                 TablerIcons.copy,
-                                color: AppColors.neonBlue,
+                                color: Colors.white,
                                 size: 14.sp,
                               ),
-                              SizedBox(width: 4.w),
+                              SizedBox(width: 5.w),
                               AppText(
                                 text: AppStrings.copyCode.tr(),
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.neonBlue,
+                                fontSize: 11.5.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
                               ),
                             ],
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 16.h),
-                // Share Link Button
-                AppButton(
-                  buttonConfig: ButtonConfig(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.neonPurple, AppColors.neonBlue],
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
                     ),
-                  ),
-                  content: ButtonContent(
-                    label: AppStrings.shareLink.tr(),
-                    icon: Icon(TablerIcons.share, color: Colors.white, size: 18.sp),
-                  ),
-                  behavior: ButtonBehavior.tap(
-                    onTap: () => _shareReferralLink(context, referralCode),
+                  ],
+                ),
+              ),
+
+              SizedBox(height: 14.h),
+
+              // Primary Pill Share CTA
+              AppButton(
+                buttonConfig: ButtonConfig(
+                  height: 48.h,
+                  borderRadius: 999,
+                  gradient: colors.primaryGradient,
+                  textStyle: TextStyle(
+                    color: colors.onAccent,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ],
-            ),
+                content: ButtonContent(
+                  label: AppStrings.shareLink.tr(),
+                  icon: Icon(
+                    TablerIcons.share,
+                    color: colors.onAccent,
+                    size: 17.sp,
+                  ),
+                ),
+                behavior: ButtonBehavior.tap(
+                  onTap: () => _shareReferralLink(context, referralCode),
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -289,7 +283,7 @@ class ReferralCard extends StatelessWidget {
     try {
       await SharePlus.instance.share(ShareParams(text: message));
     } catch (e) {
-      AppLogger.debug(" [Referral] Share error: $e");
+      AppLogger.debug(' [Referral] Share error: $e');
       if (context.mounted) {
         _copyCode(context, code);
       }

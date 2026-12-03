@@ -4,13 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_icons.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
 import '../../../../art_core/widgets/layout/app_refresh_indicator.dart';
+import '../../../../art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../../domain/entities/active_session.dart';
 import '../active_session_cubit.dart';
@@ -18,10 +20,11 @@ import '../active_session_state.dart';
 import 'active_session_action_bar.dart';
 import 'billing_breakdown.dart';
 import 'lounge_review_bottom_sheet.dart';
-import 'quick_actions.dart';
+import 'extend_session_button.dart';
 import 'session_summary_card.dart';
 import 'station_info.dart';
 import 'timer_section.dart';
+import 'upsell_suggestion_banner.dart';
 
 class ActiveSessionBody extends StatelessWidget {
   const ActiveSessionBody({super.key});
@@ -32,10 +35,15 @@ class ActiveSessionBody extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      enableDrag: false,
+      isDismissible: false,
       builder: (context) => LoungeReviewBottomSheet(
         loungeName: session.loungeName,
-        onSubmit: (rating, comment) =>
-            cubit.submitReview(rating: rating, comment: comment),
+        onSubmit: (rating, comment) => cubit.submitReview(
+          rating: rating,
+          comment: comment,
+          reviewSession: session,
+        ),
       ),
     );
   }
@@ -49,6 +57,7 @@ class ActiveSessionBody extends StatelessWidget {
           prev.completedSession != curr.completedSession ||
           prev.errorMessage != curr.errorMessage,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         if (state.status == ActiveSessionStatus.loading ||
             state.status == ActiveSessionStatus.initial) {
           return const AppLoader(size: 40);
@@ -63,12 +72,15 @@ class ActiveSessionBody extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
-                    color: AppColors.danger,
+                    color: colors.danger,
                     size: 48.sp,
                   ),
                   SizedBox(height: 16.h),
                   AppText(
-                    text: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
+                    text:
+                        state.errorMessage ??
+                        AppStrings.somethingWentWrong.tr(),
+                    color: colors.ink,
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 16.h),
@@ -79,11 +91,12 @@ class ActiveSessionBody extends StatelessWidget {
                           .read<ActiveSessionCubit>()
                           .loadActiveSession(),
                     ),
-                    buttonConfig: ButtonConfig(
-                      height: 44.h,
+                    buttonConfig: ButtonConfig.gradient(
+                      gradient: colors.primaryGradient,
+                      glowColor: colors.accent,
+                      height: 48.h,
                       padding: EdgeInsets.symmetric(horizontal: 24.w),
-                      backgroundColor: AppColors.neonBlue,
-                      borderRadius: 12.r,
+                      borderRadius: 999,
                     ),
                   ),
                 ],
@@ -116,17 +129,16 @@ class ActiveSessionBody extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(24.w),
                       decoration: BoxDecoration(
-                        color: AppColors.neonBlue.withValues(alpha: 0.08),
+                        color: colors.accentSoft,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.neonBlue.withValues(alpha: 0.2),
+                          color: colors.accent.withValues(alpha: 0.2),
                           width: 1.5,
                         ),
                       ),
-                      child: Icon(
-                        Icons.sports_esports_outlined,
-                        color: AppColors.neonBlue,
-                        size: 64.sp,
+                      child: PlaySpotSvgIcon(
+                        PlaySpotIcons.gamepad,
+                        size: 56.sp,
                       ),
                     ),
                     SizedBox(height: 24.h),
@@ -135,13 +147,13 @@ class ActiveSessionBody extends StatelessWidget {
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                       textAlign: TextAlign.center,
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                     ),
                     SizedBox(height: 8.h),
                     AppText(
                       text: AppStrings.noActiveSessionMsg.tr(),
                       fontSize: 13.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       textAlign: TextAlign.center,
                     ),
                   ],
@@ -163,8 +175,10 @@ class ActiveSessionBody extends StatelessWidget {
                 SizedBox(height: 20.h),
                 _buildPendingExtensionBanner(context, session),
                 StationInfo(session: session),
-                SizedBox(height: 24.h),
-                const QuickActions(),
+                SizedBox(height: 16.h),
+                const UpsellSuggestionBanner(),
+                SizedBox(height: 8.h),
+                if (!session.isOpenTime) const ExtendSessionButton(),
                 SizedBox(height: 24.h),
                 const ActiveSessionActionBar(),
                 SizedBox(height: 24.h),
@@ -178,11 +192,14 @@ class ActiveSessionBody extends StatelessWidget {
     );
   }
 
-  Widget _buildPendingExtensionBanner(BuildContext context, ActiveSession session) {
-    final status = session.extensionStatus?.toLowerCase();
+  Widget _buildPendingExtensionBanner(
+    BuildContext context,
+    ActiveSession session,
+  ) {
+    final colors = PlaySpotColors.of(context);
     final mins = session.requestedExtensionMinutes ?? 0;
 
-    if (status != 'pending' && mins <= 0) {
+    if (!session.isExtensionPending) {
       return const SizedBox.shrink();
     }
 
@@ -193,10 +210,10 @@ class ActiveSessionBody extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 20.h),
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: AppColors.warning.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16.r),
+        color: colors.warningSoft,
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
-          color: AppColors.warning.withValues(alpha: 0.4),
+          color: colors.warning.withValues(alpha: 0.35),
           width: 1.2,
         ),
       ),
@@ -205,10 +222,14 @@ class ActiveSessionBody extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.2),
+              color: colors.warning.withValues(alpha: 0.18),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.hourglass_top_rounded, color: AppColors.warning, size: 20.sp),
+            child: Icon(
+              Icons.hourglass_top_rounded,
+              color: colors.warning,
+              size: 20.sp,
+            ),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -216,16 +237,18 @@ class ActiveSessionBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppText(
-                  text: "${AppStrings.extensionPendingTitle.tr()} ⏳",
+                  text: AppStrings.extensionPendingTitle.tr(),
                   fontSize: 13.5.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.warning,
+                  color: colors.warning,
                 ),
                 SizedBox(height: 3.h),
                 AppText(
-                  text: AppStrings.extensionPendingSubtitle.tr(args: [displayMins.toString()]),
+                  text: AppStrings.extensionPendingSubtitle.tr(
+                    args: [displayMins.toString()],
+                  ),
                   fontSize: 11.5.sp,
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: colors.inkSecondary,
                   height: 1.3,
                 ),
               ],

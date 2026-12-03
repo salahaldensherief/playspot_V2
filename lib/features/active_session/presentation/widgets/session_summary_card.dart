@@ -5,14 +5,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/badges/play_spot_status_pill.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
-import '../../domain/entities/active_session.dart';
 
+import '../../domain/entities/active_session.dart';
 import 'billing_breakdown.dart';
 
 class SessionSummaryCard extends StatelessWidget {
@@ -27,33 +31,25 @@ class SessionSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
       child: Column(
         children: [
-          // Completed Graphic & Header
           Container(
             padding: EdgeInsets.all(20.w),
             decoration: BoxDecoration(
-              color: AppColors.success.withValues(alpha: 0.1),
+              color: colors.successSoft,
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppColors.success.withValues(alpha: 0.3),
+                color: colors.success.withValues(alpha: 0.35),
                 width: 2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.success.withValues(alpha: 0.2),
-                  blurRadius: 20,
-                  spreadRadius: 2,
-                ),
-              ],
             ),
-            child: Icon(
-              Icons.sports_esports_rounded,
-              color: AppColors.success,
-              size: 54.sp,
+            child: PlaySpotSvgIcon(
+              PlaySpotIcons.gamepad,
+              size: 56.sp,
             ),
           ),
           SizedBox(height: 16.h),
@@ -61,28 +57,22 @@ class SessionSummaryCard extends StatelessWidget {
             text: AppStrings.sessionEndedTitle.tr(),
             fontSize: 22.sp,
             fontWeight: FontWeight.w900,
-            color: Colors.white,
+            color: colors.ink,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: 8.h),
           AppText(
             text: AppStrings.sessionEndedSubtitle.tr(),
             fontSize: 13.5.sp,
-            color: AppColors.textSecondary,
+            color: colors.inkSecondary,
             textAlign: TextAlign.center,
           ),
 
           SizedBox(height: 24.h),
 
-          // Lounge & Station Details Card
-          Container(
-            width: double.infinity,
+          PlaySpotSurfaceCard(
             padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(color: AppColors.divider, width: 1.0),
-            ),
+            borderRadius: 18,
             child: Column(
               children: [
                 Row(
@@ -92,44 +82,34 @@ class SessionSummaryCard extends StatelessWidget {
                       text: AppStrings.sessionDetails.tr(),
                       fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 4.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.success.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8.r),
-                      ),
-                      child: AppText(
-                        text: AppStrings.completed.tr(),
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.success,
-                      ),
+                    PlaySpotStatusPill(
+                      label: AppStrings.completed.tr(),
+                      foregroundColor: colors.success,
+                      backgroundColor: colors.successSoft,
+                      fontSize: 11,
                     ),
                   ],
                 ),
                 SizedBox(height: 12.h),
-                const Divider(color: AppColors.divider, height: 1),
+                Divider(color: colors.border, height: 1),
                 SizedBox(height: 12.h),
                 Row(
                   children: [
                     Icon(
                       Icons.storefront_rounded,
                       size: 18.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkMuted,
                     ),
                     SizedBox(width: 8.w),
                     AppText(
                       text: session.loungeName.isNotEmpty
                           ? session.loungeName
-                          : 'PlaySpot Lounge',
+                          : AppStrings.playSpot,
                       fontSize: 13.5.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: colors.ink,
                     ),
                   ],
                 ),
@@ -139,13 +119,13 @@ class SessionSummaryCard extends StatelessWidget {
                     Icon(
                       Icons.videogame_asset_rounded,
                       size: 18.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkMuted,
                     ),
                     SizedBox(width: 8.w),
                     AppText(
                       text: '${session.roomName} • ${session.deviceName}',
                       fontSize: 13.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                   ],
                 ),
@@ -155,19 +135,19 @@ class SessionSummaryCard extends StatelessWidget {
                     Icon(
                       Icons.access_time_filled_rounded,
                       size: 18.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkMuted,
                     ),
                     SizedBox(width: 8.w),
                     AppText(
                       text: '${AppStrings.totalPlayTime.tr()}: ',
                       fontSize: 13.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                     AppText(
                       text: session.formattedPlayDuration,
                       fontSize: 13.5.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.neonBlue,
+                      color: colors.accent,
                     ),
                   ],
                 ),
@@ -177,21 +157,19 @@ class SessionSummaryCard extends StatelessWidget {
 
           SizedBox(height: 16.h),
 
-          // Billing Breakdown
           BillingBreakdownWidget(session: session),
 
           SizedBox(height: 24.h),
 
-          // Action Buttons
           Row(
             children: [
               Expanded(
                 child: AppButton(
                   content: ButtonContent(
                     label: AppStrings.rateExperience.tr(),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.star_rounded,
-                      color: Colors.amber,
+                      color: colors.gold,
                       size: 20,
                     ),
                   ),
@@ -203,8 +181,8 @@ class SessionSummaryCard extends StatelessWidget {
                   ),
                   buttonConfig: ButtonConfig(
                     height: 48.h,
-                    backgroundColor: AppColors.neonPurple,
-                    borderRadius: 14.r,
+                    gradient: colors.primaryGradient,
+                    borderRadius: 999,
                   ),
                 ),
               ),
@@ -221,9 +199,14 @@ class SessionSummaryCard extends StatelessWidget {
                   buttonConfig: ButtonConfig(
                     height: 48.h,
                     backgroundColor: Colors.transparent,
-                    borderColor: AppColors.textSecondary,
+                    borderColor: colors.borderStrong,
                     isOutlined: true,
-                    borderRadius: 14.r,
+                    borderRadius: 999,
+                    textStyle: TextStyle(
+                      color: colors.ink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5.sp,
+                    ),
                   ),
                 ),
               ),

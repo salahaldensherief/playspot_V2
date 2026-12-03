@@ -1,0 +1,139 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "postgres": "17.11",
+  "migration": "20261101133717_live_bookings_active_actor_guard.sql",
+  "migrationSha256": "4318ade194010329b094c5d0d3a7847ff85987ef3a722f2ca7e9362675a621c8",
+  "preimageSha256": "96ccee39d2716ecafb403fef01fdcb282395dcfbc4197657f0a2dbb99d5f4e29",
+  "postimageSha256": "a9668f4a29a3175c316b57d9a1a36393c2ce9970e59063fedb1257fd655f3708",
+  "originalGapReproduced": null,
+  "results": [
+    {
+      "name": "active owner",
+      "result": "PASS",
+      "expected": "allowed"
+    },
+    {
+      "name": "active cashier with branch permission",
+      "result": "PASS",
+      "expected": "allowed"
+    },
+    {
+      "name": "bookings.view alone",
+      "result": "PASS",
+      "expected": "allowed"
+    },
+    {
+      "name": "sessions_control alone",
+      "result": "PASS",
+      "expected": "allowed"
+    },
+    {
+      "name": "authorized secondary-branch membership",
+      "result": "PASS",
+      "expected": "allowed"
+    },
+    {
+      "name": "active super admin",
+      "result": "PASS",
+      "expected": "allowed"
+    },
+    {
+      "name": "disabled super admin",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "disabled owner",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "banned owner",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "Auth-banned owner with active profile",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "Auth-banned cashier with active profile",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "Auth soft-deleted owner with active profile",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "unknown authenticated identity",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "authenticated role without identity",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "anonymous role",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "service role without identity",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "customer",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "owner wrong branch",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "cashier wrong branch",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "disabled cashier",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "banned cashier",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "permission revoked with retained identity",
+      "result": "PASS",
+      "expected": "denied"
+    },
+    {
+      "name": "branch membership removed and no primary-branch authority",
+      "result": "PASS",
+      "expected": "denied"
+    }
+  ],
+  "allowed": 6,
+  "denied": 17,
+  "securityContextPreserved": true,
+  "anonymousExecuteDenied": true,
+  "establishedAuthenticatedBackendGrantsRetained": true,
+  "preimageAcl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,supabase_auth_admin=X/postgres}",
+  "postimageAcl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres,supabase_auth_admin=X/postgres}",
+  "responseProjectionAndAuthorizedResponseUnchanged": true,
+  "fixtureChangesRolledBack": true,
+  "idempotent": true,
+  "onlyReviewedMigrationApplied": true,
+  "releaseGate": "HOLD",
+  "evidence": "Real isolated PostgreSQL with SET ROLE/JWT claims; not browser or hosted acceptance"
+}

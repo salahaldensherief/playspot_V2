@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/core/error/failures.dart';
 
@@ -73,8 +72,8 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
     emit(state.copyWith(player2Score: score < 0 ? 0 : score));
   }
 
-  void setProofFile(File? file) {
-    emit(state.copyWith(proofFile: file));
+  void setProofFile(XFile? file) {
+    emit(state.copyWith(proofFile: file, clearProofFile: file == null));
   }
 
   Future<void> submitResult() async {
@@ -103,9 +102,7 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
           ).timeout(
             const Duration(seconds: 30),
             onTimeout: () => Left(
-              ServerFailure(
-                'Connection timed out while uploading proof file. Please try again.',
-              ),
+              ServerFailure(AppStrings.somethingWentWrong.tr()),
             ),
           );
 
@@ -125,18 +122,14 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
               successMessage: 'resultSubmittedSuccess',
             ),
           );
-          loadMatch(
-            tournamentId: match.tournamentId,
-            matchId: match.id,
-          );
+          loadMatch(tournamentId: match.tournamentId, matchId: match.id);
         },
       );
     } catch (_) {
       emit(
         state.copyWith(
           isSubmittingResult: false,
-          errorMessage:
-              'Connection timed out while uploading match result. Please check your network and try again.',
+          errorMessage: AppStrings.somethingWentWrong.tr(),
         ),
       );
     }
@@ -166,19 +159,14 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
             successMessage: 'resultConfirmedSuccess',
           ),
         );
-        loadMatch(
-          tournamentId: match.tournamentId,
-          matchId: match.id,
-        );
+        loadMatch(tournamentId: match.tournamentId, matchId: match.id);
       },
     );
   }
 
   Future<void> disputeResult(String reason) async {
     final match = state.match;
-    if (match == null ||
-        state.isSubmittingDispute ||
-        reason.trim().isEmpty) {
+    if (match == null || state.isSubmittingDispute || reason.trim().isEmpty) {
       return;
     }
 
@@ -205,10 +193,7 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
             successMessage: 'disputeSubmittedSuccess',
           ),
         );
-        loadMatch(
-          tournamentId: match.tournamentId,
-          matchId: match.id,
-        );
+        loadMatch(tournamentId: match.tournamentId, matchId: match.id);
       },
     );
   }

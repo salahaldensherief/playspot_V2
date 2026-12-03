@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:playspot/art_core/widgets/text/price_widget.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
 
 import '../checkout_cubit.dart';
@@ -33,23 +35,26 @@ class CheckoutBottomPayBar extends StatelessWidget {
         final finalPrice =
             state.serverFinalTotal ??
             params.calculateFinalPrice(state.discountAmount);
+        final transferAmount = state.serverTransferAmount;
+        final paymentAfterPlay =
+            state.serverPaymentAfterPlayAllowed && !state.serverDepositRequired;
         final quoteFailed =
-            state.status == CheckoutStatus.failure &&
-            state.serverFinalTotal == null &&
+            (state.serverFinalTotal != null && transferAmount == null ||
+                state.status == CheckoutStatus.failure &&
+                    (state.serverFinalTotal == null ||
+                        state.priceChangedFailure != null)) &&
             !state.isHoldExpired;
 
         final buttonText = state.status == CheckoutStatus.loading
             ? AppStrings.processing.tr()
             : quoteFailed
-            ? (context.locale.languageCode == 'ar'
-                  ? 'إعادة محاولة حساب السعر'
-                  : 'Retry price calculation')
-            : (state.selectedMethod == PaymentMethod.cash
-                  ? AppStrings.confirmBookingWithPrice.tr(
+            ? AppStrings.retryPriceCalculation.tr()
+            : (state.selectedMethod == PaymentMethod.cash || paymentAfterPlay
+                  ? AppStrings.sendBookingRequestWithPrice.tr(
                       args: [finalPrice.toStringAsFixed(2)],
                     )
                   : AppStrings.payNowWithPrice.tr(
-                      args: [finalPrice.toStringAsFixed(2)],
+                      args: [(transferAmount ?? 0).toStringAsFixed(2)],
                     ));
 
         final bool isButtonEnabled =
@@ -57,18 +62,86 @@ class CheckoutBottomPayBar extends StatelessWidget {
             !state.isHoldExpired &&
             (state.serverFinalTotal != null || quoteFailed);
 
+        final colors = PlaySpotColors.of(context);
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-          color: AppColors.scaffoldBackground,
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(top: BorderSide(color: colors.border)),
+            boxShadow: colors.isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 12,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          text: AppStrings.totalPrice.tr(),
+                          fontSize: 12.sp,
+                          color: colors.inkSecondary,
+                        ),
+                        if (params.roomActivityIds.isNotEmpty &&
+                            state.serverFinalTotal == null)
+                          AppText(
+                            text: AppStrings.activityPriceAtCheckout.tr(),
+                            fontSize: 12.sp,
+                          )
+                        else
+                          PriceWidget(
+                            price: finalPrice,
+                            fontSize: 18.sp,
+                            color: colors.accent,
+                          ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: BlocSelector<CheckoutCubit, CheckoutState, String>(
+                      selector: (current) => current.isHoldExpired
+                          ? AppStrings.holdExpiredLabel.tr()
+                          : current.formattedRemainingTime,
+                      builder: (context, remaining) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          AppText(
+                            text: AppStrings.remainingTime.tr(),
+                            fontSize: 12.sp,
+                            color: colors.inkSecondary,
+                          ),
+                          AppText(
+                            text: remaining,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.bold,
+                            color: state.isHoldExpired
+                                ? colors.danger
+                                : colors.warning,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 10.h),
               AppButton(
                 content: ButtonContent(
                   label: state.isHoldExpired
-                      ? (context.locale.languageCode == 'ar'
-                            ? 'انتهت فترة حجز الموعد'
-                            : 'Hold Expired')
+                      ? AppStrings.holdExpiredLabel.tr()
                       : buttonText,
                 ),
                 behavior: ButtonBehavior.tap(
@@ -81,11 +154,15 @@ class CheckoutBottomPayBar extends StatelessWidget {
                       return;
                     }
 
-                    if (state.selectedMethod == PaymentMethod.cash) {
+                    if (state.selectedMethod == PaymentMethod.cash ||
+                        paymentAfterPlay) {
                       context.read<CheckoutCubit>().processPayment(
                         params,
                         isArabic: context.locale.languageCode == 'ar',
-                        paymentMethod: 'cash',
+                        paymentMethod:
+                            state.selectedMethod == PaymentMethod.cash
+                            ? 'cash'
+                            : 'manual_transfer',
                       );
                     } else {
                       final initialMethod =
@@ -94,7 +171,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                           : 'Vodafone Cash';
                       VodafoneCashBottomSheet.show(
                         context: context,
-                        amount: finalPrice,
+                        amount: transferAmount ?? 0,
                         loungeName: params.lounge.name,
                         walletNumber: params.lounge.effectiveWalletNumber ?? '',
                         instaPayAccount: params.lounge.effectiveInstapayHandle,
@@ -121,16 +198,12 @@ class CheckoutBottomPayBar extends StatelessWidget {
                   },
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 55.h,
-                  borderRadius: 15.r,
-                  gradient: state.isHoldExpired
-                      ? null
-                      : const LinearGradient(
-                          colors: [AppColors.neonBlue, AppColors.neonPurple],
-                        ),
+                  height: 52.h,
+                  borderRadius: 999,
+                  gradient: state.isHoldExpired ? null : colors.primaryGradient,
                   backgroundColor: state.isHoldExpired
-                      ? AppColors.textSecondary.withValues(alpha: 0.3)
-                      : AppColors.transparent,
+                      ? colors.surfaceSunken
+                      : Colors.transparent,
                 ),
               ),
               const SafeBottomSpacer(extraPadding: 40),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class RoomFeatureItem extends StatelessWidget {
@@ -9,22 +9,30 @@ class RoomFeatureItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: AppColors.success.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(6.r),
+        color: colors.successSoft,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.star, size: 10.sp, color: AppColors.success.withValues(alpha: 0.6)),
+          Icon(
+            Icons.star,
+            size: 14,
+            color: colors.success,
+          ),
           6.horizontalSpace,
-          AppText(
+          Flexible(
+            child: AppText(
               text: feature,
-              fontSize: 10.sp,
-              color: Colors.white70,
-              fontWeight: FontWeight.w500),
+              fontSize: 12,
+              color: colors.inkSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );

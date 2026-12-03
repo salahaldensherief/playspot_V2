@@ -1,0 +1,2618 @@
+{
+  "schemaVersion": 1,
+  "evidence": "OFFLINE SOURCE ONLY; not a hosted migration ledger or apply manifest",
+  "sourceHead": "28452157c30eda2367565d87ee24d8e8f6905177",
+  "comparisonBase": "34e0366ee1e7e5158e41db1ace715efc7b30c1e9",
+  "hostedCompatibility": "UNKNOWN",
+  "releaseReady": false,
+  "rawDirectoryReplayAllowed": false,
+  "blockers": [
+    "DUPLICATE_MIGRATION_VERSIONS",
+    "NO_VERIFIED_HOSTED_BASELINE_OR_RECOVERY"
+  ],
+  "addedFileCount": 99,
+  "changes": [
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260928000013_booking_waitlist.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260928000014_open_time_sessions.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260928000015_fix_booking_shift_and_loyalty_integrity.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260928000016_enforce_shift_driven_lounge_availability.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260928000017_fix_checkout_generated_duration_hours.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260929110154_gate_booking_loyalty_on_paid_completion.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260929120000_foundation_schema_and_permissions.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260929130000_audit_events_and_timeline.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260929140000_unified_pricing_engine.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260929150000_canteen_combos_and_upsell.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20260929160000_canteen_menu_savings_and_stock_filter.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261003103608_live_security_boundaries.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261003104630_live_versioned_onboarding_kyc.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261003110859_owner_auth_provisioning.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261003111319_promotion_delete_scope.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261003185714_owner_lounge_contact_fields_v2.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004021519_shift_close_authorization.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004022323_lounge_shift_close_authorization.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004030325_unified_audit_read_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004035454_room_active_session_invariants.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004132112_coordinated_offline_cashier_protocol.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004151006_cashier_writer_generation_handover.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004153152_lounge_public_operating_status.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004154405_offline_booking_hold_guard.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261004194130_pending_owner_onboarding_access.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261005032358_cashier_conflict_review_retry.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000001_discovery_activity_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000002_lounge_booking_room_catalog.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000003_admin_account_deactivation.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000004_server_authoritative_manual_booking.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000005_permission_delegation_boundaries.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000006_promotion_history_and_reshare.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000007_broadcast_notification_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000008_tournament_prize_save_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000009_lounge_column_update_boundaries.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000010_onboarding_activity_room_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000011_extra_management_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000012_moderation_request_scope_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000013_redemption_option_admin_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000014_canteen_combo_and_upsell_contract_v2.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000015_pricing_engine_contract_v2.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000016_checkout_pricing_rule_integration.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000017_pricing_permission_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000018_revoke_anon_super_admin_probe.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000019_scoped_mutation_policy_hardening.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007000020_tournament_point_delivery_status.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007103018_checkout_voucher_allocation_and_price_stability.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007103019_canteen_combo_order_integrity.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007103029_pricing_weekly_conflict_integrity.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007114816_client_request_contract_completion.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261007115950_approved_extension_payment_integrity.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261009000001_booking_hold_occupied_room_capacity.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261009000002_cashier_writer_renewal_without_mode_change.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261009000003_points_balance_active_account_authority.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261009000004_account_anonymization_transaction.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261009000005_checkout_room_booking_eligibility.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261010120058_eligible_legacy_lounge_access.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261010120419_durable_auth_disable_recovery.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261010121841_shift_rpc_write_boundary.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261010123112_blind_shift_read_boundary.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261010131519_eligible_canonical_lounge_authorization.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261010134409_eligible_booking_hold_and_checkout_actor.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011060637_atomic_staff_provisioning.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011065428_payout_cash_commission_settlement.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011071308_booking_completion_collected_balance.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011072030_branch_booking_read_scope.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011072728_future_booking_offline_coverage_boundary.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011075336_booking_collection_remaining_balance.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011120000_fix_residual_backend_issues.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011130000_fix_cashier_writer_handover_and_online_availability.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011133000_resolve_rpc_overload_ambiguities.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011133001_latest_commit_contract_hardening.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261011133002_canteen_catalogue_deletion_tombstones.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261015192841_booking_legacy_cash_ledger_agreement.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261015193610_tournament_resolved_bracket_progression.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261015220755_tournament_clock_phase_transitions.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261015221433_tournament_scoped_roster_read.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261015221806_tournament_registration_payment_lifecycle.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261015223039_tournament_balanced_draw_bronze_playoff.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261016103116_tournament_match_start_lifecycle.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261016143000_public_guest_canteen_combo_preview.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261016163000_close_terminal_pending_extensions.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261016211005_cash_session_start_before_collection.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261019212746_live_request_ownership_and_resolution.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261019212750_live_session_visit_number.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261020123340_live_booking_read_permissions.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261020151000_sync_lounge_review_summary.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261021120000_extension_approval_is_not_collection.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261021120000_live_session_read_contract.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261025000001_open_time_partial_payment_status.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261025101139_atomic_discount_cash_checkout.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261025151217_owner_permission_write_boundary.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261025170000_guard_pre_session_manual_transfer_total.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261025225255_canonical_booking_collections.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261025225913_branch_booking_refund_policy.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261026100000_guard_paid_deposit_payment_quote.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261027150000_manual_refund_reversal_accounting.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261027180000_refund_aware_payout_reconciliation.sql"
+    },
+    {
+      "status": "A",
+      "path": "supabase/migrations/20261031111003_refund_audit_contract.sql"
+    }
+  ],
+  "files": [
+    {
+      "file": "20260331000001_checkout_voucher_pricing.sql",
+      "version": "20260331000001",
+      "normalizedSha256": "2a2d9616a2e227d9b1973a2d907349a7eda2f5a1f7bc2cb48cbf4ed224ffd0d1",
+      "functionDeclarationHints": [
+        "public.validate_voucher_by_code",
+        "public.consume_voucher_by_code",
+        "public.calculate_booking_total"
+      ]
+    },
+    {
+      "file": "20260331000002_verify_and_hold_slot.sql",
+      "version": "20260331000002",
+      "normalizedSha256": "5f3bd29e54170021edbec646e42179187a1a8dac2e2079934d59ffdb08b0472d",
+      "functionDeclarationHints": [
+        "public.verify_and_hold_slot"
+      ]
+    },
+    {
+      "file": "20260331000003_tournament_payment_unique_constraint.sql",
+      "version": "20260331000003",
+      "normalizedSha256": "4ff0e58696e4367cec41c77aa4b44b8b4abb309343bc101f1faf693faad069aa",
+      "functionDeclarationHints": [
+        "public.submit_tournament_payment"
+      ]
+    },
+    {
+      "file": "20260331000004_validate_mobile_booking_price.sql",
+      "version": "20260331000004",
+      "normalizedSha256": "96c97419d77b9faec430237b090e9b46285c265cae8e81b4d7d1270d980bf242",
+      "functionDeclarationHints": [
+        "public.calculate_booking_total",
+        "public.fn_validate_and_clamp_mobile_booking_price"
+      ]
+    },
+    {
+      "file": "20260927000001_auth_tenant_scope_and_profile_contract.sql",
+      "version": "20260927000001",
+      "normalizedSha256": "5da42d9f528ce0e4bc3cda47eaca9ef93f8676d4cc7bff2cf14a367014c6c9ec",
+      "functionDeclarationHints": [
+        "private.can_manage_playspot_lounge",
+        "private.can_operate_playspot_lounge",
+        "public.get_my_profile"
+      ]
+    },
+    {
+      "file": "20260927000002_server_authoritative_permission_precedence.sql",
+      "version": "20260927000002",
+      "normalizedSha256": "5a901516bd14aa5dfd0ddc5bc791bf8f80bbc7263d22675aad50c65f79fbd445",
+      "functionDeclarationHints": [
+        "private.permission_role",
+        "private.role_permission_value",
+        "private.user_permission_value",
+        "public.has_permission",
+        "public.has_lounge_permission",
+        "public.get_my_permissions",
+        "public.get_lounge_role_permission_catalog",
+        "public.get_staff_permissions",
+        "public.get_role_permissions"
+      ]
+    },
+    {
+      "file": "20260927000003_register_existing_dashboard_permission_keys.sql",
+      "version": "20260927000003",
+      "normalizedSha256": "7c284f27f35cc99fa04958de5f5056b2f6cfda58b1a8d4ff98299f44e2a8c479",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20260927000004_session_request_integrity.sql",
+      "version": "20260927000004",
+      "normalizedSha256": "0422986d0c733e3a4c9337e3c7cccf951aa5b2ec26b2105ad8b256ed9cbf448e",
+      "functionDeclarationHints": [
+        "public.request_staff_assistance"
+      ]
+    },
+    {
+      "file": "20260927000005_loyalty_notification_contract.sql",
+      "version": "20260927000005",
+      "normalizedSha256": "dd5ceeddda3b41588e0ada005078fecc0313b65b6250d39c92377fd77192b4b5",
+      "functionDeclarationHints": [
+        "public.award_points_for_booking",
+        "public.trg_award_points_on_review",
+        "public.handle_booking_notifications",
+        "public.check_and_send_booking_reminders",
+        "public.guard_duplicate_booking_notification"
+      ]
+    },
+    {
+      "file": "20260927000006_active_session_commands.sql",
+      "version": "20260927000006",
+      "normalizedSha256": "b18606f7967c754a6cc6e57283575df9ec8a3367ff9c7034ae791d772bd05790",
+      "functionDeclarationHints": [
+        "public.request_booking_extension",
+        "public.submit_lounge_review",
+        "public.request_staff_assistance_for_booking"
+      ]
+    },
+    {
+      "file": "20260927000007_discovery_contract.sql",
+      "version": "20260927000007",
+      "normalizedSha256": "554d9fcdbdbbb632de88e5d5617d9d2392cf5e3767cdb0bbec4d1119ecebbf92",
+      "functionDeclarationHints": [
+        "public.discover_lounges"
+      ]
+    },
+    {
+      "file": "20260927000008_booking_availability_contract.sql",
+      "version": "20260927000008",
+      "normalizedSha256": "6233ff716b1e751a8c05ffcfea867c9d90022e7f3158ad6722ce35d3910a3187",
+      "functionDeclarationHints": [
+        "public.get_room_bookings_for_operational_date",
+        "public.check_room_availability_local"
+      ]
+    },
+    {
+      "file": "20260927000009_tournament_result_integrity.sql",
+      "version": "20260927000009",
+      "normalizedSha256": "334783081055d1f778a82b8ae492a72191bdd9cb4af0769ead8c5c0d034e34a2",
+      "functionDeclarationHints": [
+        "public.confirm_match_result",
+        "public.dispute_match_result"
+      ]
+    },
+    {
+      "file": "20260927000010_real_booking_holds.sql",
+      "version": "20260927000010",
+      "normalizedSha256": "2345ad29a9dd4d2a7449bab17db43dc230cce47e0b2807f81867d2d1f9bcb65a",
+      "functionDeclarationHints": [
+        "public.acquire_booking_hold",
+        "public.release_booking_hold",
+        "private.guard_booking_against_active_holds",
+        "public.verify_and_hold_slot"
+      ]
+    },
+    {
+      "file": "20260927000010_referral_claim_contract.sql",
+      "version": "20260927000010",
+      "normalizedSha256": "0f6a50fa3e0add0a0094a44417c72c8d2a2d6063c3198e9b736cb9df73610666",
+      "functionDeclarationHints": [
+        "public.claim_referral_code"
+      ]
+    },
+    {
+      "file": "20260927000011_server_authoritative_booking_checkout.sql",
+      "version": "20260927000011",
+      "normalizedSha256": "978a91764daf916252fc0b6b330286e1cf3da6f385a372343bc7b67710ce12d9",
+      "functionDeclarationHints": [
+        "private.build_my_booking_checkout_quote",
+        "public.quote_my_booking_checkout",
+        "public.create_my_booking_checkout",
+        "public.fn_validate_and_clamp_booking_price"
+      ]
+    },
+    {
+      "file": "20260928000012_fix_booking_checkout_quote_uuid_aggregate.sql",
+      "version": "20260928000012",
+      "normalizedSha256": "b659c2427d9b4d5c19e50c3d4630d4760dde171bcaa744c32c32596c58cbc515",
+      "functionDeclarationHints": [
+        "private.build_my_booking_checkout_quote"
+      ]
+    },
+    {
+      "file": "20260928000013_booking_waitlist.sql",
+      "version": "20260928000013",
+      "normalizedSha256": "0b42cb6372a41b3c4730fc98a1c6874fbbe820a2e262ce1444a238bdf333073d",
+      "functionDeclarationHints": [
+        "public.join_booking_waitlist",
+        "public.cancel_booking_waitlist",
+        "public.process_booking_waitlist"
+      ]
+    },
+    {
+      "file": "20260928000014_open_time_sessions.sql",
+      "version": "20260928000014",
+      "normalizedSha256": "a7c13e22437f393accd3afa7f949c4c40a93d0eabca41036d47cced34b81a7d5",
+      "functionDeclarationHints": [
+        "public.start_open_time_session",
+        "public.complete_open_time_session"
+      ]
+    },
+    {
+      "file": "20260928000015_fix_booking_shift_and_loyalty_integrity.sql",
+      "version": "20260928000015",
+      "normalizedSha256": "13721ad995fcb2dc6b53cd0f972a65388198ccb88f7c3038ec65ce268b27b7e6",
+      "functionDeclarationHints": [
+        "public.attach_booking_to_active_shift"
+      ]
+    },
+    {
+      "file": "20260928000016_enforce_shift_driven_lounge_availability.sql",
+      "version": "20260928000016",
+      "normalizedSha256": "870b8ab7e75364c71fc70936a3a43ad0aacbb642bdac2064cf72e13f81de1e37",
+      "functionDeclarationHints": [
+        "private.enforce_shift_driven_lounge_status",
+        "public.sync_lounge_open_status",
+        "public.check_active_shift_before_booking"
+      ]
+    },
+    {
+      "file": "20260928000017_fix_checkout_generated_duration_hours.sql",
+      "version": "20260928000017",
+      "normalizedSha256": "afd7990171549e6840b67556a64e505722eb60b572e7ab52a8e1b6031eb414dd",
+      "functionDeclarationHints": [
+        "public.create_my_booking_checkout"
+      ]
+    },
+    {
+      "file": "20260929110154_gate_booking_loyalty_on_paid_completion.sql",
+      "version": "20260929110154",
+      "normalizedSha256": "26bc6b4ec8465cf94ba3dfea80c8ed446f517571a1ce0f5370c57fa48a2bd4ef",
+      "functionDeclarationHints": [
+        "public.award_points_for_booking",
+        "public.trg_award_points_on_booking_complete"
+      ]
+    },
+    {
+      "file": "20260929120000_foundation_schema_and_permissions.sql",
+      "version": "20260929120000",
+      "normalizedSha256": "553ce852d2d149dffe78ea6618d5795653bc32f8875760c64759c4723e0f99ce",
+      "functionDeclarationHints": [
+        "public.business_date",
+        "private.role_permission_value",
+        "public.has_lounge_access",
+        "public.is_feature_enabled"
+      ]
+    },
+    {
+      "file": "20260929130000_audit_events_and_timeline.sql",
+      "version": "20260929130000",
+      "normalizedSha256": "21452d44039e872b16fd4568bd0efa7bffb708a59b9bdc3cf745ac5df9d508ca",
+      "functionDeclarationHints": [
+        "private.prevent_audit_modification",
+        "private.log_audit_event",
+        "private.log_audit_event_trg",
+        "public.get_audit_timeline",
+        "public.get_booking_timeline",
+        "public.get_booking_timeline_for_customer"
+      ]
+    },
+    {
+      "file": "20260929140000_unified_pricing_engine.sql",
+      "version": "20260929140000",
+      "normalizedSha256": "85182a41f8b5bd3607a6b2de69278242f389bafe5458740ca4610fbea62a95be",
+      "functionDeclarationHints": [
+        "public.quote_booking_price",
+        "public.upsert_pricing_rule",
+        "public.get_room_slots_with_prices",
+        "public.get_lounge_price_range"
+      ]
+    },
+    {
+      "file": "20260929150000_canteen_combos_and_upsell.sql",
+      "version": "20260929150000",
+      "normalizedSha256": "85549939b86180f8fb2b6547c5d3ad94fd0975abad8eda02853e327676b56b58",
+      "functionDeclarationHints": [
+        "public.place_canteen_order",
+        "public.get_canteen_menu",
+        "public.get_upsell_suggestions",
+        "public.record_upsell_event"
+      ]
+    },
+    {
+      "file": "20260929160000_canteen_menu_savings_and_stock_filter.sql",
+      "version": "20260929160000",
+      "normalizedSha256": "d523e61b98973e0b4cf60256c13f60735dca86c02058377742ed89078327953e",
+      "functionDeclarationHints": [
+        "public.get_canteen_menu",
+        "public.get_upsell_suggestions"
+      ]
+    },
+    {
+      "file": "20261003103608_live_security_boundaries.sql",
+      "version": "20261003103608",
+      "normalizedSha256": "0277753f7f551d13215f0e9b95794464153b105d89116652c8fd80e834658bda",
+      "functionDeclarationHints": [
+        "public.is_super_admin",
+        "private.can_read_financial_record",
+        "public.fn_slot_waitlist_insert",
+        "public.get_revenue_over_time"
+      ]
+    },
+    {
+      "file": "20261003104630_live_versioned_onboarding_kyc.sql",
+      "version": "20261003104630",
+      "normalizedSha256": "8f83f5457cb9a1f4f0fa19b9e943f6b4d9187086d572ea512b2ab69f3c5e6b91",
+      "functionDeclarationHints": [
+        "private.freeze_pending_review_data",
+        "public.submit_lounge_review",
+        "public.get_lounge_review_requests",
+        "public.review_lounge_request",
+        "public.onboard_lounge",
+        "public.batch_complete_onboarding",
+        "public.get_my_lounge_review",
+        "public.get_my_onboarding_draft"
+      ]
+    },
+    {
+      "file": "20261003110859_owner_auth_provisioning.sql",
+      "version": "20261003110859",
+      "normalizedSha256": "621c7c3509ec097b02347d2002a765f8da4dab55ea53cc16296a4dc0954bb167",
+      "functionDeclarationHints": [
+        "public.finalize_owner_lounge_provisioning"
+      ]
+    },
+    {
+      "file": "20261003111319_promotion_delete_scope.sql",
+      "version": "20261003111319",
+      "normalizedSha256": "33b686f58fa1dcb5f0f798eccced13f89955f7a1177ad0468275fb5229de30b6",
+      "functionDeclarationHints": [
+        "private.can_manage_promotion",
+        "public.create_promotion",
+        "public.update_promotion",
+        "public.delete_promotion"
+      ]
+    },
+    {
+      "file": "20261003185714_owner_lounge_contact_fields_v2.sql",
+      "version": "20261003185714",
+      "normalizedSha256": "e2c848ee50b5f27982dc22b5d69ece3abc4ff9d7c5c5ef71bc6970e6db6099f9",
+      "functionDeclarationHints": [
+        "public.finalize_owner_lounge_provisioning_v2"
+      ]
+    },
+    {
+      "file": "20261004021519_shift_close_authorization.sql",
+      "version": "20261004021519",
+      "normalizedSha256": "3551c1363bc4d9791134c1240af1520c95748e13a188544688c51302f1b324a4",
+      "functionDeclarationHints": [
+        "public.blind_close_shift",
+        "public.close_shift"
+      ]
+    },
+    {
+      "file": "20261004022323_lounge_shift_close_authorization.sql",
+      "version": "20261004022323",
+      "normalizedSha256": "7773226848ca885f18b2530ff6f590809a0d91e3f58367e8d82db7a23be508bf",
+      "functionDeclarationHints": [
+        "public.close_lounge_shift"
+      ]
+    },
+    {
+      "file": "20261004030325_unified_audit_read_contract.sql",
+      "version": "20261004030325",
+      "normalizedSha256": "06e439ad1c11f6272d8423892c9c2ad39206ba58cb75e41e9bb4159ad0951197",
+      "functionDeclarationHints": [
+        "public.get_audit_logs"
+      ]
+    },
+    {
+      "file": "20261004035454_room_active_session_invariants.sql",
+      "version": "20261004035454",
+      "normalizedSha256": "30fd304c3b8307d6b29be193aa9c3faa965fc310c0a130a3bf9c4bc3f05395f0",
+      "functionDeclarationHints": [
+        "private.guard_running_booking_room",
+        "private.guard_active_room_state",
+        "public.set_room_operational_status"
+      ]
+    },
+    {
+      "file": "20261004132112_coordinated_offline_cashier_protocol.sql",
+      "version": "20261004132112",
+      "normalizedSha256": "edd49097c80d6f72793a4996c1397304e84c3cef82f2435e0c61dd9c296aba66",
+      "functionDeclarationHints": [
+        "public.set_booking_first_booking",
+        "private.guard_partial_cash_payment",
+        "private.assert_cash_collector",
+        "private.lock_cash_collection_booking",
+        "private.lock_cash_collection_shift",
+        "private.cash_collection_paid_amount",
+        "private.apply_partial_cash_collection",
+        "public.collect_booking_cash_partial",
+        "private.guard_cashier_permit_immutability",
+        "private.cashier_effective_permissions",
+        "private.cashier_sync_permit_matches_writer",
+        "private.lock_cashier_lounge",
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "private.guard_cashier_online_booking",
+        "private.guard_cashier_capacity_fields",
+        "private.offline_booking_interval",
+        "private.lock_offline_booking_room",
+        "private.quote_offline_fixed_booking",
+        "private.apply_cashier_reservation_operation",
+        "private.offline_fixed_session_receipt",
+        "private.lock_offline_fixed_session",
+        "private.apply_cashier_start_operation",
+        "private.apply_cashier_close_operation",
+        "private.validate_offline_session_snapshot",
+        "private.apply_cashier_fixed_operation",
+        "private.validate_offline_order_lines",
+        "private.lock_offline_order_booking",
+        "private.price_offline_order_lines",
+        "private.insert_offline_order_lines",
+        "private.apply_cashier_order_operation",
+        "private.validate_cashier_operation",
+        "private.assert_offline_cashier_permission",
+        "private.lock_cashier_operation_writer",
+        "private.apply_cashier_cash_operation",
+        "public.apply_offline_cashier_operation",
+        "private.offline_minor_amount",
+        "public.bootstrap_offline_cashier"
+      ]
+    },
+    {
+      "file": "20261004151006_cashier_writer_generation_handover.sql",
+      "version": "20261004151006",
+      "normalizedSha256": "3fecebd34204063464cbc0fbc7f7ec1f184ba1bda49ddb8c033e1e176c5f3e1f",
+      "functionDeclarationHints": [
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "private.cashier_sync_permit_matches_writer",
+        "private.lock_cashier_operation_writer",
+        "public.release_cashier_writer",
+        "public.bootstrap_offline_cashier"
+      ]
+    },
+    {
+      "file": "20261004153152_lounge_public_operating_status.sql",
+      "version": "20261004153152",
+      "normalizedSha256": "568f558e8f42d790c7964c3d66f49162d93cbd23cdaf67bd3b9624f2d81379e9",
+      "functionDeclarationHints": [
+        "public.get_lounge_operating_status"
+      ]
+    },
+    {
+      "file": "20261004154405_offline_booking_hold_guard.sql",
+      "version": "20261004154405",
+      "normalizedSha256": "0e72bd6cc0aac375b36a6d0321ec8aff38bfebc83ff22d7f8dc9f596ccb4d6da",
+      "functionDeclarationHints": [
+        "private.guard_cashier_online_hold"
+      ]
+    },
+    {
+      "file": "20261004194130_pending_owner_onboarding_access.sql",
+      "version": "20261004194130",
+      "normalizedSha256": "c774e4387ee9b8786efcb75b5d716b9fc3d1f64956e3de8a3212097a350bf805",
+      "functionDeclarationHints": [
+        "public.finalize_owner_lounge_provisioning",
+        "public.finalize_owner_lounge_provisioning_v2"
+      ]
+    },
+    {
+      "file": "20261005032358_cashier_conflict_review_retry.sql",
+      "version": "20261005032358",
+      "normalizedSha256": "70fecdcca62733c54a32fda9a12851cfcaa881498d23ecbe59d395c9bbd93532",
+      "functionDeclarationHints": [
+        "private.assert_cashier_conflict_reviewer",
+        "public.get_cashier_sync_conflicts",
+        "public.approve_cashier_conflict_retry",
+        "public.apply_offline_cashier_operation"
+      ]
+    },
+    {
+      "file": "20261007000001_discovery_activity_contract.sql",
+      "version": "20261007000001",
+      "normalizedSha256": "75f7e37f0bcf8d62682e12509942538ad1fe8f1944548c9182096e0382235c49",
+      "functionDeclarationHints": [
+        "public.get_discovery_activities",
+        "public.discover_lounges"
+      ]
+    },
+    {
+      "file": "20261007000002_lounge_booking_room_catalog.sql",
+      "version": "20261007000002",
+      "normalizedSha256": "6162fd8c3d4501fde7c54f2bc5c25e724f0d6cac5714fc2c7d3cd9b46f30f254",
+      "functionDeclarationHints": [
+        "public.get_lounge_booking_rooms"
+      ]
+    },
+    {
+      "file": "20261007000003_admin_account_deactivation.sql",
+      "version": "20261007000003",
+      "normalizedSha256": "7f5cc904032a52cbc6200be095eb6a0dd0d6dc042630df68a25057170dd2758e",
+      "functionDeclarationHints": [
+        "public.deactivate_lounge_admin"
+      ]
+    },
+    {
+      "file": "20261007000004_server_authoritative_manual_booking.sql",
+      "version": "20261007000004",
+      "normalizedSha256": "91088e79167876255019adbafdc6838cbe07dac1bbae3deb9a1b5a0edb43b8d4",
+      "functionDeclarationHints": [
+        "public.create_manual_booking_admin"
+      ]
+    },
+    {
+      "file": "20261007000005_permission_delegation_boundaries.sql",
+      "version": "20261007000005",
+      "normalizedSha256": "6ae808d24929de5f6d5018f54512272e0539fa49792ee976f274a3e68f04e68c",
+      "functionDeclarationHints": [
+        "private.permission_key_allowed_for_role",
+        "private.role_permission_value",
+        "public.get_lounge_role_permission_catalog",
+        "public.update_role_permission"
+      ]
+    },
+    {
+      "file": "20261007000006_promotion_history_and_reshare.sql",
+      "version": "20261007000006",
+      "normalizedSha256": "e07c6a650a0203f72cb6946a64ad9485c3c0df73d9481ffe573b6d748e7d158a",
+      "functionDeclarationHints": [
+        "public.delete_promotion",
+        "public.reshare_promotion"
+      ]
+    },
+    {
+      "file": "20261007000007_broadcast_notification_contract.sql",
+      "version": "20261007000007",
+      "normalizedSha256": "997b010b5ca9f7153b2cb4cd968a83d479a7bfaa0b7f4a0fdee4ca519efcb619",
+      "functionDeclarationHints": [
+        "public.send_broadcast_notification"
+      ]
+    },
+    {
+      "file": "20261007000008_tournament_prize_save_contract.sql",
+      "version": "20261007000008",
+      "normalizedSha256": "4b90252ed79f541e6e8c78093d0e2f1f28df7549738c8ffddfa0c7e7a16926c3",
+      "functionDeclarationHints": [
+        "public.save_tournament_prizes"
+      ]
+    },
+    {
+      "file": "20261007000009_lounge_column_update_boundaries.sql",
+      "version": "20261007000009",
+      "normalizedSha256": "1428b7a01d4aabaae59c97c721efe69b62efd11b21e3d618c84de701a6096175",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000010_onboarding_activity_room_contract.sql",
+      "version": "20261007000010",
+      "normalizedSha256": "412b7511bfc522c450e7c899bbf6f0209977ac35ede8d077d53831a74a109765",
+      "functionDeclarationHints": [
+        "public.batch_complete_onboarding_v2"
+      ]
+    },
+    {
+      "file": "20261007000011_extra_management_contract.sql",
+      "version": "20261007000011",
+      "normalizedSha256": "65844857b69106a4e13adfd0d16d6392e9e07de37a7f27f4ad546871c9b5190f",
+      "functionDeclarationHints": [
+        "public.save_lounge_extra",
+        "public.set_lounge_extra_availability",
+        "public.archive_lounge_extra"
+      ]
+    },
+    {
+      "file": "20261007000012_moderation_request_scope_contract.sql",
+      "version": "20261007000012",
+      "normalizedSha256": "7716c37b153a75fe80370a61d25e51862362a7e52629cd372330c08e1331fa68",
+      "functionDeclarationHints": [
+        "public.create_user_ban_request"
+      ]
+    },
+    {
+      "file": "20261007000013_redemption_option_admin_contract.sql",
+      "version": "20261007000013",
+      "normalizedSha256": "69e1a3a8c43853e520778e4eaf82c2deff218c284b64edf5b18663fbb17653bd",
+      "functionDeclarationHints": [
+        "public.save_redemption_option_admin",
+        "public.archive_redemption_option_admin"
+      ]
+    },
+    {
+      "file": "20261007000014_canteen_combo_and_upsell_contract_v2.sql",
+      "version": "20261007000014",
+      "normalizedSha256": "eec657de0fd5982011261abb1240aec05238fe9a66bf2654c593d34bb7879bc9",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000015_pricing_engine_contract_v2.sql",
+      "version": "20261007000015",
+      "normalizedSha256": "3d2e71f85191c2c1cbacddab7ca0516c2ed893102f7431ad97af55fa19d2af1e",
+      "functionDeclarationHints": [
+        "private.pricing_time_windows_overlap",
+        "public.check_pricing_rule_conflicts",
+        "private.price_room_interval",
+        "public.quote_booking_price",
+        "public.fn_validate_and_clamp_booking_price"
+      ]
+    },
+    {
+      "file": "20261007000016_checkout_pricing_rule_integration.sql",
+      "version": "20261007000016",
+      "normalizedSha256": "c2d7234b083b295368df3fbeb7746afbfff10262aa0a71013c504aea284d5c0c",
+      "functionDeclarationHints": [
+        "private.build_my_booking_checkout_quote"
+      ]
+    },
+    {
+      "file": "20261007000017_pricing_permission_contract.sql",
+      "version": "20261007000017",
+      "normalizedSha256": "fab9a9b7851d0d725a2bc91b80e05ab7a63c1ebd58eeeb202bbcc5c9f1f455f1",
+      "functionDeclarationHints": [
+        "private.permission_key_allowed_for_role"
+      ]
+    },
+    {
+      "file": "20261007000018_revoke_anon_super_admin_probe.sql",
+      "version": "20261007000018",
+      "normalizedSha256": "144f020c96f0e590dcad61b75bb1f7860deab393821589ecfa3f5eba1e2a3e67",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000019_scoped_mutation_policy_hardening.sql",
+      "version": "20261007000019",
+      "normalizedSha256": "ca65fee33e8806c7e2eb28c625048fa7dfd7c996c1b1b19f797d9a17868bd4a7",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000020_tournament_point_delivery_status.sql",
+      "version": "20261007000020",
+      "normalizedSha256": "e2b9fe43d87a2fcbe46958fdd85fc103f03980763f5fc3e298741c573ef127cf",
+      "functionDeclarationHints": [
+        "public.award_tournament_prizes"
+      ]
+    },
+    {
+      "file": "20261007103018_checkout_voucher_allocation_and_price_stability.sql",
+      "version": "20261007103018",
+      "normalizedSha256": "a0cf60bedf230e049782c583866cfea6b6bcc407760c33d861329ab378d3eeb9",
+      "functionDeclarationHints": [
+        "public.fn_validate_and_clamp_booking_price",
+        "public.create_my_booking_checkout",
+        "public.consume_voucher_by_code",
+        "private.build_my_booking_checkout_quote"
+      ]
+    },
+    {
+      "file": "20261007103019_canteen_combo_order_integrity.sql",
+      "version": "20261007103019",
+      "normalizedSha256": "54a14506d8b82ef9fe6c551f1a76184dec02d5d7a62012420d1cf67757e1a24d",
+      "functionDeclarationHints": [
+        "private.canteen_combo_window_available",
+        "public.place_canteen_order",
+        "private.get_canteen_upsell_suggestions",
+        "public.get_upsell_suggestions",
+        "public.normalize_canteen_order_items",
+        "public.record_upsell_event",
+        "public.get_canteen_menu",
+        "public.save_canteen_combo"
+      ]
+    },
+    {
+      "file": "20261007103029_pricing_weekly_conflict_integrity.sql",
+      "version": "20261007103029",
+      "normalizedSha256": "619cdcbf13e494d2b451274696813b64c2f374de992ca32685380b0d1ee56728",
+      "functionDeclarationHints": [
+        "private.pricing_rule_windows_overlap",
+        "public.check_pricing_rule_conflicts_v2",
+        "public.check_pricing_rule_conflicts"
+      ]
+    },
+    {
+      "file": "20261007114816_client_request_contract_completion.sql",
+      "version": "20261007114816",
+      "normalizedSha256": "4c9f4f2efc46aa3d022c4b35bc956bcb5f4feddf85cb7aef40b7a3e33877fd9f",
+      "functionDeclarationHints": [
+        "public.get_booking_timeline_for_customer",
+        "private.booking_extension_quote",
+        "public.fn_validate_and_clamp_booking_price",
+        "public.extend_booking_session",
+        "public.approve_booking_extension"
+      ]
+    },
+    {
+      "file": "20261007115950_approved_extension_payment_integrity.sql",
+      "version": "20261007115950",
+      "normalizedSha256": "a6bd8909bd49ad90ab3de2b4c83db3b2f5ef4c6ec3eac3ab4f2747dae8180ac6",
+      "functionDeclarationHints": [
+        "public.approve_booking_extension"
+      ]
+    },
+    {
+      "file": "20261009000001_booking_hold_occupied_room_capacity.sql",
+      "version": "20261009000001",
+      "normalizedSha256": "89f79f6ea927adc40663b7e2d16c45edbbddc7df544d913c828e1544f5b6ccc2",
+      "functionDeclarationHints": [
+        "public.acquire_booking_hold"
+      ]
+    },
+    {
+      "file": "20261009000002_cashier_writer_renewal_without_mode_change.sql",
+      "version": "20261009000002",
+      "normalizedSha256": "b7e12f050986adcfc7863d83bbeffc760e93482a6e8bc624ff05d66f93ecbbfc",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261009000003_points_balance_active_account_authority.sql",
+      "version": "20261009000003",
+      "normalizedSha256": "0ceee11e4420c064e0f1d25ec3f4de64cee3e86cc6f679ddf8792a78df32e5d7",
+      "functionDeclarationHints": [
+        "public.get_user_points_balance"
+      ]
+    },
+    {
+      "file": "20261009000004_account_anonymization_transaction.sql",
+      "version": "20261009000004",
+      "normalizedSha256": "6e68d295a354fa447f705bc5721690596071c18cd663c644d1b2dc72c2ec4582",
+      "functionDeclarationHints": [
+        "public.anonymize_account_for_deletion"
+      ]
+    },
+    {
+      "file": "20261009000005_checkout_room_booking_eligibility.sql",
+      "version": "20261009000005",
+      "normalizedSha256": "734dc8a71bf8323bfef1a3394085f148d795120dba87db7890570f1bc4ccb3c1",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261010120058_eligible_legacy_lounge_access.sql",
+      "version": "20261010120058",
+      "normalizedSha256": "281d6adf2723c3b1ba97ec488f2bf7b33485e26cf46e27c538901f97a93fb43b",
+      "functionDeclarationHints": [
+        "public._playspot_is_super_admin",
+        "public._playspot_has_lounge_access"
+      ]
+    },
+    {
+      "file": "20261010120419_durable_auth_disable_recovery.sql",
+      "version": "20261010120419",
+      "normalizedSha256": "bd7b904dd5859728e8e60edc45c40e36d9f108f2b90e16aa6eacdf15210b51cd",
+      "functionDeclarationHints": [
+        "private.queue_auth_disabling",
+        "public.claim_auth_disable_tasks",
+        "public.finish_auth_disable_task",
+        "public.get_auth_disable_recovery_status"
+      ]
+    },
+    {
+      "file": "20261010121841_shift_rpc_write_boundary.sql",
+      "version": "20261010121841",
+      "normalizedSha256": "73acdfd5fe3ca34084fcce73358582be1538dee79200ef49d430170d01c107d2",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261010123112_blind_shift_read_boundary.sql",
+      "version": "20261010123112",
+      "normalizedSha256": "166a774fcbdd3ad201f15bbe168119dc7ef1a81bfe8ce714b9d77301ec0a6ccb",
+      "functionDeclarationHints": [
+        "private.can_view_shift_financials",
+        "private.mask_shift_financials",
+        "public.get_visible_shifts",
+        "public.get_shift_report",
+        "public.get_cashier_performance",
+        "public.get_lounge_comparison",
+        "private._blind_source_get_current_shift",
+        "public.get_current_shift",
+        "private._blind_source_get_lounge_live_shift_overview",
+        "public.get_lounge_live_shift_overview",
+        "public.blind_close_shift",
+        "public.close_shift",
+        "public.close_lounge_shift",
+        "public.get_lounge_details",
+        "public.open_lounge_shift"
+      ]
+    },
+    {
+      "file": "20261010131519_eligible_canonical_lounge_authorization.sql",
+      "version": "20261010131519",
+      "normalizedSha256": "a07fef16e913b4d1f5ee07bbdd76a9a286960a015bb7704229f267bea522218e",
+      "functionDeclarationHints": [
+        "private.can_operate_playspot_lounge",
+        "private.can_manage_playspot_lounge",
+        "private.current_user_role",
+        "private.is_lounge_member",
+        "public.is_lounge_member_or_admin",
+        "private.permission_role"
+      ]
+    },
+    {
+      "file": "20261010134409_eligible_booking_hold_and_checkout_actor.sql",
+      "version": "20261010134409",
+      "normalizedSha256": "28219eac8395db165a524b631d1faf112524368b9571119f7b0734fcd15ca8e1",
+      "functionDeclarationHints": [
+        "private.require_active_booking_actor"
+      ]
+    },
+    {
+      "file": "20261011060637_atomic_staff_provisioning.sql",
+      "version": "20261011060637",
+      "normalizedSha256": "72ff1a319d112bcd147b40a821ef013690742b38d39dca467f2f747836af6cc5",
+      "functionDeclarationHints": [
+        "public.finalize_lounge_staff_provisioning",
+        "public.recover_lounge_staff_provisioning"
+      ]
+    },
+    {
+      "file": "20261011065428_payout_cash_commission_settlement.sql",
+      "version": "20261011065428",
+      "normalizedSha256": "7c77442b64e2be3beee64234d23bedfc49c974a3e2c725cc8dcdd5088c3520c9",
+      "functionDeclarationHints": [
+        "private.assert_payout_admin",
+        "private.payment_custody_fingerprint",
+        "private.payment_has_valid_financials",
+        "public.record_payment_funds_custody",
+        "public.get_payment_funds_review",
+        "private.guard_partial_cash_payment",
+        "private.assert_payout_settlement",
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "private.guard_payout_settlement_transition",
+        "public.approve_payout",
+        "public.start_payout_processing",
+        "public.complete_payout",
+        "public.mark_payout_paid",
+        "public.cancel_payout",
+        "public.resolve_payout_review",
+        "public.get_payout_details",
+        "public.fail_payout"
+      ]
+    },
+    {
+      "file": "20261011071308_booking_completion_collected_balance.sql",
+      "version": "20261011071308",
+      "normalizedSha256": "28bb3504f65fe2ef95834c9c096600d02c4cee6bf038844f8b18094449cd3b97",
+      "functionDeclarationHints": [
+        "private.booking_collected_amount",
+        "public.complete_booking_session"
+      ]
+    },
+    {
+      "file": "20261011072030_branch_booking_read_scope.sql",
+      "version": "20261011072030",
+      "normalizedSha256": "0d9b236f106a68e1d8938d6bfca378092ffde887d87efc10ac42de73777ce33d",
+      "functionDeclarationHints": [
+        "public.get_all_bookings_admin"
+      ]
+    },
+    {
+      "file": "20261011072728_future_booking_offline_coverage_boundary.sql",
+      "version": "20261011072728",
+      "normalizedSha256": "45c83f29519bcef0022416b7942426fceea110bf3dd20c11248d03d5fb5f6864",
+      "functionDeclarationHints": [
+        "private.online_booking_outside_offline_coverage",
+        "private.guard_cashier_online_hold",
+        "private.guard_cashier_online_booking",
+        "private.offline_booking_interval",
+        "public.get_lounge_operating_status"
+      ]
+    },
+    {
+      "file": "20261011075336_booking_collection_remaining_balance.sql",
+      "version": "20261011075336",
+      "normalizedSha256": "1c4cbc1d3134de33431bcaca94e91db24cc010e9998b563657aff63806affc8e",
+      "functionDeclarationHints": [
+        "public.complete_booking_payment"
+      ]
+    },
+    {
+      "file": "20261011120000_fix_residual_backend_issues.sql",
+      "version": "20261011120000",
+      "normalizedSha256": "a86bfe99275732b6d503e4177769a9c324173b621679b248a5df3e90061c20cd",
+      "functionDeclarationHints": [
+        "public.apply_booking_discount",
+        "public.validate_voucher_by_code",
+        "public.complete_booking_session",
+        "public.complete_booking_payment",
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "public.get_all_bookings_admin",
+        "public.delete_lounge_admin"
+      ]
+    },
+    {
+      "file": "20261011130000_fix_cashier_writer_handover_and_online_availability.sql",
+      "version": "20261011130000",
+      "normalizedSha256": "200afc86e995c3a99350ce8a9947ab3660793626cd4bc5927373080bfa6e1289",
+      "functionDeclarationHints": [
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "public.get_lounge_operating_status",
+        "public.blind_close_shift"
+      ]
+    },
+    {
+      "file": "20261011133000_resolve_rpc_overload_ambiguities.sql",
+      "version": "20261011133000",
+      "normalizedSha256": "0e6de6d417f0ce8558ab19aa307c24aa0af1732ee490ea233c37ce8d0897eda8",
+      "functionDeclarationHints": [
+        "public.start_tournament_match"
+      ]
+    },
+    {
+      "file": "20261011133001_latest_commit_contract_hardening.sql",
+      "version": "20261011133001",
+      "normalizedSha256": "7039fbc9b4f8fa847af871fd5436781199852d61f6f61b9fdba75aa5c031c742",
+      "functionDeclarationHints": [
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "public.complete_booking_session",
+        "public.complete_booking_payment",
+        "public.get_all_bookings_admin",
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "public.blind_close_shift",
+        "public.get_lounge_operating_status",
+        "public.validate_voucher_by_code",
+        "public.delete_lounge_admin",
+        "public.apply_booking_discount",
+        "public.start_tournament_match"
+      ]
+    },
+    {
+      "file": "20261011133002_canteen_catalogue_deletion_tombstones.sql",
+      "version": "20261011133002",
+      "normalizedSha256": "e932ae55523ab811c2e09deabf7c7b7a69428f280bf90e97ffbb3dbabff8ae3c",
+      "functionDeclarationHints": [
+        "private.guard_catalogue_tombstone",
+        "public.archive_canteen_catalogue_item"
+      ]
+    },
+    {
+      "file": "20261015192841_booking_legacy_cash_ledger_agreement.sql",
+      "version": "20261015192841",
+      "normalizedSha256": "0ee9e6ac408f82a19fd5f1a069f3324535d63b608a2e6a630f78dcdb733a1315",
+      "functionDeclarationHints": [
+        "private.booking_collected_amount"
+      ]
+    },
+    {
+      "file": "20261015193610_tournament_resolved_bracket_progression.sql",
+      "version": "20261015193610",
+      "normalizedSha256": "b716a578b8eb02eb2add6d2869b2af4d151d4e9af606e2641ec563fb6d6d6220",
+      "functionDeclarationHints": [
+        "public.apply_tournament_walkovers",
+        "public.publish_tournament",
+        "public.confirm_match_result",
+        "public.resolve_tournament_dispute",
+        "public.complete_tournament"
+      ]
+    },
+    {
+      "file": "20261015220755_tournament_clock_phase_transitions.sql",
+      "version": "20261015220755",
+      "normalizedSha256": "ee4e03e1f67d210e740d4a14aaf68cb437dafd32f1e6b4683f4a6960f2ac76a2",
+      "functionDeclarationHints": [
+        "private.advance_tournament_clock_phases"
+      ]
+    },
+    {
+      "file": "20261015221433_tournament_scoped_roster_read.sql",
+      "version": "20261015221433",
+      "normalizedSha256": "a7b210ede04e50ad8caf86af0545e93e2be217dd5a57c1aaf4e55adb1eb17c89",
+      "functionDeclarationHints": [
+        "public.get_tournament_participant_names"
+      ]
+    },
+    {
+      "file": "20261015221806_tournament_registration_payment_lifecycle.sql",
+      "version": "20261015221806",
+      "normalizedSha256": "b69773960285306552994f8f3e07a3994395d70c715df7721607afecdf4c6e69",
+      "functionDeclarationHints": [
+        "public.register_for_tournament",
+        "public.record_cash_tournament_payment",
+        "private.promote_tournament_waitlist_internal"
+      ]
+    },
+    {
+      "file": "20261015223039_tournament_balanced_draw_bronze_playoff.sql",
+      "version": "20261015223039",
+      "normalizedSha256": "f8e29f6293fd9dc3d96a01849d9e6a78d489cae36b075f0edbc65c9bea4d28d1",
+      "functionDeclarationHints": [
+        "public.apply_tournament_walkovers",
+        "public.draw_tournament_bracket",
+        "public.complete_tournament"
+      ]
+    },
+    {
+      "file": "20261016103116_tournament_match_start_lifecycle.sql",
+      "version": "20261016103116",
+      "normalizedSha256": "c8a81e17ae0c0494ec778d26f1641e5d7867ce5c66775c7bb627cd545aac38f9",
+      "functionDeclarationHints": [
+        "public.start_tournament_match",
+        "public.submit_match_result",
+        "public.auto_confirm_tournament_results"
+      ]
+    },
+    {
+      "file": "20261016143000_public_guest_canteen_combo_preview.sql",
+      "version": "20261016143000",
+      "normalizedSha256": "03602566cb304caf7987ecf32ca265de7cf9b14549a97059a68ff8ccad8826e3",
+      "functionDeclarationHints": [
+        "public.get_public_canteen_combos"
+      ]
+    },
+    {
+      "file": "20261016163000_close_terminal_pending_extensions.sql",
+      "version": "20261016163000",
+      "normalizedSha256": "0e6b4eb811b1ab3941266348f9aaad98d1203cb0c0c59ecb7455704ec2a4a309",
+      "functionDeclarationHints": [
+        "private.expire_terminal_booking_extension"
+      ]
+    },
+    {
+      "file": "20261016211005_cash_session_start_before_collection.sql",
+      "version": "20261016211005",
+      "normalizedSha256": "67180a2bc629c9172bd76ae12cfea68aaab73bd91c3a84932516dff88fd84264",
+      "functionDeclarationHints": [
+        "public.start_booking_session",
+        "public.create_manual_booking_admin"
+      ]
+    },
+    {
+      "file": "20261019212746_live_request_ownership_and_resolution.sql",
+      "version": "20261019212746",
+      "normalizedSha256": "03ace23e26cedc1c1931a1762d204177e1b29b2b5c067fe3a2ff5cf484516f52",
+      "functionDeclarationHints": [
+        "public.resolve_live_request"
+      ]
+    },
+    {
+      "file": "20261019212750_live_session_visit_number.sql",
+      "version": "20261019212750",
+      "normalizedSha256": "53e6e6c1314a5333cfde7fdadc8796bb457b6f87df5215029a59f48c574da839",
+      "functionDeclarationHints": [
+        "public.get_live_bookings_with_items"
+      ]
+    },
+    {
+      "file": "20261020123340_live_booking_read_permissions.sql",
+      "version": "20261020123340",
+      "normalizedSha256": "e223ab060851aa864387febf17a781359a8e5126659f9139acfb4b8c04f87df3",
+      "functionDeclarationHints": [
+        "public.get_live_bookings_with_items"
+      ]
+    },
+    {
+      "file": "20261020151000_sync_lounge_review_summary.sql",
+      "version": "20261020151000",
+      "normalizedSha256": "6c7d3c8c755d9eda1a03af9052e787cb4386897ca8ee903ff69900fc0a626f3b",
+      "functionDeclarationHints": [
+        "public.update_lounge_average_rating"
+      ]
+    },
+    {
+      "file": "20261021120000_extension_approval_is_not_collection.sql",
+      "version": "20261021120000",
+      "normalizedSha256": "a5dbe2208cc4f518ed4b7fc5a1d7e0944d875ced4cc15834d36afef83459a4ac",
+      "functionDeclarationHints": [
+        "public.approve_booking_extension",
+        "public.extend_booking_session"
+      ]
+    },
+    {
+      "file": "20261021120000_live_session_read_contract.sql",
+      "version": "20261021120000",
+      "normalizedSha256": "7c79172fa33fedf4117a8d39867b5eb520bdc1bce9cd055aad48ce3a3307cce5",
+      "functionDeclarationHints": [
+        "public.get_live_bookings_with_items",
+        "public.get_all_bookings_admin"
+      ]
+    },
+    {
+      "file": "20261025000001_open_time_partial_payment_status.sql",
+      "version": "20261025000001",
+      "normalizedSha256": "50da7df5c9a2d15586b25055758fc610f139b300ec73ebd298aefae07a41eee1",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261025101139_atomic_discount_cash_checkout.sql",
+      "version": "20261025101139",
+      "normalizedSha256": "1fbf312de76d6fe6657cbc2b7be27c3f27c65ea9c4aae2c8136d7758315e60f5",
+      "functionDeclarationHints": [
+        "public.collect_booking_cash_partial",
+        "public.checkout_booking_cash_atomic"
+      ]
+    },
+    {
+      "file": "20261025151217_owner_permission_write_boundary.sql",
+      "version": "20261025151217",
+      "normalizedSha256": "29822ad4fd873ead61d70a1548c84f5c86319db0ba97a92fc9ddd9b4855afb6d",
+      "functionDeclarationHints": [
+        "public.get_lounge_staff_permissions",
+        "public.set_staff_permission",
+        "public.update_role_permission"
+      ]
+    },
+    {
+      "file": "20261025170000_guard_pre_session_manual_transfer_total.sql",
+      "version": "20261025170000",
+      "normalizedSha256": "7bb6c6c8cb8d149edbd1c7c9caf605cd51611da3b508aa64d47dee3fe80ef0e7",
+      "functionDeclarationHints": [
+        "private.guard_pre_session_manual_transfer_total"
+      ]
+    },
+    {
+      "file": "20261025225255_canonical_booking_collections.sql",
+      "version": "20261025225255",
+      "normalizedSha256": "c9b285617d41adf064db95bb15fdac7e3abfeb5a0427d03249c5bd514d8b3526",
+      "functionDeclarationHints": [
+        "private.reject_booking_money_movement_mutation",
+        "private.validate_booking_money_movement",
+        "private.validate_booking_movement_payout_entry",
+        "public.verify_booking_deposit_transfer",
+        "private.guard_canonical_booking_payment_write",
+        "private.cash_collection_paid_amount",
+        "private.apply_partial_cash_collection_with_movement",
+        "public.collect_booking_cash_partial"
+      ]
+    },
+    {
+      "file": "20261025225913_branch_booking_refund_policy.sql",
+      "version": "20261025225913",
+      "normalizedSha256": "f7e2e5369bd62f3bf609edf82e8b36d9c3fdc6525e3cdafaf0185b21c5b380cf",
+      "functionDeclarationHints": [
+        "private.reject_booking_refund_policy_mutation",
+        "private.snapshot_booking_refund_policy",
+        "private.guard_booking_refund_policy_snapshot",
+        "public.configure_branch_booking_refund_policy",
+        "public.get_branch_booking_refund_policy",
+        "private.booking_refund_policy_decision"
+      ]
+    },
+    {
+      "file": "20261026100000_guard_paid_deposit_payment_quote.sql",
+      "version": "20261026100000",
+      "normalizedSha256": "b2b1e871da65a1433a379da19949d4679b52f69328d032952b4a39fa60b9619f",
+      "functionDeclarationHints": [
+        "public.get_booking_payment_destination"
+      ]
+    },
+    {
+      "file": "20261027150000_manual_refund_reversal_accounting.sql",
+      "version": "20261027150000",
+      "normalizedSha256": "140a2a9673b6f8a5ffab5ae01ca4cedd737f956f07ffc4e7374d0c6fce83fa88",
+      "functionDeclarationHints": [
+        "private.validate_booking_money_movement",
+        "private.assert_booking_movement_not_payout_locked",
+        "private.calculate_refund_commission_minor",
+        "public.enforce_payment_financials",
+        "private.cash_collection_paid_amount",
+        "private.booking_collected_amount",
+        "private.apply_partial_cash_collection_with_movement",
+        "public.reject_manual_booking",
+        "public.initiate_booking_refund",
+        "public.cancel_booking_refund_request",
+        "public.execute_booking_refund",
+        "public.get_booking_refund_summary"
+      ]
+    },
+    {
+      "file": "20261027180000_refund_aware_payout_reconciliation.sql",
+      "version": "20261027180000",
+      "normalizedSha256": "933f6a23224406d92c94c07a59acc372b7b0ec63201240048a3d847390558cb5",
+      "functionDeclarationHints": [
+        "public.verify_booking_deposit_transfer",
+        "private.guard_canonical_booking_payment_write",
+        "private.assert_booking_movement_not_payout_locked",
+        "private.cash_collection_paid_amount",
+        "private.assert_lounge_movements_reconciled",
+        "private.assert_payout_settlement",
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "private.release_cancelled_payout_payments",
+        "public.cancel_payout",
+        "public.fail_payout",
+        "public.resolve_payout_review",
+        "public.get_payout_details"
+      ]
+    },
+    {
+      "file": "20261031111003_refund_audit_contract.sql",
+      "version": "20261031111003",
+      "normalizedSha256": "cc6d0e2548fc768f1eeb74944cd1014cb6e96aeb384f4e562fe767c6a1efcce9",
+      "functionDeclarationHints": [
+        "private.prevent_audit_modification",
+        "private.log_audit_event",
+        "public.initiate_booking_refund",
+        "public.cancel_booking_refund_request",
+        "public.execute_booking_refund"
+      ]
+    }
+  ],
+  "collisions": [
+    {
+      "version": "20260927000010",
+      "files": [
+        "20260927000010_real_booking_holds.sql",
+        "20260927000010_referral_claim_contract.sql"
+      ],
+      "sharedFunctionNameHints": []
+    },
+    {
+      "version": "20261021120000",
+      "files": [
+        "20261021120000_extension_approval_is_not_collection.sql",
+        "20261021120000_live_session_read_contract.sql"
+      ],
+      "sharedFunctionNameHints": []
+    }
+  ],
+  "invalidNames": [],
+  "addedFiles": [
+    {
+      "file": "20260928000013_booking_waitlist.sql",
+      "version": "20260928000013",
+      "normalizedSha256": "0b42cb6372a41b3c4730fc98a1c6874fbbe820a2e262ce1444a238bdf333073d",
+      "functionDeclarationHints": [
+        "public.join_booking_waitlist",
+        "public.cancel_booking_waitlist",
+        "public.process_booking_waitlist"
+      ]
+    },
+    {
+      "file": "20260928000014_open_time_sessions.sql",
+      "version": "20260928000014",
+      "normalizedSha256": "a7c13e22437f393accd3afa7f949c4c40a93d0eabca41036d47cced34b81a7d5",
+      "functionDeclarationHints": [
+        "public.start_open_time_session",
+        "public.complete_open_time_session"
+      ]
+    },
+    {
+      "file": "20260928000015_fix_booking_shift_and_loyalty_integrity.sql",
+      "version": "20260928000015",
+      "normalizedSha256": "13721ad995fcb2dc6b53cd0f972a65388198ccb88f7c3038ec65ce268b27b7e6",
+      "functionDeclarationHints": [
+        "public.attach_booking_to_active_shift"
+      ]
+    },
+    {
+      "file": "20260928000016_enforce_shift_driven_lounge_availability.sql",
+      "version": "20260928000016",
+      "normalizedSha256": "870b8ab7e75364c71fc70936a3a43ad0aacbb642bdac2064cf72e13f81de1e37",
+      "functionDeclarationHints": [
+        "private.enforce_shift_driven_lounge_status",
+        "public.sync_lounge_open_status",
+        "public.check_active_shift_before_booking"
+      ]
+    },
+    {
+      "file": "20260928000017_fix_checkout_generated_duration_hours.sql",
+      "version": "20260928000017",
+      "normalizedSha256": "afd7990171549e6840b67556a64e505722eb60b572e7ab52a8e1b6031eb414dd",
+      "functionDeclarationHints": [
+        "public.create_my_booking_checkout"
+      ]
+    },
+    {
+      "file": "20260929110154_gate_booking_loyalty_on_paid_completion.sql",
+      "version": "20260929110154",
+      "normalizedSha256": "26bc6b4ec8465cf94ba3dfea80c8ed446f517571a1ce0f5370c57fa48a2bd4ef",
+      "functionDeclarationHints": [
+        "public.award_points_for_booking",
+        "public.trg_award_points_on_booking_complete"
+      ]
+    },
+    {
+      "file": "20260929120000_foundation_schema_and_permissions.sql",
+      "version": "20260929120000",
+      "normalizedSha256": "553ce852d2d149dffe78ea6618d5795653bc32f8875760c64759c4723e0f99ce",
+      "functionDeclarationHints": [
+        "public.business_date",
+        "private.role_permission_value",
+        "public.has_lounge_access",
+        "public.is_feature_enabled"
+      ]
+    },
+    {
+      "file": "20260929130000_audit_events_and_timeline.sql",
+      "version": "20260929130000",
+      "normalizedSha256": "21452d44039e872b16fd4568bd0efa7bffb708a59b9bdc3cf745ac5df9d508ca",
+      "functionDeclarationHints": [
+        "private.prevent_audit_modification",
+        "private.log_audit_event",
+        "private.log_audit_event_trg",
+        "public.get_audit_timeline",
+        "public.get_booking_timeline",
+        "public.get_booking_timeline_for_customer"
+      ]
+    },
+    {
+      "file": "20260929140000_unified_pricing_engine.sql",
+      "version": "20260929140000",
+      "normalizedSha256": "85182a41f8b5bd3607a6b2de69278242f389bafe5458740ca4610fbea62a95be",
+      "functionDeclarationHints": [
+        "public.quote_booking_price",
+        "public.upsert_pricing_rule",
+        "public.get_room_slots_with_prices",
+        "public.get_lounge_price_range"
+      ]
+    },
+    {
+      "file": "20260929150000_canteen_combos_and_upsell.sql",
+      "version": "20260929150000",
+      "normalizedSha256": "85549939b86180f8fb2b6547c5d3ad94fd0975abad8eda02853e327676b56b58",
+      "functionDeclarationHints": [
+        "public.place_canteen_order",
+        "public.get_canteen_menu",
+        "public.get_upsell_suggestions",
+        "public.record_upsell_event"
+      ]
+    },
+    {
+      "file": "20260929160000_canteen_menu_savings_and_stock_filter.sql",
+      "version": "20260929160000",
+      "normalizedSha256": "d523e61b98973e0b4cf60256c13f60735dca86c02058377742ed89078327953e",
+      "functionDeclarationHints": [
+        "public.get_canteen_menu",
+        "public.get_upsell_suggestions"
+      ]
+    },
+    {
+      "file": "20261003103608_live_security_boundaries.sql",
+      "version": "20261003103608",
+      "normalizedSha256": "0277753f7f551d13215f0e9b95794464153b105d89116652c8fd80e834658bda",
+      "functionDeclarationHints": [
+        "public.is_super_admin",
+        "private.can_read_financial_record",
+        "public.fn_slot_waitlist_insert",
+        "public.get_revenue_over_time"
+      ]
+    },
+    {
+      "file": "20261003104630_live_versioned_onboarding_kyc.sql",
+      "version": "20261003104630",
+      "normalizedSha256": "8f83f5457cb9a1f4f0fa19b9e943f6b4d9187086d572ea512b2ab69f3c5e6b91",
+      "functionDeclarationHints": [
+        "private.freeze_pending_review_data",
+        "public.submit_lounge_review",
+        "public.get_lounge_review_requests",
+        "public.review_lounge_request",
+        "public.onboard_lounge",
+        "public.batch_complete_onboarding",
+        "public.get_my_lounge_review",
+        "public.get_my_onboarding_draft"
+      ]
+    },
+    {
+      "file": "20261003110859_owner_auth_provisioning.sql",
+      "version": "20261003110859",
+      "normalizedSha256": "621c7c3509ec097b02347d2002a765f8da4dab55ea53cc16296a4dc0954bb167",
+      "functionDeclarationHints": [
+        "public.finalize_owner_lounge_provisioning"
+      ]
+    },
+    {
+      "file": "20261003111319_promotion_delete_scope.sql",
+      "version": "20261003111319",
+      "normalizedSha256": "33b686f58fa1dcb5f0f798eccced13f89955f7a1177ad0468275fb5229de30b6",
+      "functionDeclarationHints": [
+        "private.can_manage_promotion",
+        "public.create_promotion",
+        "public.update_promotion",
+        "public.delete_promotion"
+      ]
+    },
+    {
+      "file": "20261003185714_owner_lounge_contact_fields_v2.sql",
+      "version": "20261003185714",
+      "normalizedSha256": "e2c848ee50b5f27982dc22b5d69ece3abc4ff9d7c5c5ef71bc6970e6db6099f9",
+      "functionDeclarationHints": [
+        "public.finalize_owner_lounge_provisioning_v2"
+      ]
+    },
+    {
+      "file": "20261004021519_shift_close_authorization.sql",
+      "version": "20261004021519",
+      "normalizedSha256": "3551c1363bc4d9791134c1240af1520c95748e13a188544688c51302f1b324a4",
+      "functionDeclarationHints": [
+        "public.blind_close_shift",
+        "public.close_shift"
+      ]
+    },
+    {
+      "file": "20261004022323_lounge_shift_close_authorization.sql",
+      "version": "20261004022323",
+      "normalizedSha256": "7773226848ca885f18b2530ff6f590809a0d91e3f58367e8d82db7a23be508bf",
+      "functionDeclarationHints": [
+        "public.close_lounge_shift"
+      ]
+    },
+    {
+      "file": "20261004030325_unified_audit_read_contract.sql",
+      "version": "20261004030325",
+      "normalizedSha256": "06e439ad1c11f6272d8423892c9c2ad39206ba58cb75e41e9bb4159ad0951197",
+      "functionDeclarationHints": [
+        "public.get_audit_logs"
+      ]
+    },
+    {
+      "file": "20261004035454_room_active_session_invariants.sql",
+      "version": "20261004035454",
+      "normalizedSha256": "30fd304c3b8307d6b29be193aa9c3faa965fc310c0a130a3bf9c4bc3f05395f0",
+      "functionDeclarationHints": [
+        "private.guard_running_booking_room",
+        "private.guard_active_room_state",
+        "public.set_room_operational_status"
+      ]
+    },
+    {
+      "file": "20261004132112_coordinated_offline_cashier_protocol.sql",
+      "version": "20261004132112",
+      "normalizedSha256": "edd49097c80d6f72793a4996c1397304e84c3cef82f2435e0c61dd9c296aba66",
+      "functionDeclarationHints": [
+        "public.set_booking_first_booking",
+        "private.guard_partial_cash_payment",
+        "private.assert_cash_collector",
+        "private.lock_cash_collection_booking",
+        "private.lock_cash_collection_shift",
+        "private.cash_collection_paid_amount",
+        "private.apply_partial_cash_collection",
+        "public.collect_booking_cash_partial",
+        "private.guard_cashier_permit_immutability",
+        "private.cashier_effective_permissions",
+        "private.cashier_sync_permit_matches_writer",
+        "private.lock_cashier_lounge",
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "private.guard_cashier_online_booking",
+        "private.guard_cashier_capacity_fields",
+        "private.offline_booking_interval",
+        "private.lock_offline_booking_room",
+        "private.quote_offline_fixed_booking",
+        "private.apply_cashier_reservation_operation",
+        "private.offline_fixed_session_receipt",
+        "private.lock_offline_fixed_session",
+        "private.apply_cashier_start_operation",
+        "private.apply_cashier_close_operation",
+        "private.validate_offline_session_snapshot",
+        "private.apply_cashier_fixed_operation",
+        "private.validate_offline_order_lines",
+        "private.lock_offline_order_booking",
+        "private.price_offline_order_lines",
+        "private.insert_offline_order_lines",
+        "private.apply_cashier_order_operation",
+        "private.validate_cashier_operation",
+        "private.assert_offline_cashier_permission",
+        "private.lock_cashier_operation_writer",
+        "private.apply_cashier_cash_operation",
+        "public.apply_offline_cashier_operation",
+        "private.offline_minor_amount",
+        "public.bootstrap_offline_cashier"
+      ]
+    },
+    {
+      "file": "20261004151006_cashier_writer_generation_handover.sql",
+      "version": "20261004151006",
+      "normalizedSha256": "3fecebd34204063464cbc0fbc7f7ec1f184ba1bda49ddb8c033e1e176c5f3e1f",
+      "functionDeclarationHints": [
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "private.cashier_sync_permit_matches_writer",
+        "private.lock_cashier_operation_writer",
+        "public.release_cashier_writer",
+        "public.bootstrap_offline_cashier"
+      ]
+    },
+    {
+      "file": "20261004153152_lounge_public_operating_status.sql",
+      "version": "20261004153152",
+      "normalizedSha256": "568f558e8f42d790c7964c3d66f49162d93cbd23cdaf67bd3b9624f2d81379e9",
+      "functionDeclarationHints": [
+        "public.get_lounge_operating_status"
+      ]
+    },
+    {
+      "file": "20261004154405_offline_booking_hold_guard.sql",
+      "version": "20261004154405",
+      "normalizedSha256": "0e72bd6cc0aac375b36a6d0321ec8aff38bfebc83ff22d7f8dc9f596ccb4d6da",
+      "functionDeclarationHints": [
+        "private.guard_cashier_online_hold"
+      ]
+    },
+    {
+      "file": "20261004194130_pending_owner_onboarding_access.sql",
+      "version": "20261004194130",
+      "normalizedSha256": "c774e4387ee9b8786efcb75b5d716b9fc3d1f64956e3de8a3212097a350bf805",
+      "functionDeclarationHints": [
+        "public.finalize_owner_lounge_provisioning",
+        "public.finalize_owner_lounge_provisioning_v2"
+      ]
+    },
+    {
+      "file": "20261005032358_cashier_conflict_review_retry.sql",
+      "version": "20261005032358",
+      "normalizedSha256": "70fecdcca62733c54a32fda9a12851cfcaa881498d23ecbe59d395c9bbd93532",
+      "functionDeclarationHints": [
+        "private.assert_cashier_conflict_reviewer",
+        "public.get_cashier_sync_conflicts",
+        "public.approve_cashier_conflict_retry",
+        "public.apply_offline_cashier_operation"
+      ]
+    },
+    {
+      "file": "20261007000001_discovery_activity_contract.sql",
+      "version": "20261007000001",
+      "normalizedSha256": "75f7e37f0bcf8d62682e12509942538ad1fe8f1944548c9182096e0382235c49",
+      "functionDeclarationHints": [
+        "public.get_discovery_activities",
+        "public.discover_lounges"
+      ]
+    },
+    {
+      "file": "20261007000002_lounge_booking_room_catalog.sql",
+      "version": "20261007000002",
+      "normalizedSha256": "6162fd8c3d4501fde7c54f2bc5c25e724f0d6cac5714fc2c7d3cd9b46f30f254",
+      "functionDeclarationHints": [
+        "public.get_lounge_booking_rooms"
+      ]
+    },
+    {
+      "file": "20261007000003_admin_account_deactivation.sql",
+      "version": "20261007000003",
+      "normalizedSha256": "7f5cc904032a52cbc6200be095eb6a0dd0d6dc042630df68a25057170dd2758e",
+      "functionDeclarationHints": [
+        "public.deactivate_lounge_admin"
+      ]
+    },
+    {
+      "file": "20261007000004_server_authoritative_manual_booking.sql",
+      "version": "20261007000004",
+      "normalizedSha256": "91088e79167876255019adbafdc6838cbe07dac1bbae3deb9a1b5a0edb43b8d4",
+      "functionDeclarationHints": [
+        "public.create_manual_booking_admin"
+      ]
+    },
+    {
+      "file": "20261007000005_permission_delegation_boundaries.sql",
+      "version": "20261007000005",
+      "normalizedSha256": "6ae808d24929de5f6d5018f54512272e0539fa49792ee976f274a3e68f04e68c",
+      "functionDeclarationHints": [
+        "private.permission_key_allowed_for_role",
+        "private.role_permission_value",
+        "public.get_lounge_role_permission_catalog",
+        "public.update_role_permission"
+      ]
+    },
+    {
+      "file": "20261007000006_promotion_history_and_reshare.sql",
+      "version": "20261007000006",
+      "normalizedSha256": "e07c6a650a0203f72cb6946a64ad9485c3c0df73d9481ffe573b6d748e7d158a",
+      "functionDeclarationHints": [
+        "public.delete_promotion",
+        "public.reshare_promotion"
+      ]
+    },
+    {
+      "file": "20261007000007_broadcast_notification_contract.sql",
+      "version": "20261007000007",
+      "normalizedSha256": "997b010b5ca9f7153b2cb4cd968a83d479a7bfaa0b7f4a0fdee4ca519efcb619",
+      "functionDeclarationHints": [
+        "public.send_broadcast_notification"
+      ]
+    },
+    {
+      "file": "20261007000008_tournament_prize_save_contract.sql",
+      "version": "20261007000008",
+      "normalizedSha256": "4b90252ed79f541e6e8c78093d0e2f1f28df7549738c8ffddfa0c7e7a16926c3",
+      "functionDeclarationHints": [
+        "public.save_tournament_prizes"
+      ]
+    },
+    {
+      "file": "20261007000009_lounge_column_update_boundaries.sql",
+      "version": "20261007000009",
+      "normalizedSha256": "1428b7a01d4aabaae59c97c721efe69b62efd11b21e3d618c84de701a6096175",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000010_onboarding_activity_room_contract.sql",
+      "version": "20261007000010",
+      "normalizedSha256": "412b7511bfc522c450e7c899bbf6f0209977ac35ede8d077d53831a74a109765",
+      "functionDeclarationHints": [
+        "public.batch_complete_onboarding_v2"
+      ]
+    },
+    {
+      "file": "20261007000011_extra_management_contract.sql",
+      "version": "20261007000011",
+      "normalizedSha256": "65844857b69106a4e13adfd0d16d6392e9e07de37a7f27f4ad546871c9b5190f",
+      "functionDeclarationHints": [
+        "public.save_lounge_extra",
+        "public.set_lounge_extra_availability",
+        "public.archive_lounge_extra"
+      ]
+    },
+    {
+      "file": "20261007000012_moderation_request_scope_contract.sql",
+      "version": "20261007000012",
+      "normalizedSha256": "7716c37b153a75fe80370a61d25e51862362a7e52629cd372330c08e1331fa68",
+      "functionDeclarationHints": [
+        "public.create_user_ban_request"
+      ]
+    },
+    {
+      "file": "20261007000013_redemption_option_admin_contract.sql",
+      "version": "20261007000013",
+      "normalizedSha256": "69e1a3a8c43853e520778e4eaf82c2deff218c284b64edf5b18663fbb17653bd",
+      "functionDeclarationHints": [
+        "public.save_redemption_option_admin",
+        "public.archive_redemption_option_admin"
+      ]
+    },
+    {
+      "file": "20261007000014_canteen_combo_and_upsell_contract_v2.sql",
+      "version": "20261007000014",
+      "normalizedSha256": "eec657de0fd5982011261abb1240aec05238fe9a66bf2654c593d34bb7879bc9",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000015_pricing_engine_contract_v2.sql",
+      "version": "20261007000015",
+      "normalizedSha256": "3d2e71f85191c2c1cbacddab7ca0516c2ed893102f7431ad97af55fa19d2af1e",
+      "functionDeclarationHints": [
+        "private.pricing_time_windows_overlap",
+        "public.check_pricing_rule_conflicts",
+        "private.price_room_interval",
+        "public.quote_booking_price",
+        "public.fn_validate_and_clamp_booking_price"
+      ]
+    },
+    {
+      "file": "20261007000016_checkout_pricing_rule_integration.sql",
+      "version": "20261007000016",
+      "normalizedSha256": "c2d7234b083b295368df3fbeb7746afbfff10262aa0a71013c504aea284d5c0c",
+      "functionDeclarationHints": [
+        "private.build_my_booking_checkout_quote"
+      ]
+    },
+    {
+      "file": "20261007000017_pricing_permission_contract.sql",
+      "version": "20261007000017",
+      "normalizedSha256": "fab9a9b7851d0d725a2bc91b80e05ab7a63c1ebd58eeeb202bbcc5c9f1f455f1",
+      "functionDeclarationHints": [
+        "private.permission_key_allowed_for_role"
+      ]
+    },
+    {
+      "file": "20261007000018_revoke_anon_super_admin_probe.sql",
+      "version": "20261007000018",
+      "normalizedSha256": "144f020c96f0e590dcad61b75bb1f7860deab393821589ecfa3f5eba1e2a3e67",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000019_scoped_mutation_policy_hardening.sql",
+      "version": "20261007000019",
+      "normalizedSha256": "ca65fee33e8806c7e2eb28c625048fa7dfd7c996c1b1b19f797d9a17868bd4a7",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261007000020_tournament_point_delivery_status.sql",
+      "version": "20261007000020",
+      "normalizedSha256": "e2b9fe43d87a2fcbe46958fdd85fc103f03980763f5fc3e298741c573ef127cf",
+      "functionDeclarationHints": [
+        "public.award_tournament_prizes"
+      ]
+    },
+    {
+      "file": "20261007103018_checkout_voucher_allocation_and_price_stability.sql",
+      "version": "20261007103018",
+      "normalizedSha256": "a0cf60bedf230e049782c583866cfea6b6bcc407760c33d861329ab378d3eeb9",
+      "functionDeclarationHints": [
+        "public.fn_validate_and_clamp_booking_price",
+        "public.create_my_booking_checkout",
+        "public.consume_voucher_by_code",
+        "private.build_my_booking_checkout_quote"
+      ]
+    },
+    {
+      "file": "20261007103019_canteen_combo_order_integrity.sql",
+      "version": "20261007103019",
+      "normalizedSha256": "54a14506d8b82ef9fe6c551f1a76184dec02d5d7a62012420d1cf67757e1a24d",
+      "functionDeclarationHints": [
+        "private.canteen_combo_window_available",
+        "public.place_canteen_order",
+        "private.get_canteen_upsell_suggestions",
+        "public.get_upsell_suggestions",
+        "public.normalize_canteen_order_items",
+        "public.record_upsell_event",
+        "public.get_canteen_menu",
+        "public.save_canteen_combo"
+      ]
+    },
+    {
+      "file": "20261007103029_pricing_weekly_conflict_integrity.sql",
+      "version": "20261007103029",
+      "normalizedSha256": "619cdcbf13e494d2b451274696813b64c2f374de992ca32685380b0d1ee56728",
+      "functionDeclarationHints": [
+        "private.pricing_rule_windows_overlap",
+        "public.check_pricing_rule_conflicts_v2",
+        "public.check_pricing_rule_conflicts"
+      ]
+    },
+    {
+      "file": "20261007114816_client_request_contract_completion.sql",
+      "version": "20261007114816",
+      "normalizedSha256": "4c9f4f2efc46aa3d022c4b35bc956bcb5f4feddf85cb7aef40b7a3e33877fd9f",
+      "functionDeclarationHints": [
+        "public.get_booking_timeline_for_customer",
+        "private.booking_extension_quote",
+        "public.fn_validate_and_clamp_booking_price",
+        "public.extend_booking_session",
+        "public.approve_booking_extension"
+      ]
+    },
+    {
+      "file": "20261007115950_approved_extension_payment_integrity.sql",
+      "version": "20261007115950",
+      "normalizedSha256": "a6bd8909bd49ad90ab3de2b4c83db3b2f5ef4c6ec3eac3ab4f2747dae8180ac6",
+      "functionDeclarationHints": [
+        "public.approve_booking_extension"
+      ]
+    },
+    {
+      "file": "20261009000001_booking_hold_occupied_room_capacity.sql",
+      "version": "20261009000001",
+      "normalizedSha256": "89f79f6ea927adc40663b7e2d16c45edbbddc7df544d913c828e1544f5b6ccc2",
+      "functionDeclarationHints": [
+        "public.acquire_booking_hold"
+      ]
+    },
+    {
+      "file": "20261009000002_cashier_writer_renewal_without_mode_change.sql",
+      "version": "20261009000002",
+      "normalizedSha256": "b7e12f050986adcfc7863d83bbeffc760e93482a6e8bc624ff05d66f93ecbbfc",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261009000003_points_balance_active_account_authority.sql",
+      "version": "20261009000003",
+      "normalizedSha256": "0ceee11e4420c064e0f1d25ec3f4de64cee3e86cc6f679ddf8792a78df32e5d7",
+      "functionDeclarationHints": [
+        "public.get_user_points_balance"
+      ]
+    },
+    {
+      "file": "20261009000004_account_anonymization_transaction.sql",
+      "version": "20261009000004",
+      "normalizedSha256": "6e68d295a354fa447f705bc5721690596071c18cd663c644d1b2dc72c2ec4582",
+      "functionDeclarationHints": [
+        "public.anonymize_account_for_deletion"
+      ]
+    },
+    {
+      "file": "20261009000005_checkout_room_booking_eligibility.sql",
+      "version": "20261009000005",
+      "normalizedSha256": "734dc8a71bf8323bfef1a3394085f148d795120dba87db7890570f1bc4ccb3c1",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261010120058_eligible_legacy_lounge_access.sql",
+      "version": "20261010120058",
+      "normalizedSha256": "281d6adf2723c3b1ba97ec488f2bf7b33485e26cf46e27c538901f97a93fb43b",
+      "functionDeclarationHints": [
+        "public._playspot_is_super_admin",
+        "public._playspot_has_lounge_access"
+      ]
+    },
+    {
+      "file": "20261010120419_durable_auth_disable_recovery.sql",
+      "version": "20261010120419",
+      "normalizedSha256": "bd7b904dd5859728e8e60edc45c40e36d9f108f2b90e16aa6eacdf15210b51cd",
+      "functionDeclarationHints": [
+        "private.queue_auth_disabling",
+        "public.claim_auth_disable_tasks",
+        "public.finish_auth_disable_task",
+        "public.get_auth_disable_recovery_status"
+      ]
+    },
+    {
+      "file": "20261010121841_shift_rpc_write_boundary.sql",
+      "version": "20261010121841",
+      "normalizedSha256": "73acdfd5fe3ca34084fcce73358582be1538dee79200ef49d430170d01c107d2",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261010123112_blind_shift_read_boundary.sql",
+      "version": "20261010123112",
+      "normalizedSha256": "166a774fcbdd3ad201f15bbe168119dc7ef1a81bfe8ce714b9d77301ec0a6ccb",
+      "functionDeclarationHints": [
+        "private.can_view_shift_financials",
+        "private.mask_shift_financials",
+        "public.get_visible_shifts",
+        "public.get_shift_report",
+        "public.get_cashier_performance",
+        "public.get_lounge_comparison",
+        "private._blind_source_get_current_shift",
+        "public.get_current_shift",
+        "private._blind_source_get_lounge_live_shift_overview",
+        "public.get_lounge_live_shift_overview",
+        "public.blind_close_shift",
+        "public.close_shift",
+        "public.close_lounge_shift",
+        "public.get_lounge_details",
+        "public.open_lounge_shift"
+      ]
+    },
+    {
+      "file": "20261010131519_eligible_canonical_lounge_authorization.sql",
+      "version": "20261010131519",
+      "normalizedSha256": "a07fef16e913b4d1f5ee07bbdd76a9a286960a015bb7704229f267bea522218e",
+      "functionDeclarationHints": [
+        "private.can_operate_playspot_lounge",
+        "private.can_manage_playspot_lounge",
+        "private.current_user_role",
+        "private.is_lounge_member",
+        "public.is_lounge_member_or_admin",
+        "private.permission_role"
+      ]
+    },
+    {
+      "file": "20261010134409_eligible_booking_hold_and_checkout_actor.sql",
+      "version": "20261010134409",
+      "normalizedSha256": "28219eac8395db165a524b631d1faf112524368b9571119f7b0734fcd15ca8e1",
+      "functionDeclarationHints": [
+        "private.require_active_booking_actor"
+      ]
+    },
+    {
+      "file": "20261011060637_atomic_staff_provisioning.sql",
+      "version": "20261011060637",
+      "normalizedSha256": "72ff1a319d112bcd147b40a821ef013690742b38d39dca467f2f747836af6cc5",
+      "functionDeclarationHints": [
+        "public.finalize_lounge_staff_provisioning",
+        "public.recover_lounge_staff_provisioning"
+      ]
+    },
+    {
+      "file": "20261011065428_payout_cash_commission_settlement.sql",
+      "version": "20261011065428",
+      "normalizedSha256": "7c77442b64e2be3beee64234d23bedfc49c974a3e2c725cc8dcdd5088c3520c9",
+      "functionDeclarationHints": [
+        "private.assert_payout_admin",
+        "private.payment_custody_fingerprint",
+        "private.payment_has_valid_financials",
+        "public.record_payment_funds_custody",
+        "public.get_payment_funds_review",
+        "private.guard_partial_cash_payment",
+        "private.assert_payout_settlement",
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "private.guard_payout_settlement_transition",
+        "public.approve_payout",
+        "public.start_payout_processing",
+        "public.complete_payout",
+        "public.mark_payout_paid",
+        "public.cancel_payout",
+        "public.resolve_payout_review",
+        "public.get_payout_details",
+        "public.fail_payout"
+      ]
+    },
+    {
+      "file": "20261011071308_booking_completion_collected_balance.sql",
+      "version": "20261011071308",
+      "normalizedSha256": "28bb3504f65fe2ef95834c9c096600d02c4cee6bf038844f8b18094449cd3b97",
+      "functionDeclarationHints": [
+        "private.booking_collected_amount",
+        "public.complete_booking_session"
+      ]
+    },
+    {
+      "file": "20261011072030_branch_booking_read_scope.sql",
+      "version": "20261011072030",
+      "normalizedSha256": "0d9b236f106a68e1d8938d6bfca378092ffde887d87efc10ac42de73777ce33d",
+      "functionDeclarationHints": [
+        "public.get_all_bookings_admin"
+      ]
+    },
+    {
+      "file": "20261011072728_future_booking_offline_coverage_boundary.sql",
+      "version": "20261011072728",
+      "normalizedSha256": "45c83f29519bcef0022416b7942426fceea110bf3dd20c11248d03d5fb5f6864",
+      "functionDeclarationHints": [
+        "private.online_booking_outside_offline_coverage",
+        "private.guard_cashier_online_hold",
+        "private.guard_cashier_online_booking",
+        "private.offline_booking_interval",
+        "public.get_lounge_operating_status"
+      ]
+    },
+    {
+      "file": "20261011075336_booking_collection_remaining_balance.sql",
+      "version": "20261011075336",
+      "normalizedSha256": "1c4cbc1d3134de33431bcaca94e91db24cc010e9998b563657aff63806affc8e",
+      "functionDeclarationHints": [
+        "public.complete_booking_payment"
+      ]
+    },
+    {
+      "file": "20261011120000_fix_residual_backend_issues.sql",
+      "version": "20261011120000",
+      "normalizedSha256": "a86bfe99275732b6d503e4177769a9c324173b621679b248a5df3e90061c20cd",
+      "functionDeclarationHints": [
+        "public.apply_booking_discount",
+        "public.validate_voucher_by_code",
+        "public.complete_booking_session",
+        "public.complete_booking_payment",
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "public.get_all_bookings_admin",
+        "public.delete_lounge_admin"
+      ]
+    },
+    {
+      "file": "20261011130000_fix_cashier_writer_handover_and_online_availability.sql",
+      "version": "20261011130000",
+      "normalizedSha256": "200afc86e995c3a99350ce8a9947ab3660793626cd4bc5927373080bfa6e1289",
+      "functionDeclarationHints": [
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "public.get_lounge_operating_status",
+        "public.blind_close_shift"
+      ]
+    },
+    {
+      "file": "20261011133000_resolve_rpc_overload_ambiguities.sql",
+      "version": "20261011133000",
+      "normalizedSha256": "0e6de6d417f0ce8558ab19aa307c24aa0af1732ee490ea233c37ce8d0897eda8",
+      "functionDeclarationHints": [
+        "public.start_tournament_match"
+      ]
+    },
+    {
+      "file": "20261011133001_latest_commit_contract_hardening.sql",
+      "version": "20261011133001",
+      "normalizedSha256": "7039fbc9b4f8fa847af871fd5436781199852d61f6f61b9fdba75aa5c031c742",
+      "functionDeclarationHints": [
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "public.complete_booking_session",
+        "public.complete_booking_payment",
+        "public.get_all_bookings_admin",
+        "public.refresh_cashier_writer",
+        "public.get_lounge_online_availability",
+        "public.blind_close_shift",
+        "public.get_lounge_operating_status",
+        "public.validate_voucher_by_code",
+        "public.delete_lounge_admin",
+        "public.apply_booking_discount",
+        "public.start_tournament_match"
+      ]
+    },
+    {
+      "file": "20261011133002_canteen_catalogue_deletion_tombstones.sql",
+      "version": "20261011133002",
+      "normalizedSha256": "e932ae55523ab811c2e09deabf7c7b7a69428f280bf90e97ffbb3dbabff8ae3c",
+      "functionDeclarationHints": [
+        "private.guard_catalogue_tombstone",
+        "public.archive_canteen_catalogue_item"
+      ]
+    },
+    {
+      "file": "20261015192841_booking_legacy_cash_ledger_agreement.sql",
+      "version": "20261015192841",
+      "normalizedSha256": "0ee9e6ac408f82a19fd5f1a069f3324535d63b608a2e6a630f78dcdb733a1315",
+      "functionDeclarationHints": [
+        "private.booking_collected_amount"
+      ]
+    },
+    {
+      "file": "20261015193610_tournament_resolved_bracket_progression.sql",
+      "version": "20261015193610",
+      "normalizedSha256": "b716a578b8eb02eb2add6d2869b2af4d151d4e9af606e2641ec563fb6d6d6220",
+      "functionDeclarationHints": [
+        "public.apply_tournament_walkovers",
+        "public.publish_tournament",
+        "public.confirm_match_result",
+        "public.resolve_tournament_dispute",
+        "public.complete_tournament"
+      ]
+    },
+    {
+      "file": "20261015220755_tournament_clock_phase_transitions.sql",
+      "version": "20261015220755",
+      "normalizedSha256": "ee4e03e1f67d210e740d4a14aaf68cb437dafd32f1e6b4683f4a6960f2ac76a2",
+      "functionDeclarationHints": [
+        "private.advance_tournament_clock_phases"
+      ]
+    },
+    {
+      "file": "20261015221433_tournament_scoped_roster_read.sql",
+      "version": "20261015221433",
+      "normalizedSha256": "a7b210ede04e50ad8caf86af0545e93e2be217dd5a57c1aaf4e55adb1eb17c89",
+      "functionDeclarationHints": [
+        "public.get_tournament_participant_names"
+      ]
+    },
+    {
+      "file": "20261015221806_tournament_registration_payment_lifecycle.sql",
+      "version": "20261015221806",
+      "normalizedSha256": "b69773960285306552994f8f3e07a3994395d70c715df7721607afecdf4c6e69",
+      "functionDeclarationHints": [
+        "public.register_for_tournament",
+        "public.record_cash_tournament_payment",
+        "private.promote_tournament_waitlist_internal"
+      ]
+    },
+    {
+      "file": "20261015223039_tournament_balanced_draw_bronze_playoff.sql",
+      "version": "20261015223039",
+      "normalizedSha256": "f8e29f6293fd9dc3d96a01849d9e6a78d489cae36b075f0edbc65c9bea4d28d1",
+      "functionDeclarationHints": [
+        "public.apply_tournament_walkovers",
+        "public.draw_tournament_bracket",
+        "public.complete_tournament"
+      ]
+    },
+    {
+      "file": "20261016103116_tournament_match_start_lifecycle.sql",
+      "version": "20261016103116",
+      "normalizedSha256": "c8a81e17ae0c0494ec778d26f1641e5d7867ce5c66775c7bb627cd545aac38f9",
+      "functionDeclarationHints": [
+        "public.start_tournament_match",
+        "public.submit_match_result",
+        "public.auto_confirm_tournament_results"
+      ]
+    },
+    {
+      "file": "20261016143000_public_guest_canteen_combo_preview.sql",
+      "version": "20261016143000",
+      "normalizedSha256": "03602566cb304caf7987ecf32ca265de7cf9b14549a97059a68ff8ccad8826e3",
+      "functionDeclarationHints": [
+        "public.get_public_canteen_combos"
+      ]
+    },
+    {
+      "file": "20261016163000_close_terminal_pending_extensions.sql",
+      "version": "20261016163000",
+      "normalizedSha256": "0e6b4eb811b1ab3941266348f9aaad98d1203cb0c0c59ecb7455704ec2a4a309",
+      "functionDeclarationHints": [
+        "private.expire_terminal_booking_extension"
+      ]
+    },
+    {
+      "file": "20261016211005_cash_session_start_before_collection.sql",
+      "version": "20261016211005",
+      "normalizedSha256": "67180a2bc629c9172bd76ae12cfea68aaab73bd91c3a84932516dff88fd84264",
+      "functionDeclarationHints": [
+        "public.start_booking_session",
+        "public.create_manual_booking_admin"
+      ]
+    },
+    {
+      "file": "20261019212746_live_request_ownership_and_resolution.sql",
+      "version": "20261019212746",
+      "normalizedSha256": "03ace23e26cedc1c1931a1762d204177e1b29b2b5c067fe3a2ff5cf484516f52",
+      "functionDeclarationHints": [
+        "public.resolve_live_request"
+      ]
+    },
+    {
+      "file": "20261019212750_live_session_visit_number.sql",
+      "version": "20261019212750",
+      "normalizedSha256": "53e6e6c1314a5333cfde7fdadc8796bb457b6f87df5215029a59f48c574da839",
+      "functionDeclarationHints": [
+        "public.get_live_bookings_with_items"
+      ]
+    },
+    {
+      "file": "20261020123340_live_booking_read_permissions.sql",
+      "version": "20261020123340",
+      "normalizedSha256": "e223ab060851aa864387febf17a781359a8e5126659f9139acfb4b8c04f87df3",
+      "functionDeclarationHints": [
+        "public.get_live_bookings_with_items"
+      ]
+    },
+    {
+      "file": "20261020151000_sync_lounge_review_summary.sql",
+      "version": "20261020151000",
+      "normalizedSha256": "6c7d3c8c755d9eda1a03af9052e787cb4386897ca8ee903ff69900fc0a626f3b",
+      "functionDeclarationHints": [
+        "public.update_lounge_average_rating"
+      ]
+    },
+    {
+      "file": "20261021120000_extension_approval_is_not_collection.sql",
+      "version": "20261021120000",
+      "normalizedSha256": "a5dbe2208cc4f518ed4b7fc5a1d7e0944d875ced4cc15834d36afef83459a4ac",
+      "functionDeclarationHints": [
+        "public.approve_booking_extension",
+        "public.extend_booking_session"
+      ]
+    },
+    {
+      "file": "20261021120000_live_session_read_contract.sql",
+      "version": "20261021120000",
+      "normalizedSha256": "7c79172fa33fedf4117a8d39867b5eb520bdc1bce9cd055aad48ce3a3307cce5",
+      "functionDeclarationHints": [
+        "public.get_live_bookings_with_items",
+        "public.get_all_bookings_admin"
+      ]
+    },
+    {
+      "file": "20261025000001_open_time_partial_payment_status.sql",
+      "version": "20261025000001",
+      "normalizedSha256": "50da7df5c9a2d15586b25055758fc610f139b300ec73ebd298aefae07a41eee1",
+      "functionDeclarationHints": []
+    },
+    {
+      "file": "20261025101139_atomic_discount_cash_checkout.sql",
+      "version": "20261025101139",
+      "normalizedSha256": "1fbf312de76d6fe6657cbc2b7be27c3f27c65ea9c4aae2c8136d7758315e60f5",
+      "functionDeclarationHints": [
+        "public.collect_booking_cash_partial",
+        "public.checkout_booking_cash_atomic"
+      ]
+    },
+    {
+      "file": "20261025151217_owner_permission_write_boundary.sql",
+      "version": "20261025151217",
+      "normalizedSha256": "29822ad4fd873ead61d70a1548c84f5c86319db0ba97a92fc9ddd9b4855afb6d",
+      "functionDeclarationHints": [
+        "public.get_lounge_staff_permissions",
+        "public.set_staff_permission",
+        "public.update_role_permission"
+      ]
+    },
+    {
+      "file": "20261025170000_guard_pre_session_manual_transfer_total.sql",
+      "version": "20261025170000",
+      "normalizedSha256": "7bb6c6c8cb8d149edbd1c7c9caf605cd51611da3b508aa64d47dee3fe80ef0e7",
+      "functionDeclarationHints": [
+        "private.guard_pre_session_manual_transfer_total"
+      ]
+    },
+    {
+      "file": "20261025225255_canonical_booking_collections.sql",
+      "version": "20261025225255",
+      "normalizedSha256": "c9b285617d41adf064db95bb15fdac7e3abfeb5a0427d03249c5bd514d8b3526",
+      "functionDeclarationHints": [
+        "private.reject_booking_money_movement_mutation",
+        "private.validate_booking_money_movement",
+        "private.validate_booking_movement_payout_entry",
+        "public.verify_booking_deposit_transfer",
+        "private.guard_canonical_booking_payment_write",
+        "private.cash_collection_paid_amount",
+        "private.apply_partial_cash_collection_with_movement",
+        "public.collect_booking_cash_partial"
+      ]
+    },
+    {
+      "file": "20261025225913_branch_booking_refund_policy.sql",
+      "version": "20261025225913",
+      "normalizedSha256": "f7e2e5369bd62f3bf609edf82e8b36d9c3fdc6525e3cdafaf0185b21c5b380cf",
+      "functionDeclarationHints": [
+        "private.reject_booking_refund_policy_mutation",
+        "private.snapshot_booking_refund_policy",
+        "private.guard_booking_refund_policy_snapshot",
+        "public.configure_branch_booking_refund_policy",
+        "public.get_branch_booking_refund_policy",
+        "private.booking_refund_policy_decision"
+      ]
+    },
+    {
+      "file": "20261026100000_guard_paid_deposit_payment_quote.sql",
+      "version": "20261026100000",
+      "normalizedSha256": "b2b1e871da65a1433a379da19949d4679b52f69328d032952b4a39fa60b9619f",
+      "functionDeclarationHints": [
+        "public.get_booking_payment_destination"
+      ]
+    },
+    {
+      "file": "20261027150000_manual_refund_reversal_accounting.sql",
+      "version": "20261027150000",
+      "normalizedSha256": "140a2a9673b6f8a5ffab5ae01ca4cedd737f956f07ffc4e7374d0c6fce83fa88",
+      "functionDeclarationHints": [
+        "private.validate_booking_money_movement",
+        "private.assert_booking_movement_not_payout_locked",
+        "private.calculate_refund_commission_minor",
+        "public.enforce_payment_financials",
+        "private.cash_collection_paid_amount",
+        "private.booking_collected_amount",
+        "private.apply_partial_cash_collection_with_movement",
+        "public.reject_manual_booking",
+        "public.initiate_booking_refund",
+        "public.cancel_booking_refund_request",
+        "public.execute_booking_refund",
+        "public.get_booking_refund_summary"
+      ]
+    },
+    {
+      "file": "20261027180000_refund_aware_payout_reconciliation.sql",
+      "version": "20261027180000",
+      "normalizedSha256": "933f6a23224406d92c94c07a59acc372b7b0ec63201240048a3d847390558cb5",
+      "functionDeclarationHints": [
+        "public.verify_booking_deposit_transfer",
+        "private.guard_canonical_booking_payment_write",
+        "private.assert_booking_movement_not_payout_locked",
+        "private.cash_collection_paid_amount",
+        "private.assert_lounge_movements_reconciled",
+        "private.assert_payout_settlement",
+        "public.get_pending_payouts_overview",
+        "public.create_payout",
+        "private.release_cancelled_payout_payments",
+        "public.cancel_payout",
+        "public.fail_payout",
+        "public.resolve_payout_review",
+        "public.get_payout_details"
+      ]
+    },
+    {
+      "file": "20261031111003_refund_audit_contract.sql",
+      "version": "20261031111003",
+      "normalizedSha256": "cc6d0e2548fc768f1eeb74944cd1014cb6e96aeb384f4e562fe767c6a1efcce9",
+      "functionDeclarationHints": [
+        "private.prevent_audit_modification",
+        "private.log_audit_event",
+        "public.initiate_booking_refund",
+        "public.cancel_booking_refund_request",
+        "public.execute_booking_refund"
+      ]
+    }
+  ]
+}

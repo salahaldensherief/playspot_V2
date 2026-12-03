@@ -1,0 +1,27 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "tests": [
+    "actual Mobile/Dashboard booking: agreement60, payment60, one movement60, one shift60, commission9/net51 after lost ACK",
+    "two simultaneous distinct settlement operations: one success, one55000, no double collection",
+    "winning transfer receipt safely replays after concurrent request",
+    "concurrent settlement independently reconciles one payment/movement/shift and commission"
+  ],
+  "passed": 4,
+  "clientBooking": "e9f2ba5a-a3b5-4962-84d7-2648854fbf8b",
+  "concurrentBooking": "efccd6de-6d73-4673-8251-e963b0816aa7",
+  "migrations": [
+    {
+      "name": "20261102162848_no_deposit_activity_settlement.sql",
+      "sha256": "d00505e7caaf9f27c115d45b4f0920f1fa558a349b98baf647e5ee7c0d8ee51c"
+    },
+    {
+      "name": "20261102170051_activity_booking_operational_fields.sql",
+      "sha256": "93cf02be219dd81c156932c2900d25d1bd13b5ce91f4058c71d86fcfe85439a5"
+    },
+    {
+      "name": "20261102173103_booking_page_canonical_columns.sql",
+      "sha256": "8bc9cb3b901a0bc469b0e01bf5080612b204dafb6ba63a6ac4c037b7863337f1"
+    }
+  ],
+  "evidence": "Actual local GoTrue/PostgREST plus independent PostgreSQL after actual Dart clients; synthetic rows preserved; not UI/hosted/bank acceptance"
+}

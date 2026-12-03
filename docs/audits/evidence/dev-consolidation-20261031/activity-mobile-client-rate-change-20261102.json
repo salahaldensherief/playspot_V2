@@ -1,0 +1,1 @@
+{"environment":"http://127.0.0.1:56821","phase":"verify-rate-change","booking":"a049630d-894a-46f3-9ee5-d07c8eb0b9d6","originalAgreedRate":60,"currentCatalogueRate":80,"evidence":"Actual Mobile Auth, discovery/room data sources, booking repository, canonical booking and customer RLS read; not interactive UI E2E"}

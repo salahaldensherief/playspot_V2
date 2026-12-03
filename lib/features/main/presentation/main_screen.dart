@@ -1,3 +1,4 @@
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
@@ -10,9 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/features/home/presentation/home_cubit.dart';
 import 'package:playspot/features/home/presentation/home_screen.dart';
@@ -23,8 +22,12 @@ import 'package:playspot/features/my_bookings/presentation/my_bookings_screen.da
 
 import '../../../art_core/presentation/locale_cubit.dart';
 import '../../../art_core/router/router_keys.dart';
+import '../../../art_core/widgets/layout/app_bottom_sheet.dart';
 import '../../active_session/presentation/active_session_cubit.dart';
 import '../../active_session/presentation/active_session_state.dart';
+import '../../active_session/presentation/widgets/lounge_review_bottom_sheet.dart';
+import '../../notifications/presentation/notifications_cubit.dart';
+import '../../notifications/presentation/notifications_state.dart';
 import '../../my_bookings/presentation/my_bookings_cubit.dart';
 import '../../app_status/domain/entities/app_status_type.dart';
 import '../../app_status/presentation/cubit/app_status_cubit.dart';
@@ -42,7 +45,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   late int _selectedIndex;
   int? _previousPointsBalance;
-  
+
   final Map<int, DateTime> _lastRefreshTime = {};
   final Map<int, bool> _hasPendingRefresh = {};
   final Map<int, Timer?> _pendingRefreshTimers = {};
@@ -55,9 +58,14 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _selectedIndex = widget.initialIndex;
     _previousPointsBalance = context.read<ProfileCubit>().state.pointsBalance;
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshModuleData(_selectedIndex);
+      if (!mounted) return;
+      if (_selectedIndex == 0) {
+        context.read<ActiveSessionCubit>().loadActiveSession();
+      } else {
+        _refreshModuleData(_selectedIndex);
+      }
       _lastRefreshTime[_selectedIndex] = DateTime.now();
     });
   }
@@ -67,7 +75,9 @@ class _MainScreenState extends State<MainScreen> {
     for (final timer in _pendingRefreshTimers.values) {
       timer?.cancel();
     }
-    AppLogger.debug("CLEAN_UP: MainScreen and Home branch disposed successfully.");
+    AppLogger.debug(
+      "CLEAN_UP: MainScreen and Home branch disposed successfully.",
+    );
     super.dispose();
   }
 
@@ -99,7 +109,8 @@ class _MainScreenState extends State<MainScreen> {
       }
     }
 
-    final bool isStale = lastRefresh == null || now.difference(lastRefresh) > _refreshThreshold;
+    final bool isStale =
+        lastRefresh == null || now.difference(lastRefresh) > _refreshThreshold;
 
     if (force || isStale) {
       _lastRefreshTime[index] = now;
@@ -112,7 +123,9 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _refreshModuleData(int index, {bool force = false}) {
-    AppLogger.debug("AUTO_REFRESH: Refreshing data for module index $index (force=$force)");
+    AppLogger.debug(
+      "AUTO_REFRESH: Refreshing data for module index $index (force=$force)",
+    );
     try {
       switch (index) {
         case 0:
@@ -132,8 +145,6 @@ class _MainScreenState extends State<MainScreen> {
     }
   }
 
-
-
   @override
   void didUpdateWidget(covariant MainScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -147,30 +158,71 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
     final screens = [
-      const HomeScreen(),
+      HomeScreen(isActive: _selectedIndex == 0),
       const MyBookingsScreen(isTab: true),
       const ProfileScreen(),
     ];
 
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final double navBarBottom = !kIsWeb && Platform.isAndroid 
+    final double navBarBottom = !kIsWeb && Platform.isAndroid
         ? (bottomPadding > 0 ? bottomPadding + 10.h : 20.h)
         : 30.h;
 
     return MultiBlocListener(
       listeners: [
         BlocListener<LocaleCubit, Locale>(
+          listenWhen: (previous, current) => previous != current,
           listener: (context, locale) {
             _refreshModuleData(_selectedIndex, force: true);
           },
         ),
         BlocListener<ActiveSessionCubit, ActiveSessionState>(
           listenWhen: (prev, curr) =>
-              prev.status != ActiveSessionStatus.loaded && curr.status == ActiveSessionStatus.loaded && curr.session != null,
+              prev.status != ActiveSessionStatus.loaded &&
+              curr.status == ActiveSessionStatus.loaded &&
+              curr.session != null,
           listener: (context, state) {
             try {
               context.pushNamed(RouterKeys.activeSession);
-            } catch (_) {}
+            } catch (e) {
+              AppLogger.debug('Active session navigation skipped: $e');
+            }
+          },
+        ),
+        BlocListener<ActiveSessionCubit, ActiveSessionState>(
+          listenWhen: (prev, curr) =>
+              prev.pendingReviewSession != curr.pendingReviewSession &&
+              curr.pendingReviewSession != null,
+          listener: (context, state) {
+            final session = state.pendingReviewSession;
+            if (session == null) return;
+            final cubit = context.read<ActiveSessionCubit>();
+            AppBottomSheet.show(
+              context: context,
+              enableDrag: false,
+              isDismissible: false,
+              child: LoungeReviewBottomSheet(
+                loungeName: session.loungeName.isNotEmpty
+                    ? session.loungeName
+                    : session.roomName,
+                onSubmit: (rating, comment) => cubit.submitReview(
+                  rating: rating,
+                  comment: comment,
+                  reviewSession: session,
+                ),
+              ),
+            ).whenComplete(() => cubit.releaseReviewPrompt(session.bookingId));
+          },
+        ),
+        BlocListener<NotificationsCubit, NotificationsState>(
+          listenWhen: (prev, curr) =>
+              prev.pendingActiveSessionKey != curr.pendingActiveSessionKey &&
+              curr.pendingActiveSessionKey != null,
+          listener: (context, state) {
+            context
+                .read<NotificationsCubit>()
+                .clearPendingActiveSessionNavigation();
+            context.pushNamed(RouterKeys.activeSession);
           },
         ),
         BlocListener<ProfileCubit, ProfileState>(
@@ -181,10 +233,12 @@ class _MainScreenState extends State<MainScreen> {
               final gainedPoints = state.pointsBalance - prev;
               GameHudToast.show(
                 context,
-                AppStrings.pointsEarnedToast.tr(args: [
-                  gainedPoints.toString(),
-                  state.pointsBalance.toString(),
-                ]),
+                AppStrings.pointsEarnedToast.tr(
+                  args: [
+                    gainedPoints.toString(),
+                    state.pointsBalance.toString(),
+                  ],
+                ),
                 type: ToastType.success,
               );
             }
@@ -224,10 +278,32 @@ class _MainScreenState extends State<MainScreen> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: navBarBottom,
-                    child: RepaintBoundary(
-                      child: _buildGlassNavBar(),
+                    bottom: 0,
+                    child: IgnorePointer(
+                      child: Container(
+                        height: 84.h,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              PlaySpotColors.of(
+                                context,
+                              ).canvas.withValues(alpha: 0.0),
+                              PlaySpotColors.of(
+                                context,
+                              ).canvas.withValues(alpha: 0.92),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: navBarBottom,
+                    child: RepaintBoundary(child: _buildGlassNavBar()),
                   ),
                 ],
               ),
@@ -239,50 +315,73 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildGlassNavBar() {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colors = PlaySpotColors.of(context);
+    final isDark = colors.isDark;
 
-    return Container(
-      margin: 24.horizontalPadding,
-      height: 68.h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(34.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.4),
-            blurRadius: 25,
-            offset: const Offset(0, 10),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 336),
+        child: Container(
+          margin: EdgeInsets.symmetric(horizontal: 24.w),
+          height:
+              58.h +
+              12.h * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: isDark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.48),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.09),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.03),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(34.r),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.03) : Colors.black.withOpacity(0.02),
-              borderRadius: BorderRadius.circular(34.r),
-              border: Border.all(
-                color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08),
-                width: 1.0,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                padding: EdgeInsets.all(5.w),
+                decoration: BoxDecoration(
+                  color: colors.surface.withValues(alpha: isDark ? 0.92 : 0.96),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: colors.borderStrong.withValues(
+                      alpha: isDark ? 0.7 : 0.85,
+                    ),
+                    width: 1.0,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildNavItem(0, TablerIcons.home, AppStrings.home.tr()),
+                    _buildNavItem(
+                      1,
+                      TablerIcons.calendar,
+                      AppStrings.bookings.tr(),
+                    ),
+                    _buildNavItem(
+                      2,
+                      TablerIcons.user,
+                      AppStrings.profile.tr(),
+                    ),
+                  ],
+                ),
               ),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.05),
-                  isDark ? Colors.white.withOpacity(0.01) : Colors.black.withOpacity(0.01),
-                ],
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildNavItem(0, TablerIcons.home, AppStrings.home.tr()),
-                _buildNavItem(1, TablerIcons.calendar, AppStrings.bookings.tr()),
-                _buildNavItem(2, TablerIcons.user, AppStrings.profile.tr()),
-              ],
             ),
           ),
         ),
@@ -291,54 +390,62 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildNavItem(int index, IconData icon, String label) {
-    bool isSelected = _selectedIndex == index;
+    final colors = PlaySpotColors.of(context);
+    final isDark = colors.isDark;
+    final bool isSelected = _selectedIndex == index;
+    final activeBg = isDark
+        ? colors.accent.withValues(alpha: 0.22)
+        : colors.accentSoft;
+    final activeFg = isDark ? colors.secondaryAccent : colors.accent;
 
-    return GestureDetector(
-      onTap: () => _onItemTapped(index),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedContainer(
-            width: 50.w,
-            duration: const Duration(milliseconds: 300),
-            padding: 8.allPadding,
+    return Expanded(
+      flex: isSelected ? 4 : 3,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: label,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999),
+          hoverColor: Colors.transparent,
+          focusColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          splashColor: colors.accent.withValues(alpha: 0.08),
+          onTap: () => _onItemTapped(index),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            height: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppSizes.r12),
-              color: isSelected ? AppColors.neonBlue.withOpacity(0.12) : Colors.transparent, 
-              boxShadow: isSelected
-                  ? [
-                      BoxShadow(
-                        color: AppColors.neonBlue.withOpacity(0.3),
-                        blurRadius: 15,
-                        spreadRadius: 1,
-                      )
-                    ]
-                  : [],
+              borderRadius: BorderRadius.circular(999),
+              color: isSelected ? activeBg : Colors.transparent,
             ),
-            child: Icon(
-              icon,
-              color: isSelected ? AppColors.neonBlue : Colors.white.withOpacity(0.4),
-              size: 20.sp,
-            ),
-          ),
-          4.verticalSpace,
-          if (isSelected)
-            Text(
-              label,
-              style: TextStyle(
-                color: AppColors.neonBlue,
-                fontSize: 9.sp,
-                fontWeight: FontWeight.w600,
-                shadows: [
-                  Shadow(
-                    color: AppColors.neonBlue.withOpacity(0.6),
-                    blurRadius: 10,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  color: isSelected ? activeFg : colors.inkMuted,
+                  size: 19.sp,
+                ),
+                if (isSelected) ...[
+                  SizedBox(width: 6.w),
+                  Flexible(
+                    child: AppText(
+                      text: label,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                      color: activeFg,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
-              ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }

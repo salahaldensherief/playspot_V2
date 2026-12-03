@@ -8,6 +8,8 @@ enum HomeStatus { initial, loading, refreshing, success, failure, loadingMore }
 
 enum LoungeSortType { nearest, topRated }
 
+enum LoungeLayoutMode { list, grid }
+
 class HomeState extends Equatable {
   final HomeStatus status;
   final List<LoungeModel> nearestLounges;
@@ -23,6 +25,7 @@ class HomeState extends Equatable {
   final int currentPage;
   final bool hasReachedMax;
   final LoungeSortType sortType;
+  final LoungeLayoutMode layoutMode;
   final TournamentEntity? nearbyTournament;
   final TournamentEntity? activeRegisteredTournament;
   final TournamentParticipantEntity? activeUserParticipant;
@@ -49,6 +52,7 @@ class HomeState extends Equatable {
     this.currentPage = 0,
     this.hasReachedMax = false,
     this.sortType = LoungeSortType.nearest,
+    this.layoutMode = LoungeLayoutMode.list,
     this.nearbyTournament,
     this.activeRegisteredTournament,
     this.activeUserParticipant,
@@ -72,6 +76,7 @@ class HomeState extends Equatable {
     int? currentPage,
     bool? hasReachedMax,
     LoungeSortType? sortType,
+    LoungeLayoutMode? layoutMode,
     bool clearCity = false,
     TournamentEntity? nearbyTournament,
     bool clearNearbyTournament = false,
@@ -98,7 +103,10 @@ class HomeState extends Equatable {
       currentPage: currentPage ?? this.currentPage,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
       sortType: sortType ?? this.sortType,
-      nearbyTournament: clearNearbyTournament ? null : (nearbyTournament ?? this.nearbyTournament),
+      layoutMode: layoutMode ?? this.layoutMode,
+      nearbyTournament: clearNearbyTournament
+          ? null
+          : (nearbyTournament ?? this.nearbyTournament),
       activeRegisteredTournament: clearActiveRegisteredTournament
           ? null
           : (activeRegisteredTournament ?? this.activeRegisteredTournament),
@@ -127,6 +135,7 @@ class HomeState extends Equatable {
     currentPage,
     hasReachedMax,
     sortType,
+    layoutMode,
     nearbyTournament,
     activeRegisteredTournament,
     activeUserParticipant,

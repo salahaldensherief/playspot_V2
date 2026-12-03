@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../domain/entities/tournament_entity.dart';
 
 /// Parameters for querying the tournaments feed
@@ -37,7 +37,7 @@ class SubmitTournamentPaymentParams extends Equatable {
   final String userId;
   final double amount;
   final String paymentMethod;
-  final File receiptFile;
+  final XFile receiptFile;
 
   const SubmitTournamentPaymentParams({
     required this.participantId,
@@ -50,13 +50,13 @@ class SubmitTournamentPaymentParams extends Equatable {
 
   @override
   List<Object?> get props => [
-        participantId,
-        tournamentId,
-        userId,
-        amount,
-        paymentMethod,
-        receiptFile,
-      ];
+    participantId,
+    tournamentId,
+    userId,
+    amount,
+    paymentMethod,
+    receiptFile.path,
+  ];
 }
 
 /// Parameters for submitting match score and proof
@@ -65,7 +65,7 @@ class SubmitMatchResultParams extends Equatable {
   final String tournamentId;
   final int player1Score;
   final int player2Score;
-  final File? proofFile;
+  final XFile? proofFile;
 
   const SubmitMatchResultParams({
     required this.matchId,
@@ -77,12 +77,12 @@ class SubmitMatchResultParams extends Equatable {
 
   @override
   List<Object?> get props => [
-        matchId,
-        tournamentId,
-        player1Score,
-        player2Score,
-        proofFile,
-      ];
+    matchId,
+    tournamentId,
+    player1Score,
+    player2Score,
+    proofFile?.path,
+  ];
 }
 
 /// Parameters for disputing a match result
@@ -120,10 +120,7 @@ class TournamentDetailsNavParams extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'tournamentId': tournamentId,
-      'tournament': tournament,
-    };
+    return {'tournamentId': tournamentId, 'tournament': tournament};
   }
 }
 
@@ -151,10 +148,6 @@ class TournamentMatchNavParams extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'tournamentId': tournamentId,
-      'matchId': matchId,
-      'match': match,
-    };
+    return {'tournamentId': tournamentId, 'matchId': matchId, 'match': match};
   }
 }

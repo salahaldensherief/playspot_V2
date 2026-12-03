@@ -1,0 +1,6 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "finalSourceSha256": "8f107749156d8eaba4f21ae0334fdd7c51dd5bb323d97d948d47c3a1bb009ee9",
+  "change": "Tightened only the two owned local write policies: unverified payment status required, alongside pending/upcoming lifecycle. No financial row change.",
+  "limitation": "Pre-session paid/partial proof replacement is blocked by policy; that distinct financial scenario was not created for this test."
+}

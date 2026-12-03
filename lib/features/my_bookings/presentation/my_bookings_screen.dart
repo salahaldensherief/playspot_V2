@@ -12,12 +12,13 @@ import 'package:playspot/art_core/widgets/layout/app_refresh_indicator.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/features/my_bookings/presentation/widgets/booking_card.dart';
+import 'package:playspot/features/my_bookings/presentation/widgets/cancel_booking_reason_dialog.dart';
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
 import '../../../../art_core/theme/app_sizes.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
+import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../../../art_core/widgets/layout/app_state_view.dart';
-import '../../../../art_core/widgets/layout/app_dialog.dart';
 import 'my_bookings_cubit.dart';
 import 'my_bookings_state.dart';
 
@@ -47,12 +48,15 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
   @override
   void initState() {
     super.initState();
-    final initIdx = (widget.initialTabIndex != null &&
-            widget.initialTabIndex! >= 0 &&
-            widget.initialTabIndex! <= 2)
-        ? widget.initialTabIndex!
+    final requestedTab = widget.initialTabIndex;
+    final initIdx = (requestedTab != null && requestedTab >= 0 && requestedTab <= 2)
+        ? requestedTab
         : 0;
-    _tabController = TabController(length: 3, vsync: this, initialIndex: initIdx);
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+      initialIndex: initIdx,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<MyBookingsCubit>().refreshBookingsIfStale();
@@ -68,11 +72,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     if (widget.highlightedBookingId != oldWidget.highlightedBookingId ||
         widget.initialTabIndex != oldWidget.initialTabIndex) {
       _hasHighlighted = false;
-      if (widget.initialTabIndex != null &&
-          widget.initialTabIndex! >= 0 &&
-          widget.initialTabIndex! <= 2 &&
-          _tabController.index != widget.initialTabIndex) {
-        _tabController.animateTo(widget.initialTabIndex!);
+      final requestedTab = widget.initialTabIndex;
+      if (requestedTab != null &&
+          requestedTab >= 0 &&
+          requestedTab <= 2 &&
+          _tabController.index != requestedTab) {
+        _tabController.animateTo(requestedTab);
       }
       final state = context.read<MyBookingsCubit>().state;
       _checkAndHighlightBooking(state);
@@ -99,8 +104,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       }
     }
 
-    if (targetTabIndex == -1 && widget.initialTabIndex != null && widget.initialTabIndex! >= 0 && widget.initialTabIndex! <= 2) {
-      targetTabIndex = widget.initialTabIndex!;
+    final requestedTab = widget.initialTabIndex;
+    if (targetTabIndex == -1 &&
+        requestedTab != null &&
+        requestedTab >= 0 &&
+        requestedTab <= 2) {
+      targetTabIndex = requestedTab;
     }
 
     if (targetTabIndex != -1 && !_hasHighlighted) {
@@ -112,10 +121,13 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       if (targetId != null && targetId.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          final key = _cardKeys[targetId];
-          if (key != null && key.currentContext != null) {
+          final key =
+              _cardKeys['${_tabController.index}_$targetId'] ??
+              _cardKeys[targetId];
+          final cardContext = key?.currentContext;
+          if (cardContext != null) {
             Scrollable.ensureVisible(
-              key.currentContext!,
+              cardContext,
               duration: const Duration(milliseconds: 500),
               curve: Curves.easeInOut,
               alignment: 0.3,
@@ -140,7 +152,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         _checkAndHighlightBooking(state);
 
         // Toast feedback on cancellation success / failure
-        if (_previousCancellingId != null && state.cancellingBookingId == null) {
+        if (_previousCancellingId != null &&
+            state.cancellingBookingId == null) {
           if (state.status == MyBookingsStatus.success) {
             GameHudToast.show(
               context,
@@ -164,13 +177,16 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           previous.pastBookings != current.pastBookings ||
           previous.cancelledBookings != current.cancelledBookings,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
+          backgroundColor: colors.canvas,
           appBar: AppBar(
-            backgroundColor: Colors.transparent,
+            backgroundColor: colors.canvas,
+            surfaceTintColor: Colors.transparent,
             elevation: 0,
             automaticallyImplyLeading: false,
-            leading: (!widget.isTab || context.canPop() || Navigator.canPop(context))
+            leading:
+                (!widget.isTab || context.canPop() || Navigator.canPop(context))
                 ? BackButtonWidget(
                     onPressed: () {
                       if (context.canPop() || Navigator.canPop(context)) {
@@ -183,33 +199,52 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                 : null,
             title: AppText(
               text: AppStrings.myBookings.tr(),
-              fontSize: 24.sp,
-              fontWeight: FontWeight.bold,
-              color: AppColors.white,
-              fontFamily: 'Orbitron',
+              fontSize: 19.sp,
+              fontWeight: FontWeight.w800,
+              color: colors.ink,
             ),
-            bottom: TabBar(
-              controller: _tabController,
-              onTap: (index) {
-                HapticFeedback.selectionClick();
-              },
-              indicatorColor: AppColors.neonBlue,
-              labelColor: AppColors.neonBlue,
-              unselectedLabelColor: AppColors.textSecondary,
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: AppColors.borderDefault,
-              labelStyle: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
-              tabs: [
-                Tab(
-                  text: AppStrings.upcoming.tr(),
+            bottom: PreferredSize(
+              preferredSize: Size.fromHeight(54.h),
+              child: Container(
+                margin: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 8.h),
+                padding: EdgeInsets.all(4.w),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSunken,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: colors.border),
                 ),
-                Tab(
-                  text: AppStrings.past.tr(),
+                child: TabBar(
+                  controller: _tabController,
+                  splashBorderRadius: BorderRadius.circular(999),
+                  onTap: (index) {
+                    HapticFeedback.selectionClick();
+                  },
+                  indicator: BoxDecoration(
+                    color: colors.isDark ? colors.accent : colors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: colors.isDark ? const [] : colors.cardShadow,
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  labelColor: colors.isDark ? colors.onAccent : colors.ink,
+                  unselectedLabelColor: colors.inkSecondary,
+                  labelStyle: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: FontsManager.getFontFamily(context),
+                  ),
+                  unselectedLabelStyle: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: FontsManager.getFontFamily(context),
+                  ),
+                  tabs: [
+                    Tab(height: 36.h, text: AppStrings.upcoming.tr()),
+                    Tab(height: 36.h, text: AppStrings.past.tr()),
+                    Tab(height: 36.h, text: AppStrings.cancelled.tr()),
+                  ],
                 ),
-                Tab(
-                  text: AppStrings.cancelled.tr(),
-                ),
-              ],
+              ),
             ),
           ),
           body: Builder(
@@ -226,7 +261,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                   state.pastBookings.isEmpty &&
                   state.cancelledBookings.isEmpty) {
                 return AppStateView.error(
-                  title: state.errorMessage ?? AppStrings.errorLoadingBookings.tr(),
+                  title:
+                      state.errorMessage ??
+                      AppStrings.errorLoadingBookings.tr(),
                   onRetry: () => context
                       .read<MyBookingsCubit>()
                       .refreshBookingsIfStale(force: true),
@@ -288,8 +325,12 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                 child: AppStateView.empty(
                   title: emptyMessage,
                   icon: emptyIcon,
-                  actionLabel: isUpcomingTab ? AppStrings.exploreLoungesAndBook.tr() : null,
-                  onAction: isUpcomingTab ? () => context.goNamed(RouterKeys.home) : null,
+                  actionLabel: isUpcomingTab
+                      ? AppStrings.exploreLoungesAndBook.tr()
+                      : null,
+                  onAction: isUpcomingTab
+                      ? () => context.goNamed(RouterKeys.home)
+                      : null,
                 ),
               ),
             )
@@ -302,12 +343,17 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
               itemBuilder: (context, index) {
                 if (index == bookings.length) {
                   return const SafeBottomSpacer(
-                      extraPadding: 150, androidOnly: false);
+                    extraPadding: 150,
+                    androidOnly: false,
+                  );
                 }
                 final booking = bookings[index];
                 final isHighlighted = booking.id == widget.highlightedBookingId;
                 final isCancelling = booking.id == cancellingBookingId;
-                final cardKey = _cardKeys.putIfAbsent(booking.id, () => GlobalKey());
+                final cardKey = _cardKeys.putIfAbsent(
+                  '${_tabController.index}_${booking.id}',
+                  () => GlobalKey(),
+                );
 
                 return KeyedSubtree(
                   key: cardKey,
@@ -324,16 +370,15 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     );
   }
 
-  void _showCancelConfirmation(BuildContext context, String bookingId) {
-    AppDialog.show(
-      context,
-      type: AppDialogType.confirm,
-      title: AppStrings.cancelBookingTitle,
-      description: AppStrings.cancelBookingSubtitle,
-      confirmText: AppStrings.yesCancel,
-      cancelText: AppStrings.keepBooking,
-      onConfirm: () =>
-          context.read<MyBookingsCubit>().cancelBooking(bookingId),
+  Future<void> _showCancelConfirmation(
+    BuildContext context,
+    String bookingId,
+  ) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const CancelBookingReasonDialog(),
     );
+    if (!context.mounted || reason == null) return;
+    await context.read<MyBookingsCubit>().cancelBooking(bookingId, reason);
   }
 }

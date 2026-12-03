@@ -4,13 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class FawryCodeBottomSheet extends StatelessWidget {
@@ -31,11 +33,12 @@ class FawryCodeBottomSheet extends StatelessWidget {
     required double amount,
     required VoidCallback onDone,
   }) {
+    final colors = PlaySpotColors.of(context);
     return showModalBottomSheet(
       context: context,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
@@ -59,6 +62,7 @@ class FawryCodeBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Container(
       padding: EdgeInsets.all(24.w),
       child: Column(
@@ -67,76 +71,89 @@ class FawryCodeBottomSheet extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.15),
+              color: colors.warningSoft,
               shape: BoxShape.circle,
             ),
-            child: Icon(TablerIcons.building_bank, color: Colors.amber, size: 32.sp),
+            child: PlaySpotSvgIcon(
+              PlaySpotIcons.walletPay,
+              size: 38.sp,
+            ),
           ),
           SizedBox(height: 12.h),
           AppText(
             text: AppStrings.fawryPaymentTitle.tr(),
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.ink,
           ),
           SizedBox(height: 20.h),
-          GlassContainer(
+          PlaySpotSurfaceCard(
             borderRadius: 20,
-            child: Padding(
-              padding: EdgeInsets.all(20.w),
-              child: Column(
-                children: [
-                  AppText(
-                    text: AppStrings.fawryCodeLabel.tr(),
-                    fontSize: 12.sp,
-                    color: AppColors.textSecondary,
-                  ),
-                  SizedBox(height: 8.h),
-                  AppText(
-                    text: fawryCode,
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.neonBlue,
-                    letterSpacing: 3,
-                  ),
-                  SizedBox(height: 16.h),
-                  AppButton(
-                    content: ButtonContent(
-                      label: AppStrings.copyCode.tr(),
-                      icon: Icon(TablerIcons.copy, size: 16.sp, color: AppColors.neonBlue),
-                    ),
-                    buttonConfig: ButtonConfig(
-                      height: 40.h,
-                      backgroundColor: AppColors.neonBlue.withValues(alpha: 0.15),
-                      borderColor: AppColors.neonBlue.withValues(alpha: 0.3),
-                      borderRadius: 10.r,
-                      textStyle: TextStyle(color: AppColors.neonBlue, fontSize: 13.sp, fontWeight: FontWeight.bold),
-                    ),
-                    behavior: ButtonBehavior.tap(
-                      onTap: () => _copyCode(context),
+            padding: EdgeInsets.all(20.w),
+            backgroundColor: colors.surfaceSunken,
+            elevated: false,
+            child: Column(
+              children: [
+                AppText(
+                  text: AppStrings.fawryCodeLabel.tr(),
+                  fontSize: 12.sp,
+                  color: colors.inkSecondary,
+                ),
+                SizedBox(height: 8.h),
+                AppText(
+                  text: fawryCode,
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.w900,
+                  color: colors.accent,
+                  letterSpacing: 3,
+                ),
+                SizedBox(height: 16.h),
+                AppButton(
+                  content: ButtonContent(
+                    label: AppStrings.copyCode.tr(),
+                    icon: Icon(
+                      TablerIcons.copy,
+                      size: 16.sp,
+                      color: colors.accent,
                     ),
                   ),
-                ],
-              ),
+                  buttonConfig: ButtonConfig(
+                    height: 40.h,
+                    backgroundColor: colors.accentSoft,
+                    borderColor: colors.accent.withValues(alpha: 0.3),
+                    borderRadius: 10.r,
+                    textStyle: TextStyle(
+                      color: colors.accent,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  behavior: ButtonBehavior.tap(
+                    onTap: () => _copyCode(context),
+                  ),
+                ),
+              ],
             ),
           ),
           SizedBox(height: 16.h),
           Container(
             padding: EdgeInsets.all(12.w),
             decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.1),
+              color: colors.warningSoft,
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: colors.warning.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline, color: AppColors.warning, size: 20.sp),
+                Icon(Icons.info_outline, color: colors.warning, size: 20.sp),
                 SizedBox(width: 10.w),
                 Expanded(
                   child: AppText(
                     text: AppStrings.fawryInstructions.tr(),
                     fontSize: 12.sp,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     height: 1.4,
                   ),
                 ),
@@ -145,12 +162,10 @@ class FawryCodeBottomSheet extends StatelessWidget {
           ),
           SizedBox(height: 24.h),
           AppButton(
-            content: ButtonContent(
-              label: AppStrings.viewMyBookings.tr(),
-            ),
+            content: ButtonContent(label: AppStrings.viewMyBookings.tr()),
             buttonConfig: ButtonConfig(
               height: 50.h,
-              gradient: AppColors.primaryGradient,
+              gradient: colors.primaryGradient,
               borderRadius: 14.r,
             ),
             behavior: ButtonBehavior.tap(

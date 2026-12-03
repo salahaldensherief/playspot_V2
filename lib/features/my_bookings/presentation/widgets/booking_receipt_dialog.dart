@@ -1,50 +1,172 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/utils/extensions/date_time_extensions.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/images/app_images.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/core/constants/app_config.dart';
-import '../../data/models/booking_model.dart';
+import 'package:playspot/core/di.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-class BookingReceiptDialog extends StatelessWidget {
+import '../../data/models/booking_model.dart';
+import '../../domain/usecases/get_booking_timeline_usecase.dart';
+import '../booking_timeline_cubit.dart';
+import 'booking_activity_summary.dart';
+import 'booking_receipt_upload.dart';
+import 'booking_timeline_widget.dart';
+
+class BookingReceiptDialog extends StatefulWidget {
   final BookingModel booking;
 
-  const BookingReceiptDialog({
-    super.key,
-    required this.booking,
-  });
+  const BookingReceiptDialog({super.key, required this.booking});
 
   static Future<void> show(BuildContext context, BookingModel booking) {
     return showDialog(
       context: context,
-      builder: (_) => BookingReceiptDialog(booking: booking),
+      builder: (_) => BlocProvider<BookingTimelineCubit>(
+        create: (context) =>
+            BookingTimelineCubit(sl<GetBookingTimelineUseCase>()),
+        child: BookingReceiptDialog(booking: booking),
+      ),
     );
   }
 
-  String? _getEffectiveReceiptUrl() {
-    if (booking.proofImageUrl != null &&
-        booking.proofImageUrl!.trim().isNotEmpty &&
-        booking.proofImageUrl != 'null' &&
-        booking.proofImageUrl != 'undefined') {
-      final clean = booking.proofImageUrl!.trim();
-      if (clean.startsWith('http://') || clean.startsWith('https://')) {
-        return clean;
+  @override
+  State<BookingReceiptDialog> createState() => _BookingReceiptDialogState();
+}
+
+class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
+  String? _resolvedReceiptUrl;
+  bool _isLoadingUrl = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReceiptUrl();
+  }
+
+  Future<void> _loadReceiptUrl() async {
+    String? raw = widget.booking.proofImageUrl;
+    if (raw == null ||
+        raw.trim().isEmpty ||
+        raw == 'null' ||
+        raw == 'undefined') {
+      try {
+        final res = await Supabase.instance.client
+            .from('bookings')
+            .select('receipt_url')
+            .eq('id', widget.booking.id)
+            .maybeSingle();
+        if (res != null) {
+          raw = res['receipt_url']?.toString().trim();
+        }
+      } catch (e) {
+        AppLogger.debug('BookingReceiptDialog fallback receipt fetch failed: $e');
       }
-      final cleanPath = clean.replaceAll(RegExp(r'^(receipts/|payment-proofs/)'), '');
-      return '${AppConfig.supabaseUrl}/storage/v1/object/public/receipts/$cleanPath';
     }
-    return null;
+
+    if (raw == null ||
+        raw.trim().isEmpty ||
+        raw == 'null' ||
+        raw == 'undefined') {
+      if (mounted) setState(() => _isLoadingUrl = false);
+      return;
+    }
+
+    final trimmed = raw.trim();
+
+    final isSupabaseStorageUrl = trimmed.contains('/storage/v1/object/');
+    if ((trimmed.startsWith('http://') || trimmed.startsWith('https://')) &&
+        !isSupabaseStorageUrl) {
+      if (mounted) {
+        setState(() {
+          _resolvedReceiptUrl = trimmed;
+          _isLoadingUrl = false;
+        });
+      }
+      return;
+    }
+
+    String path = trimmed;
+    String? detectedBucket;
+    if (isSupabaseStorageUrl) {
+      final match = RegExp(
+        r'/storage/v1/object/(?:public|sign|authenticated)/([^/]+)/(.+)',
+      ).firstMatch(trimmed);
+      if (match != null) {
+        detectedBucket = match.group(1);
+        path = match.group(2) ?? trimmed;
+        if (path.contains('?')) {
+          path = path.substring(0, path.indexOf('?'));
+        }
+      }
+    }
+
+    while (path.startsWith('/')) {
+      path = path.substring(1);
+    }
+
+    final bucketsToTry = [
+      'payment-proofs',
+      if (detectedBucket != null && detectedBucket != 'receipts')
+        detectedBucket,
+      'receipts',
+      'booking_receipts',
+      'payment_receipts',
+      'wallets',
+      'attachments',
+    ];
+
+    String cleanPath = path;
+    for (final b in bucketsToTry) {
+      if (cleanPath.startsWith('$b/')) {
+        cleanPath = cleanPath.substring(b.length + 1);
+        break;
+      }
+    }
+
+    for (final bucket in bucketsToTry) {
+      for (final p in [cleanPath, path]) {
+        try {
+          final url = await Supabase.instance.client.storage
+              .from(bucket)
+              .createSignedUrl(p, 3600);
+          if (url.isNotEmpty && !url.contains('error')) {
+            if (mounted) {
+              setState(() {
+                _resolvedReceiptUrl = url;
+                _isLoadingUrl = false;
+              });
+            }
+            return;
+          }
+        } catch (e) {
+        AppLogger.debug('BookingReceiptDialog fallback receipt fetch failed: $e');
+      }
+      }
+    }
+
+    if (mounted) {
+      setState(() {
+        _resolvedReceiptUrl = Supabase.instance.client.storage
+            .from('payment-proofs')
+            .getPublicUrl(cleanPath);
+        _isLoadingUrl = false;
+      });
+    }
   }
 
   void _showFullScreenImage(BuildContext context, String imageUrl) {
+    final colors = PlaySpotColors.of(context);
     showDialog(
       context: context,
       builder: (_) => Dialog(
@@ -59,16 +181,19 @@ class BookingReceiptDialog extends StatelessWidget {
                 child: CachedNetworkImage(
                   imageUrl: imageUrl,
                   fit: BoxFit.contain,
-                  placeholder: (context, url) => const Center(
-                    child: AppLoader(),
-                  ),
+                  placeholder: (context, url) =>
+                      const Center(child: AppLoader()),
                   errorWidget: (context, url, error) => Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.broken_image_rounded, color: AppColors.danger, size: 48.sp),
+                      Icon(
+                        Icons.broken_image_rounded,
+                        color: colors.danger,
+                        size: 48.sp,
+                      ),
                       SizedBox(height: 8.h),
                       AppText(
-                        text: "تعذر تحميل صورة الإيصال",
+                        text: AppStrings.receiptImageLoadError.tr(),
                         color: Colors.white70,
                         fontSize: 14.sp,
                       ),
@@ -77,12 +202,13 @@ class BookingReceiptDialog extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               top: 40.h,
-              right: 16.w,
+              end: 16.w,
               child: CircleAvatar(
                 backgroundColor: Colors.black54,
                 child: IconButton(
+                  tooltip: AppStrings.close.tr(),
                   icon: const Icon(Icons.close_rounded, color: Colors.white),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -96,18 +222,44 @@ class BookingReceiptDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = context.locale.languageCode == 'ar';
-    final effectiveReceiptUrl = _getEffectiveReceiptUrl();
-    final hasReceiptImage = effectiveReceiptUrl != null && effectiveReceiptUrl.isNotEmpty;
+    final colors = PlaySpotColors.of(context);
+    final booking = widget.booking;
+    final resolvedUrl = _resolvedReceiptUrl;
+    final hasReceiptImage =
+        !_isLoadingUrl &&
+        resolvedUrl != null &&
+        resolvedUrl.trim().isNotEmpty;
     final isCash = booking.paymentMethod?.toLowerCase() == 'cash';
+    final canUploadReceipt =
+        !_isLoadingUrl &&
+        !hasReceiptImage &&
+        !isCash &&
+        booking.isUpcoming &&
+        const ['unpaid', 'pending'].contains(booking.paymentStatus);
+    final senderAccount = booking.senderAccount?.trim();
+    final txRef = booking.transactionReference?.trim();
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: GlassContainer(
-        borderRadius: 24,
-        child: SingleChildScrollView(
-          child: Padding(
+      insetPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 24.h),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Container(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(24.r),
+            border: Border.all(color: colors.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: colors.isDark ? 0.45 : 0.14,
+                ),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: SingleChildScrollView(
             padding: EdgeInsets.all(20.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -115,94 +267,137 @@ class BookingReceiptDialog extends StatelessWidget {
               children: [
                 // Header Bar
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.w),
-                          decoration: BoxDecoration(
-                            color: AppColors.neonBlue.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Icon(
-                            Icons.receipt_long_rounded,
-                            color: AppColors.neonBlue,
-                            size: 20.sp,
-                          ),
-                        ),
-                        SizedBox(width: 10.w),
-                        AppText(
-                          text: isArabic ? "إيصال التحويل / الدفع" : "Payment Receipt",
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ],
+                    Container(
+                      width: 38.w,
+                      height: 38.w,
+                      decoration: BoxDecoration(
+                        color: colors.accentSoft,
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Icon(
+                        Icons.receipt_long_rounded,
+                        color: colors.accent,
+                        size: 20.sp,
+                      ),
                     ),
-                    IconButton(
-                      icon: Icon(Icons.close_rounded, color: Colors.white70, size: 20.sp),
-                      onPressed: () => Navigator.pop(context),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: AppText(
+                        text: AppStrings.bookingDetailsAndReceipt.tr(),
+                        fontSize: 16.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: colors.ink,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(width: 6.w),
+                    InkWell(
+                      onTap: () => Navigator.pop(context),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        width: 40.w,
+                        height: 40.w,
+                        decoration: BoxDecoration(
+                          color: colors.surfaceSunken,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Icon(
+                          Icons.close_rounded,
+                          color: colors.inkSecondary,
+                          size: 18.sp,
+                        ),
+                      ),
                     ),
                   ],
                 ),
+
+                BookingActivitySummary(booking: booking),
                 SizedBox(height: 16.h),
 
-                // Receipt Image Container or Fallback
-                if (hasReceiptImage) ...[
+                // Receipt Proof Card (Loaded / Image / Clean Dropzone)
+                if (_isLoadingUrl) ...[
+                  Container(
+                    width: double.infinity,
+                    height: 168.h,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(18.r),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: const Center(child: AppLoader()),
+                  ),
+                ] else if (hasReceiptImage) ...[
                   GestureDetector(
-                    onTap: () => _showFullScreenImage(context, effectiveReceiptUrl),
+                    onTap: () => _showFullScreenImage(context, resolvedUrl),
                     child: Container(
                       width: double.infinity,
-                      height: 240.h,
+                      height: 210.h,
                       decoration: BoxDecoration(
-                        color: Colors.black45,
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(color: AppColors.neonBlue.withValues(alpha: 0.3)),
+                        color: colors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(18.r),
+                        border: Border.all(color: colors.border),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16.r),
+                        borderRadius: BorderRadius.circular(17.r),
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
-                            CachedNetworkImage(
-                              imageUrl: effectiveReceiptUrl,
+                            AppImage(
+                              borderRadius: 0,
+                              urlImg: resolvedUrl,
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              placeholder: (context, url) => const Center(child: AppLoader()),
-                              errorWidget: (context, url, error) => Column(
+                              placeholderWidget: const Center(
+                                child: AppLoader(),
+                              ),
+                              errorWidget: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.broken_image_outlined, color: AppColors.textSecondary, size: 36.sp),
+                                  Icon(
+                                    Icons.broken_image_outlined,
+                                    color: colors.inkSecondary,
+                                    size: 34.sp,
+                                  ),
                                   SizedBox(height: 6.h),
                                   AppText(
-                                    text: isArabic ? "عفواً، فشل تحميل صورة الإيصال" : "Failed to load receipt image",
+                                    text: AppStrings.receiptImageLoadError.tr(),
                                     fontSize: 12.sp,
-                                    color: AppColors.textSecondary,
+                                    color: colors.inkSecondary,
                                   ),
                                 ],
                               ),
                             ),
-                            // Zoom Overlay Hint
-                            Positioned(
+                            PositionedDirectional(
                               bottom: 10.h,
-                              right: 10.w,
+                              end: 10.w,
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 6.h,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.7),
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  border: Border.all(color: Colors.white24),
+                                  color: const Color(
+                                    0xFF0F172A,
+                                  ).withValues(alpha: 0.78),
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.zoom_in_rounded, color: AppColors.neonBlue, size: 14.sp),
+                                    Icon(
+                                      Icons.zoom_in_rounded,
+                                      color: Colors.white,
+                                      size: 14.sp,
+                                    ),
                                     SizedBox(width: 4.w),
                                     AppText(
-                                      text: isArabic ? "تكبير الصورة" : "Tap to zoom",
-                                      fontSize: 10.sp,
+                                      text: AppStrings.tapToZoomReceipt.tr(),
+                                      fontSize: 10.5.sp,
+                                      fontWeight: FontWeight.w600,
                                       color: Colors.white,
                                     ),
                                   ],
@@ -217,29 +412,53 @@ class BookingReceiptDialog extends StatelessWidget {
                 ] else ...[
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(20.w),
+                    padding: EdgeInsets.all(18.w),
                     decoration: BoxDecoration(
-                      color: AppColors.backgroundAlt,
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(color: AppColors.borderDefault),
+                      color: colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(18.r),
+                      border: Border.all(
+                        color: canUploadReceipt
+                            ? colors.accent.withValues(alpha: 0.25)
+                            : colors.border,
+                      ),
                     ),
                     child: Column(
                       children: [
-                        Icon(
-                          isCash ? Icons.payments_outlined : Icons.receipt_long_outlined,
-                          color: AppColors.textSecondary,
-                          size: 40.sp,
+                        Container(
+                          width: 48.w,
+                          height: 48.w,
+                          decoration: BoxDecoration(
+                            color: colors.accentSoft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isCash
+                                ? Icons.payments_outlined
+                                : Icons.receipt_long_outlined,
+                            color: colors.accent,
+                            size: 24.sp,
+                          ),
                         ),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 10.h),
                         AppText(
                           text: isCash
-                              ? (isArabic ? "الدفع نقداً داخل الفرع" : "Cash payment at lounge")
-                              : (isArabic ? "لم يتم إرفاق صورة إيصال لهذا الحجز" : "No receipt image attached"),
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white70,
+                              ? AppStrings.cashPaymentAtLounge.tr()
+                              : AppStrings.noReceiptImageAttached.tr(),
+                          fontSize: 13.5.sp,
+                          fontWeight: FontWeight.w700,
+                          color: colors.ink,
                           textAlign: TextAlign.center,
                         ),
+                        if (canUploadReceipt) ...[
+                          SizedBox(height: 14.h),
+                          BookingReceiptUpload(
+                            bookingId: booking.id,
+                            onAttached: (_) {
+                              setState(() => _isLoadingUrl = true);
+                              _loadReceiptUrl();
+                            },
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -247,73 +466,93 @@ class BookingReceiptDialog extends StatelessWidget {
 
                 SizedBox(height: 16.h),
 
-                // Details Card
+                // High-Contrast Booking Summary Card
                 Container(
-                  padding: EdgeInsets.all(14.w),
+                  padding: EdgeInsets.all(15.w),
                   decoration: BoxDecoration(
-                    color: Colors.black26,
-                    borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(color: AppColors.borderDefault.withValues(alpha: 0.5)),
+                    color: colors.surfaceSubtle,
+                    borderRadius: BorderRadius.circular(18.r),
+                    border: Border.all(color: colors.border),
                   ),
                   child: Column(
                     children: [
                       _buildDetailRow(
+                        colors: colors,
                         icon: Icons.storefront_rounded,
-                        label: isArabic ? "الفرع" : "Lounge",
+                        label: AppStrings.loungeVenue.tr(),
                         value: booking.loungeName,
                       ),
-                      Divider(color: Colors.white10, height: 16.h),
+                      Divider(color: colors.border, height: 18.h),
                       _buildDetailRow(
+                        colors: colors,
                         icon: Icons.confirmation_number_outlined,
-                        label: isArabic ? "رقم الحجز" : "Booking ID",
-                        value: "#${booking.id.substring(0, booking.id.length > 8 ? 8 : booking.id.length)}",
+                        label: AppStrings.bookingId.tr(),
+                        value:
+                            '#${booking.id.substring(0, booking.id.length > 8 ? 8 : booking.id.length)}',
                       ),
-                      if (booking.senderAccount != null && booking.senderAccount!.isNotEmpty) ...[
-                        Divider(color: Colors.white10, height: 16.h),
+                      if (senderAccount != null &&
+                          senderAccount.isNotEmpty) ...[
+                        Divider(color: colors.border, height: 18.h),
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.phone_android_rounded,
-                          label: isArabic ? "حساب/محفظة المحول" : "Sender Account",
-                          value: booking.senderAccount!,
+                          label: AppStrings.senderAccount.tr(),
+                          value: senderAccount,
                         ),
                       ],
-                      if (booking.transactionReference != null && booking.transactionReference!.isNotEmpty) ...[
-                        Divider(color: Colors.white10, height: 16.h),
+                      if (txRef != null && txRef.isNotEmpty) ...[
+                        Divider(color: colors.border, height: 18.h),
                         _buildDetailRow(
+                          colors: colors,
                           icon: Icons.pin_outlined,
-                          label: isArabic ? "رقم المرجع / التحويل" : "Reference No.",
-                          value: booking.transactionReference!,
+                          label: AppStrings.transferReference.tr(),
+                          value: txRef,
                         ),
                       ],
-                      Divider(color: Colors.white10, height: 16.h),
+                      Divider(color: colors.border, height: 18.h),
                       _buildDetailRow(
-                        icon: Icons.attach_money_rounded,
-                        label: isArabic ? "المبلغ الإجمالي" : "Total Amount",
-                        value: "${booking.totalPrice.toStringAsFixed(0)} ${isArabic ? 'ج.م' : 'EGP'}",
-                        valueColor: AppColors.neonBlue,
+                        colors: colors,
+                        icon: Icons.payments_outlined,
+                        label: AppStrings.receiptTotalAmount.tr(),
+                        value:
+                            '${booking.totalPrice.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
+                        valueColor: colors.accent,
                         isBold: true,
+                        valueSize: 14.sp,
                       ),
-                      Divider(color: Colors.white10, height: 16.h),
+                      Divider(color: colors.border, height: 18.h),
                       _buildDetailRow(
+                        colors: colors,
                         icon: Icons.calendar_today_outlined,
-                        label: isArabic ? "التاريخ" : "Date",
-                        value: booking.date.toAppDateString(),
+                        label: AppStrings.date.tr(),
+                        value: booking.date.toAppDateString(
+                          locale: context.locale.languageCode,
+                        ),
                       ),
                     ],
                   ),
                 ),
 
-                SizedBox(height: 20.h),
+                SizedBox(height: 18.h),
 
-                // Action Close Button
+                // Booking Timeline Section
+                BookingTimelineWidget(bookingId: booking.id),
+
+                SizedBox(height: 18.h),
+
+                // Clean Secondary Close Action
                 AppButton(
-                  content: ButtonContent(
-                    label: isArabic ? "إغلاق" : "Close",
-                  ),
+                  content: ButtonContent(label: AppStrings.close.tr()),
                   buttonConfig: ButtonConfig(
-                    height: 44.h,
-                    backgroundColor: AppColors.transparent,
-                    borderColor: AppColors.borderDefault,
-                    borderRadius: 12.r,
+                    height: 46.h,
+                    backgroundColor: colors.surfaceSunken,
+                    borderColor: colors.border,
+                    borderRadius: 14.r,
+                    textStyle: TextStyle(
+                      color: colors.ink,
+                      fontSize: 13.5.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   behavior: ButtonBehavior.tap(
                     onTap: () => Navigator.pop(context),
@@ -328,29 +567,31 @@ class BookingReceiptDialog extends StatelessWidget {
   }
 
   Widget _buildDetailRow({
+    required PlaySpotColors colors,
     required IconData icon,
     required String label,
     required String value,
     Color? valueColor,
     bool isBold = false,
+    double? valueSize,
   }) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.textSecondary, size: 16.sp),
+        Icon(icon, color: colors.inkMuted, size: 16.sp),
         SizedBox(width: 8.w),
         AppText(
           text: label,
-          fontSize: 12.sp,
-          color: AppColors.textSecondary,
+          fontSize: 12.5.sp,
+          color: colors.inkSecondary,
         ),
-        const Spacer(),
-        Flexible(
+        SizedBox(width: 10.w),
+        Expanded(
           child: AppText(
             text: value,
-            fontSize: 12.sp,
-            fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-            color: valueColor ?? Colors.white,
-            maxLines: 1,
+            fontSize: valueSize ?? 12.5.sp,
+            fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+            color: valueColor ?? colors.ink,
+            textAlign: TextAlign.end,
             overflow: TextOverflow.ellipsis,
           ),
         ),

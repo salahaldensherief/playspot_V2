@@ -1,12 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../app_strings.dart';
-import '../../theme/app_colors.dart';
-import '../text/app_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
 
+import '../../app_strings.dart';
+import '../../theme/play_spot_theme.dart';
+import '../text/app_text.dart';
 
 class LoungeStatusBadge extends StatefulWidget {
   final bool isOpen;
@@ -29,9 +29,10 @@ class _LoungeStatusBadgeState extends State<LoungeStatusBadge>
       duration: const Duration(milliseconds: 1200),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.85, end: 1.25).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.85,
+      end: 1.25,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     if (widget.isOpen) {
       _controller.repeat(reverse: true);
@@ -56,24 +57,18 @@ class _LoungeStatusBadgeState extends State<LoungeStatusBadge>
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
-    final color = widget.isOpen ? AppColors.success : AppColors.roomBooked;
+    final colors = PlaySpotColors.of(context);
+    final fg = widget.isOpen ? colors.success : colors.danger;
+    final bg = widget.isOpen ? colors.successSoft : colors.dangerSoft;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.2),
-            blurRadius: 8,
-            spreadRadius: 1,
-          ),
-        ],
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: fg.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -83,32 +78,31 @@ class _LoungeStatusBadgeState extends State<LoungeStatusBadge>
                 ? ScaleTransition(
                     scale: _scaleAnimation,
                     child: Container(
-                      width: 5.w,
-                      height: 5.w,
+                      width: 6.w,
+                      height: 6.w,
                       decoration: BoxDecoration(
-                        color: color,
+                        color: fg,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(color: color, blurRadius: 4, spreadRadius: 1),
-                        ],
                       ),
                     ),
                   )
                 : Container(
-                    width: 5.w,
-                    height: 5.w,
+                    width: 6.w,
+                    height: 6.w,
                     decoration: BoxDecoration(
-                      color: color,
+                      color: fg,
                       shape: BoxShape.circle,
                     ),
                   ),
           ),
           SizedBox(width: 5.w),
           AppText(
-            text: (widget.isOpen ? AppStrings.active.tr() : AppStrings.closed.tr()).toUpperCase(),
-            fontSize: 8.sp,
-            color: color,
-            fontWeight: FontWeight.w800,
+            text: widget.isOpen
+                ? AppStrings.openNow.tr()
+                : AppStrings.closed.tr(),
+            fontSize: 10.5.sp,
+            color: fg,
+            fontWeight: FontWeight.w700,
           ),
         ],
       ),
