@@ -26,3 +26,25 @@ CREATE TRIGGER zz_block_api_writes BEFORE INSERT OR DELETE OR UPDATE ON public.s
 -- 2. Signup trigger on the managed auth.users table (matched against live).
 CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- 3. Platform extensions live has and a bare image does not.
+-- These are not in the public/private dump: pg_cron and pg_net are Supabase platform
+-- extensions. They are listed here because the catalog fingerprint includes them (name,
+-- version, schema) and because application function bodies call net.http_post; live also
+-- runs 12 active cron jobs. Live: pg_cron 1.6.4 in pg_catalog, pg_net 0.20.4 in
+-- extensions. A self-managed Postgres needs both installed outside this file.
+-- A failure here is reported as a warning, not an abort, so the rest of the restore can
+-- still be inspected: the fingerprint will then show Missing: extension/pg_cron or pg_net.
+DO $$
+BEGIN
+  BEGIN
+    EXECUTE 'CREATE EXTENSION IF NOT EXISTS pg_cron';
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'pg_cron not created here (live has 1.6.4 in pg_catalog): %', SQLERRM;
+  END;
+  BEGIN
+    EXECUTE 'CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions';
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'pg_net not created here (live has 0.20.4 in extensions): %', SQLERRM;
+  END;
+END $$;
