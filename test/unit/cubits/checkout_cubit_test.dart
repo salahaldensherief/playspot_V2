@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/core/cache/preference_manager.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/services/supabase_storage_service.dart';
@@ -41,6 +42,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(XFile('test-payment-proof.jpg'));
+    registerFallbackValue(DateTime(2026, 12, 6, 18, 0));
   });
 
   late MockBookingRepository bookingRepository;
@@ -697,4 +699,259 @@ void main() {
       },
     );
   }
+
+  group('H1 transfer hold extension and expiry recovery', () {
+    MockCheckoutParams transferParams({DateTime? holdExpiresAt}) {
+      final params = validParams();
+      final lounge = MockLoungeModel();
+      when(() => params.lounge).thenReturn(lounge);
+      when(
+        () => params.holdExpiresAt,
+      ).thenReturn(holdExpiresAt ?? DateTime.now().add(const Duration(minutes: 10)));
+      when(
+        () => params.effectiveStartAt,
+      ).thenReturn(DateTime(2026, 12, 6, 20, 0));
+      when(() => params.duration).thenReturn(60);
+      when(() => lounge.allowCashPayment).thenReturn(true);
+      when(() => lounge.requirePrepaidFirstTime).thenReturn(false);
+      when(
+        () => bookingRepository.releaseBookingHold(any()),
+      ).thenAnswer((_) async => const Right(null));
+      return params;
+    }
+
+    test('hold valid: extends hold to 30 minutes on transfer open and submits cleanly', () async {
+      final params = transferParams();
+      final receipt = XFile('receipt-valid.jpg');
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer((inv) async {
+        final token = inv.namedArguments[#holdToken] as String;
+        return Right({
+          'final_total': 120,
+          'activity_quote_id': 'quote-for-$token',
+        });
+      });
+      when(
+        () => bookingRepository.acquireBookingHold(
+          roomIds: ['room-1'],
+          startTime: DateTime(2026, 12, 6, 20, 0),
+          endTime: DateTime(2026, 12, 6, 21, 0),
+          holdMinutes: 30,
+        ),
+      ).thenAnswer(
+        (_) async => Right({
+          'success': true,
+          'hold_token': 'extended-token-30m',
+          'expires_at': DateTime.now()
+              .add(const Duration(minutes: 30))
+              .toIso8601String(),
+        }),
+      );
+      when(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: 'extended-token-30m',
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: 'manual_transfer',
+          senderWalletPhone: '01012345678',
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      ).thenAnswer((_) async => const Right({'primary_booking_id': 'booking-ok'}));
+      when(
+        () => storageService.uploadPaymentProof(
+          userId: 'user-1',
+          bookingId: 'booking-ok',
+          file: receipt,
+        ),
+      ).thenAnswer((_) async => 'proofs/user-1/booking-ok.jpg');
+      when(
+        () => bookingRepository.attachBookingReceipt(
+          bookingId: 'booking-ok',
+          receiptPath: 'proofs/user-1/booking-ok.jpg',
+        ),
+      ).thenAnswer((_) async => const Right(null));
+      when(
+        () => bookingRepository.watchBookingStatus('booking-ok'),
+      ).thenAnswer((_) => const Stream<BookingModel>.empty());
+
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await cubit.extendHoldForTransfer(params);
+
+      expect(cubit.state.holdToken, 'extended-token-30m');
+      expect(cubit.state.isHoldExpired, isFalse);
+      expect(cubit.state.remainingSeconds, greaterThan(1700));
+
+      await cubit.processPayment(
+        params,
+        paymentMethod: 'manual_transfer',
+        receiptFile: receipt,
+        senderAccount: '01012345678',
+        transactionReference: 'TXN9847261',
+      );
+
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.createdBookingId, 'booking-ok');
+      expect(cubit.state.paymentProofAttached, isTrue);
+    });
+
+    test('hold expired then re-acquired: re-acquires hold on submit and completes booking', () async {
+      final params = transferParams(
+        holdExpiresAt: DateTime.now().add(const Duration(seconds: 1)),
+      );
+      final receipt = XFile('receipt-reacquired.jpg');
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer((inv) async {
+        final token = inv.namedArguments[#holdToken] as String;
+        return Right({
+          'final_total': 120,
+          'activity_quote_id': 'quote-for-$token',
+        });
+      });
+      when(
+        () => bookingRepository.acquireBookingHold(
+          roomIds: ['room-1'],
+          startTime: DateTime(2026, 12, 6, 20, 0),
+          endTime: DateTime(2026, 12, 6, 21, 0),
+          holdMinutes: 30,
+        ),
+      ).thenAnswer(
+        (_) async => Right({
+          'success': true,
+          'hold_token': 'reacquired-token',
+          'expires_at': DateTime.now()
+              .add(const Duration(minutes: 30))
+              .toIso8601String(),
+        }),
+      );
+      when(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: 'reacquired-token',
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: 'manual_transfer',
+          senderWalletPhone: '01012345678',
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      ).thenAnswer(
+        (_) async => const Right({'primary_booking_id': 'booking-reacquired'}),
+      );
+      when(
+        () => storageService.uploadPaymentProof(
+          userId: 'user-1',
+          bookingId: 'booking-reacquired',
+          file: receipt,
+        ),
+      ).thenAnswer((_) async => 'proofs/user-1/booking-reacquired.jpg');
+      when(
+        () => bookingRepository.attachBookingReceipt(
+          bookingId: 'booking-reacquired',
+          receiptPath: 'proofs/user-1/booking-reacquired.jpg',
+        ),
+      ).thenAnswer((_) async => const Right(null));
+      when(
+        () => bookingRepository.watchBookingStatus('booking-reacquired'),
+      ).thenAnswer((_) => const Stream<BookingModel>.empty());
+
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      expect(cubit.state.isHoldExpired, isTrue);
+
+      await cubit.processPayment(
+        params,
+        paymentMethod: 'manual_transfer',
+        receiptFile: receipt,
+        senderAccount: '01012345678',
+        transactionReference: 'TXN9847261',
+      );
+
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.createdBookingId, 'booking-reacquired');
+      expect(cubit.state.isHoldExpired, isFalse);
+      verify(
+        () => bookingRepository.acquireBookingHold(
+          roomIds: ['room-1'],
+          startTime: DateTime(2026, 12, 6, 20, 0),
+          endTime: DateTime(2026, 12, 6, 21, 0),
+          holdMinutes: 30,
+        ),
+      ).called(1);
+    });
+
+    test('hold expired and slot taken: preserves reference and receipt and states slot was taken', () async {
+      final params = transferParams(
+        holdExpiresAt: DateTime.now().add(const Duration(seconds: 1)),
+      );
+      final receipt = XFile('receipt-slot-taken.jpg');
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer((_) async => const Right({'final_total': 120}));
+      when(
+        () => bookingRepository.acquireBookingHold(
+          roomIds: ['room-1'],
+          startTime: DateTime(2026, 12, 6, 20, 0),
+          endTime: DateTime(2026, 12, 6, 21, 0),
+          holdMinutes: 30,
+        ),
+      ).thenAnswer(
+        (_) async => const Right({
+          'success': false,
+          'error_code': 'SLOT_OVERLAP_CONFLICT',
+          'message': 'Slot is already booked',
+        }),
+      );
+
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      expect(cubit.state.isHoldExpired, isTrue);
+
+      await cubit.processPayment(
+        params,
+        paymentMethod: 'manual_transfer',
+        receiptFile: receipt,
+        senderAccount: '01012345678',
+        transactionReference: 'TXN9847261',
+      );
+
+      expect(cubit.state.status, CheckoutStatus.failure);
+      expect(cubit.state.isSlotTaken, isTrue);
+      expect(cubit.state.createdBookingId, isNull);
+      expect(cubit.state.senderWalletNumber, '01012345678');
+      expect(cubit.state.transactionReference, 'TXN9847261');
+      expect(cubit.state.pendingReceiptFile?.path, 'receipt-slot-taken.jpg');
+      expect(
+        cubit.state.errorMessage,
+        isNot(equals(AppStrings.holdExpiredMessage)),
+      );
+      verifyNever(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: any(named: 'paymentMethod'),
+          senderWalletPhone: any(named: 'senderWalletPhone'),
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      );
+    });
+  });
 }

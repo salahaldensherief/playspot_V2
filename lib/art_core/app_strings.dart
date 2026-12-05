@@ -661,6 +661,8 @@ class AppStrings {
   static const String bookingRejectedByLounge = "bookingRejectedByLounge";
   static const String voucherInvalid = "voucherInvalid";
   static const String holdExpiredMessage = "holdExpiredMessage";
+  static const String slotTakenMessage = "slotTakenMessage";
+  static const String slotTakenTransferSaved = "slotTakenTransferSaved";
   static const String sessionExpiringTitle = "sessionExpiringTitle";
   static const String sessionExpiringBody = "sessionExpiringBody";
   static const String realtimeConnectionLost = "realtimeConnectionLost";

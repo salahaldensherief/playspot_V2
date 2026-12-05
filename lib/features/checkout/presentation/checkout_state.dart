@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart' show XFile;
 import 'package:playspot/core/constants/booking_status.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
@@ -18,9 +19,13 @@ class CheckoutState extends Equatable {
   final int completedBookingsCount;
   final String? cashDisabledReason;
   final String? senderWalletNumber;
+  final String? transactionReference;
+  final XFile? pendingReceiptFile;
+  final String? draftTransferMethod;
   final Map<String, dynamic>? serverQuote;
   final bool paymentProofUploadFailed;
   final bool paymentProofAttached;
+  final bool isSlotTaken;
 
   double? get serverFinalTotal =>
       (serverQuote?['final_total'] as num?)?.toDouble();
@@ -78,9 +83,13 @@ class CheckoutState extends Equatable {
     this.completedBookingsCount = 0,
     this.cashDisabledReason,
     this.senderWalletNumber,
+    this.transactionReference,
+    this.pendingReceiptFile,
+    this.draftTransferMethod,
     this.serverQuote,
     this.paymentProofUploadFailed = false,
     this.paymentProofAttached = false,
+    this.isSlotTaken = false,
     this.remainingSeconds = 600,
     this.isHoldExpired = false,
     this.holdExpiresAt,
@@ -109,9 +118,15 @@ class CheckoutState extends Equatable {
     int? completedBookingsCount,
     String? cashDisabledReason,
     String? senderWalletNumber,
+    String? transactionReference,
+    XFile? pendingReceiptFile,
+    String? draftTransferMethod,
+    bool clearTransferDraft = false,
+    bool clearPendingReceipt = false,
     Map<String, dynamic>? serverQuote,
     bool? paymentProofUploadFailed,
     bool? paymentProofAttached,
+    bool? isSlotTaken,
     bool clearVoucher = false,
     int? remainingSeconds,
     bool? isHoldExpired,
@@ -141,11 +156,23 @@ class CheckoutState extends Equatable {
       completedBookingsCount:
           completedBookingsCount ?? this.completedBookingsCount,
       cashDisabledReason: cashDisabledReason ?? this.cashDisabledReason,
-      senderWalletNumber: senderWalletNumber ?? this.senderWalletNumber,
+      senderWalletNumber: clearTransferDraft
+          ? null
+          : (senderWalletNumber ?? this.senderWalletNumber),
+      transactionReference: clearTransferDraft
+          ? null
+          : (transactionReference ?? this.transactionReference),
+      pendingReceiptFile: (clearTransferDraft || clearPendingReceipt)
+          ? null
+          : (pendingReceiptFile ?? this.pendingReceiptFile),
+      draftTransferMethod: clearTransferDraft
+          ? null
+          : (draftTransferMethod ?? this.draftTransferMethod),
       serverQuote: serverQuote ?? this.serverQuote,
       paymentProofUploadFailed:
           paymentProofUploadFailed ?? this.paymentProofUploadFailed,
       paymentProofAttached: paymentProofAttached ?? this.paymentProofAttached,
+      isSlotTaken: isSlotTaken ?? this.isSlotTaken,
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       isHoldExpired: isHoldExpired ?? this.isHoldExpired,
       holdExpiresAt: clearHold ? null : (holdExpiresAt ?? this.holdExpiresAt),
@@ -180,9 +207,13 @@ class CheckoutState extends Equatable {
     completedBookingsCount,
     cashDisabledReason,
     senderWalletNumber,
+    transactionReference,
+    pendingReceiptFile?.path,
+    draftTransferMethod,
     serverQuote,
     paymentProofUploadFailed,
     paymentProofAttached,
+    isSlotTaken,
     remainingSeconds,
     isHoldExpired,
     holdExpiresAt,

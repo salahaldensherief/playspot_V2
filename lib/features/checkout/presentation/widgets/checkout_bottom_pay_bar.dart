@@ -30,7 +30,8 @@ class CheckoutBottomPayBar extends StatelessWidget {
           previous.discountAmount != current.discountAmount ||
           previous.serverQuote != current.serverQuote ||
           previous.selectedMethod != current.selectedMethod ||
-          previous.isHoldExpired != current.isHoldExpired,
+          previous.isHoldExpired != current.isHoldExpired ||
+          previous.isSlotTaken != current.isSlotTaken,
       builder: (context, state) {
         final finalPrice =
             state.serverFinalTotal ??
@@ -59,7 +60,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
 
         final bool isButtonEnabled =
             state.status != CheckoutStatus.loading &&
-            !state.isHoldExpired &&
+            !state.isSlotTaken &&
             (state.serverFinalTotal != null || quoteFailed);
 
         final colors = PlaySpotColors.of(context);
@@ -140,14 +141,14 @@ class CheckoutBottomPayBar extends StatelessWidget {
               SizedBox(height: 10.h),
               AppButton(
                 content: ButtonContent(
-                  label: state.isHoldExpired
+                  label: state.isSlotTaken
                       ? AppStrings.holdExpiredLabel.tr()
                       : buttonText,
                 ),
                 behavior: ButtonBehavior.tap(
                   isEnabled: isButtonEnabled,
                   onTap: () {
-                    if (state.isHoldExpired) return;
+                    if (state.isSlotTaken) return;
 
                     if (quoteFailed) {
                       context.read<CheckoutCubit>().retryServerQuote();
@@ -176,6 +177,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                         walletNumber: params.lounge.effectiveWalletNumber ?? '',
                         instaPayAccount: params.lounge.effectiveInstapayHandle,
                         initialMethod: initialMethod,
+                        checkoutParams: params,
                         onConfirm:
                             (
                               method,
@@ -200,8 +202,8 @@ class CheckoutBottomPayBar extends StatelessWidget {
                 buttonConfig: ButtonConfig(
                   height: 52.h,
                   borderRadius: 999,
-                  gradient: state.isHoldExpired ? null : colors.primaryGradient,
-                  backgroundColor: state.isHoldExpired
+                  gradient: state.isSlotTaken ? null : colors.primaryGradient,
+                  backgroundColor: state.isSlotTaken
                       ? colors.surfaceSunken
                       : Colors.transparent,
                 ),

@@ -26,6 +26,7 @@ abstract class CheckoutRepository {
     required List<String> roomIds,
     required DateTime startTime,
     required DateTime endTime,
+    int holdMinutes = 10,
   });
 
   Future<Either<Failure, void>> releaseBookingHold(String holdToken);

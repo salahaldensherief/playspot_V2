@@ -659,6 +659,8 @@
     "bookingRejectedByLounge":  "The request was rejected by the lounge management",
     "voucherInvalid":  "Voucher is invalid",
     "holdExpiredMessage":  "The hold time for this slot has expired (10 minutes). Please reselect a slot.",
+    "slotTakenMessage":  "This time slot was taken while your hold expired. Please select another time or room.",
+    "slotTakenTransferSaved":  "This time slot was taken while your hold expired. Your transfer reference and receipt are saved so you do not have to enter them again.",
     "sessionExpiringTitle":  "Session Expiring Soon!",
     "sessionExpiringBody":  "Your gaming session at {} will expire in 5 minutes.",
     "realtimeConnectionLost":  "Weak connection, trying to reconnect",

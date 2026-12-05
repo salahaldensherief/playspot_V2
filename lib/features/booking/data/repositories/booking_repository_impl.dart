@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/utils/repository_helper.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:playspot/features/booking/data/models/booking_price_quote_model.dart';
 import 'package:playspot/features/booking/data/models/lounge_price_range_model.dart';
 import 'package:playspot/features/booking/data/models/room_slot_price_model.dart';
@@ -110,17 +113,71 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
       );
       return Right(res);
     } catch (e) {
-      if (e.toString().contains('PRICE_CHANGED')) {
-        return const Left(
+      if (_isPriceChangedError(e)) {
+        final parsed = _extractPriceChangeAmounts(e);
+        var oldPrice = parsed.$1 ?? 0.0;
+        var newPrice = parsed.$2 ?? 0.0;
+        if (newPrice <= 0) {
+          try {
+            final freshQuote = await _remoteDataSource.quoteBookingCheckout(
+              holdToken: holdToken,
+              roomRequests: roomRequests,
+              extraItems: extraItems,
+              voucherCode: voucherCode,
+            );
+            newPrice = (freshQuote['final_total'] as num?)?.toDouble() ?? 0.0;
+          } catch (_) {
+            // Fall through so CheckoutCubit can still supply/resolve amounts.
+          }
+        }
+        return Left(
           PriceChangedFailure(
             message: AppStrings.priceUpdatedDesc,
-            oldPrice: 0.0,
-            newPrice: 0.0,
+            oldPrice: oldPrice,
+            newPrice: newPrice,
           ),
         );
       }
       return await callRepository(() => throw e);
     }
+  }
+
+  bool _isPriceChangedError(Object error) {
+    if (error is PostgrestException) {
+      final code = error.code?.toUpperCase() ?? '';
+      final msg = error.message.toUpperCase();
+      if (code == 'PRICE_CHANGED' || msg.contains('PRICE_CHANGED')) {
+        return true;
+      }
+    }
+    return error.toString().toUpperCase().contains('PRICE_CHANGED');
+  }
+
+  (double?, double?) _extractPriceChangeAmounts(Object error) {
+    Map<String, dynamic>? payload;
+    if (error is PostgrestException) {
+      final details = error.details;
+      if (details is Map) {
+        payload = Map<String, dynamic>.from(details);
+      } else if (details is String && details.trim().startsWith('{')) {
+        try {
+          final decoded = jsonDecode(details);
+          if (decoded is Map) {
+            payload = Map<String, dynamic>.from(decoded);
+          }
+        } catch (_) {}
+      }
+    }
+    if (payload == null) return (null, null);
+    final oldVal =
+        (payload['old_price'] ??
+                payload['old_total'] ??
+                payload['previous_total'])
+            as num?;
+    final newVal =
+        (payload['new_price'] ?? payload['new_total'] ?? payload['final_total'])
+            as num?;
+    return (oldVal?.toDouble(), newVal?.toDouble());
   }
 
   @override
