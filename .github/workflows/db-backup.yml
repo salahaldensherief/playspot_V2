@@ -39,7 +39,7 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest # pin the exact version after the first green run
+          version: v3.5.0
 
       - name: Install age
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
