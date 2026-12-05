@@ -62,6 +62,24 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   }
 
   @override
+  Future<Either<Failure, String?>> findRecentUserBookingId({
+    required String roomId,
+    required DateTime date,
+    Duration window = const Duration(minutes: 10),
+  }) async {
+    final userId = _preferenceManager.userId();
+    if (userId == null || userId.isEmpty) {
+      return const Right(null);
+    }
+    return _bookingRepository.findRecentUserBookingId(
+      userId: userId,
+      roomId: roomId,
+      date: date,
+      window: window,
+    );
+  }
+
+  @override
   Future<Either<Failure, Map<String, dynamic>>> acquireBookingHold({
     required List<String> roomIds,
     required DateTime startTime,

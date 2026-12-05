@@ -504,6 +504,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           status: CheckoutStatus.loading,
           paymentProofUploadFailed: false,
           paymentProofAttached: false,
+          isReconciledPending: false,
           clearPriceChangedFailure: true,
         ),
       );
@@ -548,7 +549,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
       if (_inactive) return;
 
-      String? checkoutError;
+      Failure? checkoutFailure;
       Map<String, dynamic>? checkoutData;
       result.fold((failure) {
         if (failure is PriceChangedFailure) {
@@ -560,7 +561,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
             ),
           );
         } else {
-          checkoutError = failure.message;
+          checkoutFailure = failure;
         }
       }, (data) => checkoutData = data);
 
@@ -568,12 +569,22 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         return;
       }
 
+      if (checkoutFailure is NetworkFailure) {
+        final reconciled = await _reconcileAmbiguousCheckout(
+          checkoutParams,
+          method: method,
+          receiptFile: receiptFile,
+        );
+        if (reconciled || _inactive) return;
+      }
+
       final data = checkoutData;
-      if (checkoutError != null || data == null) {
+      if (checkoutFailure != null || data == null) {
         emit(
           state.copyWith(
             status: CheckoutStatus.failure,
-            errorMessage: checkoutError ?? AppStrings.somethingWentWrong.tr(),
+            errorMessage:
+                checkoutFailure?.message ?? AppStrings.somethingWentWrong.tr(),
           ),
         );
         return;
@@ -592,48 +603,88 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         return;
       }
 
-      _clearLocalHold();
-
-      if (receiptFile != null && method == 'manual_transfer') {
-        final proofResult = await _submitCheckoutUseCase.uploadAndAttachProof(
-          bookingId: primaryBookingId,
-          receiptFile: receiptFile,
-        );
-        if (_inactive) return;
-
-        proofResult.fold(
-          (failure) {
-            AppLogger.error(
-              'Payment proof attach failed for booking $primaryBookingId: ${failure.message}',
-            );
-            // The authoritative checkout already committed the booking. Treat
-            // the receipt as a follow-up failure so the user cannot mistake an
-            // existing booking for a failed checkout and submit it again.
-            emit(
-              state.copyWith(
-                createdBookingId: primaryBookingId,
-                paymentProofUploadFailed: true,
-              ),
-            );
-          },
-          (_) => emit(state.copyWith(paymentProofAttached: true)),
-        );
-      }
-
-      if (quote is Map) {
-        emit(state.copyWith(serverQuote: Map<String, dynamic>.from(quote)));
-      }
-
-      listenToBookingStatus(primaryBookingId);
-
-      emit(
-        state.copyWith(
-          status: CheckoutStatus.success,
-          createdBookingId: primaryBookingId,
-        ),
+      await _finalizeBookingSuccess(
+        primaryBookingId: primaryBookingId,
+        method: method,
+        receiptFile: receiptFile,
+        quote: quote,
       );
     } finally {
       _paymentInFlight = false;
     }
+  }
+
+  Future<bool> _reconcileAmbiguousCheckout(
+    CheckoutParams checkoutParams, {
+    required String method,
+    XFile? receiptFile,
+  }) async {
+    final reconcileResult = await _submitCheckoutUseCase
+        .reconcileRecentBooking(params: checkoutParams);
+    if (_inactive) return true;
+
+    String? reconciledId;
+    reconcileResult.fold((_) {}, (id) => reconciledId = id);
+    if (reconciledId == null || reconciledId!.isEmpty) {
+      return false;
+    }
+
+    await _finalizeBookingSuccess(
+      primaryBookingId: reconciledId!,
+      method: method,
+      receiptFile: receiptFile,
+      isReconciledPending: true,
+    );
+    return true;
+  }
+
+  Future<void> _finalizeBookingSuccess({
+    required String primaryBookingId,
+    required String method,
+    XFile? receiptFile,
+    dynamic quote,
+    bool isReconciledPending = false,
+  }) async {
+    _clearLocalHold();
+
+    if (receiptFile != null && method == 'manual_transfer') {
+      final proofResult = await _submitCheckoutUseCase.uploadAndAttachProof(
+        bookingId: primaryBookingId,
+        receiptFile: receiptFile,
+      );
+      if (_inactive) return;
+
+      proofResult.fold(
+        (failure) {
+          AppLogger.error(
+            'Payment proof attach failed for booking $primaryBookingId: ${failure.message}',
+          );
+          // The authoritative checkout already committed the booking. Treat
+          // the receipt as a follow-up failure so the user cannot mistake an
+          // existing booking for a failed checkout and submit it again.
+          emit(
+            state.copyWith(
+              createdBookingId: primaryBookingId,
+              paymentProofUploadFailed: true,
+            ),
+          );
+        },
+        (_) => emit(state.copyWith(paymentProofAttached: true)),
+      );
+    }
+
+    if (quote is Map) {
+      emit(state.copyWith(serverQuote: Map<String, dynamic>.from(quote)));
+    }
+
+    listenToBookingStatus(primaryBookingId);
+
+    emit(
+      state.copyWith(
+        status: CheckoutStatus.success,
+        createdBookingId: primaryBookingId,
+        isReconciledPending: isReconciledPending,
+      ),
+    );
   }
 }
