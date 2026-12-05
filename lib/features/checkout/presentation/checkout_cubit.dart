@@ -18,6 +18,8 @@ import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
 import 'checkout_state.dart';
 
 class CheckoutCubit extends Cubit<CheckoutState> {
+  static const int transferHoldMinutes = 30;
+
   final GetCheckoutBookingsCountUseCase _getBookingsCountUseCase;
   final QuoteCheckoutUseCase _quoteCheckoutUseCase;
   final SubmitCheckoutUseCase _submitCheckoutUseCase;
@@ -210,6 +212,90 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   void updateSenderWalletNumber(String value) {
     if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
     emit(state.copyWith(senderWalletNumber: value.trim()));
+  }
+
+  void saveTransferDraft({
+    String? senderAccount,
+    String? transactionReference,
+    XFile? receiptFile,
+    String? transferMethod,
+    bool clearReceipt = false,
+  }) {
+    if (_inactive || state.createdBookingId != null) return;
+    emit(
+      state.copyWith(
+        senderWalletNumber: senderAccount?.trim(),
+        transactionReference: transactionReference?.trim(),
+        pendingReceiptFile: receiptFile,
+        clearPendingReceipt: clearReceipt,
+        draftTransferMethod: transferMethod,
+      ),
+    );
+  }
+
+  /// Synchronous entry point for widgets so opening the transfer sheet works
+  /// cleanly with both real Cubits and unstubbed MockCubits in widget tests.
+  void requestExtendHoldForTransfer([CheckoutParams? params]) {
+    unawaited(extendHoldForTransfer(params));
+  }
+
+  /// Extends the active hold to [transferHoldMinutes] (30 min SQL cap) when the
+  /// manual-transfer sheet opens so leaving the app to send money does not
+  /// expire a 10-minute hold prematurely.
+  Future<void> extendHoldForTransfer([CheckoutParams? params]) async {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
+    final effectiveParams = params ?? _checkoutParams;
+    if (effectiveParams == null) return;
+    _checkoutParams ??= effectiveParams;
+
+    // Avoid redundant re-extension if already extended well past 10 minutes.
+    if (!state.isHoldExpired &&
+        state.holdToken != null &&
+        state.remainingSeconds > 660) {
+      return;
+    }
+
+    final acquired = await _acquireAndBindHold(
+      effectiveParams,
+      holdMinutes: transferHoldMinutes,
+    );
+    if (_inactive) return;
+
+    if (!acquired && state.isHoldExpired) {
+      final hasDraft =
+          state.pendingReceiptFile != null ||
+          (state.transactionReference?.isNotEmpty ?? false) ||
+          (state.senderWalletNumber?.isNotEmpty ?? false);
+      emit(
+        state.copyWith(
+          status: CheckoutStatus.failure,
+          clearHold: true,
+          isHoldExpired: true,
+          isSlotTaken: true,
+          remainingSeconds: 0,
+          errorMessage: hasDraft
+              ? AppStrings.slotTakenTransferSaved.tr()
+              : AppStrings.slotTakenMessage.tr(),
+        ),
+      );
+    }
+  }
+
+  /// Ensures an active hold before submitting transfer proof. If the hold
+  /// expired while the customer was transferring money, attempts to re-acquire
+  /// the slot before failing.
+  Future<bool> ensureHoldForTransferSubmit([CheckoutParams? params]) async {
+    if (_inactive || _paymentInFlight || state.createdBookingId != null) {
+      return false;
+    }
+    final effectiveParams = params ?? _checkoutParams;
+    if (effectiveParams == null) return false;
+    _checkoutParams ??= effectiveParams;
+    return _ensureHoldBeforeSubmit(
+      effectiveParams,
+      hasTransferDraft: true,
+      holdMinutes: transferHoldMinutes,
+    );
   }
 
   void listenToBookingStatus(String bookingId) {
@@ -456,6 +542,138 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     );
   }
 
+  Future<bool> _acquireAndBindHold(
+    CheckoutParams params, {
+    required int holdMinutes,
+    bool checkPriceDrift = false,
+  }) async {
+    final roomIds = (params.rooms.isNotEmpty ? params.rooms : [params.room])
+        .map((r) => r.id)
+        .toList();
+    final startTime = params.effectiveStartAt;
+    final endTime = startTime.add(Duration(minutes: params.duration));
+
+    final holdResult = await _manageHoldUseCase.acquire(
+      roomIds: roomIds,
+      startTime: startTime,
+      endTime: endTime,
+      holdMinutes: holdMinutes,
+    );
+    if (_inactive) return false;
+
+    Map<String, dynamic>? holdData;
+    holdResult.fold((_) {}, (data) => holdData = data);
+
+    final token = holdData?['hold_token']?.toString();
+    final expiresAt = DateTime.tryParse(
+      holdData?['hold_expires_at']?.toString() ??
+          holdData?['expires_at']?.toString() ??
+          '',
+    );
+
+    if (holdData?['success'] != true ||
+        token == null ||
+        token.isEmpty ||
+        expiresAt == null ||
+        !expiresAt.isAfter(DateTime.now())) {
+      return false;
+    }
+
+    emit(state.copyWith(isSlotTaken: false));
+    _startHoldTimerUntil(expiresAt, token);
+
+    final previousTotal = state.serverFinalTotal;
+    final requestVersion = ++_quoteRequestVersion;
+    final quoteResult = await _quoteCheckoutUseCase(
+      holdToken: token,
+      params: params,
+      voucherCode: state.selectedVoucher?['code']?.toString(),
+    );
+    if (_inactive || requestVersion != _quoteRequestVersion) return true;
+
+    var quoteAcceptable = true;
+    quoteResult.fold(
+      (_) {},
+      (quote) {
+        final newTotal = (quote['final_total'] as num?)?.toDouble();
+        if (checkPriceDrift &&
+            previousTotal != null &&
+            newTotal != null &&
+            (previousTotal - newTotal).abs() > 0.009) {
+          emit(
+            state.copyWith(
+              status: CheckoutStatus.failure,
+              priceChangedFailure: PriceChangedFailure(
+                message: AppStrings.priceUpdatedDesc,
+                oldPrice: previousTotal,
+                newPrice: newTotal,
+              ),
+              errorMessage: AppStrings.priceUpdatedDesc,
+            ),
+          );
+          quoteAcceptable = false;
+          return;
+        }
+        final voucherDiscount =
+            (quote['voucher_discount'] as num?)?.toDouble() ??
+            state.discountAmount;
+        emit(
+          state.copyWith(
+            serverQuote: quote,
+            discountAmount: voucherDiscount,
+          ),
+        );
+      },
+    );
+
+    return quoteAcceptable;
+  }
+
+  Future<bool> _ensureHoldBeforeSubmit(
+    CheckoutParams checkoutParams, {
+    required bool hasTransferDraft,
+    required int holdMinutes,
+  }) async {
+    final currentToken = state.holdToken ?? checkoutParams.holdToken;
+    final currentExpiresAt = state.holdExpiresAt ?? checkoutParams.holdExpiresAt;
+    final isExpired =
+        state.isHoldExpired ||
+        currentToken == null ||
+        currentToken.isEmpty ||
+        (currentExpiresAt != null && !currentExpiresAt.isAfter(DateTime.now()));
+
+    if (!isExpired) {
+      return true;
+    }
+
+    final reacquired = await _acquireAndBindHold(
+      checkoutParams,
+      holdMinutes: holdMinutes,
+      checkPriceDrift: true,
+    );
+    if (_inactive) return false;
+    if (state.priceChangedFailure != null) return false;
+
+    if (!reacquired) {
+      _holdTimer?.cancel();
+      emit(
+        state.copyWith(
+          status: CheckoutStatus.failure,
+          clearHold: true,
+          isHoldExpired: true,
+          isSlotTaken: true,
+          remainingSeconds: 0,
+          errorMessage: hasTransferDraft
+              ? AppStrings.slotTakenTransferSaved.tr()
+              : AppStrings.slotTakenMessage.tr(),
+        ),
+      );
+      return false;
+    }
+
+    return true;
+  }
+
   Future<void> processPayment(
     CheckoutParams checkoutParams, {
     bool isArabic = false,
@@ -474,46 +692,92 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     if (state.priceChangedFailure != null) {
       return;
     }
+    _checkoutParams ??= checkoutParams;
     ++_quoteRequestVersion;
 
-    final holdToken = state.holdToken ?? checkoutParams.holdToken;
-    if (state.isHoldExpired || holdToken == null || holdToken.isEmpty) {
+    // Persist any customer-entered transfer proof/reference immediately so a
+    // failed hold re-acquisition or retry never loses what they already typed.
+    final incomingAccount = (senderAccount ?? senderWalletPhone)?.trim();
+    final incomingRef = transactionReference?.trim();
+    if (receiptFile != null ||
+        (incomingAccount != null && incomingAccount.isNotEmpty) ||
+        (incomingRef != null && incomingRef.isNotEmpty)) {
       emit(
         state.copyWith(
-          status: CheckoutStatus.failure,
-          errorMessage: AppStrings.holdExpiredMessage.tr(),
+          senderWalletNumber:
+              incomingAccount != null && incomingAccount.isNotEmpty
+              ? incomingAccount
+              : null,
+          transactionReference: incomingRef != null && incomingRef.isNotEmpty
+              ? incomingRef
+              : null,
+          pendingReceiptFile: receiptFile,
         ),
       );
-      return;
     }
 
-    if (checkoutParams.roomActivityIds.isNotEmpty &&
-        state.serverQuote?['activity_quote_id'] == null) {
-      emit(
-        state.copyWith(
-          status: CheckoutStatus.failure,
-          errorMessage: AppStrings.activityPriceAtCheckout.tr(),
-        ),
-      );
-      return;
-    }
+    final effectiveReceipt = receiptFile ?? state.pendingReceiptFile;
+    final effectiveAccount =
+        incomingAccount != null && incomingAccount.isNotEmpty
+        ? incomingAccount
+        : state.senderWalletNumber;
+    final effectiveRef = incomingRef != null && incomingRef.isNotEmpty
+        ? incomingRef
+        : state.transactionReference;
+    final method =
+        (paymentMethod == null
+            ? state.selectedMethod == PaymentMethod.cash
+            : paymentMethod.toLowerCase() == 'cash')
+        ? 'cash'
+        : 'manual_transfer';
+    final hasTransferDraft =
+        method == 'manual_transfer' &&
+        (effectiveReceipt != null ||
+            (effectiveRef != null && effectiveRef.isNotEmpty) ||
+            (effectiveAccount != null && effectiveAccount.isNotEmpty));
+
     _paymentInFlight = true;
     try {
+      final holdReady = await _ensureHoldBeforeSubmit(
+        checkoutParams,
+        hasTransferDraft: hasTransferDraft,
+        holdMinutes: method == 'manual_transfer' ? transferHoldMinutes : 10,
+      );
+      if (!holdReady || _inactive) {
+        return;
+      }
+
+      var holdToken = state.holdToken ?? checkoutParams.holdToken;
+      if (holdToken == null || holdToken.isEmpty) {
+        emit(
+          state.copyWith(
+            status: CheckoutStatus.failure,
+            errorMessage: AppStrings.holdExpiredMessage.tr(),
+          ),
+        );
+        return;
+      }
+
+      if (checkoutParams.roomActivityIds.isNotEmpty &&
+          state.serverQuote?['activity_quote_id'] == null) {
+        emit(
+          state.copyWith(
+            status: CheckoutStatus.failure,
+            errorMessage: AppStrings.activityPriceAtCheckout.tr(),
+          ),
+        );
+        return;
+      }
+
       emit(
         state.copyWith(
           status: CheckoutStatus.loading,
           paymentProofUploadFailed: false,
           paymentProofAttached: false,
+          isSlotTaken: false,
           clearPriceChangedFailure: true,
         ),
       );
-
-      final method =
-          (paymentMethod == null
-              ? state.selectedMethod == PaymentMethod.cash
-              : paymentMethod.toLowerCase() == 'cash')
-          ? 'cash'
-          : 'manual_transfer';
 
       if (method == 'cash' &&
           (state.serverQuote?['activity_quote_id'] != null ||
@@ -528,14 +792,11 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         );
         return;
       }
-      final effectiveAccount =
-          senderAccount ?? senderWalletPhone ?? state.senderWalletNumber;
 
       final voucherCode = state.selectedVoucher?['code']?.toString();
-      final activityQuoteId = state.serverQuote?['activity_quote_id']
-          ?.toString();
+      var activityQuoteId = state.serverQuote?['activity_quote_id']?.toString();
 
-      final result = await _submitCheckoutUseCase.createCheckout(
+      var result = await _submitCheckoutUseCase.createCheckout(
         holdToken: holdToken,
         params: checkoutParams,
         paymentMethod: method,
@@ -568,6 +829,51 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         return;
       }
 
+      // If the hold expired on the server between local validation and RPC
+      // execution, attempt a single hold re-acquisition before failing.
+      if (checkoutError != null &&
+          checkoutError!.toUpperCase().contains('BOOKING_HOLD_EXPIRED')) {
+        emit(state.copyWith(isHoldExpired: true, remainingSeconds: 0));
+        final reacquired = await _ensureHoldBeforeSubmit(
+          checkoutParams,
+          hasTransferDraft: hasTransferDraft,
+          holdMinutes: method == 'manual_transfer' ? transferHoldMinutes : 10,
+        );
+        if (!reacquired || _inactive) {
+          return;
+        }
+        holdToken = state.holdToken ?? holdToken;
+        activityQuoteId = state.serverQuote?['activity_quote_id']?.toString();
+        checkoutError = null;
+        result = await _submitCheckoutUseCase.createCheckout(
+          holdToken: holdToken,
+          params: checkoutParams,
+          paymentMethod: method,
+          activityQuoteId: activityQuoteId,
+          voucherCode: voucherCode,
+          senderWalletPhone: method == 'manual_transfer'
+              ? effectiveAccount
+              : null,
+        );
+        if (_inactive) return;
+        result.fold((failure) {
+          if (failure is PriceChangedFailure) {
+            emit(
+              state.copyWith(
+                status: CheckoutStatus.failure,
+                priceChangedFailure: failure,
+                errorMessage: failure.message,
+              ),
+            );
+          } else {
+            checkoutError = failure.message;
+          }
+        }, (data) => checkoutData = data);
+        if (state.priceChangedFailure != null) {
+          return;
+        }
+      }
+
       final data = checkoutData;
       if (checkoutError != null || data == null) {
         emit(
@@ -594,10 +900,10 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
       _clearLocalHold();
 
-      if (receiptFile != null && method == 'manual_transfer') {
+      if (effectiveReceipt != null && method == 'manual_transfer') {
         final proofResult = await _submitCheckoutUseCase.uploadAndAttachProof(
           bookingId: primaryBookingId,
-          receiptFile: receiptFile,
+          receiptFile: effectiveReceipt,
         );
         if (_inactive) return;
 
@@ -630,6 +936,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         state.copyWith(
           status: CheckoutStatus.success,
           createdBookingId: primaryBookingId,
+          clearTransferDraft: true,
+          isSlotTaken: false,
         ),
       );
     } finally {

@@ -145,10 +145,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             return;
           }
           final isEnglish = context.locale.languageCode == 'en';
-          final errorMsg = getBookingErrorMessage(
-            state.errorMessage ?? '',
-            isEnglish,
-          );
+          final rawMessage = state.errorMessage ?? '';
+          final errorMsg = state.isSlotTaken && rawMessage.isNotEmpty
+              ? rawMessage
+              : getBookingErrorMessage(rawMessage, isEnglish);
           GameHudToast.show(context, errorMsg, type: ToastType.error);
         }
       },

@@ -66,11 +66,13 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
     required List<String> roomIds,
     required DateTime startTime,
     required DateTime endTime,
+    int holdMinutes = 10,
   }) {
     return _bookingRepository.acquireBookingHold(
       roomIds: roomIds,
       startTime: startTime,
       endTime: endTime,
+      holdMinutes: holdMinutes,
     );
   }
 
