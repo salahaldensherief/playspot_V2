@@ -252,9 +252,11 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
   }
 
   void _checkPriceChangedError(dynamic error) {
+    if (error is PostgrestException) {
+      return;
+    }
     final errStr = error.toString();
-    if (errStr.contains('PRICE_CHANGED') ||
-        (error is PostgrestException && error.code == 'PRICE_CHANGED')) {
+    if (errStr.contains('PRICE_CHANGED')) {
       throw Exception('PRICE_CHANGED: $errStr');
     }
   }

@@ -793,6 +793,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         return;
       }
 
+      final agreedOldPrice = state.serverFinalTotal ?? 0.0;
       final voucherCode = state.selectedVoucher?['code']?.toString();
       var activityQuoteId = state.serverQuote?['activity_quote_id']?.toString();
 
@@ -809,30 +810,28 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
       if (_inactive) return;
 
-      String? checkoutError;
+      Failure? checkoutFailure;
       Map<String, dynamic>? checkoutData;
-      result.fold((failure) {
-        if (failure is PriceChangedFailure) {
-          emit(
-            state.copyWith(
-              status: CheckoutStatus.failure,
-              priceChangedFailure: failure,
-              errorMessage: failure.message,
-            ),
-          );
-        } else {
-          checkoutError = failure.message;
-        }
-      }, (data) => checkoutData = data);
+      result.fold(
+        (failure) => checkoutFailure = failure,
+        (data) => checkoutData = data,
+      );
 
-      if (state.priceChangedFailure != null) {
+      if (await _handlePriceChangedIfNeeded(
+        checkoutFailure,
+        holdToken: holdToken,
+        params: checkoutParams,
+        agreedOldPrice: agreedOldPrice,
+        voucherCode: voucherCode,
+      )) {
         return;
       }
+      var checkoutError = checkoutFailure?.message;
 
       // If the hold expired on the server between local validation and RPC
       // execution, attempt a single hold re-acquisition before failing.
       if (checkoutError != null &&
-          checkoutError!.toUpperCase().contains('BOOKING_HOLD_EXPIRED')) {
+          checkoutError.toUpperCase().contains('BOOKING_HOLD_EXPIRED')) {
         emit(state.copyWith(isHoldExpired: true, remainingSeconds: 0));
         final reacquired = await _ensureHoldBeforeSubmit(
           checkoutParams,
@@ -844,6 +843,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         }
         holdToken = state.holdToken ?? holdToken;
         activityQuoteId = state.serverQuote?['activity_quote_id']?.toString();
+        checkoutFailure = null;
         checkoutError = null;
         result = await _submitCheckoutUseCase.createCheckout(
           holdToken: holdToken,
@@ -856,22 +856,20 @@ class CheckoutCubit extends Cubit<CheckoutState> {
               : null,
         );
         if (_inactive) return;
-        result.fold((failure) {
-          if (failure is PriceChangedFailure) {
-            emit(
-              state.copyWith(
-                status: CheckoutStatus.failure,
-                priceChangedFailure: failure,
-                errorMessage: failure.message,
-              ),
-            );
-          } else {
-            checkoutError = failure.message;
-          }
-        }, (data) => checkoutData = data);
-        if (state.priceChangedFailure != null) {
+        result.fold(
+          (failure) => checkoutFailure = failure,
+          (data) => checkoutData = data,
+        );
+        if (await _handlePriceChangedIfNeeded(
+          checkoutFailure,
+          holdToken: holdToken,
+          params: checkoutParams,
+          agreedOldPrice: agreedOldPrice,
+          voucherCode: voucherCode,
+        )) {
           return;
         }
+        checkoutError = checkoutFailure?.message;
       }
 
       final data = checkoutData;
@@ -943,5 +941,58 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     } finally {
       _paymentInFlight = false;
     }
+  }
+
+  Future<bool> _handlePriceChangedIfNeeded(
+    Failure? failure, {
+    required String holdToken,
+    required CheckoutParams params,
+    required double agreedOldPrice,
+    String? voucherCode,
+  }) async {
+    if (failure == null) return false;
+    final PriceChangedFailure baseFailure;
+    if (failure is PriceChangedFailure) {
+      baseFailure = failure;
+    } else if (failure.message.toUpperCase().contains('PRICE_CHANGED')) {
+      baseFailure = PriceChangedFailure(
+        message: AppStrings.priceUpdatedDesc,
+        oldPrice: 0.0,
+        newPrice: 0.0,
+      );
+    } else {
+      return false;
+    }
+
+    final resolvedOld = baseFailure.oldPrice > 0
+        ? baseFailure.oldPrice
+        : agreedOldPrice;
+    var resolvedNew = baseFailure.newPrice;
+    if (resolvedNew <= 0) {
+      final quoteResult = await _quoteCheckoutUseCase(
+        holdToken: holdToken,
+        params: params,
+        voucherCode: voucherCode,
+      );
+      if (_inactive) return true;
+      quoteResult.fold((_) {}, (quote) {
+        resolvedNew = (quote['final_total'] as num?)?.toDouble() ?? 0.0;
+      });
+    }
+
+    final enriched = PriceChangedFailure(
+      message: baseFailure.message,
+      oldPrice: resolvedOld,
+      newPrice: resolvedNew,
+      newQuote: baseFailure.newQuote,
+    );
+    emit(
+      state.copyWith(
+        status: CheckoutStatus.failure,
+        priceChangedFailure: enriched,
+        errorMessage: enriched.message,
+      ),
+    );
+    return true;
   }
 }
