@@ -3,3 +3,5 @@
 tooling/dev-stack/app-checkpoint.sql -whitespace
 # These helpers execute inside WSL; Windows checkouts must preserve shell newlines.
 tooling/acceptance/*.sh text eol=lf
+# Preserve LF in baseline SQL so function bodies do not gain CRLF on Windows checkouts.
+supabase/baseline/*.sql text eol=lf
