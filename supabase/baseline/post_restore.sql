@@ -23,8 +23,6 @@ CREATE TRIGGER zz_block_api_truncate BEFORE TRUNCATE ON public.spatial_ref_sys
 CREATE TRIGGER zz_block_api_writes BEFORE INSERT OR DELETE OR UPDATE ON public.spatial_ref_sys
   FOR EACH ROW EXECUTE FUNCTION private.block_api_writes();
 
--- 2. Signup triggers on the managed auth.users table.
-CREATE TRIGGER playspot_local_01_profile_created AFTER INSERT ON auth.users
+-- 2. Signup trigger on the managed auth.users table (matched against live).
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
-CREATE TRIGGER playspot_local_02_notification_settings AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user_notification_settings();
