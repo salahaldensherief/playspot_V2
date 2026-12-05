@@ -28,6 +28,7 @@ class CheckoutState extends Equatable {
   final bool paymentProofUploadFailed;
   final bool paymentProofAttached;
   final bool isSlotTaken;
+  final bool isReconciledPending;
 
   double? get serverFinalTotal =>
       (serverQuote?['final_total'] as num?)?.toDouble();
@@ -103,6 +104,7 @@ class CheckoutState extends Equatable {
     this.paymentProofUploadFailed = false,
     this.paymentProofAttached = false,
     this.isSlotTaken = false,
+    this.isReconciledPending = false,
     this.remainingSeconds = 600,
     this.isHoldExpired = false,
     this.holdExpiresAt,
@@ -144,6 +146,7 @@ class CheckoutState extends Equatable {
     bool? paymentProofUploadFailed,
     bool? paymentProofAttached,
     bool? isSlotTaken,
+    bool? isReconciledPending,
     bool clearVoucher = false,
     int? remainingSeconds,
     bool? isHoldExpired,
@@ -195,6 +198,7 @@ class CheckoutState extends Equatable {
           paymentProofUploadFailed ?? this.paymentProofUploadFailed,
       paymentProofAttached: paymentProofAttached ?? this.paymentProofAttached,
       isSlotTaken: isSlotTaken ?? this.isSlotTaken,
+      isReconciledPending: isReconciledPending ?? this.isReconciledPending,
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
       isHoldExpired: isHoldExpired ?? this.isHoldExpired,
       holdExpiresAt: clearHold ? null : (holdExpiresAt ?? this.holdExpiresAt),
@@ -241,6 +245,7 @@ class CheckoutState extends Equatable {
     paymentProofUploadFailed,
     paymentProofAttached,
     isSlotTaken,
+    isReconciledPending,
     remainingSeconds,
     isHoldExpired,
     holdExpiresAt,

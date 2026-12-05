@@ -101,7 +101,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             previous.status != current.status ||
             previous.liveBookingStatus != current.liveBookingStatus ||
             previous.errorMessage != current.errorMessage ||
-            previous.priceChangedFailure != current.priceChangedFailure,
+            previous.priceChangedFailure != current.priceChangedFailure ||
+            previous.isHoldExpired != current.isHoldExpired,
         listener: (context, state) {
           final confirmedBooking = state.confirmedBooking;
           if (state.liveBookingStatus == BookingStatus.upcoming &&
@@ -129,6 +130,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               context,
               paymentProofUploadFailed: state.paymentProofUploadFailed,
               paymentProofAttached: state.paymentProofAttached,
+              isReconciledPending: state.isReconciledPending,
               isMultiRoom: widget.params.rooms.length > 1,
             );
           } else if (state.status == CheckoutStatus.failure) {
@@ -273,10 +275,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     BuildContext context, {
     required bool paymentProofUploadFailed,
     required bool paymentProofAttached,
+    required bool isReconciledPending,
     required bool isMultiRoom,
   }) {
     final descriptionKey = paymentProofUploadFailed
         ? AppStrings.bookingCreatedProofUploadFailed
+        : isReconciledPending
+        ? AppStrings.bookingCreatedPendingConfirmation
         : paymentProofAttached
         ? (isMultiRoom
               ? AppStrings.bookingPendingReviewWithMultiRoomNote

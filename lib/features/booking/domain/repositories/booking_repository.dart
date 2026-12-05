@@ -39,6 +39,12 @@ abstract class BookingRepository {
     String? receiptUrl,
     String? transactionReference,
   });
+  Future<Either<Failure, String?>> findRecentUserBookingId({
+    required String userId,
+    required String roomId,
+    required DateTime date,
+    Duration window = const Duration(minutes: 10),
+  });
   Future<Either<Failure, BookingPriceQuote>> quoteBookingPrice({
     required String roomId,
     required String date,

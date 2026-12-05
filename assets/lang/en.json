@@ -614,6 +614,7 @@
     "checkInClosed":  "Check-in closed",
     "bookingPendingReview":  "Booking request and payment receipt sent successfully. The booking is under review and will be confirmed by management soon (valid for review within 30 minutes).",
     "bookingCreatedProofUploadFailed":  "Your booking request was created, but the payment proof could not be attached. Keep the receipt and contact the lounge to confirm the transfer before the review window expires.",
+    "bookingCreatedPendingConfirmation":  "Booking created, pending confirmation. Check My Bookings for its live status.",
     "multiRoomAllowedNote":  "💡 Note: You can book multiple rooms at the same time if you are booking for a group!",
     "bookingPendingReviewWithMultiRoomNote":  "Booking request and payment receipt sent successfully. The booking is under review and will be confirmed by management soon (valid for review within 30 minutes).\n\n💡 Note: You can book multiple rooms at the same time if you are booking for a group!",
     "bookingRequestNoPayment":  "Your booking request was recorded. Check My Bookings for its status, payment amounts and deadlines. Sending a request does not record a collection.",

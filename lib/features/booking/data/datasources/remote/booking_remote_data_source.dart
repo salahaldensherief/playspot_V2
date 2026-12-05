@@ -37,6 +37,12 @@ abstract class BookingRemoteDataSource {
     String? receiptUrl,
     String? transactionReference,
   });
+  Future<String?> findRecentUserBookingId({
+    required String userId,
+    required String roomId,
+    required DateTime date,
+    Duration window = const Duration(minutes: 10),
+  });
   Future<Map<String, dynamic>> quoteBookingPrice({
     required String roomId,
     required String date,
@@ -208,6 +214,29 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
       );
       rethrow;
     }
+  }
+
+  @override
+  Future<String?> findRecentUserBookingId({
+    required String userId,
+    required String roomId,
+    required DateTime date,
+    Duration window = const Duration(minutes: 10),
+  }) async {
+    final dateStr =
+        "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+    final sinceIso = DateTime.now().toUtc().subtract(window).toIso8601String();
+    final row = await _client
+        .from('bookings')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('room_id', roomId)
+        .eq('date', dateStr)
+        .gte('created_at', sinceIso)
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    return row?['id']?.toString();
   }
 
   @override
