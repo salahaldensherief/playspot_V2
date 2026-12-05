@@ -77,6 +77,13 @@ if ! psql --dbname "$DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
   tail -40 "$DRILL/restore.log" | tee -a "$REPORT"
   fail "restore failed"
 fi
+psql --dbname "$DB_URL" -v ON_ERROR_STOP=1 >> "$DRILL/restore.log" 2>&1 <<'SQL'
+-- pg_dump omits triggers on PostGIS-owned public.spatial_ref_sys; restore the two write guards.
+CREATE TRIGGER zz_block_api_truncate BEFORE TRUNCATE ON public.spatial_ref_sys
+  FOR EACH STATEMENT EXECUTE FUNCTION private.block_api_writes();
+CREATE TRIGGER zz_block_api_writes BEFORE INSERT OR DELETE OR UPDATE ON public.spatial_ref_sys
+  FOR EACH ROW EXECUTE FUNCTION private.block_api_writes();
+SQL
 log "   schema and data loaded with no errors"
 
 # 5. The restored database holds today's rows.
