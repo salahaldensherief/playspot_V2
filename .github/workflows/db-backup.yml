@@ -1,0 +1,97 @@
+name: db-backup
+
+# Scheduled Play Spot database backup that proves it restores.
+#
+# Read-only against the live database: pg_dump only, nothing is written to it.
+# Each run captures an encrypted archive, fetches it back from artifact storage,
+# and loads it into a throwaway local Postgres. A run only counts as a backup if
+# the restore drill at the end of it passes.
+#
+# Setup: supabase/backup/README.md
+
+on:
+  schedule:
+    - cron: '17 1 * * *' # 01:17 UTC = 03:17 Cairo in winter, 04:17 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup-and-drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      BACKUP_AGE_IDENTITY: ${{ secrets.BACKUP_AGE_IDENTITY }}
+      COUNT_TOLERANCE: '0' # raise once production takes writes again
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: v3.5.0
+
+      - name: Install age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Capture the backup
+        run: bash supabase/backup/backup.sh "$RUNNER_TEMP/archive"
+
+      - name: Store the encrypted archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: ${{ runner.temp }}/archive/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Fetch the archive back, the way a restore would
+        uses: actions/download-artifact@v4
+        with:
+          name: db-backup
+          path: ${{ runner.temp }}/fetched
+
+      - name: Prove the archive restores
+        run: bash supabase/backup/verify.sh "$RUNNER_TEMP/fetched" "$RUNNER_TEMP/drill"
+
+      - name: Keep the drill report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-drill-report
+          path: ${{ runner.temp }}/drill/report.txt
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Say so when the backup or the drill fails
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = 'db-backup failed';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `The scheduled backup or its restore drill failed at ${new Date().toISOString()}.`,
+              '',
+              `Run: ${run}`,
+              '',
+              'Today does not count as backed up until this is green again.',
+            ].join('\n');
+            const { data: issues } = await github.rest.issues.listForRepo({
+              ...context.repo, state: 'open', per_page: 100,
+            });
+            const open = issues.find((i) => i.title === title);
+            if (open) {
+              await github.rest.issues.createComment({
+                ...context.repo, issue_number: open.number, body,
+              });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title, body });
+            }
