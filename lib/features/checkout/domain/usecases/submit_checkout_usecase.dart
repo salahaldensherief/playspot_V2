@@ -44,4 +44,18 @@ class SubmitCheckoutUseCase {
       receiptFile: receiptFile,
     );
   }
+
+  Future<Either<Failure, String?>> reconcileRecentBooking({
+    required CheckoutParams params,
+    Duration window = const Duration(minutes: 10),
+  }) async {
+    if (params.rooms.isEmpty) {
+      return const Right(null);
+    }
+    return _repository.findRecentUserBookingId(
+      roomId: params.rooms.first.id,
+      date: params.date,
+      window: window,
+    );
+  }
 }

@@ -570,6 +570,8 @@ class AppStrings {
   static const String bookingPendingReview = "bookingPendingReview";
   static const String bookingCreatedProofUploadFailed =
       "bookingCreatedProofUploadFailed";
+  static const String bookingCreatedPendingConfirmation =
+      "bookingCreatedPendingConfirmation";
   static const String bookingRequestNoPayment = "bookingRequestNoPayment";
   static const String bookingRequestNoPaymentWithMultiRoomNote =
       "bookingRequestNoPaymentWithMultiRoomNote";

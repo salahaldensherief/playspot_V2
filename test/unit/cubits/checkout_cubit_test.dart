@@ -41,6 +41,8 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(XFile('test-payment-proof.jpg'));
+    registerFallbackValue(const Duration(minutes: 10));
+    registerFallbackValue(DateTime(2026, 12, 5));
   });
 
   late MockBookingRepository bookingRepository;
@@ -77,6 +79,15 @@ void main() {
     final params = MockCheckoutParams();
     final room = MockRoomModel();
     when(() => params.holdToken).thenReturn('hold-token');
+    when(() => params.date).thenReturn(DateTime(2026, 12, 5));
+    when(
+      () => bookingRepository.findRecentUserBookingId(
+        userId: any(named: 'userId'),
+        roomId: any(named: 'roomId'),
+        date: any(named: 'date'),
+        window: any(named: 'window'),
+      ),
+    ).thenAnswer((_) async => const Right(null));
     when(() => params.roomActivityIds).thenReturn(const {});
     when(() => params.rooms).thenReturn([room]);
     when(() => params.roomsBreakdown).thenReturn(const []);
@@ -216,6 +227,15 @@ void main() {
       final receipt = XFile('receipt.jpg');
 
       when(() => params.holdToken).thenReturn('hold-token');
+    when(() => params.date).thenReturn(DateTime(2026, 12, 5));
+    when(
+      () => bookingRepository.findRecentUserBookingId(
+        userId: any(named: 'userId'),
+        roomId: any(named: 'roomId'),
+        date: any(named: 'date'),
+        window: any(named: 'window'),
+      ),
+    ).thenAnswer((_) async => const Right(null));
       when(() => params.rooms).thenReturn([room]);
       when(() => params.roomsBreakdown).thenReturn(const []);
       when(() => params.playMode).thenReturn('single');
@@ -277,6 +297,15 @@ void main() {
       when(() => params.roomActivityIds).thenReturn(const {});
       final room = MockRoomModel();
       when(() => params.holdToken).thenReturn('hold-token');
+    when(() => params.date).thenReturn(DateTime(2026, 12, 5));
+    when(
+      () => bookingRepository.findRecentUserBookingId(
+        userId: any(named: 'userId'),
+        roomId: any(named: 'roomId'),
+        date: any(named: 'date'),
+        window: any(named: 'window'),
+      ),
+    ).thenAnswer((_) async => const Right(null));
       when(() => params.rooms).thenReturn([room]);
       when(() => params.roomsBreakdown).thenReturn(const []);
       when(() => params.playMode).thenReturn('single');
@@ -697,4 +726,115 @@ void main() {
       },
     );
   }
+
+  test(
+    'reconciles network failure when a recent booking exists for room and date',
+    () async {
+      final params = validParams();
+      final lounge = MockLoungeModel();
+      final targetDate = DateTime(2026, 12, 5);
+      when(() => params.lounge).thenReturn(lounge);
+      when(() => params.date).thenReturn(targetDate);
+      when(
+        () => params.holdExpiresAt,
+      ).thenReturn(DateTime.now().add(const Duration(minutes: 10)));
+      when(() => lounge.allowCashPayment).thenReturn(true);
+      when(() => lounge.requirePrepaidFirstTime).thenReturn(false);
+      when(
+        () => bookingRepository.releaseBookingHold(any()),
+      ).thenAnswer((_) async => const Right(null));
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer((_) async => const Right({'final_total': 100}));
+      when(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: any(named: 'paymentMethod'),
+          senderWalletPhone: any(named: 'senderWalletPhone'),
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      ).thenAnswer((_) async => const Left(NetworkFailure('Connection dropped')));
+      when(
+        () => bookingRepository.findRecentUserBookingId(
+          userId: 'user-1',
+          roomId: 'room-1',
+          date: targetDate,
+          window: any(named: 'window'),
+        ),
+      ).thenAnswer((_) async => const Right('reconciled-booking-1'));
+      when(
+        () => bookingRepository.watchBookingStatus('reconciled-booking-1'),
+      ).thenAnswer((_) => const Stream<BookingModel>.empty());
+
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await cubit.processPayment(params, paymentMethod: 'cash');
+
+      expect(cubit.state.status, CheckoutStatus.success);
+      expect(cubit.state.createdBookingId, 'reconciled-booking-1');
+      expect(cubit.state.isReconciledPending, isTrue);
+      verify(() => bookingRepository.watchBookingStatus('reconciled-booking-1')).called(1);
+    },
+  );
+
+  test(
+    'emits failure when network failure occurs and no recent booking exists',
+    () async {
+      final params = validParams();
+      final lounge = MockLoungeModel();
+      final targetDate = DateTime(2026, 12, 5);
+      when(() => params.lounge).thenReturn(lounge);
+      when(() => params.date).thenReturn(targetDate);
+      when(
+        () => params.holdExpiresAt,
+      ).thenReturn(DateTime.now().add(const Duration(minutes: 10)));
+      when(() => lounge.allowCashPayment).thenReturn(true);
+      when(() => lounge.requirePrepaidFirstTime).thenReturn(false);
+      when(
+        () => bookingRepository.releaseBookingHold(any()),
+      ).thenAnswer((_) async => const Right(null));
+      when(
+        () => bookingRepository.quoteBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+        ),
+      ).thenAnswer((_) async => const Right({'final_total': 100}));
+      when(
+        () => bookingRepository.createBookingCheckout(
+          holdToken: any(named: 'holdToken'),
+          roomRequests: any(named: 'roomRequests'),
+          extraItems: any(named: 'extraItems'),
+          voucherCode: any(named: 'voucherCode'),
+          paymentMethod: any(named: 'paymentMethod'),
+          senderWalletPhone: any(named: 'senderWalletPhone'),
+          receiptUrl: any(named: 'receiptUrl'),
+        ),
+      ).thenAnswer((_) async => const Left(NetworkFailure('Connection dropped')));
+      when(
+        () => bookingRepository.findRecentUserBookingId(
+          userId: 'user-1',
+          roomId: 'room-1',
+          date: targetDate,
+          window: any(named: 'window'),
+        ),
+      ).thenAnswer((_) async => const Right(null));
+
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await cubit.processPayment(params, paymentMethod: 'cash');
+
+      expect(cubit.state.status, CheckoutStatus.failure);
+      expect(cubit.state.createdBookingId, isNull);
+      expect(cubit.state.isReconciledPending, isFalse);
+      expect(cubit.state.errorMessage, 'Connection dropped');
+    },
+  );
 }
