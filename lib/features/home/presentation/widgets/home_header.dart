@@ -1,4 +1,4 @@
-﻿import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -158,10 +158,7 @@ class HomeHeader extends StatelessWidget {
                     SizedBox(height: 2.h),
                     Row(
                       children: [
-                        PlaySpotSvgIcon(
-                          PlaySpotIcons.loungePin,
-                          size: 14.sp,
-                        ),
+                        PlaySpotSvgIcon(PlaySpotIcons.loungePin, size: 14.sp),
                         SizedBox(width: 4.w),
                         Expanded(
                           child: AppText(
@@ -294,7 +291,10 @@ class HomeHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildTournamentsShortcut(BuildContext context, PlaySpotColors colors) {
+  Widget _buildTournamentsShortcut(
+    BuildContext context,
+    PlaySpotColors colors,
+  ) {
     return SizedBox(
       width: 48,
       height: 48,
@@ -312,10 +312,7 @@ class HomeHeader extends StatelessWidget {
               boxShadow: colors.isDark ? const [] : colors.cardShadow,
             ),
             child: Center(
-              child: PlaySpotSvgIcon(
-                PlaySpotIcons.trophy,
-                size: 19.sp,
-              ),
+              child: PlaySpotSvgIcon(PlaySpotIcons.trophy, size: 19.sp),
             ),
           ),
         ),
@@ -347,11 +344,7 @@ class HomeHeader extends StatelessWidget {
                 return Stack(
                   alignment: Alignment.center,
                   children: [
-                    Icon(
-                      TablerIcons.bell,
-                      color: colors.ink,
-                      size: 18.sp,
-                    ),
+                    Icon(TablerIcons.bell, color: colors.ink, size: 18.sp),
                     if (state.unreadCount > 0)
                       PositionedDirectional(
                         end: 8.w,
@@ -362,7 +355,10 @@ class HomeHeader extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: colors.danger,
                             shape: BoxShape.circle,
-                            border: Border.all(color: colors.surface, width: 1.2),
+                            border: Border.all(
+                              color: colors.surface,
+                              width: 1.2,
+                            ),
                           ),
                         ),
                       ),
@@ -385,13 +381,9 @@ class HomeHeader extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (colors.isDark ? colors.accent : colors.ink)
-              : colors.surface,
+          color: isSelected ? colors.accent : colors.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: isSelected ? Colors.transparent : colors.border,
-          ),
+          border: Border.all(color: isSelected ? colors.accent : colors.border),
         ),
         child: Center(
           child: AppText(
@@ -405,5 +397,3 @@ class HomeHeader extends StatelessWidget {
     );
   }
 }
-
-
