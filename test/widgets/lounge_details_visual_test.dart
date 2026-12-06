@@ -117,6 +117,29 @@ void main() {
     ]) {
       await (FontLoader(pair[0])..addFont(rootBundle.load(pair[1]))).load();
     }
+    final artifactsDir = Directory(
+      Platform.resolvedExecutable,
+    ).parent.parent.parent;
+    final robotoDir = Directory(
+      '${artifactsDir.path}${Platform.pathSeparator}material_fonts',
+    );
+    if (robotoDir.existsSync()) {
+      final robotoLoader = FontLoader('Roboto');
+      for (final fileName in [
+        'roboto-regular.ttf',
+        'roboto-medium.ttf',
+        'roboto-bold.ttf',
+      ]) {
+        final file = File(
+          '${robotoDir.path}${Platform.pathSeparator}$fileName',
+        );
+        if (file.existsSync()) {
+          final bytes = Uint8List.fromList(file.readAsBytesSync());
+          robotoLoader.addFont(Future.value(ByteData.sublistView(bytes)));
+        }
+      }
+      await robotoLoader.load();
+    }
   });
   setUp(() {
     cubit = MockLoungeDetailsCubit();
@@ -163,7 +186,7 @@ void main() {
                 theme: ThemeData.dark().copyWith(
                   scaffoldBackgroundColor: AppColors.scaffoldBackground,
                   textTheme: ThemeData.dark().textTheme.apply(
-                    fontFamily: locale == 'ar' ? 'Tajawal' : 'Orbitron',
+                    fontFamily: locale == 'ar' ? 'Tajawal' : 'Roboto',
                   ),
                 ),
                 builder: (context, child) => MediaQuery(
