@@ -25,9 +25,11 @@ CREATE INDEX IF NOT EXISTS bookings_needs_manual_review_idx
     AND needs_manual_review IS TRUE;
 
 -- 1. Compute expiry so unpaid transfers free the slot at least 2 hours before
--- start_at (resolved in the lounge timezone), capped at 24 hours and floored
--- at 15 minutes for last-minute bookings (e.g. booked 30 minutes before start
--- -> expires at created_at + 15 minutes).
+-- start_at (resolved in the lounge timezone), capped at 24 hours AND capped at
+-- start_at itself so an unpaid booking can never outlive its own slot start:
+--   - 5m before start   -> expires at start_at (created_at + 5m; if start_at is already past -> immediate expiry)
+--   - 3h before start   -> expires at start_at - 2h (created_at + 1h)
+--   - 48h before start  -> expires at created_at + 24h
 CREATE OR REPLACE FUNCTION private.compute_pending_transfer_expires_at(
   p_created_at timestamp with time zone,
   p_date date,
@@ -49,7 +51,8 @@ AS $$
           ((p_date + p_start_time) AT TIME ZONE COALESCE(NULLIF(pg_catalog.btrim(p_timezone), ''), 'Africa/Cairo'))
             - interval '2 hours',
           COALESCE(p_created_at, pg_catalog.now()) + interval '15 minutes'
-        )
+        ),
+        ((p_date + p_start_time) AT TIME ZONE COALESCE(NULLIF(pg_catalog.btrim(p_timezone), ''), 'Africa/Cairo'))
       )
   END;
 $$;
