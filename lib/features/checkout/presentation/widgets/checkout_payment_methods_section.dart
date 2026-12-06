@@ -9,12 +9,15 @@ import 'package:playspot/art_core/assets_manager.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:playspot/features/home/data/models/lounge_model.dart';
 
 import '../checkout_cubit.dart';
 import '../checkout_state.dart';
 
 class CheckoutPaymentMethodsSection extends StatelessWidget {
-  const CheckoutPaymentMethodsSection({super.key});
+  final LoungeModel? lounge;
+
+  const CheckoutPaymentMethodsSection({super.key, this.lounge});
 
   @override
   Widget build(BuildContext context) {
@@ -23,48 +26,100 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
           previous.selectedMethod != current.selectedMethod ||
           previous.allowCashPayment != current.allowCashPayment ||
           previous.isCashEnabled != current.isCashEnabled ||
+          previous.hasVodafoneCash != current.hasVodafoneCash ||
+          previous.hasInstaPay != current.hasInstaPay ||
           previous.cashDisabledReason != current.cashDisabledReason,
       builder: (context, state) {
         final colors = PlaySpotColors.of(context);
         final disabledReason = state.cashDisabledReason;
-        return Column(
-          children: [
+        final configuredLounge = lounge;
+        final hasVodafoneCash = configuredLounge != null
+            ? LoungeModel.hasTransferWallet(configuredLounge)
+            : state.hasVodafoneCash;
+        final hasInstaPay = configuredLounge != null
+            ? LoungeModel.hasTransferInstaPay(configuredLounge)
+            : state.hasInstaPay;
+        final cards = <Widget>[];
+
+        void addCard(Widget card) {
+          if (cards.isNotEmpty) {
+            cards.add(SizedBox(height: 12.h));
+          }
+          cards.add(card);
+        }
+
+        if (hasVodafoneCash) {
+          addCard(
             _PaymentMethodCard(
               method: PaymentMethod.vodafoneCash,
-              isSelected:
-                  state.selectedMethod == PaymentMethod.vodafoneCash ||
-                  state.selectedMethod == PaymentMethod.instaPay,
+              isSelected: state.selectedMethod == PaymentMethod.vodafoneCash,
               isEnabled: true,
-              title: AppStrings.vodafoneCash.tr(),
-              subtitle: AppStrings.vodafoneCashSubtitle.tr(),
+              title: AppStrings.vodafoneCashOnly.tr(),
+              subtitle: AppStrings.vodafoneCashOnlySubtitle.tr(),
               imagePath: AssetsManager.vodafoneCashLogo,
-              secondImagePath: AssetsManager.instaPayLogo,
               imageFit: BoxFit.cover,
               padding: EdgeInsets.all(2.w),
               imageBorderRadius: 10.r,
               iconColor: colors.accent,
             ),
-            if (state.allowCashPayment) ...[
-              SizedBox(height: 12.h),
-              _PaymentMethodCard(
-                method: PaymentMethod.cash,
-                isSelected: state.selectedMethod == PaymentMethod.cash,
-                isEnabled: state.isCashEnabled,
-                title: AppStrings.cashAtLounge.tr(),
-                subtitle: state.isCashEnabled
-                    ? AppStrings.cashAtLoungeSubtitle.tr()
-                    : (disabledReason != null && disabledReason.isNotEmpty
-                          ? disabledReason.tr()
-                          : AppStrings.cashDisabledFirstTime.tr()),
-                icon: TablerIcons.cash,
-                iconColor: state.isCashEnabled
-                    ? colors.success
-                    : colors.inkSecondary,
-                disabledReason: disabledReason,
-              ),
-            ],
-          ],
-        );
+          );
+        }
+
+        if (hasInstaPay) {
+          addCard(
+            _PaymentMethodCard(
+              method: PaymentMethod.instaPay,
+              isSelected: state.selectedMethod == PaymentMethod.instaPay,
+              isEnabled: true,
+              title: AppStrings.instaPay.tr(),
+              subtitle: AppStrings.instaPaySubtitle.tr(),
+              imagePath: AssetsManager.instaPayLogo,
+              imageFit: BoxFit.contain,
+              imageBackgroundColor: Colors.white,
+              padding: EdgeInsets.all(4.w),
+              imageBorderRadius: 10.r,
+              iconColor: colors.accent,
+            ),
+          );
+        }
+
+        if (!hasVodafoneCash && !hasInstaPay) {
+          addCard(
+            _PaymentMethodCard(
+              method: PaymentMethod.vodafoneCash,
+              isSelected: false,
+              isEnabled: false,
+              title: AppStrings.manualTransfer.tr(),
+              subtitle: AppStrings.transferUnavailableForLounge.tr(),
+              icon: TablerIcons.wallet_off,
+              iconColor: colors.danger,
+              disabledReason: AppStrings.transferUnavailableForLounge,
+            ),
+          );
+        }
+
+        if (state.allowCashPayment) {
+          addCard(
+            _PaymentMethodCard(
+              method: PaymentMethod.cash,
+              isSelected: state.selectedMethod == PaymentMethod.cash,
+              isEnabled: state.isCashEnabled,
+              title: AppStrings.cashAtLounge.tr(),
+              subtitle: state.isCashEnabled
+                  ? AppStrings.cashAtLoungeSubtitle.tr()
+                  : (disabledReason != null && disabledReason.isNotEmpty
+                        ? disabledReason.tr()
+                        : AppStrings.cashDisabledFirstTime.tr()),
+              icon: TablerIcons.cash,
+              iconColor: state.isCashEnabled
+                  ? colors.success
+                  : colors.inkSecondary,
+              disabledReason: disabledReason,
+            ),
+          );
+        }
+
+        return Column(children: cards);
       },
     );
   }
@@ -77,8 +132,8 @@ class _PaymentMethodCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? imagePath;
-  final String? secondImagePath;
   final BoxFit imageFit;
+  final Color? imageBackgroundColor;
   final EdgeInsets? padding;
   final double? imageBorderRadius;
   final IconData? icon;
@@ -92,8 +147,8 @@ class _PaymentMethodCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.imagePath,
-    this.secondImagePath,
     this.imageFit = BoxFit.contain,
+    this.imageBackgroundColor,
     this.padding,
     this.imageBorderRadius,
     this.icon,
@@ -104,12 +159,12 @@ class _PaymentMethodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    final effectiveBgColor = iconColor.withValues(alpha: 0.14);
+    final effectiveBgColor =
+        imageBackgroundColor ?? iconColor.withValues(alpha: 0.14);
     final effectivePadding =
         padding ??
         (imagePath != null ? EdgeInsets.all(4.w) : EdgeInsets.all(10.w));
     final firstImage = imagePath;
-    final secondImage = secondImagePath;
 
     return InkWell(
       onTap: isEnabled
@@ -135,7 +190,9 @@ class _PaymentMethodCard extends StatelessWidget {
             color: isSelected
                 ? (iconColor == colors.accent
                       ? colors.accentSoft
-                      : iconColor.withValues(alpha: colors.isDark ? 0.14 : 0.08))
+                      : iconColor.withValues(
+                          alpha: colors.isDark ? 0.14 : 0.08,
+                        ))
                 : colors.surface,
             borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
@@ -146,72 +203,28 @@ class _PaymentMethodCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (firstImage != null && secondImage != null) ...[
-                Container(
-                  padding: EdgeInsets.all(4.w),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8.r),
-                        child: Image.asset(
+              Container(
+                width: 44.w,
+                height: 44.w,
+                padding: effectivePadding,
+                decoration: BoxDecoration(
+                  color: effectiveBgColor,
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(imageBorderRadius ?? 8.r),
+                  child: firstImage != null
+                      ? Image.asset(
                           firstImage,
-                          width: 26.w,
-                          height: 26.w,
-                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          fit: imageFit,
+                        )
+                      : Center(
+                          child: Icon(icon, color: iconColor, size: 22.sp),
                         ),
-                      ),
-                      SizedBox(width: 4.w),
-                      Container(
-                        padding: EdgeInsets.all(2.w),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4.r),
-                          child: Image.asset(
-                            secondImage,
-                            width: 22.w,
-                            height: 22.w,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
-              ] else ...[
-                Container(
-                  width: 44.w,
-                  height: 44.w,
-                  padding: effectivePadding,
-                  decoration: BoxDecoration(
-                    color: effectiveBgColor,
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      imageBorderRadius ?? 8.r,
-                    ),
-                    child: firstImage != null
-                        ? Image.asset(
-                            firstImage,
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: imageFit,
-                          )
-                        : Center(
-                            child: Icon(icon, color: iconColor, size: 22.sp),
-                          ),
-                  ),
-                ),
-              ],
+              ),
               SizedBox(width: 12.w),
               Expanded(
                 child: Column(
@@ -249,11 +262,7 @@ class _PaymentMethodCard extends StatelessWidget {
                   ),
                 ),
                 child: isSelected
-                    ? Icon(
-                        Icons.check_rounded,
-                        size: 14.sp,
-                        color: colors.onAccent,
-                      )
+                    ? Icon(Icons.check, size: 14.sp, color: Colors.white)
                     : null,
               ),
             ],

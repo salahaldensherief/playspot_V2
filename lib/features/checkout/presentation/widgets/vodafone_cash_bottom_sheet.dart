@@ -99,10 +99,7 @@ class VodafoneCashBottomSheet extends StatefulWidget {
           onConfirm: onConfirm,
         );
         if (cubit == null) return sheet;
-        return BlocProvider<CheckoutCubit>.value(
-          value: cubit,
-          child: sheet,
-        );
+        return BlocProvider<CheckoutCubit>.value(value: cubit, child: sheet);
       },
     );
   }
@@ -137,7 +134,11 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
 
     final cubit = _cubit;
     final savedMethod = cubit?.state.draftTransferMethod;
-    final initialMethod = savedMethod ?? widget.initialMethod;
+    final savedSupported =
+        (savedMethod == 'Vodafone Cash' && _hasVodafoneCash) ||
+        (savedMethod == 'InstaPay' && _hasInstaPay);
+    final initialMethod =
+        (savedSupported ? savedMethod : null) ?? widget.initialMethod;
     if (initialMethod != null && initialMethod.isNotEmpty) {
       _selectedMethod = initialMethod;
     } else if (_hasVodafoneCash) {
@@ -308,7 +309,9 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
       return;
     }
 
-    final refError = PaymentFormValidators.validateTransactionReference(transRef);
+    final refError = PaymentFormValidators.validateTransactionReference(
+      transRef,
+    );
     if (refError != null) {
       GameHudToast.show(context, refError, type: ToastType.error);
       return;
@@ -451,7 +454,9 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final showMethodSelector = _hasVodafoneCash && _hasInstaPay;
+    final showMethodSelector =
+        (_hasVodafoneCash && _hasInstaPay) ||
+        (_activeDestination.isEmpty && (_hasVodafoneCash || _hasInstaPay));
     final colors = PlaySpotColors.of(context);
 
     return SingleChildScrollView(
@@ -505,6 +510,11 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
               selectedMethod: _selectedMethod,
               onSelectMethod: (method) {
                 setState(() => _selectedMethod = method);
+                _cubit?.selectPaymentMethod(
+                  method == 'InstaPay'
+                      ? PaymentMethod.instaPay
+                      : PaymentMethod.vodafoneCash,
+                );
                 _cubit?.saveTransferDraft(transferMethod: method);
               },
             ),
@@ -585,31 +595,31 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
                       ),
                   ],
                 ),
-                  SizedBox(height: 12.h),
-                  Divider(color: colors.border, height: 1),
-                  SizedBox(height: 12.h),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 12,
-                    runSpacing: 6,
-                    children: [
-                      AppText(
-                        text: AppStrings.transferAmountDue.tr(),
-                        fontSize: 13.sp,
-                        color: colors.inkSecondary,
-                      ),
-                      AppText(
-                        text:
-                            "${widget.amount.toStringAsFixed(2)} ${AppStrings.egp.tr()}",
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
-                        color: colors.ink,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                SizedBox(height: 12.h),
+                Divider(color: colors.border, height: 1),
+                SizedBox(height: 12.h),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 6,
+                  children: [
+                    AppText(
+                      text: AppStrings.transferAmountDue.tr(),
+                      fontSize: 13.sp,
+                      color: colors.inkSecondary,
+                    ),
+                    AppText(
+                      text:
+                          "${widget.amount.toStringAsFixed(2)} ${AppStrings.egp.tr()}",
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                      color: colors.ink,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           SizedBox(height: 16.h),
 

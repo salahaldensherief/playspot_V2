@@ -97,108 +97,109 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         _handleBackAttempt();
       },
       child: BlocListener<CheckoutCubit, CheckoutState>(
-      listenWhen: (previous, current) =>
-          previous.status != current.status ||
-          previous.liveBookingStatus != current.liveBookingStatus ||
-          previous.isHoldExpired != current.isHoldExpired,
-      listener: (context, state) {
-        final confirmedBooking = state.confirmedBooking;
-        if (state.liveBookingStatus == BookingStatus.upcoming &&
-            confirmedBooking != null) {
-          BookingConfirmedDialog.show(context, confirmedBooking);
-          return;
-        }
-
-        final rejectionReason = state.rejectionReason;
-        if (state.liveBookingStatus == BookingStatus.cancelled &&
-            rejectionReason != null) {
-          BookingRejectedDialog.show(
-            context: context,
-            rejectionReason: rejectionReason,
-            onRetry: () => context.read<CheckoutCubit>().retryAfterRejection(),
-            onCancel: () => context.pop(),
-          );
-          return;
-        }
-
-        if (state.status == CheckoutStatus.success) {
-          context.read<ProfileCubit>().getUserData();
-          _showSuccessDialog(
-            context,
-            paymentProofUploadFailed: state.paymentProofUploadFailed,
-            paymentProofAttached: state.paymentProofAttached,
-            isMultiRoom: widget.params.rooms.length > 1,
-          );
-        } else if (state.status == CheckoutStatus.failure) {
-          final priceFailure = state.priceChangedFailure;
-          if (priceFailure != null) {
-            PriceChangedBottomSheet.show(
-              context,
-              oldPrice: priceFailure.oldPrice,
-              newPrice: priceFailure.newPrice,
-              newQuote: priceFailure.newQuote,
-            ).then((accepted) {
-              if (accepted && context.mounted) {
-                context.read<CheckoutCubit>().retryServerQuote();
-              }
-            });
+        listenWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.liveBookingStatus != current.liveBookingStatus ||
+            previous.isHoldExpired != current.isHoldExpired,
+        listener: (context, state) {
+          final confirmedBooking = state.confirmedBooking;
+          if (state.liveBookingStatus == BookingStatus.upcoming &&
+              confirmedBooking != null) {
+            BookingConfirmedDialog.show(context, confirmedBooking);
             return;
           }
-          final isEnglish = context.locale.languageCode == 'en';
-          final rawMessage = state.errorMessage ?? '';
-          final errorMsg = state.isSlotTaken && rawMessage.isNotEmpty
-              ? rawMessage
-              : getBookingErrorMessage(rawMessage, isEnglish);
-          GameHudToast.show(context, errorMsg, type: ToastType.error);
-        }
-      },
-      child: Scaffold(
-        backgroundColor: PlaySpotColors.of(context).canvas,
-        appBar: AppBar(
+
+          final rejectionReason = state.rejectionReason;
+          if (state.liveBookingStatus == BookingStatus.cancelled &&
+              rejectionReason != null) {
+            BookingRejectedDialog.show(
+              context: context,
+              rejectionReason: rejectionReason,
+              onRetry: () =>
+                  context.read<CheckoutCubit>().retryAfterRejection(),
+              onCancel: () => context.pop(),
+            );
+            return;
+          }
+
+          if (state.status == CheckoutStatus.success) {
+            context.read<ProfileCubit>().getUserData();
+            _showSuccessDialog(
+              context,
+              paymentProofUploadFailed: state.paymentProofUploadFailed,
+              paymentProofAttached: state.paymentProofAttached,
+              isMultiRoom: widget.params.rooms.length > 1,
+            );
+          } else if (state.status == CheckoutStatus.failure) {
+            final priceFailure = state.priceChangedFailure;
+            if (priceFailure != null) {
+              PriceChangedBottomSheet.show(
+                context,
+                oldPrice: priceFailure.oldPrice,
+                newPrice: priceFailure.newPrice,
+                newQuote: priceFailure.newQuote,
+              ).then((accepted) {
+                if (accepted && context.mounted) {
+                  context.read<CheckoutCubit>().retryServerQuote();
+                }
+              });
+              return;
+            }
+            final isEnglish = context.locale.languageCode == 'en';
+            final rawMessage = state.errorMessage ?? '';
+            final errorMsg = state.isSlotTaken && rawMessage.isNotEmpty
+                ? rawMessage
+                : getBookingErrorMessage(rawMessage, isEnglish);
+            GameHudToast.show(context, errorMsg, type: ToastType.error);
+          }
+        },
+        child: Scaffold(
           backgroundColor: PlaySpotColors.of(context).canvas,
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: true,
-          leading: BackButtonWidget(onPressed: _handleBackAttempt),
-          title: AppText(
-            text: AppStrings.orderSummary.tr(),
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w800,
-            color: PlaySpotColors.of(context).ink,
+          appBar: AppBar(
+            backgroundColor: PlaySpotColors.of(context).canvas,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            leading: BackButtonWidget(onPressed: _handleBackAttempt),
+            title: AppText(
+              text: AppStrings.orderSummary.tr(),
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w800,
+              color: PlaySpotColors.of(context).ink,
+            ),
           ),
-        ),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const CheckoutCountdownTimerWidget(),
-              SizedBox(height: 14.h),
-              CheckoutSummaryCard(params: widget.params),
-              SizedBox(height: 14.h),
-              CheckoutVoucherSection(
-                voucherController: _voucherController,
-                onVoucherChanged: () => setState(() {}),
-              ),
-              SizedBox(height: 18.h),
-              AppText(
-                text: AppStrings.paymentMethod.tr(),
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w800,
-                color: PlaySpotColors.of(context).ink,
-              ),
-              SizedBox(height: 10.h),
-              const CheckoutPaymentMethodsSection(),
-              SizedBox(height: 14.h),
-              CheckoutLateArrivalBanner(lounge: widget.params.lounge),
-              SizedBox(height: 18.h),
-              const _SecuredPaymentNote(),
-              const SafeBottomSpacer(extraPadding: 140, androidOnly: false),
-            ],
+          body: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const CheckoutCountdownTimerWidget(),
+                SizedBox(height: 14.h),
+                CheckoutSummaryCard(params: widget.params),
+                SizedBox(height: 14.h),
+                CheckoutVoucherSection(
+                  voucherController: _voucherController,
+                  onVoucherChanged: () => setState(() {}),
+                ),
+                SizedBox(height: 18.h),
+                AppText(
+                  text: AppStrings.paymentMethod.tr(),
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w800,
+                  color: PlaySpotColors.of(context).ink,
+                ),
+                SizedBox(height: 10.h),
+                CheckoutPaymentMethodsSection(lounge: widget.params.lounge),
+                SizedBox(height: 14.h),
+                CheckoutLateArrivalBanner(lounge: widget.params.lounge),
+                SizedBox(height: 18.h),
+                const _SecuredPaymentNote(),
+                const SafeBottomSpacer(extraPadding: 140, androidOnly: false),
+              ],
+            ),
           ),
+          bottomSheet: CheckoutBottomPayBar(params: widget.params),
         ),
-        bottomSheet: CheckoutBottomPayBar(params: widget.params),
-      ),
       ),
     );
   }

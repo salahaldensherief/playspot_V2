@@ -92,9 +92,37 @@ class LoungeModel extends Equatable {
   String? get address =>
       (streetAddress?.trim().isNotEmpty ?? false) ? streetAddress : location;
 
-  String? get effectiveWalletNumber => walletNumber ?? vodafoneCashNumber;
+  String? get effectiveWalletNumber {
+    final wallet = walletNumber?.trim();
+    if (wallet != null && wallet.isNotEmpty) return wallet;
+    final vodafone = vodafoneCashNumber?.trim();
+    return (vodafone != null && vodafone.isNotEmpty) ? vodafone : null;
+  }
 
-  String? get effectiveInstapayHandle => instapayHandle ?? instaPayAccount;
+  String? get effectiveInstapayHandle {
+    final handle = instapayHandle?.trim();
+    if (handle != null && handle.isNotEmpty) return handle;
+    final account = instaPayAccount?.trim();
+    return (account != null && account.isNotEmpty) ? account : null;
+  }
+
+  bool get hasVodafoneCashTransfer =>
+      (effectiveWalletNumber?.isNotEmpty ?? false);
+
+  bool get hasInstaPayTransfer =>
+      (effectiveInstapayHandle?.isNotEmpty ?? false);
+
+  bool get hasAnyTransferChannel =>
+      hasVodafoneCashTransfer || hasInstaPayTransfer;
+
+  static bool hasTransferWallet(LoungeModel lounge) =>
+      (lounge.effectiveWalletNumber?.trim().isNotEmpty ?? false);
+
+  static bool hasTransferInstaPay(LoungeModel lounge) =>
+      (lounge.effectiveInstapayHandle?.trim().isNotEmpty ?? false);
+
+  static bool hasTransferChannel(LoungeModel lounge) =>
+      hasTransferWallet(lounge) || hasTransferInstaPay(lounge);
 
   @override
   List<Object?> get props => [
@@ -166,7 +194,8 @@ class LoungeModel extends Equatable {
 
   bool get isDiscountActive {
     final expiresAt = discountExpiresAt;
-    return hasDiscount && (expiresAt == null || expiresAt.isAfter(DateTime.now()));
+    return hasDiscount &&
+        (expiresAt == null || expiresAt.isAfter(DateTime.now()));
   }
 
   String getFormattedDistance({required bool isArabic}) {
