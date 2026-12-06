@@ -87,13 +87,18 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
           addCard(
             _PaymentMethodCard(
               method: PaymentMethod.vodafoneCash,
-              isSelected: false,
-              isEnabled: false,
-              title: AppStrings.manualTransfer.tr(),
-              subtitle: AppStrings.transferUnavailableForLounge.tr(),
-              icon: TablerIcons.wallet_off,
-              iconColor: colors.danger,
-              disabledReason: AppStrings.transferUnavailableForLounge,
+              isSelected:
+                  state.selectedMethod == PaymentMethod.vodafoneCash ||
+                  state.selectedMethod == PaymentMethod.instaPay,
+              isEnabled: true,
+              title: AppStrings.vodafoneCash.tr(),
+              subtitle: AppStrings.vodafoneCashSubtitle.tr(),
+              imagePath: AssetsManager.vodafoneCashLogo,
+              secondImagePath: AssetsManager.instaPayLogo,
+              imageFit: BoxFit.cover,
+              padding: EdgeInsets.all(2.w),
+              imageBorderRadius: 10.r,
+              iconColor: colors.accent,
             ),
           );
         }
@@ -132,6 +137,7 @@ class _PaymentMethodCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? imagePath;
+  final String? secondImagePath;
   final BoxFit imageFit;
   final Color? imageBackgroundColor;
   final EdgeInsets? padding;
@@ -147,6 +153,7 @@ class _PaymentMethodCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.imagePath,
+    this.secondImagePath,
     this.imageFit = BoxFit.contain,
     this.imageBackgroundColor,
     this.padding,
@@ -165,6 +172,7 @@ class _PaymentMethodCard extends StatelessWidget {
         padding ??
         (imagePath != null ? EdgeInsets.all(4.w) : EdgeInsets.all(10.w));
     final firstImage = imagePath;
+    final secondImage = secondImagePath;
 
     return InkWell(
       onTap: isEnabled
@@ -203,28 +211,72 @@ class _PaymentMethodCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 44.w,
-                height: 44.w,
-                padding: effectivePadding,
-                decoration: BoxDecoration(
-                  color: effectiveBgColor,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(imageBorderRadius ?? 8.r),
-                  child: firstImage != null
-                      ? Image.asset(
+              if (firstImage != null && secondImage != null) ...[
+                Container(
+                  padding: EdgeInsets.all(4.w),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: colors.border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8.r),
+                        child: Image.asset(
                           firstImage,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: imageFit,
-                        )
-                      : Center(
-                          child: Icon(icon, color: iconColor, size: 22.sp),
+                          width: 26.w,
+                          height: 26.w,
+                          fit: BoxFit.cover,
                         ),
+                      ),
+                      SizedBox(width: 4.w),
+                      Container(
+                        padding: EdgeInsets.all(2.w),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(6.r),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4.r),
+                          child: Image.asset(
+                            secondImage,
+                            width: 22.w,
+                            height: 22.w,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ] else ...[
+                Container(
+                  width: 44.w,
+                  height: 44.w,
+                  padding: effectivePadding,
+                  decoration: BoxDecoration(
+                    color: effectiveBgColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      imageBorderRadius ?? 8.r,
+                    ),
+                    child: firstImage != null
+                        ? Image.asset(
+                            firstImage,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: imageFit,
+                          )
+                        : Center(
+                            child: Icon(icon, color: iconColor, size: 22.sp),
+                          ),
+                  ),
+                ),
+              ],
               SizedBox(width: 12.w),
               Expanded(
                 child: Column(

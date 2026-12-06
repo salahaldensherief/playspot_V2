@@ -48,24 +48,11 @@ class CheckoutBottomPayBar extends StatelessWidget {
                     (state.serverFinalTotal == null ||
                         state.priceChangedFailure != null)) &&
             !state.isHoldExpired;
-        final hasVodafoneCash =
-            !quoteFailed &&
-            !isCashOrPostPay &&
-            LoungeModel.hasTransferWallet(params.lounge);
-        final hasInstaPay =
-            !quoteFailed &&
-            !isCashOrPostPay &&
-            LoungeModel.hasTransferInstaPay(params.lounge);
-        final hasAnyTransferChannel = hasVodafoneCash || hasInstaPay;
-        final transferUnavailable =
-            !quoteFailed && !isCashOrPostPay && !hasAnyTransferChannel;
 
         final buttonText = state.status == CheckoutStatus.loading
             ? AppStrings.processing.tr()
             : quoteFailed
             ? AppStrings.retryPriceCalculation.tr()
-            : transferUnavailable
-            ? AppStrings.transferUnavailableButtonLabel.tr()
             : (isCashOrPostPay
                   ? AppStrings.sendBookingRequestWithPrice.tr(
                       args: [finalPrice.toStringAsFixed(2)],
@@ -77,7 +64,6 @@ class CheckoutBottomPayBar extends StatelessWidget {
         final bool isButtonEnabled =
             state.status != CheckoutStatus.loading &&
             !state.isSlotTaken &&
-            !transferUnavailable &&
             (state.serverFinalTotal != null || quoteFailed);
 
         final colors = PlaySpotColors.of(context);
@@ -165,7 +151,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                 behavior: ButtonBehavior.tap(
                   isEnabled: isButtonEnabled,
                   onTap: () {
-                    if (state.isSlotTaken || transferUnavailable) return;
+                    if (state.isSlotTaken) return;
 
                     if (quoteFailed) {
                       context.read<CheckoutCubit>().retryServerQuote();
@@ -182,7 +168,12 @@ class CheckoutBottomPayBar extends StatelessWidget {
                             : 'manual_transfer',
                       );
                     } else {
-                      if (!hasAnyTransferChannel) return;
+                      final hasVodafoneCash = LoungeModel.hasTransferWallet(
+                        params.lounge,
+                      );
+                      final hasInstaPay = LoungeModel.hasTransferInstaPay(
+                        params.lounge,
+                      );
                       final String initialMethod;
                       if (state.selectedMethod == PaymentMethod.instaPay &&
                           hasInstaPay) {
@@ -191,10 +182,10 @@ class CheckoutBottomPayBar extends StatelessWidget {
                               PaymentMethod.vodafoneCash &&
                           hasVodafoneCash) {
                         initialMethod = 'Vodafone Cash';
-                      } else if (hasVodafoneCash) {
-                        initialMethod = 'Vodafone Cash';
-                      } else {
+                      } else if (hasInstaPay && !hasVodafoneCash) {
                         initialMethod = 'InstaPay';
+                      } else {
+                        initialMethod = 'Vodafone Cash';
                       }
                       VodafoneCashBottomSheet.show(
                         context: context,
@@ -228,10 +219,8 @@ class CheckoutBottomPayBar extends StatelessWidget {
                 buttonConfig: ButtonConfig(
                   height: 52.h,
                   borderRadius: 999,
-                  gradient: (state.isSlotTaken || transferUnavailable)
-                      ? null
-                      : colors.primaryGradient,
-                  backgroundColor: (state.isSlotTaken || transferUnavailable)
+                  gradient: state.isSlotTaken ? null : colors.primaryGradient,
+                  backgroundColor: state.isSlotTaken
                       ? colors.surfaceSunken
                       : Colors.transparent,
                 ),

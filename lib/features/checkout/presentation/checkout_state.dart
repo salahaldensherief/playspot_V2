@@ -48,7 +48,7 @@ class CheckoutState extends Equatable {
   bool get hasAnyTransferChannel => hasVodafoneCash || hasInstaPay;
 
   bool isMethodSupported(PaymentMethod method) => switch (method) {
-    PaymentMethod.vodafoneCash => hasVodafoneCash,
+    PaymentMethod.vodafoneCash => hasVodafoneCash || !hasInstaPay,
     PaymentMethod.instaPay => hasInstaPay,
     PaymentMethod.cash => allowCashPayment && isCashEnabled,
   };

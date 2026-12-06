@@ -185,7 +185,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
     final cashAvailable = allowCash && isCashEnabled;
     final currentSupported = switch (state.selectedMethod) {
-      PaymentMethod.vodafoneCash => hasVodafoneCash,
+      PaymentMethod.vodafoneCash => hasVodafoneCash || !hasInstaPay,
       PaymentMethod.instaPay => hasInstaPay,
       PaymentMethod.cash => cashAvailable,
     };
@@ -194,10 +194,6 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     if (!currentSupported) {
       if (hasInstaPay && !hasVodafoneCash) {
         defaultMethod = PaymentMethod.instaPay;
-      } else if (hasVodafoneCash) {
-        defaultMethod = PaymentMethod.vodafoneCash;
-      } else if (cashAvailable) {
-        defaultMethod = PaymentMethod.cash;
       } else {
         defaultMethod = PaymentMethod.vodafoneCash;
       }

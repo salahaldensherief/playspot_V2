@@ -177,6 +177,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
 
   Future<void> _fetchFallbackSettingsIfNeeded() async {
     if (!_hasVodafoneCash && !_hasInstaPay) {
+      if (!sl.isRegistered<SupportRemoteDataSource>()) return;
       try {
         final settings = await sl<SupportRemoteDataSource>()
             .getSupportSettings();
@@ -191,17 +192,23 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
 
           if (mounted) {
             setState(() {
+              final draftMethod = _cubit?.state.draftTransferMethod;
               if (vcNumber != null && vcNumber.isNotEmpty) {
                 _vodafoneCashNumber = vcNumber;
                 _hasVodafoneCash = true;
-                _selectedMethod = 'Vodafone Cash';
               }
               if (ipAccount != null && ipAccount.isNotEmpty) {
                 _instaPayAccount = ipAccount;
                 _hasInstaPay = true;
-                if (!_hasVodafoneCash) {
-                  _selectedMethod = 'InstaPay';
-                }
+              }
+              if (draftMethod == 'InstaPay' && _hasInstaPay) {
+                _selectedMethod = 'InstaPay';
+              } else if (draftMethod == 'Vodafone Cash' && _hasVodafoneCash) {
+                _selectedMethod = 'Vodafone Cash';
+              } else if (_hasVodafoneCash) {
+                _selectedMethod = 'Vodafone Cash';
+              } else if (_hasInstaPay) {
+                _selectedMethod = 'InstaPay';
               }
             });
           }

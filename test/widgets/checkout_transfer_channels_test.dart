@@ -416,7 +416,72 @@ void main() {
   );
 
   testWidgets(
-    'lounge with neither transfer channel disables pay button cleanly and never opens sheet',
+    'lounge with neither transfer channel keeps pay enabled, opens sheet, and resolves support-settings fallback',
+    (tester) async {
+      final support = _MockSupportRemoteDataSource();
+      when(() => support.getSupportSettings()).thenAnswer(
+        (_) async => {
+          'vodafone_cash_number': '01055556666',
+          'instapay_account': 'support@instapay',
+        },
+      );
+      sl.registerSingleton<SupportRemoteDataSource>(support);
+
+      final cubit = createRealCubit();
+      addTearDown(cubit.close);
+      final params = buildParams(
+        walletNumber: null,
+        instaPayAccount: '',
+        allowCashPayment: false,
+      );
+
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await pumpCheckoutHost(tester, cubit: cubit, params: params);
+
+      expect(find.text(AppStrings.vodafoneCash.tr()), findsOneWidget);
+      expect(
+        find.text(AppStrings.transferUnavailableForLounge.tr()),
+        findsNothing,
+      );
+
+      final payButton = tester.widget<AppButton>(find.byType(AppButton));
+      expect(payButton.behavior.isEnabled, isTrue);
+
+      await tester.tap(find.byType(AppButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(VodafoneCashBottomSheet), findsOneWidget);
+      expect(find.text('01055556666'), findsOneWidget);
+
+      final vcSubmit = tester
+          .widgetList<AppButton>(find.byType(AppButton))
+          .singleWhere(
+            (b) => b.content.label == AppStrings.submitTransferProof.tr(),
+          );
+      expect(vcSubmit.behavior.isEnabled, isTrue);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PaymentMethodSelectorRow),
+          matching: find.text('InstaPay'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('support@instapay'), findsOneWidget);
+      final ipSubmit = tester
+          .widgetList<AppButton>(find.byType(AppButton))
+          .singleWhere(
+            (b) => b.content.label == AppStrings.submitTransferProof.tr(),
+          );
+      expect(ipSubmit.behavior.isEnabled, isTrue);
+
+      await cubit.close();
+    },
+  );
+
+  testWidgets(
+    'lounge with neither channel and empty support settings opens sheet with submit disabled',
     (tester) async {
       final support = _MockSupportRemoteDataSource();
       when(() => support.getSupportSettings()).thenAnswer((_) async => {});
@@ -433,23 +498,29 @@ void main() {
       await cubit.initCheckout(params, completedBookingsCount: 1);
       await pumpCheckoutHost(tester, cubit: cubit, params: params);
 
-      expect(find.text(AppStrings.manualTransfer.tr()), findsOneWidget);
-      expect(
-        find.text(AppStrings.transferUnavailableButtonLabel.tr()),
-        findsOneWidget,
-      );
-      expect(
-        find.text(AppStrings.transferUnavailableForLounge.tr()),
-        findsOneWidget,
-      );
-
       final payButton = tester.widget<AppButton>(find.byType(AppButton));
-      expect(payButton.behavior.isEnabled, isFalse);
+      expect(payButton.behavior.isEnabled, isTrue);
 
-      (payButton.behavior as TapBehavior).onTap?.call();
+      await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
-      expect(find.byType(VodafoneCashBottomSheet), findsNothing);
+      expect(find.byType(VodafoneCashBottomSheet), findsOneWidget);
+      expect(
+        find.text(AppStrings.transferDestinationUnavailable.tr()),
+        findsOneWidget,
+      );
+
+      final submitBtn = tester
+          .widgetList<AppButton>(find.byType(AppButton))
+          .singleWhere(
+            (b) => b.content.label == AppStrings.submitTransferProof.tr(),
+          );
+      expect(submitBtn.behavior.isEnabled, isFalse);
+
+      (submitBtn.behavior as TapBehavior).onTap?.call();
+      await tester.pumpAndSettle();
+      expect(find.byType(VodafoneCashBottomSheet), findsOneWidget);
+
       await cubit.close();
     },
   );

@@ -188,7 +188,7 @@ void main() {
   );
 
   test(
-    'neither-channel lounge falls back to cash when enabled, else exposes unavailable transfer',
+    'neither-channel lounge keeps transfer reachable for support-settings fallback',
     () async {
       final cashParams = buildParams(
         walletNumber: '',
@@ -198,20 +198,25 @@ void main() {
 
       await cubit.initCheckout(cashParams, completedBookingsCount: 1);
       expect(cubit.state.hasAnyTransferChannel, isFalse);
-      expect(cubit.state.selectedMethod, PaymentMethod.cash);
+      expect(cubit.state.selectedMethod, PaymentMethod.vodafoneCash);
+      expect(cubit.state.isMethodSupported(PaymentMethod.vodafoneCash), isTrue);
+      expect(cubit.state.isMethodSupported(PaymentMethod.instaPay), isFalse);
 
-      final noPayParams = buildParams(
+      cubit.selectPaymentMethod(PaymentMethod.cash);
+      expect(cubit.state.selectedMethod, PaymentMethod.cash);
+      cubit.selectPaymentMethod(PaymentMethod.vodafoneCash);
+      expect(cubit.state.selectedMethod, PaymentMethod.vodafoneCash);
+
+      final noCashParams = buildParams(
         walletNumber: null,
         instaPayAccount: null,
         allowCashPayment: false,
       );
-      await cubit.initCheckout(noPayParams, completedBookingsCount: 1);
+      await cubit.initCheckout(noCashParams, completedBookingsCount: 1);
       expect(cubit.state.hasAnyTransferChannel, isFalse);
       expect(cubit.state.allowCashPayment, isFalse);
-      expect(
-        cubit.state.isMethodSupported(PaymentMethod.vodafoneCash),
-        isFalse,
-      );
+      expect(cubit.state.selectedMethod, PaymentMethod.vodafoneCash);
+      expect(cubit.state.isMethodSupported(PaymentMethod.vodafoneCash), isTrue);
       expect(cubit.state.isMethodSupported(PaymentMethod.instaPay), isFalse);
     },
   );
