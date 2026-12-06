@@ -138,9 +138,16 @@ class AppTheme {
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: colors.surfaceSunken,
-        selectedColor: colors.accentSoft,
-        labelStyle: TextStyle(color: colors.ink, fontFamily: fontFamily),
+        backgroundColor: colors.surface,
+        selectedColor: colors.accent,
+        labelStyle: TextStyle(
+          color: colors.inkSecondary,
+          fontFamily: fontFamily,
+        ),
+        secondaryLabelStyle: TextStyle(
+          color: colors.onAccent,
+          fontFamily: fontFamily,
+        ),
         side: BorderSide(color: colors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),

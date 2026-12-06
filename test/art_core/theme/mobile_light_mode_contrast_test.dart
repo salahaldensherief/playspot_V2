@@ -78,6 +78,23 @@ void main() {
         _contrastRatio(d.accentText, d.surfaceRaised),
         greaterThanOrEqualTo(4.5),
       );
+
+      // Opaque dark soft-pill backgrounds stay WCAG AA readable with semantic ink
+      expect(
+        _contrastRatio(d.success, d.successSoft),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(d.warning, d.warningSoft),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(_contrastRatio(d.danger, d.dangerSoft), greaterThanOrEqualTo(4.5));
+      expect(
+        _contrastRatio(d.accentText, d.accentSoft),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(_contrastRatio(d.coral, d.coralSoft), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(d.gold, d.goldSoft), greaterThanOrEqualTo(4.5));
     });
 
     test('AppTheme attaches PlaySpotColors for both light and dark themes', () {
