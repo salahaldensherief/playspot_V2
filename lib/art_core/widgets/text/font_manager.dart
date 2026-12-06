@@ -4,12 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../theme/play_spot_theme.dart';
 
 class FontsManager {
-  static const String englishFontFamily = 'Tajawal';
-
-  /// Bundled Arabic family, available without network access.
+  /// Bundled Arabic family, also used as fallback for mixed Arabic venue text.
   static const String arabicFontFamily = 'Tajawal';
 
-  /// Helper to check if current locale is Arabic
+  /// Helper to check if current locale is Arabic.
   static bool isArabic(BuildContext context) {
     try {
       return context.locale.languageCode == 'ar';
@@ -18,13 +16,13 @@ class FontsManager {
     }
   }
 
-  /// Returns font family based on current language
-  static String getFontFamily(BuildContext context) {
-    return isArabic(context) ? arabicFontFamily : englishFontFamily;
+  /// Resolves the active font family from the ambient [ThemeData].
+  static String? getFontFamily(BuildContext context) {
+    return Theme.of(context).textTheme.bodyMedium?.fontFamily;
   }
 
-  /// Calculates proportioned font size for Arabic vs English
-  /// Arabic Tajawal font requires ~12% scale boost to match Orbitron visual height
+  /// Calculates proportioned font size for Arabic vs Latin scripts.
+  /// Arabic Tajawal requires a 1.12x size boost to match Latin visual height.
   static double getScaledFontSize(BuildContext context, double baseSize) {
     if (isArabic(context)) {
       return baseSize * 1.12;
@@ -32,39 +30,37 @@ class FontsManager {
     return baseSize;
   }
 
-  /// Calculates balanced line height for Arabic vs English
+  /// Calculates balanced line height for Arabic vs Latin scripts.
   static double getLineHeight(BuildContext context, {double? height}) {
     if (isArabic(context)) {
-      // Tajawal has built-in padding; line height between 1.3 and 1.35 is optimal
+      // Tajawal has built-in padding; line height between 1.3 and 1.35 is optimal.
       return height != null ? (height > 2.0 ? 1.3 : height) : 1.35;
     }
     return height ?? 1.4;
   }
 
-  /// Calculates balanced font weight for Arabic vs English
+  /// Calculates balanced font weight for Arabic vs Latin scripts.
   static FontWeight getFontWeight(BuildContext context, FontWeight? weight) {
     final w = weight ?? FontWeight.w400;
     if (isArabic(context)) {
-      // Upgrade regular (w400) to Medium (w500) for Arabic to match visual presence
+      // Upgrade regular (w400) to Medium (w500) for Arabic to match visual presence.
       if (w == FontWeight.w400) return FontWeight.w500;
       if (w == FontWeight.w300) return FontWeight.w400;
       return w;
     }
-    // Tajawal-Bold (w700) merges the lowercase 'i' tittle at small Latin sizes;
-    // w600 resolves to crisp Tajawal-Medium while w800 keeps ExtraBold headlines.
-    if (w == FontWeight.w700) return FontWeight.w600;
     return w;
   }
 
-  /// Calculates proper letter spacing (Arabic cursive script breaks if letterSpacing > 0)
+  /// Enforces zero letter spacing for Arabic cursive script.
   static double? getLetterSpacing(BuildContext context, double? spacing) {
     if (isArabic(context)) {
-      return 0.0; // Enforce zero letter spacing for cursive Arabic script
+      return 0.0;
     }
     return spacing;
   }
 
-  /// Builds a fully proportioned, language-aware TextStyle for the app
+  /// Builds a TextStyle inheriting the script's font family from [ThemeData]
+  /// with Arabic size, line-height, weight, and letter-spacing adjustments.
   static TextStyle getStyle({
     required BuildContext context,
     double? fontSize,
@@ -77,14 +73,10 @@ class FontsManager {
     List<Shadow>? shadows,
     TextStyle? baseStyle,
   }) {
-    final isAr = isArabic(context);
     final rawSize = fontSize ?? baseStyle?.fontSize ?? 14.sp;
     final finalSize = getScaledFontSize(context, rawSize);
-    final finalFamily = isAr
-        ? arabicFontFamily
-        : (fontFamily ?? englishFontFamily);
-    // Lounge names and addresses can contain Arabic in the English interface.
-    // Orbitron does not contain those glyphs; use the bundled family offline.
+    final finalFamily =
+        fontFamily ?? baseStyle?.fontFamily ?? getFontFamily(context);
     final fallbackFamilies = <String>{
       ...?baseStyle?.fontFamilyFallback,
       if (finalFamily != arabicFontFamily) arabicFontFamily,
@@ -103,9 +95,7 @@ class FontsManager {
     );
 
     final defaultColor =
-        color ??
-        baseStyle?.color ??
-        PlaySpotColors.of(context).ink;
+        color ?? baseStyle?.color ?? PlaySpotColors.of(context).ink;
 
     if (baseStyle != null) {
       return baseStyle.copyWith(

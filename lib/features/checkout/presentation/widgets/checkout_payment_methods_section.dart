@@ -75,7 +75,7 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
               subtitle: AppStrings.instaPaySubtitle.tr(),
               imagePath: AssetsManager.instaPayLogo,
               imageFit: BoxFit.contain,
-              imageBackgroundColor: Colors.white,
+              imageBackgroundColor: colors.surfaceRaised,
               padding: EdgeInsets.all(4.w),
               imageBorderRadius: 10.r,
               iconColor: colors.accent,
@@ -314,7 +314,7 @@ class _PaymentMethodCard extends StatelessWidget {
                   ),
                 ),
                 child: isSelected
-                    ? Icon(Icons.check, size: 14.sp, color: Colors.white)
+                    ? Icon(Icons.check, size: 14.sp, color: colors.onAccent)
                     : null,
               ),
             ],

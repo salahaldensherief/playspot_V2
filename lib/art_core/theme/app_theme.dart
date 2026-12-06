@@ -3,20 +3,20 @@ import 'package:flutter/services.dart';
 import 'play_spot_theme.dart';
 
 class AppTheme {
-  static ThemeData get darkTheme => buildDark(fontFamily: 'Roboto');
+  static ThemeData get darkTheme => buildDark();
 
-  static ThemeData get lightTheme => buildLight(fontFamily: 'Roboto');
+  static ThemeData get lightTheme => buildLight();
 
-  static ThemeData buildDark({required String fontFamily}) =>
+  static ThemeData buildDark({String? fontFamily}) =>
       _build(Brightness.dark, PlaySpotColors.dark, fontFamily: fontFamily);
 
-  static ThemeData buildLight({required String fontFamily}) =>
+  static ThemeData buildLight({String? fontFamily}) =>
       _build(Brightness.light, PlaySpotColors.light, fontFamily: fontFamily);
 
   static ThemeData _build(
     Brightness brightness,
     PlaySpotColors colors, {
-    required String fontFamily,
+    String? fontFamily,
   }) {
     final isDark = brightness == Brightness.dark;
     final scheme = isDark
@@ -62,7 +62,7 @@ class AppTheme {
       extensions: [colors],
       textTheme: base.textTheme.apply(
         fontFamily: fontFamily,
-        fontFamilyFallback: const ['Tajawal'],
+        fontFamilyFallback: fontFamily == 'Tajawal' ? null : const ['Tajawal'],
         bodyColor: colors.ink,
         displayColor: colors.ink,
       ),
@@ -138,15 +138,22 @@ class AppTheme {
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: colors.surfaceSunken,
-        selectedColor: colors.accentSoft,
-        labelStyle: TextStyle(color: colors.ink, fontFamily: fontFamily),
+        backgroundColor: colors.surface,
+        selectedColor: colors.accent,
+        labelStyle: TextStyle(
+          color: colors.inkSecondary,
+          fontFamily: fontFamily,
+        ),
+        secondaryLabelStyle: TextStyle(
+          color: colors.onAccent,
+          fontFamily: fontFamily,
+        ),
         side: BorderSide(color: colors.border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: colors.surface,
-        selectedItemColor: colors.accent,
+        selectedItemColor: colors.accentText,
         unselectedItemColor: colors.inkMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,

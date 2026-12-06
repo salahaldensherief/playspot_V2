@@ -150,11 +150,11 @@ final _appRouter = AppRouter();
 
 final _arTheme = AppTheme.buildDark(fontFamily: 'Tajawal');
 
-final _enTheme = AppTheme.buildDark(fontFamily: 'Tajawal');
+final _enTheme = AppTheme.buildDark();
 
 final _arLightTheme = AppTheme.buildLight(fontFamily: 'Tajawal');
 
-final _enLightTheme = AppTheme.buildLight(fontFamily: 'Tajawal');
+final _enLightTheme = AppTheme.buildLight();
 
 class _MyAppState extends State<MyApp> {
   @override
@@ -232,5 +232,3 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
-
-
