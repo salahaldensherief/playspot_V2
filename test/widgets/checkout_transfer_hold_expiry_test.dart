@@ -478,7 +478,7 @@ void main() {
         createFailedWithPriceChange = true;
         throw const PostgrestException(
           message: 'BOOKING_PRICE_CHANGED',
-          code: '40001',
+          code: 'P0409',
         );
       });
 

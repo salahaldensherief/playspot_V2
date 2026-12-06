@@ -16,6 +16,7 @@ class BookingCubit extends Cubit<BookingState> {
   final BookingSlotStrategy _slotStrategy;
   final JoinBookingWaitlistUseCase _joinWaitlist;
   final BookingWaitlistRepository _waitlistRepository;
+  final DateTime Function() _nowProvider;
   bool _waitlistInFlight = false;
   bool _holdInFlight = false;
   int _holdRequestVersion = 0;
@@ -35,9 +36,11 @@ class BookingCubit extends Cubit<BookingState> {
     BookingDetailsParams params, {
     required JoinBookingWaitlistUseCase joinWaitlist,
     required BookingWaitlistRepository waitlistRepository,
+    DateTime Function()? nowProvider,
   }) : roomIds = params.rooms.map((r) => r.id).toList(),
        _joinWaitlist = joinWaitlist,
        _waitlistRepository = waitlistRepository,
+       _nowProvider = nowProvider ?? DateTime.now,
        loungeId = params.lounge.id,
        loungeOpeningTime = params.lounge.openingTime,
        loungeClosingTime = params.lounge.closingTime,
@@ -414,11 +417,21 @@ class BookingCubit extends Cubit<BookingState> {
   void selectStartTime(TimeOfDay time) {
     if (isSlotBooked(time)) return;
 
-    final now = const OperationalSlotClock().nowInVenue();
+    final venueNowUtc = const OperationalSlotClock().nowInVenue(
+      instant: _nowProvider(),
+    );
+    final venueNow = DateTime(
+      venueNowUtc.year,
+      venueNowUtc.month,
+      venueNowUtc.day,
+      venueNowUtc.hour,
+      venueNowUtc.minute,
+      venueNowUtc.second,
+    );
     final isToday =
-        state.selectedDate.year == now.year &&
-        state.selectedDate.month == now.month &&
-        state.selectedDate.day == now.day;
+        state.selectedDate.year == venueNow.year &&
+        state.selectedDate.month == venueNow.month &&
+        state.selectedDate.day == venueNow.day;
 
     if (isToday) {
       final slotDateTime = _resolveOperationalDateTime(
@@ -426,7 +439,7 @@ class BookingCubit extends Cubit<BookingState> {
         time,
       );
 
-      if (slotDateTime.isBefore(now.add(const Duration(minutes: 5)))) {
+      if (slotDateTime.isBefore(venueNow.add(const Duration(minutes: 5)))) {
         return;
       }
     }

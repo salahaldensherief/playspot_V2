@@ -77,7 +77,9 @@ BEGIN
     RAISE EXCEPTION 'M-05 FAILED (hold): expected BOOKING_START_IN_PAST, got %', v_hold_res;
   END IF;
 
-  -- M-12: Acquiring a second hold on a different window does NOT kill the first hold
+  -- M-12: Acquiring a second hold releases the caller's prior live hold so
+  -- previously held rooms are immediately bookable again (while failed hold
+  -- attempts do not release the existing hold).
   v_hold_res := public.acquire_booking_hold(
     ARRAY[v_room_id], v_slot1_start, v_slot1_end, 10
   );
@@ -86,6 +88,18 @@ BEGIN
   END IF;
   v_hold1_token := (v_hold_res->>'hold_token')::uuid;
 
+  -- A rejected hold attempt must NOT release hold 1
+  v_hold_res := public.acquire_booking_hold(
+    ARRAY[v_room_id], v_past_start, v_past_end, 10
+  );
+  SELECT released_at INTO v_hold1_released
+  FROM public.booking_holds
+  WHERE hold_token = v_hold1_token;
+  IF v_hold1_released IS NOT NULL THEN
+    RAISE EXCEPTION 'M-12 FAILED: failed hold attempt unexpectedly released hold 1';
+  END IF;
+
+  -- Acquiring hold 2 releases hold 1 cleanly
   v_hold_res := public.acquire_booking_hold(
     ARRAY[v_room_id], v_slot2_start, v_slot2_end, 10
   );
@@ -97,9 +111,18 @@ BEGIN
   SELECT released_at INTO v_hold1_released
   FROM public.booking_holds
   WHERE hold_token = v_hold1_token;
-  IF v_hold1_released IS NOT NULL THEN
-    RAISE EXCEPTION 'M-12 FAILED: acquiring hold 2 killed unrelated hold 1';
+  IF v_hold1_released IS NULL THEN
+    RAISE EXCEPTION 'M-12 FAILED: acquiring hold 2 left prior hold 1 unreleased';
   END IF;
+
+  -- Re-acquire hold 1 on slot 1 for M-03 & M-08 checkout tests
+  v_hold_res := public.acquire_booking_hold(
+    ARRAY[v_room_id], v_slot1_start, v_slot1_end, 10
+  );
+  IF (v_hold_res->>'success')::boolean IS NOT TRUE THEN
+    RAISE EXCEPTION 'M-03 SETUP FAILED (re-acquire hold 1): %', v_hold_res;
+  END IF;
+  v_hold1_token := (v_hold_res->>'hold_token')::uuid;
 
   -- M-03 & M-08: create_my_booking_checkout persists transaction_reference and attach_my_booking_receipt works
   v_checkout_res := public.create_my_booking_checkout(
@@ -149,6 +172,10 @@ BEGIN
   END IF;
 
   -- M-05: create_my_booking_checkout rejects a hold whose start_at has passed
+  v_hold_res := public.acquire_booking_hold(
+    ARRAY[v_room_id], v_slot2_start, v_slot2_end, 10
+  );
+  v_hold2_token := (v_hold_res->>'hold_token')::uuid;
   UPDATE public.booking_holds
   SET start_at = v_past_start,
       end_at = v_past_end

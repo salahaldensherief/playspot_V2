@@ -93,8 +93,7 @@ BEGIN
       'voucher', p_voucher_code,
       'method', p_payment_method,
       'sender', p_sender_wallet_phone,
-      'receipt', p_receipt_url,
-      'transaction_reference', p_transaction_reference
+      'receipt', p_receipt_url
     );
     IF v_saved_quote.result IS NOT NULL THEN
       IF v_saved_quote.confirmation_request IS DISTINCT FROM v_confirmation_request THEN

@@ -988,19 +988,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     required double agreedOldPrice,
     String? voucherCode,
   }) async {
-    if (failure == null) return false;
-    final PriceChangedFailure baseFailure;
-    if (failure is PriceChangedFailure) {
-      baseFailure = failure;
-    } else if (failure.message.toUpperCase().contains('PRICE_CHANGED')) {
-      baseFailure = PriceChangedFailure(
-        message: AppStrings.priceUpdatedDesc,
-        oldPrice: 0.0,
-        newPrice: 0.0,
-      );
-    } else {
-      return false;
-    }
+    if (failure is! PriceChangedFailure) return false;
+    final baseFailure = failure;
 
     final resolvedOld = baseFailure.oldPrice > 0
         ? baseFailure.oldPrice

@@ -1,9 +1,11 @@
 -- M-04: Align acquire_booking_hold conflict check with bookings_room_booking_period_excl
---       (count every status except cancelled and rejected, including pending).
+--       (cashier_capacity_period, every status except cancelled and rejected, including pending).
 -- M-05: Reject booking holds whose start time is in the past (p_start_at <= v_local_now)
 --       with error_code = 'BOOKING_START_IN_PAST'.
--- M-12: Release only the caller's existing holds for the same rooms and overlapping window
---       instead of killing unrelated holds in other checkout flows.
+-- M-12: Release the caller's prior live holds when the new hold is acquired,
+--       keeping deterministic ascending room_id advisory-lock order across all
+--       requested and previously-held rooms (and preserving prior holds if the
+--       new request fails validation or conflicts).
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -63,9 +65,20 @@ BEGIN
     RAISE EXCEPTION 'Too many rooms requested' USING ERRCODE = '22023';
   END IF;
 
-  -- Advisory lock on room IDs in deterministic order to prevent race conditions
+  -- Advisory lock on requested rooms + caller's existing live-held rooms
+  -- in deterministic ascending room_id order to prevent deadlocks when releasing
+  -- prior holds on acquisition.
   FOR v_room_id IN
-    SELECT unnest(v_room_ids)
+    SELECT DISTINCT room_id
+    FROM (
+      SELECT unnest(v_room_ids) AS room_id
+      UNION
+      SELECT h.room_id
+      FROM public.booking_holds AS h
+      WHERE h.user_id = v_user_id
+        AND h.released_at IS NULL
+        AND h.expires_at > now()
+    ) AS locked_rooms
     ORDER BY 1
   LOOP
     PERFORM pg_catalog.pg_advisory_xact_lock(
@@ -160,23 +173,15 @@ BEGIN
     END IF;
   END IF;
 
-  -- M-12: Release only the caller's existing holds for the same rooms and overlapping window
-  UPDATE public.booking_holds
-  SET released_at = now()
-  WHERE user_id = v_user_id
-    AND released_at IS NULL
-    AND expires_at > now()
-    AND room_id = ANY(v_room_ids)
-    AND pg_catalog.tsrange(start_at, end_at, '[)') && pg_catalog.tsrange(p_start_at, p_end_at, '[)');
-
-  -- M-04: Conflict check matching bookings_room_booking_period_excl (every status except cancelled/rejected)
+  -- M-04: Conflict check matching bookings_room_booking_period_excl
+  -- (cashier_capacity_period, every status except cancelled/rejected)
   IF EXISTS (
     SELECT 1
     FROM public.bookings AS b
     WHERE b.room_id = ANY(v_room_ids)
-      AND b.booking_period IS NOT NULL
+      AND b.cashier_capacity_period IS NOT NULL
       AND b.status <> ALL (ARRAY['cancelled'::public.booking_status, 'rejected'::public.booking_status])
-      AND b.booking_period && pg_catalog.tsrange(p_start_at, p_end_at, '[)')
+      AND b.cashier_capacity_period && pg_catalog.tsrange(p_start_at, p_end_at, '[)')
   ) THEN
     RETURN jsonb_build_object(
       'success', false,
@@ -201,6 +206,14 @@ BEGIN
       'message', 'Slot is temporarily held by another customer'
     );
   END IF;
+
+  -- M-12: Release the caller's other live holds once the new hold is ready to
+  -- be acquired (all involved rooms are already advisory-locked in ascending order).
+  UPDATE public.booking_holds
+  SET released_at = now()
+  WHERE user_id = v_user_id
+    AND released_at IS NULL
+    AND expires_at > now();
 
   v_expires_at := now() + make_interval(mins => LEAST(GREATEST(p_hold_minutes, 3), 30));
 
