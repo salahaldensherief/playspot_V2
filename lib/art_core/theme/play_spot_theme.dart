@@ -57,8 +57,8 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
 
   /// Midnight Obsidian Dark Mode — researched WCAG AA 4.5:1 Electric Indigo system.
   /// Deep indigo-tinted obsidian surfaces (#0D0E14 -> #151722 -> #1E2130) avoid
-  /// pure-black halation; saturated Indigo (#6366F1) anchors filled CTAs with
-  /// crisp white text while desaturated Indigo (#818CF8) handles icons/links.
+  /// pure-black halation; Indigo (#6063F0) anchors filled CTAs & selected chips
+  /// at >= 4.5:1 contrast with white text while #818CF8 handles icons/links.
   static const dark = PlaySpotColors(
     canvas: Color(0xFF07080D),
     surface: Color(0xFF11131D),
@@ -69,7 +69,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     ink: Color(0xFFF5F6FA),
     inkSecondary: Color(0xFFA3A8BD),
     inkMuted: Color(0xFF808799),
-    accent: Color(0xFF6366F1),
+    accent: Color(0xFF6063F0),
     accentSoft: Color(0xFF202243),
     secondaryAccent: Color(0xFF818CF8),
     secondaryAccentSoft: Color(0xFF202243),
@@ -153,7 +153,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     begin: AlignmentDirectional.centerStart,
     end: AlignmentDirectional.centerEnd,
     colors: isDark
-        ? const [Color(0xFF6366F1), Color(0xFF4F46E5)]
+        ? const [Color(0xFF6063F0), Color(0xFF4F46E5)]
         : const [Color(0xFF4F46E5), Color(0xFF4338CA)],
   );
 

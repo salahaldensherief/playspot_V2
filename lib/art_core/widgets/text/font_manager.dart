@@ -30,23 +30,37 @@ class FontsManager {
     return baseSize;
   }
 
-  /// Returns the normalized line height without language-specific overrides.
+  /// Calculates balanced line height for Arabic vs Latin scripts.
   static double getLineHeight(BuildContext context, {double? height}) {
+    if (isArabic(context)) {
+      // Tajawal has built-in padding; line height between 1.3 and 1.35 is optimal.
+      return height != null ? (height > 2.0 ? 1.3 : height) : 1.35;
+    }
     return height ?? 1.4;
   }
 
-  /// Returns the normalized font weight without language-specific overrides.
+  /// Calculates balanced font weight for Arabic vs Latin scripts.
   static FontWeight getFontWeight(BuildContext context, FontWeight? weight) {
-    return weight ?? FontWeight.w400;
+    final w = weight ?? FontWeight.w400;
+    if (isArabic(context)) {
+      // Upgrade regular (w400) to Medium (w500) for Arabic to match visual presence.
+      if (w == FontWeight.w400) return FontWeight.w500;
+      if (w == FontWeight.w300) return FontWeight.w400;
+      return w;
+    }
+    return w;
   }
 
-  /// Returns letter spacing without language-specific overrides.
+  /// Enforces zero letter spacing for Arabic cursive script.
   static double? getLetterSpacing(BuildContext context, double? spacing) {
+    if (isArabic(context)) {
+      return 0.0;
+    }
     return spacing;
   }
 
   /// Builds a TextStyle inheriting the script's font family from [ThemeData]
-  /// with only the 1.12x Arabic size boost applied.
+  /// with Arabic size, line-height, weight, and letter-spacing adjustments.
   static TextStyle getStyle({
     required BuildContext context,
     double? fontSize,

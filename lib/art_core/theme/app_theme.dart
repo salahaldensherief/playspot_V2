@@ -3,20 +3,20 @@ import 'package:flutter/services.dart';
 import 'play_spot_theme.dart';
 
 class AppTheme {
-  static ThemeData get darkTheme => buildDark(fontFamily: 'Roboto');
+  static ThemeData get darkTheme => buildDark();
 
-  static ThemeData get lightTheme => buildLight(fontFamily: 'Roboto');
+  static ThemeData get lightTheme => buildLight();
 
-  static ThemeData buildDark({required String fontFamily}) =>
+  static ThemeData buildDark({String? fontFamily}) =>
       _build(Brightness.dark, PlaySpotColors.dark, fontFamily: fontFamily);
 
-  static ThemeData buildLight({required String fontFamily}) =>
+  static ThemeData buildLight({String? fontFamily}) =>
       _build(Brightness.light, PlaySpotColors.light, fontFamily: fontFamily);
 
   static ThemeData _build(
     Brightness brightness,
     PlaySpotColors colors, {
-    required String fontFamily,
+    String? fontFamily,
   }) {
     final isDark = brightness == Brightness.dark;
     final scheme = isDark
