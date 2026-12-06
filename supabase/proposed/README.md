@@ -2,12 +2,16 @@
 
 > **Status:** Proposal only. None of the SQL in `supabase/proposed/` has been applied to live Supabase, staging, or `supabase/migrations/`. Production remains frozen per PR #92.
 
-## H2 — 24-hour expiry & auto-cancellation for pending unpaid transfer bookings
+## H2 — Before-start expiry, receipt protection, notifications, and auto-cancellation for pending unpaid transfer bookings
 
 - [`20261206_h2_pending_transfer_expiry.sql`](./20261206_h2_pending_transfer_expiry.sql)
-  - Adds `private.set_pending_transfer_booking_expiry()` and `BEFORE INSERT` trigger `trg_set_pending_transfer_booking_expiry` on `public.bookings` to stamp `expires_at = COALESCE(created_at, now()) + interval '24 hours'` on pending unpaid `manual_transfer` bookings (overriding the 30-minute column default without modifying `create_my_booking_checkout` or cash bookings).
-  - Backfills existing open `pending` / `unpaid` / `manual_transfer` rows to a 24-hour `expires_at` from `created_at`.
-  - Adds `private.cancel_expired_pending_transfer_bookings()` (`SECURITY DEFINER`, `SET search_path = ''`, `FOR UPDATE SKIP LOCKED`, batch `LIMIT 500`) to cancel expired pending unpaid transfer bookings (`status = 'cancelled'`, `cancellation_reason = 'TRANSFER_EXPIRED: ...'`) and sync room status via `public.sync_room_status`.
-  - Keeps `bookings_room_booking_period_excl` completely intact: cancelling the booking removes it from `WHERE status <> ALL ('{cancelled,rejected}')` and frees the slot.
+  - Adds additive columns `needs_manual_review` (`boolean NOT NULL DEFAULT false`), `manual_review_requested_at` (`timestamptz`), and `expiry_warning_sent_at` (`timestamptz`) on `public.bookings` plus partial index `bookings_needs_manual_review_idx`.
+  - Adds `private.compute_pending_transfer_expires_at()` implementing `LEAST(created_at + interval '24 hours', GREATEST(start_at - interval '2 hours', created_at + interval '15 minutes'))` where `start_at` is resolved from `(date + COALESCE(start_time, start_at)) AT TIME ZONE COALESCE(cashier_booking_timezone, lounges.timezone, 'Africa/Cairo')`. A booking made 30 minutes before start gets `created_at + interval '15 minutes'`.
+  - Adds `private.set_pending_transfer_booking_expiry()` + `BEFORE INSERT` trigger `trg_set_pending_transfer_booking_expiry` on `public.bookings` and backfills existing open `pending` / `unpaid` / `manual_transfer` rows with the same formula.
+  - Adds `private.notify_expiring_pending_transfer_bookings()` to insert idempotent `type = 'booking'` alerts into `public.notifications` for `lounges.owner_id` 1 hour before expiry so owners can approve or reject.
+  - Adds `private.cancel_expired_pending_transfer_bookings()` (`SECURITY DEFINER`, `SET search_path = ''`, `FOR UPDATE SKIP LOCKED`, batch `LIMIT 500`):
+    - Checks authoritative receipt state (`NULLIF(btrim(COALESCE(receipt_url, '')), '') IS NOT NULL` or active payment row).
+    - Skips cancellation and sets `needs_manual_review = true` (plus owner alert) when a receipt exists.
+    - Auto-cancels expired rows with no receipt (`status = 'cancelled'`, `cancellation_reason = 'TRANSFER_EXPIRED: ...'`), freeing the slot under intact `bookings_room_booking_period_excl`, syncing room status via `public.sync_room_status`, and triggering the existing `trg_single_booking_notifications` (`handle_booking_notifications()`) customer cancellation alert (`v_actor_type = 'system'`).
 - [`20261206_h2_pending_transfer_expiry_scheduler.sql`](./20261206_h2_pending_transfer_expiry_scheduler.sql)
   - Schedules `SELECT private.cancel_expired_pending_transfer_bookings()` every 5 minutes (`*/5 * * * *`) via `pg_cron` (`playspot-cancel-expired-pending-transfers`).

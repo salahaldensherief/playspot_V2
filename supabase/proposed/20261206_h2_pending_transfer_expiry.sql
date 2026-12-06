@@ -1,7 +1,8 @@
 -- H2 (PROPOSED — NOT APPLIED ANYWHERE):
--- Give pending unpaid manual-transfer bookings a 24-hour expiry and cancel
--- them automatically once that expiry passes so the slot frees up under the
--- existing bookings_room_booking_period_excl exclusion constraint.
+-- Give pending unpaid manual-transfer bookings a before-start expiry window,
+-- notify the lounge owner 1 hour before expiry-driven cancellation, protect
+-- any booking with an uploaded receipt from auto-cancellation (marking it for
+-- manual review instead), and notify the customer upon auto-cancellation.
 --
 -- IMPORTANT:
 -- - Nothing in supabase/proposed/ has been applied to live, staging, or migrations.
@@ -11,22 +12,87 @@
 
 BEGIN;
 
--- 1. Stamp a 24-hour expires_at on pending unpaid manual_transfer bookings.
+-- 0. Additive state columns for tracking 1-hour pre-expiry owner warnings and
+-- bookings skipped from auto-cancellation because a transfer receipt awaits review.
+ALTER TABLE public.bookings
+  ADD COLUMN IF NOT EXISTS needs_manual_review boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS manual_review_requested_at timestamp with time zone,
+  ADD COLUMN IF NOT EXISTS expiry_warning_sent_at timestamp with time zone;
+
+CREATE INDEX IF NOT EXISTS bookings_needs_manual_review_idx
+  ON public.bookings (lounge_id, manual_review_requested_at)
+  WHERE status = 'pending'::public.booking_status
+    AND needs_manual_review IS TRUE;
+
+-- 1. Compute expiry so unpaid transfers free the slot at least 2 hours before
+-- start_at (resolved in the lounge timezone), capped at 24 hours and floored
+-- at 15 minutes for last-minute bookings (e.g. booked 30 minutes before start
+-- -> expires at created_at + 15 minutes).
+CREATE OR REPLACE FUNCTION private.compute_pending_transfer_expires_at(
+  p_created_at timestamp with time zone,
+  p_date date,
+  p_start_time time without time zone,
+  p_timezone text DEFAULT 'Africa/Cairo'
+)
+RETURNS timestamp with time zone
+LANGUAGE sql
+STABLE
+SET search_path = ''
+AS $$
+  SELECT CASE
+    WHEN p_date IS NULL OR p_start_time IS NULL THEN
+      COALESCE(p_created_at, pg_catalog.now()) + interval '24 hours'
+    ELSE
+      LEAST(
+        COALESCE(p_created_at, pg_catalog.now()) + interval '24 hours',
+        GREATEST(
+          ((p_date + p_start_time) AT TIME ZONE COALESCE(NULLIF(pg_catalog.btrim(p_timezone), ''), 'Africa/Cairo'))
+            - interval '2 hours',
+          COALESCE(p_created_at, pg_catalog.now()) + interval '15 minutes'
+        )
+      )
+  END;
+$$;
+
+REVOKE ALL ON FUNCTION private.compute_pending_transfer_expires_at(
+  timestamp with time zone,
+  date,
+  time without time zone,
+  text
+) FROM PUBLIC, anon, authenticated, service_role, supabase_auth_admin;
+
+-- 2. Stamp expires_at on pending unpaid manual_transfer bookings.
 -- PostgreSQL evaluates column DEFAULTs (currently now() + 30 minutes on
 -- public.bookings.expires_at) before BEFORE INSERT triggers fire, so this
 -- trigger normalizes NEW.expires_at explicitly for manual_transfer inserts
--- without altering cash or walk-in flows or modifying create_my_booking_checkout.
+-- without altering cash/walk-in flows or modifying create_my_booking_checkout.
 CREATE OR REPLACE FUNCTION private.set_pending_transfer_booking_expiry()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+DECLARE
+  v_lounge_timezone text;
 BEGIN
   IF NEW.status = 'pending'::public.booking_status
      AND COALESCE(NEW.payment_status, 'unpaid') = 'unpaid'
-     AND lower(btrim(COALESCE(NEW.payment_method, ''))) = 'manual_transfer' THEN
-    NEW.expires_at := COALESCE(NEW.created_at, pg_catalog.now()) + interval '24 hours';
+     AND lower(pg_catalog.btrim(COALESCE(NEW.payment_method, ''))) = 'manual_transfer' THEN
+    SELECT l.timezone
+    INTO v_lounge_timezone
+    FROM public.lounges AS l
+    WHERE l.id = NEW.lounge_id;
+
+    NEW.expires_at := private.compute_pending_transfer_expires_at(
+      COALESCE(NEW.created_at, pg_catalog.now()),
+      NEW.date,
+      COALESCE(NEW.start_time, NEW.start_at),
+      COALESCE(
+        NULLIF(pg_catalog.btrim(NEW.cashier_booking_timezone), ''),
+        NULLIF(pg_catalog.btrim(v_lounge_timezone), ''),
+        'Africa/Cairo'
+      )
+    );
   END IF;
   RETURN NEW;
 END;
@@ -41,22 +107,206 @@ CREATE TRIGGER trg_set_pending_transfer_booking_expiry
   FOR EACH ROW
   EXECUTE FUNCTION private.set_pending_transfer_booking_expiry();
 
--- 2. Backfill existing open pending unpaid manual_transfer bookings so stale
--- rows without a 24-hour expiry are normalized before the worker sweeps them.
+-- 3. Backfill all existing open pending unpaid manual_transfer rows using the
+-- exact before-start formula.
 UPDATE public.bookings AS b
-SET expires_at = COALESCE(b.created_at, pg_catalog.now()) + interval '24 hours',
+SET expires_at = private.compute_pending_transfer_expires_at(
+      b.created_at,
+      b.date,
+      COALESCE(b.start_time, b.start_at),
+      COALESCE(
+        NULLIF(pg_catalog.btrim(b.cashier_booking_timezone), ''),
+        NULLIF(pg_catalog.btrim(l.timezone), ''),
+        'Africa/Cairo'
+      )
+    ),
     updated_at = pg_catalog.now()
-WHERE b.status = 'pending'::public.booking_status
+FROM public.lounges AS l
+WHERE l.id = b.lounge_id
+  AND b.status = 'pending'::public.booking_status
   AND b.payment_status = 'unpaid'
-  AND lower(btrim(COALESCE(b.payment_method, ''))) = 'manual_transfer'
-  AND (
-    b.expires_at IS NULL
-    OR b.expires_at < COALESCE(b.created_at, pg_catalog.now()) + interval '24 hours'
+  AND lower(pg_catalog.btrim(COALESCE(b.payment_method, ''))) = 'manual_transfer'
+  AND b.expires_at IS DISTINCT FROM private.compute_pending_transfer_expires_at(
+    b.created_at,
+    b.date,
+    COALESCE(b.start_time, b.start_at),
+    COALESCE(
+      NULLIF(pg_catalog.btrim(b.cashier_booking_timezone), ''),
+      NULLIF(pg_catalog.btrim(l.timezone), ''),
+      'Africa/Cairo'
+    )
   );
 
--- 3. Worker called by pg_cron to cancel expired pending unpaid transfers.
--- Existing bookings_room_booking_period_excl stays intact; transitioning status
--- to 'cancelled' frees the slot and fires the existing audit/room-sync triggers.
+-- 4. Notify lounge owners 1 hour before an expiry-driven cancel so they can
+-- approve or reject. Uses public.notifications (type = 'booking') so existing
+-- bilingual enforcement, duplicate guard, and send-fcm-notification webhook run
+-- automatically. Tracked via expiry_warning_sent_at for idempotency across sweeps.
+CREATE OR REPLACE FUNCTION private.notify_expiring_pending_transfer_bookings()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_row record;
+  v_notified integer := 0;
+  v_has_receipt boolean;
+  v_title_ar text;
+  v_title_en text;
+  v_body_ar text;
+  v_body_en text;
+BEGIN
+  FOR v_row IN
+    SELECT
+      candidate.id,
+      candidate.lounge_id,
+      candidate.user_name,
+      candidate.room_name,
+      candidate.status,
+      candidate.receipt_url,
+      COALESCE(
+        candidate.expires_at,
+        private.compute_pending_transfer_expires_at(
+          candidate.created_at,
+          candidate.date,
+          COALESCE(candidate.start_time, candidate.start_at),
+          COALESCE(
+            NULLIF(pg_catalog.btrim(candidate.cashier_booking_timezone), ''),
+            NULLIF(pg_catalog.btrim(l.timezone), ''),
+            'Africa/Cairo'
+          )
+        )
+      ) AS effective_expires_at,
+      l.owner_id,
+      COALESCE(l.name_ar, l.name_en, l.name) AS lounge_name
+    FROM public.bookings AS candidate
+    JOIN public.lounges AS l ON l.id = candidate.lounge_id
+    WHERE candidate.status = 'pending'::public.booking_status
+      AND candidate.payment_status = 'unpaid'
+      AND lower(pg_catalog.btrim(COALESCE(candidate.payment_method, ''))) = 'manual_transfer'
+      AND candidate.expiry_warning_sent_at IS NULL
+      AND l.owner_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.payments AS p
+        WHERE p.booking_id = candidate.id
+          AND p.status IN ('completed', 'waiting_approval')
+      )
+      AND COALESCE(
+        candidate.expires_at,
+        private.compute_pending_transfer_expires_at(
+          candidate.created_at,
+          candidate.date,
+          COALESCE(candidate.start_time, candidate.start_at),
+          COALESCE(
+            NULLIF(pg_catalog.btrim(candidate.cashier_booking_timezone), ''),
+            NULLIF(pg_catalog.btrim(l.timezone), ''),
+            'Africa/Cairo'
+          )
+        )
+      ) > pg_catalog.now()
+      AND COALESCE(
+        candidate.expires_at,
+        private.compute_pending_transfer_expires_at(
+          candidate.created_at,
+          candidate.date,
+          COALESCE(candidate.start_time, candidate.start_at),
+          COALESCE(
+            NULLIF(pg_catalog.btrim(candidate.cashier_booking_timezone), ''),
+            NULLIF(pg_catalog.btrim(l.timezone), ''),
+            'Africa/Cairo'
+          )
+        )
+      ) <= pg_catalog.now() + interval '1 hour'
+    ORDER BY candidate.id
+    LIMIT 500
+    FOR UPDATE OF candidate SKIP LOCKED
+  LOOP
+    v_has_receipt := NULLIF(pg_catalog.btrim(COALESCE(v_row.receipt_url, '')), '') IS NOT NULL;
+
+    IF v_has_receipt THEN
+      v_title_ar := 'إيصال تحويل بانتظار المراجعة قبل انتهاء المهلة';
+      v_title_en := 'Transfer Receipt Awaiting Approval/Rejection';
+      v_body_ar := 'حجز ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.user_name), ''), 'عميل')
+        || ' في ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.room_name), ''), 'غرفة')
+        || ' لديه إيصال تحويل مرفوع وبانتظار القبول أو الرفض خلال ساعة.';
+      v_body_en := 'Booking for ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.user_name), ''), 'customer')
+        || ' in ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.room_name), ''), 'room')
+        || ' has an uploaded receipt nearing deadline — please approve or reject within 1 hour.';
+    ELSE
+      v_title_ar := 'حجز بتحويل معلق سينتهي خلال ساعة';
+      v_title_en := 'Pending Transfer Expiring in 1 Hour';
+      v_body_ar := 'حجز ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.user_name), ''), 'عميل')
+        || ' في ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.room_name), ''), 'غرفة')
+        || ' لم يُدفع بعد بدون إيصال وسيُلغى تلقائيًا خلال ساعة ما لم يتم القبول أو الرفض.';
+      v_body_en := 'Unpaid transfer booking for ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.user_name), ''), 'customer')
+        || ' in ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.room_name), ''), 'room')
+        || ' has no receipt and will auto-cancel within 1 hour unless approved or rejected.';
+    END IF;
+
+    INSERT INTO public.notifications (
+      user_id,
+      lounge_id,
+      title,
+      body,
+      title_ar,
+      title_en,
+      body_ar,
+      body_en,
+      type,
+      is_read,
+      metadata,
+      created_at
+    )
+    VALUES (
+      v_row.owner_id,
+      v_row.lounge_id,
+      v_title_en,
+      v_body_en,
+      v_title_ar,
+      v_title_en,
+      v_body_ar,
+      v_body_en,
+      'booking',
+      false,
+      jsonb_build_object(
+        'booking_id', v_row.id,
+        'lounge_id', v_row.lounge_id,
+        'status', v_row.status::text,
+        'event', 'booking_expiry_warning',
+        'action', 'approve_or_reject',
+        'has_receipt', v_has_receipt,
+        'expires_at', v_row.effective_expires_at
+      ),
+      pg_catalog.now()
+    );
+
+    UPDATE public.bookings
+    SET expiry_warning_sent_at = pg_catalog.now(),
+        updated_at = pg_catalog.now()
+    WHERE id = v_row.id;
+
+    v_notified := v_notified + 1;
+  END LOOP;
+
+  RETURN v_notified;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.notify_expiring_pending_transfer_bookings()
+FROM PUBLIC, anon, authenticated, service_role, supabase_auth_admin;
+
+-- 5. Worker called by pg_cron:
+--    a) Sends 1-hour pre-expiry notifications to lounge owners.
+--    b) Never auto-cancels a booking that already has a submitted receipt
+--       (bookings.receipt_url IS NOT NULL): skips cancellation, sets
+--       needs_manual_review = true + manual_review_requested_at, and notifies
+--       the lounge owner.
+--    c) Auto-cancels expired pending unpaid manual_transfer bookings with no
+--       receipt (`status = 'cancelled'`), frees the room slot under intact
+--       bookings_room_booking_period_excl, syncs room status, and lets
+--       trg_single_booking_notifications (with defensive fallback) notify the
+--       customer.
 CREATE OR REPLACE FUNCTION private.cancel_expired_pending_transfer_bookings()
 RETURNS integer
 LANGUAGE plpgsql
@@ -65,25 +315,110 @@ SET search_path = ''
 AS $$
 DECLARE
   v_row public.bookings%ROWTYPE;
+  v_owner_id uuid;
+  v_has_receipt boolean;
   v_cancelled integer := 0;
 BEGIN
+  PERFORM private.notify_expiring_pending_transfer_bookings();
+
   FOR v_row IN
     SELECT candidate.*
     FROM public.bookings AS candidate
+    LEFT JOIN public.lounges AS l ON l.id = candidate.lounge_id
     WHERE candidate.status = 'pending'::public.booking_status
       AND candidate.payment_status = 'unpaid'
-      AND lower(btrim(COALESCE(candidate.payment_method, ''))) = 'manual_transfer'
+      AND lower(pg_catalog.btrim(COALESCE(candidate.payment_method, ''))) = 'manual_transfer'
+      AND NOT EXISTS (
+        SELECT 1
+        FROM public.payments AS p
+        WHERE p.booking_id = candidate.id
+          AND p.status IN ('completed', 'waiting_approval')
+      )
       AND COALESCE(
-            candidate.expires_at,
-            candidate.created_at + interval '24 hours'
-          ) <= pg_catalog.now()
+        candidate.expires_at,
+        private.compute_pending_transfer_expires_at(
+          candidate.created_at,
+          candidate.date,
+          COALESCE(candidate.start_time, candidate.start_at),
+          COALESCE(
+            NULLIF(pg_catalog.btrim(candidate.cashier_booking_timezone), ''),
+            NULLIF(pg_catalog.btrim(l.timezone), ''),
+            'Africa/Cairo'
+          )
+        )
+      ) <= pg_catalog.now()
+      AND (
+        NULLIF(pg_catalog.btrim(COALESCE(candidate.receipt_url, '')), '') IS NULL
+        OR candidate.needs_manual_review IS NOT TRUE
+      )
     ORDER BY candidate.id
     LIMIT 500
     FOR UPDATE OF candidate SKIP LOCKED
   LOOP
+    v_has_receipt := NULLIF(pg_catalog.btrim(COALESCE(v_row.receipt_url, '')), '') IS NOT NULL;
+
+    IF v_has_receipt THEN
+      UPDATE public.bookings
+      SET needs_manual_review = true,
+          manual_review_requested_at = COALESCE(manual_review_requested_at, pg_catalog.now()),
+          updated_at = pg_catalog.now()
+      WHERE id = v_row.id;
+
+      SELECT l.owner_id
+      INTO v_owner_id
+      FROM public.lounges AS l
+      WHERE l.id = v_row.lounge_id;
+
+      IF v_owner_id IS NOT NULL THEN
+        INSERT INTO public.notifications (
+          user_id,
+          lounge_id,
+          title,
+          body,
+          title_ar,
+          title_en,
+          body_ar,
+          body_en,
+          type,
+          is_read,
+          metadata,
+          created_at
+        )
+        VALUES (
+          v_owner_id,
+          v_row.lounge_id,
+          'Transfer Receipt Requires Manual Review',
+          'Booking for ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.user_name), ''), 'customer')
+            || ' in ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.room_name), ''), 'room')
+            || ' passed expiry with an uploaded receipt and needs manual approval or rejection.',
+          'حجز بإيصال تحويل يحتاج مراجعة يدوية',
+          'Transfer Receipt Requires Manual Review',
+          'حجز ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.user_name), ''), 'عميل')
+            || ' في ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.room_name), ''), 'غرفة')
+            || ' انتهت مهلته مع وجود إيصال مرفوع ويحتاج مراجعة وقبول أو رفض يدوي.',
+          'Booking for ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.user_name), ''), 'customer')
+            || ' in ' || COALESCE(NULLIF(pg_catalog.btrim(v_row.room_name), ''), 'room')
+            || ' passed expiry with an uploaded receipt and needs manual approval or rejection.',
+          'booking',
+          false,
+          jsonb_build_object(
+            'booking_id', v_row.id,
+            'lounge_id', v_row.lounge_id,
+            'status', v_row.status::text,
+            'event', 'booking_manual_review_required',
+            'action', 'approve_or_reject'
+          ),
+          pg_catalog.now()
+        );
+      END IF;
+
+      CONTINUE;
+    END IF;
+
     UPDATE public.bookings
     SET status = 'cancelled'::public.booking_status,
-        cancellation_reason = 'TRANSFER_EXPIRED: Pending unpaid transfer exceeded 24-hour expiry',
+        needs_manual_review = false,
+        cancellation_reason = 'TRANSFER_EXPIRED: Pending unpaid transfer exceeded expiry without receipt',
         updated_at = pg_catalog.now()
     WHERE id = v_row.id;
 

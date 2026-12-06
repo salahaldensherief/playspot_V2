@@ -1,7 +1,12 @@
 -- H2 Scheduler (PROPOSED — NOT APPLIED ANYWHERE):
 -- Schedules private.cancel_expired_pending_transfer_bookings() via pg_cron
--- every 5 minutes so expired pending unpaid transfer bookings are cancelled
--- automatically and their slots are released under bookings_room_booking_period_excl.
+-- every 5 minutes so:
+--   1. Lounge owners receive 1-hour pre-expiry approval/rejection alerts,
+--   2. Pending transfers with uploaded receipts are skipped and marked for
+--      manual review, and
+--   3. Expired pending transfers without receipts are cancelled automatically,
+--      freeing their slots under bookings_room_booking_period_excl and notifying
+--      the customer via trg_single_booking_notifications.
 --
 -- IMPORTANT:
 -- - Apply ONLY after 20261206_h2_pending_transfer_expiry.sql.
