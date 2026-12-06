@@ -1,11 +1,11 @@
--- H2 (PROPOSED — NOT APPLIED ANYWHERE):
+-- H2 Migration (M-16):
 -- Give pending unpaid manual-transfer bookings a before-start expiry window,
 -- notify the lounge owner 1 hour before expiry-driven cancellation, protect
 -- any booking with an uploaded receipt from auto-cancellation (marking it for
 -- manual review instead), and notify the customer upon auto-cancellation.
 --
 -- IMPORTANT:
--- - Nothing in supabase/proposed/ has been applied to live, staging, or migrations.
+-- - Promoted to supabase/migrations/ (apply before 20261206120300_h2_pending_transfer_expiry_scheduler.sql).
 -- - public.bookings.bookings_room_booking_period_excl is intentionally kept intact:
 --   setting status = 'cancelled'::public.booking_status removes the row from the
 --   constraint predicate (status <> ALL ('{cancelled,rejected}')).
