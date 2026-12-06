@@ -901,5 +901,9 @@
     "discardAction":  "تجاهل",
     "leaveCheckoutTitle":  "إلغاء إتمام الحجز؟",
     "leaveCheckoutMessage":  "المغادرة الآن ستلغي حجز الموعد المؤقت الخاص بك. هل تريد المتابعة؟",
-    "leaveCheckoutAction":  "مغادرة الدفع"
+    "leaveCheckoutAction":  "مغادرة الدفع",
+    "vodafoneCashOnly":  "فودافون كاش",
+    "vodafoneCashOnlySubtitle":  "تحويل مباشر عبر فودافون كاش",
+    "transferUnavailableForLounge":  "الدفع بالتحويل غير متاح لهذه الصالة حالياً",
+    "transferUnavailableButtonLabel":  "التحويل غير متاح"
 }

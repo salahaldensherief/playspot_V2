@@ -16,6 +16,8 @@ class CheckoutState extends Equatable {
   final double discountAmount;
   final bool allowCashPayment;
   final bool isCashEnabled;
+  final bool hasVodafoneCash;
+  final bool hasInstaPay;
   final int completedBookingsCount;
   final String? cashDisabledReason;
   final String? senderWalletNumber;
@@ -42,6 +44,14 @@ class CheckoutState extends Equatable {
       serverQuote?['reservation_deposit']?['required'] == true;
   bool get serverPaymentAfterPlayAllowed =>
       serverQuote?['payment_after_play_allowed'] == true;
+
+  bool get hasAnyTransferChannel => hasVodafoneCash || hasInstaPay;
+
+  bool isMethodSupported(PaymentMethod method) => switch (method) {
+    PaymentMethod.vodafoneCash => hasVodafoneCash || !hasInstaPay,
+    PaymentMethod.instaPay => hasInstaPay,
+    PaymentMethod.cash => allowCashPayment && isCashEnabled,
+  };
 
   /// Transfer instructions use the accepted server deposit even for room-only
   /// bookings. Missing/invalid required deposits must never become full payment.
@@ -80,6 +90,8 @@ class CheckoutState extends Equatable {
     this.discountAmount = 0,
     this.allowCashPayment = true,
     this.isCashEnabled = true,
+    this.hasVodafoneCash = true,
+    this.hasInstaPay = true,
     this.completedBookingsCount = 0,
     this.cashDisabledReason,
     this.senderWalletNumber,
@@ -115,6 +127,8 @@ class CheckoutState extends Equatable {
     double? discountAmount,
     bool? allowCashPayment,
     bool? isCashEnabled,
+    bool? hasVodafoneCash,
+    bool? hasInstaPay,
     int? completedBookingsCount,
     String? cashDisabledReason,
     String? senderWalletNumber,
@@ -153,6 +167,8 @@ class CheckoutState extends Equatable {
           : (discountAmount ?? this.discountAmount),
       allowCashPayment: allowCashPayment ?? this.allowCashPayment,
       isCashEnabled: isCashEnabled ?? this.isCashEnabled,
+      hasVodafoneCash: hasVodafoneCash ?? this.hasVodafoneCash,
+      hasInstaPay: hasInstaPay ?? this.hasInstaPay,
       completedBookingsCount:
           completedBookingsCount ?? this.completedBookingsCount,
       cashDisabledReason: cashDisabledReason ?? this.cashDisabledReason,
@@ -204,6 +220,8 @@ class CheckoutState extends Equatable {
     discountAmount,
     allowCashPayment,
     isCashEnabled,
+    hasVodafoneCash,
+    hasInstaPay,
     completedBookingsCount,
     cashDisabledReason,
     senderWalletNumber,

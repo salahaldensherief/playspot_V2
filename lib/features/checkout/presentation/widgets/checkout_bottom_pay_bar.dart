@@ -12,6 +12,7 @@ import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text/price_widget.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
+import 'package:playspot/features/home/data/models/lounge_model.dart';
 
 import '../checkout_cubit.dart';
 import '../checkout_state.dart';
@@ -39,6 +40,8 @@ class CheckoutBottomPayBar extends StatelessWidget {
         final transferAmount = state.serverTransferAmount;
         final paymentAfterPlay =
             state.serverPaymentAfterPlayAllowed && !state.serverDepositRequired;
+        final isCashOrPostPay =
+            state.selectedMethod == PaymentMethod.cash || paymentAfterPlay;
         final quoteFailed =
             (state.serverFinalTotal != null && transferAmount == null ||
                 state.status == CheckoutStatus.failure &&
@@ -50,7 +53,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
             ? AppStrings.processing.tr()
             : quoteFailed
             ? AppStrings.retryPriceCalculation.tr()
-            : (state.selectedMethod == PaymentMethod.cash || paymentAfterPlay
+            : (isCashOrPostPay
                   ? AppStrings.sendBookingRequestWithPrice.tr(
                       args: [finalPrice.toStringAsFixed(2)],
                     )
@@ -155,8 +158,7 @@ class CheckoutBottomPayBar extends StatelessWidget {
                       return;
                     }
 
-                    if (state.selectedMethod == PaymentMethod.cash ||
-                        paymentAfterPlay) {
+                    if (isCashOrPostPay) {
                       context.read<CheckoutCubit>().processPayment(
                         params,
                         isArabic: context.locale.languageCode == 'ar',
@@ -166,10 +168,25 @@ class CheckoutBottomPayBar extends StatelessWidget {
                             : 'manual_transfer',
                       );
                     } else {
-                      final initialMethod =
-                          state.selectedMethod == PaymentMethod.instaPay
-                          ? 'InstaPay'
-                          : 'Vodafone Cash';
+                      final hasVodafoneCash = LoungeModel.hasTransferWallet(
+                        params.lounge,
+                      );
+                      final hasInstaPay = LoungeModel.hasTransferInstaPay(
+                        params.lounge,
+                      );
+                      final String initialMethod;
+                      if (state.selectedMethod == PaymentMethod.instaPay &&
+                          hasInstaPay) {
+                        initialMethod = 'InstaPay';
+                      } else if (state.selectedMethod ==
+                              PaymentMethod.vodafoneCash &&
+                          hasVodafoneCash) {
+                        initialMethod = 'Vodafone Cash';
+                      } else if (hasInstaPay && !hasVodafoneCash) {
+                        initialMethod = 'InstaPay';
+                      } else {
+                        initialMethod = 'Vodafone Cash';
+                      }
                       VodafoneCashBottomSheet.show(
                         context: context,
                         amount: transferAmount ?? 0,

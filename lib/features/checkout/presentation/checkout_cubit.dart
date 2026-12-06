@@ -13,6 +13,7 @@ import 'package:playspot/features/checkout/domain/usecases/manage_checkout_hold_
 import 'package:playspot/features/checkout/domain/usecases/quote_checkout_usecase.dart';
 import 'package:playspot/features/checkout/domain/usecases/submit_checkout_usecase.dart';
 import 'package:playspot/features/checkout/domain/usecases/watch_checkout_booking_usecase.dart';
+import 'package:playspot/features/home/data/models/lounge_model.dart';
 import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
 
 import 'checkout_state.dart';
@@ -173,6 +174,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     }
     if (_inactive || initVersion != _initRequestVersion) return;
 
+    final hasVodafoneCash = LoungeModel.hasTransferWallet(lounge);
+    final hasInstaPay = LoungeModel.hasTransferInstaPay(lounge);
     final allowCash = lounge.allowCashPayment;
     var isCashEnabled = true;
 
@@ -180,15 +183,28 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       isCashEnabled = false;
     }
 
+    final cashAvailable = allowCash && isCashEnabled;
+    final currentSupported = switch (state.selectedMethod) {
+      PaymentMethod.vodafoneCash => hasVodafoneCash || !hasInstaPay,
+      PaymentMethod.instaPay => hasInstaPay,
+      PaymentMethod.cash => cashAvailable,
+    };
+
     var defaultMethod = state.selectedMethod;
-    if (!allowCash || (!isCashEnabled && defaultMethod == PaymentMethod.cash)) {
-      defaultMethod = PaymentMethod.vodafoneCash;
+    if (!currentSupported) {
+      if (hasInstaPay && !hasVodafoneCash) {
+        defaultMethod = PaymentMethod.instaPay;
+      } else {
+        defaultMethod = PaymentMethod.vodafoneCash;
+      }
     }
 
     emit(
       state.copyWith(
         allowCashPayment: allowCash,
         isCashEnabled: isCashEnabled,
+        hasVodafoneCash: hasVodafoneCash,
+        hasInstaPay: hasInstaPay,
         completedBookingsCount: userBookingsCount,
         selectedMethod: defaultMethod,
       ),
@@ -199,8 +215,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
   void selectPaymentMethod(PaymentMethod method) {
     if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
-    if (method == PaymentMethod.cash &&
-        (!state.allowCashPayment || !state.isCashEnabled)) {
+    if (!state.isMethodSupported(method)) {
       HapticFeedback.vibrate();
       return;
     }
@@ -458,7 +473,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           clearHold: true,
           isHoldExpired: true,
           remainingSeconds: 0,
-          errorMessage: holdFailureMessage ?? AppStrings.holdExpiredMessage.tr(),
+          errorMessage:
+              holdFailureMessage ?? AppStrings.holdExpiredMessage.tr(),
         ),
       );
       return;
@@ -592,39 +608,31 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     if (_inactive || requestVersion != _quoteRequestVersion) return true;
 
     var quoteAcceptable = true;
-    quoteResult.fold(
-      (_) {},
-      (quote) {
-        final newTotal = (quote['final_total'] as num?)?.toDouble();
-        if (checkPriceDrift &&
-            previousTotal != null &&
-            newTotal != null &&
-            (previousTotal - newTotal).abs() > 0.009) {
-          emit(
-            state.copyWith(
-              status: CheckoutStatus.failure,
-              priceChangedFailure: PriceChangedFailure(
-                message: AppStrings.priceUpdatedDesc,
-                oldPrice: previousTotal,
-                newPrice: newTotal,
-              ),
-              errorMessage: AppStrings.priceUpdatedDesc,
-            ),
-          );
-          quoteAcceptable = false;
-          return;
-        }
-        final voucherDiscount =
-            (quote['voucher_discount'] as num?)?.toDouble() ??
-            state.discountAmount;
+    quoteResult.fold((_) {}, (quote) {
+      final newTotal = (quote['final_total'] as num?)?.toDouble();
+      if (checkPriceDrift &&
+          previousTotal != null &&
+          newTotal != null &&
+          (previousTotal - newTotal).abs() > 0.009) {
         emit(
           state.copyWith(
-            serverQuote: quote,
-            discountAmount: voucherDiscount,
+            status: CheckoutStatus.failure,
+            priceChangedFailure: PriceChangedFailure(
+              message: AppStrings.priceUpdatedDesc,
+              oldPrice: previousTotal,
+              newPrice: newTotal,
+            ),
+            errorMessage: AppStrings.priceUpdatedDesc,
           ),
         );
-      },
-    );
+        quoteAcceptable = false;
+        return;
+      }
+      final voucherDiscount =
+          (quote['voucher_discount'] as num?)?.toDouble() ??
+          state.discountAmount;
+      emit(state.copyWith(serverQuote: quote, discountAmount: voucherDiscount));
+    });
 
     return quoteAcceptable;
   }
@@ -635,7 +643,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     required int holdMinutes,
   }) async {
     final currentToken = state.holdToken ?? checkoutParams.holdToken;
-    final currentExpiresAt = state.holdExpiresAt ?? checkoutParams.holdExpiresAt;
+    final currentExpiresAt =
+        state.holdExpiresAt ?? checkoutParams.holdExpiresAt;
     final isExpired =
         state.isHoldExpired ||
         currentToken == null ||
@@ -905,23 +914,20 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         );
         if (_inactive) return;
 
-        proofResult.fold(
-          (failure) {
-            AppLogger.error(
-              'Payment proof attach failed for booking $primaryBookingId: ${failure.message}',
-            );
-            // The authoritative checkout already committed the booking. Treat
-            // the receipt as a follow-up failure so the user cannot mistake an
-            // existing booking for a failed checkout and submit it again.
-            emit(
-              state.copyWith(
-                createdBookingId: primaryBookingId,
-                paymentProofUploadFailed: true,
-              ),
-            );
-          },
-          (_) => emit(state.copyWith(paymentProofAttached: true)),
-        );
+        proofResult.fold((failure) {
+          AppLogger.error(
+            'Payment proof attach failed for booking $primaryBookingId: ${failure.message}',
+          );
+          // The authoritative checkout already committed the booking. Treat
+          // the receipt as a follow-up failure so the user cannot mistake an
+          // existing booking for a failed checkout and submit it again.
+          emit(
+            state.copyWith(
+              createdBookingId: primaryBookingId,
+              paymentProofUploadFailed: true,
+            ),
+          );
+        }, (_) => emit(state.copyWith(paymentProofAttached: true)));
       }
 
       if (quote is Map) {

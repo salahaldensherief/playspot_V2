@@ -898,11 +898,18 @@ class AppStrings {
   static const String sessionExpired = "sessionExpired";
   static const String avatarTooLarge = "avatarTooLarge";
   static const String invalidSenderAccount = "invalidSenderAccount";
-  static const String invalidTransactionReference = "invalidTransactionReference";
+  static const String invalidTransactionReference =
+      "invalidTransactionReference";
   static const String discardChangesTitle = "discardChangesTitle";
   static const String discardChangesMessage = "discardChangesMessage";
   static const String discardAction = "discardAction";
   static const String leaveCheckoutTitle = "leaveCheckoutTitle";
   static const String leaveCheckoutMessage = "leaveCheckoutMessage";
   static const String leaveCheckoutAction = "leaveCheckoutAction";
+  static const String vodafoneCashOnly = "vodafoneCashOnly";
+  static const String vodafoneCashOnlySubtitle = "vodafoneCashOnlySubtitle";
+  static const String transferUnavailableForLounge =
+      "transferUnavailableForLounge";
+  static const String transferUnavailableButtonLabel =
+      "transferUnavailableButtonLabel";
 }
