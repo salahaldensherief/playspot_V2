@@ -13,5 +13,9 @@
     - Checks authoritative receipt state (`NULLIF(btrim(COALESCE(receipt_url, '')), '') IS NOT NULL` or active payment row).
     - Skips cancellation and sets `needs_manual_review = true` (plus owner alert) when a receipt exists.
     - Auto-cancels expired rows with no receipt (`status = 'cancelled'`, `cancellation_reason = 'TRANSFER_EXPIRED: ...'`), freeing the slot under intact `bookings_room_booking_period_excl`, syncing room status via `public.sync_room_status`, and triggering the existing `trg_single_booking_notifications` (`handle_booking_notifications()`) customer cancellation alert (`v_actor_type = 'system'`).
+  - Hardens the legacy cleanup functions still present in `public` (`public.cancel_expired_pending_bookings()`, `public.auto_cancel_expired_bookings()`, and `public.expire_stale_bookings()`) so applying this SQL closes those legacy bypass paths:
+    - All `manual_transfer` rows are routed exclusively through `private.cancel_expired_pending_transfer_bookings()` (enforcing the receipt/manual-review guard, owner/customer notifications, and slot-releasing `'cancelled'` transition).
+    - `public.expire_stale_bookings()` now sets `status = 'cancelled'` instead of `'expired'` (since `bookings_room_booking_period_excl` only excludes `'cancelled'` and `'rejected'`, preventing stale bookings from blocking rooms forever).
+    - Client execute privileges (`PUBLIC`, `anon`, `authenticated`) are revoked from all three legacy functions.
 - [`20261206_h2_pending_transfer_expiry_scheduler.sql`](./20261206_h2_pending_transfer_expiry_scheduler.sql)
-  - Schedules `SELECT private.cancel_expired_pending_transfer_bookings()` every 5 minutes (`*/5 * * * *`) via `pg_cron` (`playspot-cancel-expired-pending-transfers`).
+  - Unschedules any legacy cron jobs targeting `cancel_expired_pending_bookings()`, `auto_cancel_expired_bookings()`, or `expire_stale_bookings()` (leaving `auto_cancel_expired_bookings_cron` / `cancel_overdue_cash_bookings()` untouched) and schedules `SELECT private.cancel_expired_pending_transfer_bookings()` every 5 minutes (`*/5 * * * *`) via `pg_cron` (`playspot-cancel-expired-pending-transfers`).

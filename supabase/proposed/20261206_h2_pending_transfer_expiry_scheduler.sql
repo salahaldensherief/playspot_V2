@@ -20,14 +20,14 @@ DO $$
 DECLARE
   v_job_id bigint;
 BEGIN
-  SELECT jobid
-  INTO v_job_id
-  FROM cron.job
-  WHERE jobname = 'playspot-cancel-expired-pending-transfers';
-
-  IF v_job_id IS NOT NULL THEN
+  FOR v_job_id IN
+    SELECT jobid
+    FROM cron.job
+    WHERE jobname = 'playspot-cancel-expired-pending-transfers'
+       OR command ~* '(cancel_expired_pending_bookings|expire_stale_bookings|auto_cancel_expired_bookings\()'
+  LOOP
     PERFORM cron.unschedule(v_job_id);
-  END IF;
+  END LOOP;
 END;
 $$;
 

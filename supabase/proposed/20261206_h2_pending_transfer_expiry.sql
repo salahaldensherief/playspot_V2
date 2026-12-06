@@ -439,4 +439,148 @@ $$;
 REVOKE ALL ON FUNCTION private.cancel_expired_pending_transfer_bookings()
 FROM PUBLIC, anon, authenticated, service_role, supabase_auth_admin;
 
+-- 6. Close the loop on legacy cleanup functions still present in public schema:
+--    route all manual_transfer rows exclusively through
+--    private.cancel_expired_pending_transfer_bookings() (preserving the
+--    receipt / manual-review guard, owner/customer notifications, and
+--    cancellation reason), exclude receipt-bearing rows from legacy predicates,
+--    and ensure expire_stale_bookings() uses status = 'cancelled' (never
+--    'expired', which bookings_room_booking_period_excl does NOT exclude).
+--    Also revoke client (anon / authenticated) execute privileges.
+CREATE OR REPLACE FUNCTION public.cancel_expired_pending_bookings()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_row public.bookings%ROWTYPE;
+  v_mt_cancelled integer := 0;
+  v_other_cancelled integer := 0;
+BEGIN
+  v_mt_cancelled := private.cancel_expired_pending_transfer_bookings();
+
+  FOR v_row IN
+    SELECT b.*
+    FROM public.bookings AS b
+    WHERE b.status = 'pending'::public.booking_status
+      AND b.confirmation_status = 'confirmed'
+      AND pg_catalog.lower(pg_catalog.btrim(COALESCE(b.payment_method, ''))) <> 'manual_transfer'
+      AND NULLIF(pg_catalog.btrim(COALESCE(b.receipt_url, '')), '') IS NULL
+      AND (
+        (b.expires_at IS NOT NULL AND b.expires_at < pg_catalog.now())
+        OR (
+          b.expires_at IS NULL
+          AND b.created_at < pg_catalog.now() - interval '30 minutes'
+          AND pg_catalog.lower(pg_catalog.btrim(COALESCE(b.payment_method, ''))) <> 'cash'
+        )
+      )
+    ORDER BY b.id
+    LIMIT 500
+    FOR UPDATE OF b SKIP LOCKED
+  LOOP
+    UPDATE public.bookings
+    SET status = 'cancelled'::public.booking_status,
+        cancellation_reason = 'Payment deadline expired',
+        updated_at = pg_catalog.now()
+    WHERE id = v_row.id;
+
+    IF v_row.room_id IS NOT NULL THEN
+      PERFORM public.sync_room_status(v_row.room_id);
+    END IF;
+
+    v_other_cancelled := v_other_cancelled + 1;
+  END LOOP;
+
+  RETURN v_mt_cancelled + v_other_cancelled;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.cancel_expired_pending_bookings()
+FROM PUBLIC, anon, authenticated, supabase_auth_admin;
+GRANT EXECUTE ON FUNCTION public.cancel_expired_pending_bookings()
+TO postgres, service_role;
+
+CREATE OR REPLACE FUNCTION public.auto_cancel_expired_bookings()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_row RECORD;
+BEGIN
+  PERFORM private.cancel_expired_pending_transfer_bookings();
+
+  FOR v_row IN
+    SELECT b.id, b.room_id
+    FROM public.bookings AS b
+    WHERE b.status = 'pending'::public.booking_status
+      AND pg_catalog.lower(pg_catalog.btrim(COALESCE(b.payment_method, ''))) <> 'manual_transfer'
+      AND NULLIF(pg_catalog.btrim(COALESCE(b.receipt_url, '')), '') IS NULL
+      AND b.expires_at IS NOT NULL
+      AND b.expires_at <= pg_catalog.now()
+    ORDER BY b.id
+    LIMIT 500
+    FOR UPDATE OF b SKIP LOCKED
+  LOOP
+    UPDATE public.bookings
+    SET status = 'cancelled'::public.booking_status,
+        cancellation_reason = 'Payment deadline expired',
+        updated_at = pg_catalog.now()
+    WHERE id = v_row.id;
+
+    IF v_row.room_id IS NOT NULL THEN
+      PERFORM public.sync_room_status(v_row.room_id);
+    END IF;
+  END LOOP;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.auto_cancel_expired_bookings()
+FROM PUBLIC, anon, authenticated, supabase_auth_admin;
+GRANT EXECUTE ON FUNCTION public.auto_cancel_expired_bookings()
+TO postgres, service_role;
+
+CREATE OR REPLACE FUNCTION public.expire_stale_bookings()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_row RECORD;
+BEGIN
+  PERFORM private.cancel_expired_pending_transfer_bookings();
+
+  FOR v_row IN
+    SELECT b.id, b.room_id
+    FROM public.bookings AS b
+    WHERE b.status = 'pending'::public.booking_status
+      AND pg_catalog.lower(pg_catalog.btrim(COALESCE(b.payment_method, ''))) <> 'manual_transfer'
+      AND NULLIF(pg_catalog.btrim(COALESCE(b.receipt_url, '')), '') IS NULL
+      AND b.expires_at IS NOT NULL
+      AND b.expires_at <= pg_catalog.now()
+    ORDER BY b.id
+    LIMIT 500
+    FOR UPDATE OF b SKIP LOCKED
+  LOOP
+    UPDATE public.bookings
+    SET status = 'cancelled'::public.booking_status,
+        cancellation_reason = 'Payment deadline expired',
+        updated_at = pg_catalog.now()
+    WHERE id = v_row.id;
+
+    IF v_row.room_id IS NOT NULL THEN
+      PERFORM public.sync_room_status(v_row.room_id);
+    END IF;
+  END LOOP;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.expire_stale_bookings()
+FROM PUBLIC, anon, authenticated, supabase_auth_admin;
+GRANT EXECUTE ON FUNCTION public.expire_stale_bookings()
+TO postgres, service_role;
+
 COMMIT;
