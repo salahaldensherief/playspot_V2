@@ -55,8 +55,9 @@ class _LayoutModeToggle extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
-            color: colors.surfaceSubtle,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: colors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -104,18 +105,14 @@ class _LayoutIconItem extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 9.w),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (colors.isDark ? colors.accent : colors.surface)
-              : Colors.transparent,
+          color: isSelected ? colors.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
-          boxShadow: isSelected && !colors.isDark ? colors.cardShadow : const [],
+          boxShadow: const [],
         ),
         child: Icon(
           icon,
           size: 15.sp,
-          color: isSelected
-              ? (colors.isDark ? colors.onAccent : colors.ink)
-              : colors.inkSecondary,
+          color: isSelected ? colors.onAccent : colors.inkSecondary,
         ),
       ),
     );
@@ -134,8 +131,9 @@ class _SortToggle extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
-            color: colors.surfaceSubtle,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: colors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -182,19 +180,15 @@ class _SortItem extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 11.w),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (colors.isDark ? colors.accent : colors.surface)
-              : Colors.transparent,
+          color: isSelected ? colors.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(999),
-          boxShadow: isSelected && !colors.isDark ? colors.cardShadow : const [],
+          boxShadow: const [],
         ),
         child: AppText(
           text: label,
           fontSize: 11.5.sp,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-          color: isSelected
-              ? (colors.isDark ? colors.onAccent : colors.ink)
-              : colors.inkSecondary,
+          color: isSelected ? colors.onAccent : colors.inkSecondary,
         ),
       ),
     );

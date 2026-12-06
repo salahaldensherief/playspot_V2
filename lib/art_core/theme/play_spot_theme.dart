@@ -70,11 +70,11 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     inkSecondary: Color(0xFFA3A8BD),
     inkMuted: Color(0xFF808799),
     accent: Color(0xFF6366F1),
-    accentSoft: Color(0x266366F1),
+    accentSoft: Color(0xFF202243),
     secondaryAccent: Color(0xFF818CF8),
-    secondaryAccentSoft: Color(0x22818CF8),
+    secondaryAccentSoft: Color(0xFF202243),
     coral: Color(0xFFF43F5E),
-    coralSoft: Color(0x26F43F5E),
+    coralSoft: Color(0xFF281724),
     success: Color(0xFF10B981),
     warning: Color(0xFFF59E0B),
     danger: Color(0xFFEF4444),
@@ -123,17 +123,17 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
   Color get cyan => isDark ? const Color(0xFF06B6D4) : const Color(0xFF0891B2);
   Color get gold => isDark ? const Color(0xFFF59E0B) : const Color(0xFFD97706);
   Color get goldSoft =>
-      isDark ? const Color(0x26F59E0B) : const Color(0xFFFEF3C7);
+      isDark ? const Color(0xFF35291A) : const Color(0xFFFEF3C7);
   Color get onDarkSurface => const Color(0xFFF8FAFC);
   Color get onDarkMuted => const Color(0xFF94A3B8);
 
   Color get successSoft =>
-      isDark ? success.withValues(alpha: 0.16) : const Color(0xFFECFDF5);
+      isDark ? const Color(0xFF112E2D) : const Color(0xFFECFDF5);
   Color get warningSoft =>
-      isDark ? warning.withValues(alpha: 0.16) : const Color(0xFFFFFBEB);
+      isDark ? const Color(0xFF35291A) : const Color(0xFFFFFBEB);
   Color get dangerSoft =>
-      isDark ? danger.withValues(alpha: 0.16) : const Color(0xFFFFF1F2);
-  Color get infoSoft => isDark ? accent.withValues(alpha: 0.16) : accentSoft;
+      isDark ? const Color(0xFF271821) : const Color(0xFFFFF1F2);
+  Color get infoSoft => accentSoft;
   Color get purpleSoft => secondaryAccentSoft;
 
   LinearGradient get metallicHeaderGradient => LinearGradient(
