@@ -901,5 +901,9 @@
     "discardAction":  "Discard",
     "leaveCheckoutTitle":  "Cancel Checkout?",
     "leaveCheckoutMessage":  "Leaving now will release your held time slot. Continue?",
-    "leaveCheckoutAction":  "Leave Checkout"
+    "leaveCheckoutAction":  "Leave Checkout",
+    "vodafoneCashOnly":  "Vodafone Cash",
+    "vodafoneCashOnlySubtitle":  "Direct transfer via Vodafone Cash or any mobile wallet",
+    "transferUnavailableForLounge":  "Transfer payment is currently unavailable for this lounge",
+    "transferUnavailableButtonLabel":  "Transfer Unavailable"
 }
