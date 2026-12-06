@@ -1,4 +1,4 @@
--- H2 Scheduler (PROPOSED — NOT APPLIED ANYWHERE):
+-- H2 Scheduler (M-16):
 -- Schedules private.cancel_expired_pending_transfer_bookings() via pg_cron
 -- every 5 minutes so:
 --   1. Lounge owners receive 1-hour pre-expiry approval/rejection alerts,
@@ -8,9 +8,8 @@
 --      freeing their slots under bookings_room_booking_period_excl and notifying
 --      the customer via trg_single_booking_notifications.
 --
--- IMPORTANT:
--- - Apply ONLY after 20261206_h2_pending_transfer_expiry.sql.
--- - Nothing in supabase/proposed/ has been applied to live, staging, or migrations.
+-- Leaves the existing cancel-expired-pending-bookings job untouched; this job
+-- runs private.cancel_expired_pending_transfer_bookings() under its own name.
 
 BEGIN;
 
@@ -24,7 +23,6 @@ BEGIN
     SELECT jobid
     FROM cron.job
     WHERE jobname = 'playspot-cancel-expired-pending-transfers'
-       OR command ~* '(cancel_expired_pending_bookings|expire_stale_bookings|auto_cancel_expired_bookings\()'
   LOOP
     PERFORM cron.unschedule(v_job_id);
   END LOOP;
