@@ -6,6 +6,23 @@ import '../../extension/global_extensions.dart';
 import '../../theme/play_spot_theme.dart';
 import 'font_manager.dart';
 
+/// Seven-step typographic scale for [AppText] named constructors.
+enum AppTextVariant {
+  caption(11, FontWeight.w400, 1.35),
+  label(12, FontWeight.w500, 1.35),
+  body(14, FontWeight.w400, 1.4),
+  bodyStrong(14, FontWeight.w600, 1.4),
+  subheading(16, FontWeight.w600, 1.35),
+  heading(20, FontWeight.w700, 1.25),
+  display(28, FontWeight.w700, 1.2);
+
+  final double fontSize;
+  final FontWeight fontWeight;
+  final double height;
+
+  const AppTextVariant(this.fontSize, this.fontWeight, this.height);
+}
+
 class AppText extends StatefulWidget {
   final String text;
   final String? fontFamily;
@@ -28,6 +45,7 @@ class AppText extends StatefulWidget {
   final String? showLessText;
   final TextStyle? showMoreStyle;
   final double? letterSpacing;
+  final AppTextVariant? variant;
 
   const AppText({
     super.key,
@@ -52,7 +70,210 @@ class AppText extends StatefulWidget {
     this.showLessText,
     this.showMoreStyle,
     this.letterSpacing,
+    this.variant,
   });
+
+  const AppText.caption({
+    super.key,
+    required this.text,
+    this.onTap,
+    this.height,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.fontFamily,
+    this.overflow,
+    this.textSizeFactor,
+    this.textSizePercentage,
+    this.style,
+    this.shadows = const [],
+    this.showAllTextOnTap = false,
+    this.textDirection,
+    this.showMoreText,
+    this.showLessText,
+    this.showMoreStyle,
+    this.letterSpacing,
+  }) : variant = AppTextVariant.caption,
+       fontSize = 11;
+
+  const AppText.label({
+    super.key,
+    required this.text,
+    this.onTap,
+    this.height,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.fontFamily,
+    this.overflow,
+    this.textSizeFactor,
+    this.textSizePercentage,
+    this.style,
+    this.shadows = const [],
+    this.showAllTextOnTap = false,
+    this.textDirection,
+    this.showMoreText,
+    this.showLessText,
+    this.showMoreStyle,
+    this.letterSpacing,
+  }) : variant = AppTextVariant.label,
+       fontSize = 12;
+
+  const AppText.body({
+    super.key,
+    required this.text,
+    this.onTap,
+    this.height,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.fontFamily,
+    this.overflow,
+    this.textSizeFactor,
+    this.textSizePercentage,
+    this.style,
+    this.shadows = const [],
+    this.showAllTextOnTap = false,
+    this.textDirection,
+    this.showMoreText,
+    this.showLessText,
+    this.showMoreStyle,
+    this.letterSpacing,
+  }) : variant = AppTextVariant.body,
+       fontSize = 14;
+
+  const AppText.bodyStrong({
+    super.key,
+    required this.text,
+    this.onTap,
+    this.height,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.fontFamily,
+    this.overflow,
+    this.textSizeFactor,
+    this.textSizePercentage,
+    this.style,
+    this.shadows = const [],
+    this.showAllTextOnTap = false,
+    this.textDirection,
+    this.showMoreText,
+    this.showLessText,
+    this.showMoreStyle,
+    this.letterSpacing,
+  }) : variant = AppTextVariant.bodyStrong,
+       fontSize = 14;
+
+  const AppText.subheading({
+    super.key,
+    required this.text,
+    this.onTap,
+    this.height,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.fontFamily,
+    this.overflow,
+    this.textSizeFactor,
+    this.textSizePercentage,
+    this.style,
+    this.shadows = const [],
+    this.showAllTextOnTap = false,
+    this.textDirection,
+    this.showMoreText,
+    this.showLessText,
+    this.showMoreStyle,
+    this.letterSpacing,
+  }) : variant = AppTextVariant.subheading,
+       fontSize = 16;
+
+  const AppText.heading({
+    super.key,
+    required this.text,
+    this.onTap,
+    this.height,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.fontFamily,
+    this.overflow,
+    this.textSizeFactor,
+    this.textSizePercentage,
+    this.style,
+    this.shadows = const [],
+    this.showAllTextOnTap = false,
+    this.textDirection,
+    this.showMoreText,
+    this.showLessText,
+    this.showMoreStyle,
+    this.letterSpacing,
+  }) : variant = AppTextVariant.heading,
+       fontSize = 20;
+
+  const AppText.display({
+    super.key,
+    required this.text,
+    this.onTap,
+    this.height,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.fontFamily,
+    this.overflow,
+    this.textSizeFactor,
+    this.textSizePercentage,
+    this.style,
+    this.shadows = const [],
+    this.showAllTextOnTap = false,
+    this.textDirection,
+    this.showMoreText,
+    this.showLessText,
+    this.showMoreStyle,
+    this.letterSpacing,
+  }) : variant = AppTextVariant.display,
+       fontSize = 28;
+
+  /// Resolves the effective [TextStyle] for [context] via [FontsManager].
+  static TextStyle getStyle({
+    required BuildContext context,
+    double? fontSize,
+    Color? color,
+    FontWeight? fontWeight,
+    double? height,
+    String? fontFamily,
+    double? letterSpacing,
+    TextDecoration? textDecoration,
+    List<Shadow>? shadows,
+    TextStyle? baseStyle,
+  }) {
+    return FontsManager.getStyle(
+      context: context,
+      fontSize: fontSize,
+      color: color,
+      fontWeight: fontWeight,
+      height: height,
+      fontFamily: fontFamily,
+      letterSpacing: letterSpacing,
+      textDecoration: textDecoration,
+      shadows: shadows,
+      baseStyle: baseStyle,
+    );
+  }
 
   @override
   State<AppText> createState() => _AppTextState();
@@ -71,12 +292,13 @@ class _AppTextState extends State<AppText> {
   }
 
   TextStyle _getTextStyle() {
-    return FontsManager.getStyle(
+    final activeVariant = widget.variant;
+    return AppText.getStyle(
       context: context,
-      fontSize: widget.fontSize,
+      fontSize: activeVariant?.fontSize ?? widget.fontSize,
       color: widget.color,
-      fontWeight: widget.fontWeight,
-      height: widget.height,
+      fontWeight: widget.fontWeight ?? activeVariant?.fontWeight,
+      height: widget.height ?? activeVariant?.height,
       fontFamily: widget.fontFamily,
       letterSpacing: widget.letterSpacing,
       textDecoration: widget.textDecoration,

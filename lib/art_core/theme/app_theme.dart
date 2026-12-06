@@ -62,7 +62,7 @@ class AppTheme {
       extensions: [colors],
       textTheme: base.textTheme.apply(
         fontFamily: fontFamily,
-        fontFamilyFallback: const ['Tajawal'],
+        fontFamilyFallback: fontFamily == 'Tajawal' ? null : const ['Tajawal'],
         bodyColor: colors.ink,
         displayColor: colors.ink,
       ),
@@ -146,7 +146,7 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: colors.surface,
-        selectedItemColor: colors.accent,
+        selectedItemColor: colors.accentText,
         unselectedItemColor: colors.inkMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,

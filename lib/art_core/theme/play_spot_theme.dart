@@ -68,7 +68,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     borderStrong: Color(0xFF31364E),
     ink: Color(0xFFF5F6FA),
     inkSecondary: Color(0xFFA3A8BD),
-    inkMuted: Color(0xFF6E748C),
+    inkMuted: Color(0xFF808799),
     accent: Color(0xFF6366F1),
     accentSoft: Color(0x266366F1),
     secondaryAccent: Color(0xFF818CF8),
@@ -98,20 +98,25 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     accentSoft: Color(0xFFEEF2FF),
     secondaryAccent: Color(0xFF4338CA),
     secondaryAccentSoft: Color(0xFFE0E7FF),
-    coral: Color(0xFFF43F5E),
+    coral: Color(0xFFBE123C),
     coralSoft: Color(0xFFFFF1F2),
     success: Color(0xFF047857),
-    warning: Color(0xFFB45309),
-    danger: Color(0xFFDC2626),
+    warning: Color(0xFFAA4F09),
+    danger: Color(0xFFCD2121),
     onAccent: Color(0xFFFFFFFF),
   );
 
   bool get isDark => canvas.computeLuminance() < 0.2;
 
+  /// High-contrast accent color for text/icons (#818CF8 in dark mode; `#6366F1` stays on `accent` for fills).
+  Color get accentText => isDark ? const Color(0xFF818CF8) : accent;
+
+  /// Saturated coral fill token (`#F43F5E` stays for fills/gradients; light `coral` `#BE123C` handles text).
+  Color get coralFill => const Color(0xFFF43F5E);
+
   /// Subtle inner surface for inputs, chips, and nested tiles inside cards
   /// (matches Design Board `--surface-subtle` in both Light and Dark modes).
-  Color get surfaceSubtle =>
-      isDark ? surfaceRaised : const Color(0xFFF1F3F8);
+  Color get surfaceSubtle => isDark ? surfaceRaised : const Color(0xFFF1F3F8);
 
   Color get info => accent;
   Color get purple => secondaryAccent;
@@ -128,8 +133,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
       isDark ? warning.withValues(alpha: 0.16) : const Color(0xFFFFFBEB);
   Color get dangerSoft =>
       isDark ? danger.withValues(alpha: 0.16) : const Color(0xFFFFF1F2);
-  Color get infoSoft =>
-      isDark ? accent.withValues(alpha: 0.16) : accentSoft;
+  Color get infoSoft => isDark ? accent.withValues(alpha: 0.16) : accentSoft;
   Color get purpleSoft => secondaryAccentSoft;
 
   LinearGradient get metallicHeaderGradient => LinearGradient(
