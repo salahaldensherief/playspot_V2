@@ -155,16 +155,6 @@ class CheckoutBottomPayBar extends StatelessWidget {
                   ),
                 ],
               ),
-              if (transferUnavailable) ...[
-                SizedBox(height: 8.h),
-                AppText(
-                  text: AppStrings.transferUnavailableForLounge.tr(),
-                  fontSize: 12.sp,
-                  color: colors.danger,
-                  fontWeight: FontWeight.w600,
-                  textAlign: TextAlign.center,
-                ),
-              ],
               SizedBox(height: 10.h),
               AppButton(
                 content: ButtonContent(

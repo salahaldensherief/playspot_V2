@@ -138,7 +138,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
         (savedMethod == 'Vodafone Cash' && _hasVodafoneCash) ||
         (savedMethod == 'InstaPay' && _hasInstaPay);
     final initialMethod =
-        widget.initialMethod ?? (savedSupported ? savedMethod : null);
+        (savedSupported ? savedMethod : null) ?? widget.initialMethod;
     if (initialMethod != null && initialMethod.isNotEmpty) {
       _selectedMethod = initialMethod;
     } else if (_hasVodafoneCash) {

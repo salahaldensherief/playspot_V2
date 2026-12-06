@@ -89,7 +89,7 @@ class CheckoutPaymentMethodsSection extends StatelessWidget {
               method: PaymentMethod.vodafoneCash,
               isSelected: false,
               isEnabled: false,
-              title: AppStrings.transferUnavailableButtonLabel.tr(),
+              title: AppStrings.manualTransfer.tr(),
               subtitle: AppStrings.transferUnavailableForLounge.tr(),
               icon: TablerIcons.wallet_off,
               iconColor: colors.danger,

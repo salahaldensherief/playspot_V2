@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
@@ -432,13 +433,14 @@ void main() {
       await cubit.initCheckout(params, completedBookingsCount: 1);
       await pumpCheckoutHost(tester, cubit: cubit, params: params);
 
+      expect(find.text(AppStrings.manualTransfer.tr()), findsOneWidget);
       expect(
         find.text(AppStrings.transferUnavailableButtonLabel.tr()),
-        findsWidgets,
+        findsOneWidget,
       );
       expect(
         find.text(AppStrings.transferUnavailableForLounge.tr()),
-        findsWidgets,
+        findsOneWidget,
       );
 
       final payButton = tester.widget<AppButton>(find.byType(AppButton));
@@ -448,6 +450,73 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(VodafoneCashBottomSheet), findsNothing);
+      await cubit.close();
+    },
+  );
+
+  testWidgets(
+    'both-channels lounge: pick InstaPay, type handle, close and reopen sheet keeps InstaPay handle selected',
+    (tester) async {
+      final cubit = createRealCubit();
+      addTearDown(cubit.close);
+      final params = buildParams(
+        walletNumber: '01099998888',
+        instaPayAccount: 'arena@instapay',
+      );
+
+      await cubit.initCheckout(params, completedBookingsCount: 1);
+      await pumpCheckoutHost(tester, cubit: cubit, params: params);
+
+      // Initially opens on default Vodafone Cash
+      await tester.tap(find.byType(AppButton));
+      await tester.pumpAndSettle();
+      expect(find.text('01099998888'), findsOneWidget);
+
+      // Pick InstaPay inside sheet and type sender InstaPay handle
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PaymentMethodSelectorRow),
+          matching: find.text('InstaPay'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('arena@instapay'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextFormField).first,
+        'customer@instapay',
+      );
+      await tester.pumpAndSettle();
+      expect(cubit.state.draftTransferMethod, 'InstaPay');
+      expect(cubit.state.senderWalletNumber, 'customer@instapay');
+
+      // Close sheet
+      await tester.tap(find.byIcon(Icons.close).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(VodafoneCashBottomSheet), findsNothing);
+
+      // Reopen sheet (even via show() passing initialMethod: 'Vodafone Cash',
+      // draftTransferMethod wins over widget.initialMethod)
+      final hostContext = tester.element(find.byType(CheckoutBottomPayBar));
+      unawaited(
+        VodafoneCashBottomSheet.show(
+          context: hostContext,
+          amount: 20,
+          loungeName: params.lounge.name,
+          walletNumber: params.lounge.effectiveWalletNumber ?? '',
+          instaPayAccount: params.lounge.effectiveInstapayHandle,
+          initialMethod: 'Vodafone Cash',
+          checkoutParams: params,
+          onConfirm: (_, _, _, _) {},
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(VodafoneCashBottomSheet), findsOneWidget);
+      expect(find.text(AppStrings.instaPayDetails.tr()), findsOneWidget);
+      expect(find.text('arena@instapay'), findsOneWidget);
+      expect(find.text('customer@instapay'), findsOneWidget);
+
       await cubit.close();
     },
   );
