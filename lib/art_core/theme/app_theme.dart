@@ -1,55 +1,155 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
+import 'package:flutter/services.dart';
+import 'play_spot_theme.dart';
 
 class AppTheme {
-  static ThemeData get darkTheme {
-    return ThemeData(
-      brightness: Brightness.dark,
-      primaryColor: AppColors.primary,
-      scaffoldBackgroundColor: AppColors.scaffoldBackground,
-      cardColor: AppColors.cardBackground,
-      dividerColor: AppColors.divider,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primary,
-        secondary: AppColors.neonPurple,
-        surface: AppColors.cardBackground,
-        background: AppColors.scaffoldBackground,
-        error: AppColors.danger,
-        onPrimary: AppColors.black,
-        onSecondary: AppColors.white,
-        onSurface: AppColors.white,
-        onBackground: AppColors.white,
-      ),
-      textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: AppColors.white),
-        bodyMedium: TextStyle(color: AppColors.white),
-        titleLarge: TextStyle(color: AppColors.white),
-      ),
-    );
-  }
+  static ThemeData get darkTheme => buildDark(fontFamily: 'Roboto');
 
-  static ThemeData get lightTheme {
-    return ThemeData(
-      brightness: Brightness.light,
-      primaryColor: AppColors.primary,
-      scaffoldBackgroundColor: const Color(0xFFF8F9FA),
-      cardColor: Colors.white,
-      dividerColor: Colors.grey[300],
-      colorScheme: ColorScheme.light(
-        primary: AppColors.primary,
-        secondary: AppColors.neonPurple,
-        surface: Colors.white,
-        background: const Color(0xFFF8F9FA),
-        error: AppColors.danger,
-        onPrimary: AppColors.white,
-        onSecondary: AppColors.black,
-        onSurface: AppColors.black,
-        onBackground: AppColors.black,
+  static ThemeData get lightTheme => buildLight(fontFamily: 'Roboto');
+
+  static ThemeData buildDark({required String fontFamily}) =>
+      _build(Brightness.dark, PlaySpotColors.dark, fontFamily: fontFamily);
+
+  static ThemeData buildLight({required String fontFamily}) =>
+      _build(Brightness.light, PlaySpotColors.light, fontFamily: fontFamily);
+
+  static ThemeData _build(
+    Brightness brightness,
+    PlaySpotColors colors, {
+    required String fontFamily,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final scheme = isDark
+        ? ColorScheme.dark(
+            primary: colors.accent,
+            secondary: colors.secondaryAccent,
+            tertiary: colors.coral,
+            surface: colors.surface,
+            error: colors.danger,
+            onPrimary: colors.onAccent,
+            onSecondary: Colors.white,
+            onSurface: colors.ink,
+            onSurfaceVariant: colors.inkSecondary,
+            outline: colors.borderStrong,
+            outlineVariant: colors.border,
+          )
+        : ColorScheme.light(
+            primary: colors.accent,
+            secondary: colors.secondaryAccent,
+            tertiary: colors.coral,
+            surface: colors.surface,
+            error: colors.danger,
+            onPrimary: colors.onAccent,
+            onSecondary: Colors.white,
+            onSurface: colors.ink,
+            onSurfaceVariant: colors.inkSecondary,
+            outline: colors.borderStrong,
+            outlineVariant: colors.border,
+          );
+
+    final base = ThemeData(
+      useMaterial3: false,
+      brightness: brightness,
+      primaryColor: colors.accent,
+      scaffoldBackgroundColor: colors.canvas,
+      cardColor: colors.surface,
+      dividerColor: colors.border,
+      fontFamily: fontFamily,
+      colorScheme: scheme,
+    );
+
+    return base.copyWith(
+      extensions: [colors],
+      textTheme: base.textTheme.apply(
+        fontFamily: fontFamily,
+        fontFamilyFallback: const ['Tajawal'],
+        bodyColor: colors.ink,
+        displayColor: colors.ink,
       ),
-      textTheme: const TextTheme(
-        bodyLarge: TextStyle(color: Colors.black),
-        bodyMedium: TextStyle(color: Colors.black),
-        titleLarge: TextStyle(color: Colors.black),
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.canvas,
+        foregroundColor: colors.ink,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        iconTheme: IconThemeData(color: colors.ink),
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: colors.ink,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+        ),
+        systemOverlayStyle: isDark
+            ? const SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: Brightness.light,
+                statusBarBrightness: Brightness.dark,
+              )
+            : const SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: Brightness.dark,
+                statusBarBrightness: Brightness.light,
+              ),
+      ),
+      cardTheme: CardThemeData(
+        color: colors.surface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colors.border),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.border),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.surface,
+        modalBackgroundColor: colors.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: colors.border, thickness: 1),
+      iconTheme: IconThemeData(color: colors.inkSecondary),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? colors.surface : colors.surfaceSunken,
+        hintStyle: TextStyle(color: colors.inkMuted),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.accent, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: colors.danger),
+        ),
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: colors.surfaceSunken,
+        selectedColor: colors.accentSoft,
+        labelStyle: TextStyle(color: colors.ink, fontFamily: fontFamily),
+        side: BorderSide(color: colors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: colors.surface,
+        selectedItemColor: colors.accent,
+        unselectedItemColor: colors.inkMuted,
+        type: BottomNavigationBarType.fixed,
+        elevation: 0,
       ),
     );
   }

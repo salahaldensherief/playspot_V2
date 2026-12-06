@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/constants/booking_status.dart';
 import '../../../home/data/models/lounge_model.dart';
 import '../../../lounge_details/data/models/room_model.dart';
 
 /// Parameters for navigating to the Booking Screen from Lounge Details
 class BookingDetailsParams extends Equatable {
   final LoungeModel lounge;
+  final Map<String, String> roomActivityIds;
   final List<RoomModel> rooms;
   final DateTime selectedDate;
   final List<Map<String, dynamic>> extras;
@@ -15,11 +15,13 @@ class BookingDetailsParams extends Equatable {
   final Map<String, String> roomPlayModes;
   final Map<String, int> roomExtraControllers;
 
-  RoomModel get room =>
-      rooms.isNotEmpty ? rooms.first : throw StateError('No room in BookingDetailsParams');
+  RoomModel get room => rooms.isNotEmpty
+      ? rooms.first
+      : throw StateError('No room in BookingDetailsParams');
 
   BookingDetailsParams({
     required this.lounge,
+    Map<String, String> roomActivityIds = const {},
     List<RoomModel>? rooms,
     RoomModel? room,
     required this.selectedDate,
@@ -28,27 +30,31 @@ class BookingDetailsParams extends Equatable {
     this.extraControllers = 0,
     this.roomPlayModes = const {},
     this.roomExtraControllers = const {},
-  }) : rooms = rooms ?? (room != null ? [room] : const []);
+  }) : roomActivityIds = Map.unmodifiable(roomActivityIds),
+       rooms = rooms ?? (room != null ? [room] : const []);
 
   @override
   List<Object?> get props => [
-        lounge,
-        rooms,
-        selectedDate,
-        extras,
-        playMode,
-        extraControllers,
-        roomPlayModes,
-        roomExtraControllers,
-      ];
+    lounge,
+    roomActivityIds,
+    rooms,
+    selectedDate,
+    extras,
+    playMode,
+    extraControllers,
+    roomPlayModes,
+    roomExtraControllers,
+  ];
 
   factory BookingDetailsParams.fromMap(Map<String, dynamic> map) {
     List<RoomModel> parsedRooms = [];
     if (map['rooms'] is List) {
       parsedRooms = (map['rooms'] as List)
-          .map((e) => e is RoomModel
-              ? e
-              : RoomModel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => e is RoomModel
+                ? e
+                : RoomModel.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
     } else if (map['room'] != null) {
       final r = map['room'] is RoomModel
@@ -66,19 +72,28 @@ class BookingDetailsParams extends Equatable {
     final rawControllers = map['roomExtraControllers'];
     final Map<String, int> controllers = {};
     if (rawControllers is Map) {
-      rawControllers.forEach((k, v) => controllers[k.toString()] = (v as num).toInt());
+      rawControllers.forEach(
+        (k, v) => controllers[k.toString()] = (v as num).toInt(),
+      );
     }
 
     return BookingDetailsParams(
       lounge: map['lounge'] is LoungeModel
           ? map['lounge'] as LoungeModel
-          : LoungeModel.fromJson(Map<String, dynamic>.from(map['lounge'] as Map)),
+          : LoungeModel.fromJson(
+              Map<String, dynamic>.from(map['lounge'] as Map),
+            ),
       rooms: parsedRooms,
+      roomActivityIds: (map['roomActivityIds'] as Map? ?? {}).map(
+        (key, value) => MapEntry(key.toString(), value.toString()),
+      ),
       selectedDate: map['selectedDate'] is DateTime
           ? map['selectedDate'] as DateTime
           : DateTime.parse(map['selectedDate'].toString()),
       extras: map['extras'] != null
-          ? (map['extras'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList()
+          ? (map['extras'] as List)
+                .map((e) => Map<String, dynamic>.from(e as Map))
+                .toList()
           : [],
       playMode: map['playMode']?.toString() ?? 'single',
       extraControllers: (map['extraControllers'] as num?)?.toInt() ?? 0,
@@ -90,6 +105,7 @@ class BookingDetailsParams extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'lounge': lounge.toJson(),
+      'roomActivityIds': roomActivityIds,
       'rooms': rooms.map((r) => r.toJson()).toList(),
       if (rooms.isNotEmpty) 'room': rooms.first.toJson(),
       'selectedDate': selectedDate.toIso8601String(),
@@ -106,153 +122,10 @@ class BookingDetailsParams extends Equatable {
   }
 }
 
-/// Parameters for creating a booking in the repository/data source
-class CreateBookingParams extends Equatable {
-  final String roomId;
-  final String roomName;
-  final String loungeId;
-  final String userName;
-  final String userPhone;
-  final DateTime startTime;
-  final DateTime endTime;
-  final double originalRoomPrice;
-  final double discountedRoomPrice;
-  final double roomPrice;
-  final double discountAmount;
-  final double discountPercentage;
-  final String? discountLabel;
-  final String? discountReason;
-  final String? discountSource;
-  final double durationHours;
-  final double roomSubtotal;
-  final double addonsTotal;
-  final double totalPrice;
-  final List<Map<String, dynamic>> addOns;
-  final String? playMode;
-  final String status;
-  final String paymentStatus;
-  final String? receiptUrl;
-  final String? paymentMethod;
-  final String? senderWalletPhone;
-  final String? senderAccount;
-  final String? transactionReference;
-  final String? proofImageUrl;
-  final DateTime? expiresAt;
-  final DateTime? holdExpiresAt;
-
-  String? get effectiveSenderAccount => senderAccount ?? senderWalletPhone;
-  String? get effectiveProofImageUrl => proofImageUrl ?? receiptUrl;
-  DateTime? get effectiveHoldExpiresAt => holdExpiresAt ?? expiresAt;
-
-  const CreateBookingParams({
-    required this.roomId,
-    required this.roomName,
-    required this.loungeId,
-    required this.userName,
-    required this.userPhone,
-    required this.startTime,
-    required this.endTime,
-    required this.originalRoomPrice,
-    required this.discountedRoomPrice,
-    required this.roomPrice,
-    this.discountAmount = 0.0,
-    this.discountPercentage = 0.0,
-    this.discountLabel,
-    this.discountReason,
-    this.discountSource,
-    required this.durationHours,
-    required this.roomSubtotal,
-    required this.addonsTotal,
-    required this.totalPrice,
-    this.addOns = const [],
-    this.playMode,
-    this.status = 'pending',
-    this.paymentStatus = 'unpaid',
-    this.receiptUrl,
-    this.paymentMethod,
-    this.senderWalletPhone,
-    this.senderAccount,
-    this.transactionReference,
-    this.proofImageUrl,
-    this.expiresAt,
-    this.holdExpiresAt,
-  });
-
-  @override
-  List<Object?> get props => [
-        roomId,
-        roomName,
-        loungeId,
-        userName,
-        userPhone,
-        startTime,
-        endTime,
-        originalRoomPrice,
-        discountedRoomPrice,
-        roomPrice,
-        discountAmount,
-        discountPercentage,
-        discountLabel,
-        discountReason,
-        discountSource,
-        durationHours,
-        roomSubtotal,
-        addonsTotal,
-        totalPrice,
-        addOns,
-        playMode,
-        status,
-        paymentStatus,
-        receiptUrl,
-        paymentMethod,
-        senderWalletPhone,
-        senderAccount,
-        transactionReference,
-        proofImageUrl,
-        expiresAt,
-        holdExpiresAt,
-      ];
-
-  Map<String, dynamic> toJson() {
-    return {
-      'room_id': roomId,
-      'lounge_id': loungeId,
-      'user_name': userName,
-      'user_phone': userPhone,
-      'start_at': startTime.toIso8601String(),
-      'end_at': endTime.toIso8601String(),
-      'start_time': "${startTime.hour.toString().padLeft(2, '0')}:${startTime.minute.toString().padLeft(2, '0')}:${startTime.second.toString().padLeft(2, '0')}",
-      'end_time': "${endTime.hour.toString().padLeft(2, '0')}:${endTime.minute.toString().padLeft(2, '0')}:${endTime.second.toString().padLeft(2, '0')}",
-      'original_room_price': originalRoomPrice,
-      'discounted_room_price': discountedRoomPrice,
-      'room_price': discountedRoomPrice,
-      'discount_amount': discountAmount,
-      'discount_percentage': discountPercentage,
-      'discount_label': discountLabel,
-      'discount_reason': discountReason ?? discountLabel,
-      'discount_source': discountSource,
-      'duration_hours': durationHours,
-      'room_subtotal': roomSubtotal,
-      'addons_total': addonsTotal,
-      'total_price': totalPrice,
-      'extras': addOns,
-      'play_mode': playMode,
-      'status': BookingStatus.mapToDbStatus(status),
-      'payment_status': paymentStatus,
-      if (effectiveSenderAccount != null) 'sender_account': effectiveSenderAccount,
-      if (effectiveSenderAccount != null) 'sender_wallet_phone': effectiveSenderAccount,
-      if (transactionReference != null) 'transaction_reference': transactionReference,
-      if (effectiveProofImageUrl != null) 'proof_image_url': effectiveProofImageUrl,
-      if (effectiveProofImageUrl != null) 'receipt_url': effectiveProofImageUrl,
-      if (effectiveHoldExpiresAt != null) 'hold_expires_at': effectiveHoldExpiresAt!.toIso8601String(),
-      if (effectiveHoldExpiresAt != null) 'expires_at': effectiveHoldExpiresAt!.toIso8601String(),
-    };
-  }
-}
-
 /// Parameters for navigating to and initializing the Checkout Screen
 class CheckoutParams extends Equatable {
   final LoungeModel lounge;
+  final Map<String, String> roomActivityIds;
   final List<RoomModel> rooms;
   final List<Map<String, dynamic>> roomsBreakdown;
   final DateTime date;
@@ -276,8 +149,9 @@ class CheckoutParams extends Equatable {
   final DateTime? holdExpiresAt;
   final DateTime? resolvedStartAt;
 
-  RoomModel get room =>
-      rooms.isNotEmpty ? rooms.first : throw StateError('No room in CheckoutParams');
+  RoomModel get room => rooms.isNotEmpty
+      ? rooms.first
+      : throw StateError('No room in CheckoutParams');
 
   double get extraControllersChargePerHour =>
       (extraControllers ?? 0) * (extraControllerPrice ?? 0.0);
@@ -294,6 +168,7 @@ class CheckoutParams extends Equatable {
 
   CheckoutParams({
     required this.lounge,
+    Map<String, String> roomActivityIds = const {},
     List<RoomModel>? rooms,
     RoomModel? room,
     this.roomsBreakdown = const [],
@@ -317,34 +192,36 @@ class CheckoutParams extends Equatable {
     this.holdToken,
     this.holdExpiresAt,
     this.resolvedStartAt,
-  }) : rooms = rooms ?? (room != null ? [room] : const []);
+  }) : roomActivityIds = Map.unmodifiable(roomActivityIds),
+       rooms = rooms ?? (room != null ? [room] : const []);
 
   @override
   List<Object?> get props => [
-        lounge,
-        rooms,
-        roomsBreakdown,
-        date,
-        startTime,
-        duration,
-        originalRoomSubtotal,
-        discountedRoomSubtotal,
-        discountAmount,
-        discountPercentage,
-        discountLabel,
-        discountSource,
-        addonsTotal,
-        totalPrice,
-        originalTotalPrice,
-        addOns,
-        playMode,
-        appliedHourlyRate,
-        extraControllers,
-        extraControllerPrice,
-        holdToken,
-        holdExpiresAt,
-        resolvedStartAt,
-      ];
+    lounge,
+    roomActivityIds,
+    rooms,
+    roomsBreakdown,
+    date,
+    startTime,
+    duration,
+    originalRoomSubtotal,
+    discountedRoomSubtotal,
+    discountAmount,
+    discountPercentage,
+    discountLabel,
+    discountSource,
+    addonsTotal,
+    totalPrice,
+    originalTotalPrice,
+    addOns,
+    playMode,
+    appliedHourlyRate,
+    extraControllers,
+    extraControllerPrice,
+    holdToken,
+    holdExpiresAt,
+    resolvedStartAt,
+  ];
 
   factory CheckoutParams.fromMap(Map<String, dynamic> map) {
     final rawStartTime = map['startTime'];
@@ -367,14 +244,17 @@ class CheckoutParams extends Equatable {
     }
 
     final double totPrice = (map['totalPrice'] as num?)?.toDouble() ?? 0.0;
-    final double origTotPrice = (map['originalTotalPrice'] as num?)?.toDouble() ?? totPrice;
+    final double origTotPrice =
+        (map['originalTotalPrice'] as num?)?.toDouble() ?? totPrice;
 
     List<RoomModel> parsedRooms = [];
     if (map['rooms'] is List) {
       parsedRooms = (map['rooms'] as List)
-          .map((e) => e is RoomModel
-              ? e
-              : RoomModel.fromJson(Map<String, dynamic>.from(e as Map)))
+          .map(
+            (e) => e is RoomModel
+                ? e
+                : RoomModel.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList();
     } else if (map['room'] != null) {
       final r = map['room'] is RoomModel
@@ -385,32 +265,44 @@ class CheckoutParams extends Equatable {
 
     final List<Map<String, dynamic>> breakdown = map['roomsBreakdown'] != null
         ? (map['roomsBreakdown'] as List)
-            .map((e) => Map<String, dynamic>.from(e as Map))
-            .toList()
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList()
         : [];
 
     return CheckoutParams(
       lounge: map['lounge'] is LoungeModel
           ? map['lounge'] as LoungeModel
-          : LoungeModel.fromJson(Map<String, dynamic>.from(map['lounge'] as Map)),
+          : LoungeModel.fromJson(
+              Map<String, dynamic>.from(map['lounge'] as Map),
+            ),
       rooms: parsedRooms,
+      roomActivityIds: (map['roomActivityIds'] as Map? ?? {}).map(
+        (key, value) => MapEntry(key.toString(), value.toString()),
+      ),
       roomsBreakdown: breakdown,
       date: map['date'] is DateTime
           ? map['date'] as DateTime
           : DateTime.parse(map['date'].toString()),
       startTime: parsedStartTime,
       duration: (map['duration'] as num?)?.toInt() ?? 60,
-      originalRoomSubtotal: (map['originalRoomSubtotal'] as num?)?.toDouble() ?? origTotPrice,
-      discountedRoomSubtotal: (map['discountedRoomSubtotal'] as num?)?.toDouble() ?? totPrice,
-      discountAmount: (map['discountAmount'] as num?)?.toDouble() ?? (origTotPrice - totPrice).clamp(0.0, double.infinity),
-      discountPercentage: (map['discountPercentage'] as num?)?.toDouble() ?? 0.0,
+      originalRoomSubtotal:
+          (map['originalRoomSubtotal'] as num?)?.toDouble() ?? origTotPrice,
+      discountedRoomSubtotal:
+          (map['discountedRoomSubtotal'] as num?)?.toDouble() ?? totPrice,
+      discountAmount:
+          (map['discountAmount'] as num?)?.toDouble() ??
+          (origTotPrice - totPrice).clamp(0.0, double.infinity),
+      discountPercentage:
+          (map['discountPercentage'] as num?)?.toDouble() ?? 0.0,
       discountLabel: map['discountLabel']?.toString(),
       discountSource: map['discountSource']?.toString() ?? 'none',
       addonsTotal: (map['addonsTotal'] as num?)?.toDouble() ?? 0.0,
       totalPrice: totPrice,
       originalTotalPrice: origTotPrice,
       addOns: map['addOns'] != null
-          ? (map['addOns'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList()
+          ? (map['addOns'] as List)
+                .map((e) => Map<String, dynamic>.from(e as Map))
+                .toList()
           : [],
       playMode: map['playMode']?.toString() ?? map['play_mode']?.toString(),
       appliedHourlyRate: (map['appliedHourlyRate'] as num?)?.toDouble(),
@@ -429,6 +321,7 @@ class CheckoutParams extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'lounge': lounge.toJson(),
+      'roomActivityIds': roomActivityIds,
       'rooms': rooms.map((r) => r.toJson()).toList(),
       if (rooms.isNotEmpty) 'room': rooms.first.toJson(),
       'roomsBreakdown': roomsBreakdown,
@@ -475,8 +368,10 @@ extension CheckoutPricingX on CheckoutParams {
     required double voucherDiscount,
     required bool isPrimaryRoom,
   }) {
-    final double rawPrice = discountedRoomPrice + roomAddonsTotal - (isPrimaryRoom ? voucherDiscount : 0.0);
+    final double rawPrice =
+        discountedRoomPrice +
+        roomAddonsTotal -
+        (isPrimaryRoom ? voucherDiscount : 0.0);
     return rawPrice.clamp(0.0, double.infinity);
   }
 }
-

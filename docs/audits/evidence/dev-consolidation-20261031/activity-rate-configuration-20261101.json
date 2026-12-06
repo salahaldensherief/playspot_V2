@@ -1,0 +1,21 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "postgres": "17.11",
+  "modeValidation": true,
+  "ownerConfiguration": true,
+  "baseAndActivityRates": [
+    100,
+    60,
+    80
+  ],
+  "mixedFallback": true,
+  "disabledRejected": true,
+  "missingRequiredRateRejected": true,
+  "customerDenied": true,
+  "crossBranchDenied": true,
+  "inactiveOwnerDenied": true,
+  "unknownRoomRejected": true,
+  "fixturesAndMigrationRolledBack": true,
+  "quoteAndBookingIntegration": "NOT IMPLEMENTED",
+  "releaseGate": "HOLD"
+}

@@ -1,0 +1,24 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "tests": [
+    "constraint replacement preserves every existing permission row",
+    "owner writes independent same-key overrides in two branches",
+    "same cashier granted branch A denied branch B",
+    "Dashboard explicit branch permission read returns branch override",
+    "cashier cannot self-grant second branch",
+    "owner cannot administer foreign branch",
+    "authorized second-branch grant works",
+    "revoked secondary membership loses access without affecting primary branch",
+    "inactive profile rejects both branches",
+    "blocked profile rejects both branches",
+    "Auth ban rejects both branches",
+    "deleted Auth identity rejects both branches",
+    "missing authenticated identity denied",
+    "direct permission table DML remains denied"
+  ],
+  "passed": 14,
+  "migration": "20261102153150_branch_scoped_staff_permission_uniqueness.sql",
+  "sha256": "7ec7e58c833b1f7d2aba643d3dab41e8c669235e584b8511e4cad1517042d0be",
+  "appliedLocally": true,
+  "evidence": "Real isolated PostgreSQL authenticated roles; all synthetic fixture changes rolled back; no hosted or UI acceptance"
+}

@@ -1,0 +1,38 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "postgres": "17.11",
+  "tests": [
+    "filtered discovery advertises eligible activity rate 60, not room base 100",
+    "activity/game text search advertises matching room rate",
+    "disabled activity cannot advertise a matching lounge",
+    "required activity deposit cannot be bypassed with cash",
+    "real manual deposit booking total 60 and deposit 12",
+    "unverified transfer cannot start session",
+    "canonical verified deposit posts 12 only",
+    "verified canonical partial deposit permits session start",
+    "final cash settlement collects remaining 48 and replays safely",
+    "booking, aggregate payment, two movements, shifts and snapshot reconcile",
+    "activity refund approval creates no monetary reversal",
+    "activity cash refund and same-operation retry produce one reversal",
+    "activity snapshot, refund ledger, commission and shift net remain consistent"
+  ],
+  "passed": 13,
+  "migrations": [
+    {
+      "name": "20261101231853_activity_discovery_starting_rates.sql",
+      "sha256": "043d1fcbcfbeb852a330e08c2fe7698b400657769cf46b05432ad8158c8d889c"
+    },
+    {
+      "name": "20261101231957_verified_activity_deposit_session.sql",
+      "sha256": "e0923c48f300b1c45c2c0bb4bdaad88a66f6f5abb231f195ae79cbdc499e66a5"
+    }
+  ],
+  "appliedLocally": false,
+  "financial": {
+    "total": 60,
+    "verifiedSyntheticDeposit": 12,
+    "finalCash": 48,
+    "movements": 2
+  },
+  "evidence": "Actual PostgreSQL authenticated-role canonical RPCs and independent ledgers; synthetic attestation only, all test data rolled back; not UI or real bank verification"
+}

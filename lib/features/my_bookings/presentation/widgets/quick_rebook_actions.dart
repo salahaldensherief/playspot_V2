@@ -2,13 +2,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
-import '../../../../../art_core/widgets/buttons/app_button.dart';
-import '../../../../../art_core/widgets/buttons/res/button_behavior.dart';
-import '../../../../../art_core/widgets/buttons/res/button_content.dart';
-import '../../../../../art_core/widgets/buttons/res/button_style_config.dart';
-import '../../../../../art_core/widgets/text/app_text.dart';
+import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class QuickRebookActions extends StatelessWidget {
   final bool canCheckout;
@@ -24,22 +24,23 @@ class QuickRebookActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Column(
       children: [
         Container(
           padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
-            color: AppColors.neonBlue.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14.r),
+            color: colors.accentSoft,
+            borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
-              color: AppColors.neonBlue.withValues(alpha: 0.3),
+              color: colors.accent.withValues(alpha: 0.3),
             ),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.verified_user_outlined,
-                color: AppColors.neonBlue,
+                color: colors.accent,
                 size: 18.sp,
               ),
               SizedBox(width: 10.w),
@@ -47,7 +48,7 @@ class QuickRebookActions extends StatelessWidget {
                 child: AppText(
                   text: AppStrings.quickRebookPricingAtCheckout.tr(),
                   fontSize: 12.sp,
-                  color: Colors.white70,
+                  color: colors.inkSecondary,
                   overflow: TextOverflow.visible,
                 ),
               ),
@@ -60,15 +61,20 @@ class QuickRebookActions extends StatelessWidget {
             label: AppStrings.instantCheckout.tr(),
             icon: Icon(
               Icons.flash_on_rounded,
-              color: Colors.black,
+              color: canCheckout ? colors.onAccent : colors.inkMuted,
               size: 18.sp,
             ),
           ),
           buttonConfig: ButtonConfig(
             height: 48.h,
-            backgroundColor:
-                canCheckout ? AppColors.neonBlue : Colors.white24,
-            borderRadius: 14.r,
+            gradient: canCheckout ? colors.primaryGradient : null,
+            backgroundColor: colors.surfaceSubtle,
+            borderRadius: 999,
+            textStyle: TextStyle(
+              color: canCheckout ? colors.onAccent : colors.inkMuted,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           behavior: ButtonBehavior.tap(
             isEnabled: canCheckout,
@@ -77,18 +83,20 @@ class QuickRebookActions extends StatelessWidget {
         ),
         SizedBox(height: 10.h),
         AppButton(
-          content: ButtonContent(
-            label: AppStrings.quickRebookCustomize.tr(),
-          ),
+          content: ButtonContent(label: AppStrings.quickRebookCustomize.tr()),
           buttonConfig: ButtonConfig(
-            height: 42.h,
+            height: 46.h,
             backgroundColor: Colors.transparent,
-            borderColor: AppColors.borderDefault,
-            borderRadius: 12.r,
+            borderColor: colors.borderStrong,
+            isOutlined: true,
+            borderRadius: 999,
+            textStyle: TextStyle(
+              color: colors.ink,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          behavior: ButtonBehavior.tap(
-            onTap: onCustomize,
-          ),
+          behavior: ButtonBehavior.tap(onTap: onCustomize),
         ),
       ],
     );

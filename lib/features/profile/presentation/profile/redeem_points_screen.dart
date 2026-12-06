@@ -3,24 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
-import 'package:playspot/art_core/widgets/text/app_text.dart';
-import 'package:playspot/art_core/widgets/layout/app_loader.dart';
-import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
+import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/router/router_keys.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
+import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/layout/app_dialog.dart';
+import 'package:playspot/art_core/widgets/layout/app_loader.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
+import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
-import 'package:playspot/core/di.dart';
-import 'package:playspot/features/auth/presentation/sign_up/signup_cubit.dart';
-import 'package:playspot/features/profile/data/models/redemption_option_model.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/profile/data/models/claim_referral_result.dart';
-import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/router/router_keys.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/features/profile/data/models/redemption_option_model.dart';
+
 import 'profile_cubit.dart';
 import 'profile_state.dart';
 import 'widgets/loyalty_level_card.dart';
@@ -33,12 +35,15 @@ class RedeemPointsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = context.locale.languageCode == 'ar';
+    final colors = PlaySpotColors.of(context);
     return BlocListener<ProfileCubit, ProfileState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: (context, state) {
         if (state.status == ProfileStatus.redeemSuccess) {
-          final lastVoucher = state.myVouchers.isNotEmpty ? state.myVouchers.last : null;
-          final code = lastVoucher?['code'] ?? "";
+          final lastVoucher = state.myVouchers.isNotEmpty
+              ? state.myVouchers.last
+              : null;
+          final code = lastVoucher?['code']?.toString() ?? '';
 
           AppDialog.show(
             context,
@@ -47,9 +52,14 @@ class RedeemPointsScreen extends StatelessWidget {
             description: AppStrings.rewardRedeemedDesc.tr(args: [code]),
             confirmText: AppStrings.continueText.tr(),
           );
-        } else if (state.status == ProfileStatus.claimReferralResult && state.claimResult != null) {
-          _handleClaimReferralResult(context, state.claimResult!);
-        } else if (state.status == ProfileStatus.error && (state.errorMessage?.isNotEmpty ?? false)) {
+        } else if (state.status == ProfileStatus.claimReferralResult &&
+            state.claimResult != null) {
+          final claimResult = state.claimResult;
+          if (claimResult != null) {
+            _handleClaimReferralResult(context, claimResult);
+          }
+        } else if (state.status == ProfileStatus.error &&
+            (state.errorMessage?.isNotEmpty ?? false)) {
           GameHudToast.show(
             context,
             state.errorMessage ?? '',
@@ -58,10 +68,12 @@ class RedeemPointsScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: colors.canvas,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: colors.canvas,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
+          centerTitle: true,
           leading: BackButtonWidget(
             onPressed: () {
               if (context.canPop()) {
@@ -71,9 +83,13 @@ class RedeemPointsScreen extends StatelessWidget {
               }
             },
           ),
-          title: Text(
-            AppStrings.loyaltyDashboard.tr(),
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          title: AppText(
+            text: AppStrings.loyaltyDashboard.tr(),
+            style: TextStyle(
+              color: colors.ink,
+              fontWeight: FontWeight.w800,
+              fontSize: 18.sp,
+            ),
           ),
         ),
         body: BlocBuilder<ProfileCubit, ProfileState>(
@@ -88,72 +104,41 @@ class RedeemPointsScreen extends StatelessWidget {
             }
 
             if (state.status == ProfileStatus.error && state.user == null) {
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.w),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 50.sp),
-                      SizedBox(height: 16.h),
-                      AppText(
-                        text: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
-                        fontSize: 16.sp,
-                        color: Colors.white,
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 20.h),
-                      AppButton(
-                        buttonConfig: ButtonConfig(
-                          gradient: AppColors.primaryGradient,
-                        ),
-                        content: ButtonContent(
-                          label: AppStrings.retry.tr(),
-                        ),
-                        behavior: ButtonBehavior.tap(
-                          onTap: () => context.read<ProfileCubit>().getUserData(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              return AppStateView.error(
+                title: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
+                onRetry: () => context.read<ProfileCubit>().getUserData(),
               );
             }
 
             return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 20.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Loyalty Status Header Card
                   const LoyaltyLevelCard(),
+                  SizedBox(height: 14.h),
+
+                  const ReferralCard(),
                   SizedBox(height: 16.h),
 
-                  // Referral & Invitations Section
-                  const ReferralCard(),
-                  SizedBox(height: 20.h),
-
-                  // Loyalty Missions Section
                   const LoyaltyMissionsSection(),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 16.h),
 
-                  // Redeemable Rewards Header
                   AppText(
                     text: AppStrings.redeemPoints.tr(),
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w800,
+                    color: colors.ink,
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 10.h),
 
-                  // Rewards List
                   if (state.redemptionOptions.isEmpty)
                     Center(
                       child: Padding(
                         padding: EdgeInsets.symmetric(vertical: 20.h),
                         child: AppText(
                           text: AppStrings.noRewardsAvailable.tr(),
-                          color: AppColors.textSecondary,
+                          color: colors.inkSecondary,
                         ),
                       ),
                     )
@@ -161,8 +146,14 @@ class RedeemPointsScreen extends StatelessWidget {
                     Column(
                       children: state.redemptionOptions.map((option) {
                         return Padding(
-                          padding: EdgeInsets.only(bottom: 16.h),
-                          child: _buildRedemptionCard(context, option, state.pointsBalance, isArabic),
+                          padding: EdgeInsets.only(bottom: 12.h),
+                          child: _buildRedemptionCard(
+                            context,
+                            colors,
+                            option,
+                            state.pointsBalance,
+                            isArabic,
+                          ),
                         );
                       }).toList(),
                     ),
@@ -176,7 +167,10 @@ class RedeemPointsScreen extends StatelessWidget {
     );
   }
 
-  void _handleClaimReferralResult(BuildContext context, ClaimReferralResult claimResult) {
+  void _handleClaimReferralResult(
+    BuildContext context,
+    ClaimReferralResult claimResult,
+  ) {
     switch (claimResult.status) {
       case ClaimReferralStatus.success:
         GameHudToast.show(
@@ -199,10 +193,23 @@ class RedeemPointsScreen extends StatelessWidget {
           title: AppStrings.confirmEmailFirst.tr(),
           description: AppStrings.confirmEmailFirst.tr(),
           confirmText: AppStrings.resendVerificationEmail.tr(),
-          onConfirm: () {
-            try {
-              sl<SignupCubit>().resendSignupOTP();
-            } catch (_) {}
+          onConfirm: () async {
+            final res = await context
+                .read<ProfileCubit>()
+                .resendVerificationEmail();
+            if (!context.mounted) return;
+            res.fold(
+              (failure) => GameHudToast.show(
+                context,
+                failure.message.tr(),
+                type: ToastType.error,
+              ),
+              (_) => GameHudToast.show(
+                context,
+                AppStrings.otpSentTo.tr(),
+                type: ToastType.success,
+              ),
+            );
           },
         );
         break;
@@ -225,52 +232,54 @@ class RedeemPointsScreen extends StatelessWidget {
 
   Widget _buildRedemptionCard(
     BuildContext context,
+    PlaySpotColors colors,
     RedemptionOptionModel option,
     int currentBalance,
     bool isArabic,
   ) {
     final canAfford = currentBalance >= option.pointsCost;
-    final rewardIcon = option.rewardType == 'free_hour' 
-        ? Icons.timer_outlined 
-        : Icons.confirmation_number_outlined;
+    final rewardSvg = option.rewardType == 'free_hour'
+        ? PlaySpotIcons.liveTimer
+        : PlaySpotIcons.voucherStub;
 
-    return GlassContainer(
-      borderRadius: 24.r,
+    return PlaySpotSurfaceCard(
+      borderRadius: 18,
       child: Stack(
         children: [
-          Positioned(
+          PositionedDirectional(
             top: 0,
-            right: isArabic ? null : 0,
-            left: isArabic ? 0 : null,
+            end: 0,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(isArabic ? 0 : 20.r),
-                  bottomRight: Radius.circular(isArabic ? 20.r : 0),
-                  topRight: Radius.circular(isArabic ? 0 : 24.r),
-                  topLeft: Radius.circular(isArabic ? 24.r : 0),
+                color: colors.warningSoft,
+                borderRadius: BorderRadiusDirectional.only(
+                  bottomStart: Radius.circular(14.r),
+                  topEnd: Radius.circular(17.r),
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.stars_rounded, color: AppColors.warning, size: 14.sp),
+                  Icon(
+                    Icons.stars_rounded,
+                    color: colors.warning,
+                    size: 14.sp,
+                  ),
                   SizedBox(width: 4.w),
                   AppText(
-                    text: "${option.pointsCost}",
+                    text: '${option.pointsCost}',
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.warning,
+                    color: colors.warning,
                   ),
                 ],
               ),
             ),
           ),
-          
+
           Padding(
-            padding: EdgeInsets.all(20.w),
+            padding: EdgeInsets.all(15.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -279,56 +288,72 @@ class RedeemPointsScreen extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
-                        color: AppColors.neonBlue.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(color: AppColors.neonBlue.withValues(alpha: 0.2)),
+                        color: colors.accentSoft,
+                        borderRadius: BorderRadius.circular(14.r),
+                        border: Border.all(
+                          color: colors.accent.withValues(alpha: 0.25),
+                        ),
                       ),
-                      child: Icon(rewardIcon, color: AppColors.neonBlue, size: 24.sp),
+                      child: PlaySpotSvgIcon(
+                        rewardSvg,
+                        size: 28.sp,
+                      ),
                     ),
-                    SizedBox(width: 16.w),
+                    SizedBox(width: 14.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AppText(
                             text: option.getTitle(isArabic),
-                            fontSize: 18.sp,
+                            fontSize: 16.5.sp,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: colors.ink,
                           ),
                           SizedBox(height: 2.h),
                           AppText(
-                            text: option.rewardType == 'free_hour' 
-                                ? AppStrings.oneHourSession.tr() 
-                                : AppStrings.egpDiscount.tr(args: [option.rewardValue.toInt().toString()]),
+                            text: option.rewardType == 'free_hour'
+                                ? AppStrings.oneHourSession.tr()
+                                : AppStrings.egpDiscount.tr(
+                                    args: [
+                                      option.rewardValue.toInt().toString(),
+                                    ],
+                                  ),
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.neonBlue,
+                            color: colors.accent,
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 14.h),
                 AppText(
                   text: option.getDescription(isArabic),
                   fontSize: 13.sp,
-                  color: AppColors.textSecondary,
+                  color: colors.inkSecondary,
                   height: 1.5,
                 ),
-                SizedBox(height: 20.h),
+                SizedBox(height: 16.h),
                 AppButton(
                   buttonConfig: ButtonConfig(
                     height: 48.h,
-                    gradient: canAfford ? AppColors.primaryGradient : null,
+                    width: double.infinity,
+                    gradient: canAfford ? colors.primaryGradient : null,
+                    backgroundColor: colors.surfaceSubtle,
+                    borderRadius: 999,
+                    textStyle: TextStyle(
+                      color: canAfford ? colors.onAccent : colors.inkMuted,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  content: ButtonContent(
-                    label: AppStrings.redeem.tr(),
-                  ),
+                  content: ButtonContent(label: AppStrings.redeem.tr()),
                   behavior: ButtonBehavior.tap(
                     isEnabled: canAfford,
-                    onTap: () => context.read<ProfileCubit>().redeemPoints(option.id),
+                    onTap: () =>
+                        context.read<ProfileCubit>().redeemPoints(option.id),
                   ),
                 ),
               ],

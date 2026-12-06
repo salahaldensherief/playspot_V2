@@ -1,149 +1,137 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
-import '../../../../art_core/widgets/text/app_text.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../domain/entities/tournament_entity.dart';
 
 class TournamentStatusBadge extends StatelessWidget {
   final TournamentStatus status;
   final bool compact;
+  final bool onDarkMedia;
 
   const TournamentStatusBadge({
     super.key,
     required this.status,
     this.compact = false,
+    this.onDarkMedia = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final config = _getBadgeConfig(context, status);
+    final colors = PlaySpotColors.of(context);
+    final config = _resolveConfig(colors, status);
 
-    return GlassContainer(
-      borderRadius: 12,
-      blur: 8,
-      borderOpacity: 0.35,
-      borderColor: config.borderColor,
-      color: config.backgroundColor,
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 12,
-        vertical: compact ? 4 : 6,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: compact ? 6 : 8,
-            height: compact ? 6 : 8,
-            decoration: BoxDecoration(
-              color: config.dotColor,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: config.dotColor,
-                  blurRadius: 8,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          AppText(
-            text: config.label,
-            color: config.textColor,
-            fontSize: compact ? 10 : 11,
-            fontWeight: FontWeight.w800,
-          ),
-        ],
-      ),
+    final bg = onDarkMedia
+        ? const Color(0xCC0F172A)
+        : config.backgroundColor;
+    final fg = onDarkMedia && !colors.isDark
+        ? _brightenForDarkMedia(colors, status, config.foregroundColor)
+        : config.foregroundColor;
+
+    return PlaySpotStatusPill(
+      label: config.label,
+      foregroundColor: fg,
+      backgroundColor: bg,
+      borderColor: fg.withValues(alpha: onDarkMedia ? 0.55 : 0.28),
+      showDot: true,
+      fontSize: compact ? 10 : 11,
     );
   }
 
-  _BadgeConfig _getBadgeConfig(BuildContext context, TournamentStatus status) {
+  Color _brightenForDarkMedia(
+    PlaySpotColors colors,
+    TournamentStatus status,
+    Color fallback,
+  ) {
+    switch (status) {
+      case TournamentStatus.published:
+      case TournamentStatus.registrationOpen:
+        return const Color(0xFF93C5FD);
+      case TournamentStatus.registrationClosed:
+      case TournamentStatus.checkInOpen:
+        return const Color(0xFFFCD34D);
+      case TournamentStatus.drawCompleted:
+      case TournamentStatus.inProgress:
+        return const Color(0xFFFDA4AF);
+      case TournamentStatus.completed:
+        return const Color(0xFF6EE7B7);
+      case TournamentStatus.cancelled:
+        return const Color(0xFFFCA5A5);
+      case TournamentStatus.draft:
+      case TournamentStatus.checkInClosed:
+        return colors.onDarkMuted;
+    }
+  }
+
+  _TournamentBadgeConfig _resolveConfig(
+    PlaySpotColors colors,
+    TournamentStatus status,
+  ) {
     switch (status) {
       case TournamentStatus.draft:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.draft.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.6),
-          borderColor: AppColors.textSecondary,
-          dotColor: AppColors.textSecondary,
-          textColor: AppColors.textSecondary,
+          backgroundColor: colors.surfaceSunken,
+          foregroundColor: colors.inkSecondary,
         );
       case TournamentStatus.published:
       case TournamentStatus.registrationOpen:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.registrationOpen.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.75),
-          borderColor: AppColors.neonBlue,
-          dotColor: AppColors.neonBlue,
-          textColor: AppColors.neonBlue,
+          backgroundColor: colors.accentSoft,
+          foregroundColor: colors.accent,
         );
       case TournamentStatus.registrationClosed:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.registrationClosed.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.75),
-          borderColor: AppColors.warning,
-          dotColor: AppColors.warning,
-          textColor: AppColors.warning,
+          backgroundColor: colors.warningSoft,
+          foregroundColor: colors.warning,
         );
       case TournamentStatus.checkInOpen:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.checkInOpen.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.75),
-          borderColor: AppColors.warning,
-          dotColor: AppColors.warning,
-          textColor: AppColors.warning,
+          backgroundColor: colors.warningSoft,
+          foregroundColor: colors.warning,
         );
       case TournamentStatus.checkInClosed:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.checkInClosed.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.75),
-          borderColor: AppColors.textSecondary,
-          dotColor: AppColors.textSecondary,
-          textColor: AppColors.textSecondary,
+          backgroundColor: colors.surfaceSunken,
+          foregroundColor: colors.inkSecondary,
         );
       case TournamentStatus.drawCompleted:
       case TournamentStatus.inProgress:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.tournamentInProgress.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.75),
-          borderColor: AppColors.neonPurple,
-          dotColor: AppColors.neonPurple,
-          textColor: AppColors.neonPurple,
+          backgroundColor: colors.coralSoft,
+          foregroundColor: colors.coral,
         );
       case TournamentStatus.completed:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.tournamentCompleted.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.75),
-          borderColor: AppColors.success,
-          dotColor: AppColors.success,
-          textColor: AppColors.success,
+          backgroundColor: colors.successSoft,
+          foregroundColor: colors.success,
         );
       case TournamentStatus.cancelled:
-        return _BadgeConfig(
+        return _TournamentBadgeConfig(
           label: AppStrings.tournamentCancelled.tr(),
-          backgroundColor: AppColors.black.withValues(alpha: 0.75),
-          borderColor: AppColors.danger,
-          dotColor: AppColors.danger,
-          textColor: AppColors.danger,
+          backgroundColor: colors.dangerSoft,
+          foregroundColor: colors.danger,
         );
     }
   }
 }
 
-class _BadgeConfig {
+class _TournamentBadgeConfig {
   final String label;
   final Color backgroundColor;
-  final Color borderColor;
-  final Color dotColor;
-  final Color textColor;
+  final Color foregroundColor;
 
-  _BadgeConfig({
+  const _TournamentBadgeConfig({
     required this.label,
     required this.backgroundColor,
-    required this.borderColor,
-    required this.dotColor,
-    required this.textColor,
+    required this.foregroundColor,
   });
 }

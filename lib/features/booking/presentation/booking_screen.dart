@@ -3,16 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/booking/data/models/booking_params.dart';
 
 import '../../../core/utils/booking_error_formatter.dart';
+import '../../../art_core/widgets/notifications/game_hud_toast.dart';
 import 'booking_cubit.dart';
 import 'booking_state.dart';
 import 'widgets/booking_bottom_bar.dart';
+import 'widgets/booking_activity_selection.dart';
 import 'widgets/booking_rooms_chips.dart';
 import 'widgets/booking_session_summary.dart';
 import 'widgets/duration_selector.dart';
@@ -28,102 +29,72 @@ class BookingScreen extends StatefulWidget {
 }
 
 class _BookingScreenState extends State<BookingScreen> {
-  final ScrollController _scrollController = ScrollController();
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _scrollToDurationAndSummary() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeOutCubic,
-        );
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<BookingCubit, BookingState>(
       listenWhen: (previous, current) =>
-          (previous.status != current.status &&
-              current.status == BookingStatus.error) ||
-          (previous.startTime != current.startTime &&
-              current.startTime != null),
+          previous.status != current.status &&
+          current.status == BookingStatus.error,
       listener: (context, state) {
-        if (state.status == BookingStatus.error && state.errorMessage != null) {
+        final rawError = state.errorMessage;
+        if (state.status == BookingStatus.error && rawError != null) {
           final isEnglish = context.locale.languageCode == 'en';
-          final errorMsg = getBookingErrorMessage(
-            state.errorMessage!,
-            isEnglish,
-          );
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                errorMsg,
-                style: const TextStyle(color: Colors.white),
-              ),
-              backgroundColor: AppColors.danger,
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-        if (state.startTime != null) {
-          _scrollToDurationAndSummary();
+          final errorMsg = getBookingErrorMessage(rawError, isEnglish);
+          GameHudToast.show(context, errorMsg, type: ToastType.error);
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: PlaySpotColors.of(context).canvas,
         appBar: AppBar(
-          backgroundColor: Colors.transparent,
+          backgroundColor: PlaySpotColors.of(context).canvas,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
+          centerTitle: true,
           leading: const BackButtonWidget(),
           title: AppText(
             text: widget.params.rooms.length > 1
-                ? AppStrings.bookRoomsCount
-                    .tr(args: [widget.params.rooms.length.toString()])
+                ? AppStrings.bookRoomsCount.tr(
+                    args: [widget.params.rooms.length.toString()],
+                  )
                 : "${AppStrings.book.tr()} ${widget.params.room.getDisplayTitle(context.locale.languageCode == 'ar')}",
-            fontSize: 18.sp,
-            fontWeight: FontWeight.bold,
-            color: AppColors.white,
+            fontSize: 17.5.sp,
+            fontWeight: FontWeight.w800,
+            color: PlaySpotColors.of(context).ink,
           ),
         ),
         body: Column(
           children: [
             Expanded(
               child: SingleChildScrollView(
-                controller: _scrollController,
-                padding: 16.allPadding,
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 20.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     BookingRoomsChips(rooms: widget.params.rooms),
-                    AppText(
-                      text: AppStrings.selectTime.tr(),
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
+                    BookingActivitySelection(
+                      rooms: widget.params.rooms,
+                      roomPlayModes: widget.params.roomPlayModes,
                     ),
-                    16.verticalSpace,
-                    TimeSlotGrid(lounge: widget.params.lounge),
-                    24.verticalSpace,
                     AppText(
                       text: AppStrings.duration.tr(),
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
+                      color: PlaySpotColors.of(context).ink,
                     ),
-                    16.verticalSpace,
+                    10.verticalSpace,
                     const DurationSelector(),
-                    32.verticalSpace,
+                    18.verticalSpace,
+                    AppText(
+                      text: AppStrings.selectTime.tr(),
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w800,
+                      color: PlaySpotColors.of(context).ink,
+                    ),
+                    10.verticalSpace,
+                    TimeSlotGrid(lounge: widget.params.lounge),
+                    18.verticalSpace,
                     BookingSessionSummary(params: widget.params),
-                    32.verticalSpace,
+                    24.verticalSpace,
                   ],
                 ),
               ),

@@ -1,0 +1,15 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "checks": [
+    "missing JWT request denied",
+    "customer cannot create staff",
+    "owner cannot create privileged role",
+    "venue owner cannot provision platform owner",
+    "authorized owner invokes actual staff handler",
+    "created staff authenticates through real GoTrue and reads correct branch/profile",
+    "duplicate email does not create another staff account"
+  ],
+  "staff": "aa960088-a868-4e6c-9f40-9f573ac871e2",
+  "evidence": "Real local Edge Runtime, canonical index.ts, GoTrue/PostgREST and actual owner/customer JWTs",
+  "limitation": "No external FCM/geocoding, destructive handlers, hosted compatibility or rendered UI acceptance"
+}

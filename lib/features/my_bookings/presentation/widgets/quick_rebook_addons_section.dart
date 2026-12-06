@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../quick_rebook_cubit.dart';
 import '../quick_rebook_state.dart';
@@ -12,10 +12,7 @@ import '../quick_rebook_state.dart';
 class QuickRebookAddonsSection extends StatelessWidget {
   final QuickRebookState state;
 
-  const QuickRebookAddonsSection({
-    super.key,
-    required this.state,
-  });
+  const QuickRebookAddonsSection({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +20,7 @@ class QuickRebookAddonsSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final colors = PlaySpotColors.of(context);
     final isArabic = context.locale.languageCode == 'ar';
 
     return Column(
@@ -32,31 +30,28 @@ class QuickRebookAddonsSection extends StatelessWidget {
           text: AppStrings.previousAddons.tr(),
           fontSize: 13.sp,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: colors.ink,
         ),
         SizedBox(height: 10.h),
         Container(
-          padding: EdgeInsets.all(12.w),
+          padding: EdgeInsets.all(14.w),
           decoration: BoxDecoration(
-            color: Colors.black26,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(
-              color: AppColors.borderDefault.withValues(alpha: 0.5),
-            ),
+            color: colors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: colors.border),
           ),
           child: Column(
             children: state.availableExtras.map((extra) {
-              final quantity =
-                  state.selectedAddonQuantities[extra.id] ?? 0;
+              final quantity = state.selectedAddonQuantities[extra.id] ?? 0;
               final name = isArabic ? extra.nameAr : extra.nameEn;
 
               return Padding(
-                padding: EdgeInsets.symmetric(vertical: 6.h),
+                padding: EdgeInsets.symmetric(vertical: 4.h),
                 child: Row(
                   children: [
                     Icon(
                       Icons.local_cafe_outlined,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                       size: 16.sp,
                     ),
                     SizedBox(width: 8.w),
@@ -67,48 +62,42 @@ class QuickRebookAddonsSection extends StatelessWidget {
                           AppText(
                             text: name,
                             fontSize: 12.sp,
-                            color: Colors.white,
+                            color: colors.ink,
                           ),
                           AppText(
                             text:
                                 '${extra.price.toStringAsFixed(0)} ${AppStrings.egp.tr()}',
                             fontSize: 10.sp,
-                            color: AppColors.textSecondary,
+                            color: colors.inkSecondary,
                           ),
                         ],
                       ),
                     ),
                     if (quantity > 0) ...[
                       _buildQuantityButton(
-                        context,
+                        colors,
                         icon: Icons.remove,
                         onTap: () => context
                             .read<QuickRebookCubit>()
-                            .updateAddonQuantity(
-                              extra.id,
-                              quantity - 1,
-                            ),
+                            .updateAddonQuantity(extra.id, quantity - 1),
                       ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                        padding: EdgeInsets.symmetric(horizontal: 6.w),
                         child: AppText(
                           text: quantity.toString(),
                           fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: colors.ink,
                         ),
                       ),
                     ],
                     _buildQuantityButton(
-                      context,
+                      colors,
                       icon: Icons.add,
                       isPrimary: true,
                       onTap: () => context
                           .read<QuickRebookCubit>()
-                          .updateAddonQuantity(
-                            extra.id,
-                            quantity + 1,
-                          ),
+                          .updateAddonQuantity(extra.id, quantity + 1),
                     ),
                   ],
                 ),
@@ -121,25 +110,34 @@ class QuickRebookAddonsSection extends StatelessWidget {
   }
 
   Widget _buildQuantityButton(
-    BuildContext context, {
+    PlaySpotColors colors, {
     required IconData icon,
     required VoidCallback onTap,
     bool isPrimary = false,
   }) {
     return InkWell(
       onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(4.w),
-        decoration: BoxDecoration(
-          color: isPrimary
-              ? AppColors.neonBlue.withValues(alpha: 0.2)
-              : Colors.white10,
-          borderRadius: BorderRadius.circular(6.r),
-        ),
-        child: Icon(
-          icon,
-          color: isPrimary ? AppColors.neonBlue : Colors.white,
-          size: 14.sp,
+      borderRadius: BorderRadius.circular(999),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        child: Center(
+          child: Container(
+            padding: EdgeInsets.all(6.w),
+            decoration: BoxDecoration(
+              color: isPrimary ? colors.accentSoft : colors.surface,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: isPrimary
+                    ? colors.accent.withValues(alpha: 0.3)
+                    : colors.border,
+              ),
+            ),
+            child: Icon(
+              icon,
+              color: isPrimary ? colors.accent : colors.ink,
+              size: 14.sp,
+            ),
+          ),
         ),
       ),
     );

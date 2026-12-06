@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 
 class BaseShimmer extends StatelessWidget {
   final double width;
@@ -18,15 +18,16 @@ class BaseShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Shimmer.fromColors(
-      baseColor: AppColors.shimmerBase,
-      highlightColor: AppColors.shimmerHighlight,
+      baseColor: colors.shimmerBase,
+      highlightColor: colors.shimmerHighlight,
       child: Container(
         width: width,
         height: height,
         margin: margin,
         decoration: BoxDecoration(
-          color: AppColors.shimmerBase,
+          color: colors.shimmerBase,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),

@@ -19,12 +19,17 @@ class SvgIconWidget extends StatelessWidget {
     this.onTap,
   });
 
+  ColorFilter? get _colorFilter => switch (color) {
+    final c? => ColorFilter.mode(c, BlendMode.srcIn),
+    null => null,
+  };
+
   Widget _buildNetworkSvg() {
     return SvgPicture.network(
       path,
       width: width,
       height: height,
-      color: color,
+      colorFilter: _colorFilter,
       matchTextDirection: matchTextDirection,
     );
   }
@@ -34,12 +39,10 @@ class SvgIconWidget extends StatelessWidget {
       path,
       width: width,
       height: height,
-      color: color,
+      colorFilter: _colorFilter,
       matchTextDirection: matchTextDirection,
     );
   }
-
-
 
   @override
   Widget build(BuildContext context) {

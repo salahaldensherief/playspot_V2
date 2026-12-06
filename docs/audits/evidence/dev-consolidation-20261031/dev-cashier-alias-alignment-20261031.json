@@ -1,0 +1,30 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "before": {
+    "billing_checkout": false,
+    "sessions_control": true,
+    "bookings.view": false,
+    "rooms_view_status": false,
+    "shifts_open_own": false
+  },
+  "after": {
+    "billing_checkout": true,
+    "sessions_control": true,
+    "bookings.view": true,
+    "rooms_view_status": true,
+    "shifts_open_own": true
+  },
+  "keys": [
+    "billing_checkout",
+    "bookings.view",
+    "bookings_view",
+    "checkout_process",
+    "pos_checkout",
+    "rooms_view",
+    "rooms_view_status",
+    "sessions_control",
+    "shift_start",
+    "shifts_open_own"
+  ],
+  "evidence": "Real owner grants and cashier get_my_permissions; same deny-wins alias normalization as Dashboard; not rendered UI acceptance"
+}

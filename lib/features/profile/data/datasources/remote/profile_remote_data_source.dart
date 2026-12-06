@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:playspot/core/di.dart';
@@ -33,8 +34,14 @@ abstract class ProfileRemoteDataSource {
   Future<List<Map<String, dynamic>>> getMyVouchers();
   Future<Map<String, dynamic>> validateVoucher(String voucherId);
   Future<Map<String, dynamic>> validateVoucherByCode(String code);
-  Future<void> consumeVoucher({required String voucherId, required String bookingId});
-  Future<void> consumeVoucherByCode({required String code, required String bookingId});
+  Future<void> consumeVoucher({
+    required String voucherId,
+    required String bookingId,
+  });
+  Future<void> consumeVoucherByCode({
+    required String code,
+    required String bookingId,
+  });
   Future<void> updateFcmToken(String token);
   Future<NotificationSettingsModel> getNotificationSettings();
   Future<void> updateNotificationSettings(NotificationSettingsModel settings);
@@ -52,29 +59,39 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   ProfileRemoteDataSourceImpl(this._supabase, this._storageService);
 
   @override
-  Future<void> consumeVoucher({required String voucherId, required String bookingId}) async {
-    await _supabase.rpc('consume_voucher', params: {
-      'p_voucher_id': voucherId,
-      'p_booking_id': bookingId,
-    });
+  Future<void> consumeVoucher({
+    required String voucherId,
+    required String bookingId,
+  }) async {
+    await _supabase.rpc(
+      'consume_voucher',
+      params: {'p_voucher_id': voucherId, 'p_booking_id': bookingId},
+    );
   }
 
   @override
-  Future<void> consumeVoucherByCode({required String code, required String bookingId}) async {
+  Future<void> consumeVoucherByCode({
+    required String code,
+    required String bookingId,
+  }) async {
     final cleanCode = code.trim().toUpperCase();
     try {
-      await _supabase.rpc('consume_voucher_by_code', params: {
-        'p_code': cleanCode,
-        'p_booking_id': bookingId,
-      });
+      await _supabase.rpc(
+        'consume_voucher_by_code',
+        params: {'p_code': cleanCode, 'p_booking_id': bookingId},
+      );
     } catch (e) {
       AppLogger.debug('[ProfileDS] consume_voucher_by_code error: $e');
       try {
-        await _supabase.rpc('consume_voucher', params: {
-          'p_voucher_id': code,
-          'p_booking_id': bookingId,
-        });
-      } catch (_) {}
+        await _supabase.rpc(
+          'consume_voucher',
+          params: {'p_voucher_id': code, 'p_booking_id': bookingId},
+        );
+      } catch (fallbackError) {
+        AppLogger.debug(
+          '[ProfileDS] consume_voucher fallback error: $fallbackError',
+        );
+      }
     }
   }
 
@@ -84,16 +101,18 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       final response = await _supabase.rpc('get_my_vouchers');
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
-      return [];
+      AppLogger.debug('[ProfileDS] get_my_vouchers error: $e');
+      rethrow;
     }
   }
 
   @override
   Future<Map<String, dynamic>> validateVoucher(String voucherId) async {
     try {
-      final response = await _supabase.rpc('validate_voucher', params: {
-        'p_voucher_id': voucherId,
-      });
+      final response = await _supabase.rpc(
+        'validate_voucher',
+        params: {'p_voucher_id': voucherId},
+      );
       return Map<String, dynamic>.from(response);
     } catch (e) {
       return {'valid': false, 'error': e.toString()};
@@ -104,9 +123,10 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<Map<String, dynamic>> validateVoucherByCode(String code) async {
     final cleanCode = code.trim().toUpperCase();
     try {
-      final response = await _supabase.rpc('validate_voucher_by_code', params: {
-        'p_code': cleanCode,
-      });
+      final response = await _supabase.rpc(
+        'validate_voucher_by_code',
+        params: {'p_code': cleanCode},
+      );
       return Map<String, dynamic>.from(response);
     } catch (e) {
       return {'valid': false, 'error': e.toString()};
@@ -118,11 +138,13 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final user = _supabase.auth.currentUser;
       if (user == null) return 0;
-      final response = await _supabase.rpc('get_user_points_balance', params: {
-        'p_user_id': user.id,
-      });
-      return response as int? ?? 0;
+      final response = await _supabase.rpc(
+        'get_user_points_balance',
+        params: {'p_user_id': user.id},
+      );
+      return (response as num?)?.toInt() ?? 0;
     } catch (e) {
+      AppLogger.debug('[Profile] get_user_points_balance RPC error: $e');
       return 0;
     }
   }
@@ -142,33 +164,18 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           pageSize: pageSize,
         );
       }
-      try {
-        final response = await _supabase.rpc('get_points_transactions_page', params: {
-          'p_page': page,
-          'p_page_size': pageSize,
-        });
-        return PaginatedResponse.fromRpc(
-          response: response,
-          fromJson: (json) => json,
-          requestedPage: page,
-          requestedPageSize: pageSize,
-        );
-      } catch (_) {
-        final response = await _supabase.rpc('get_points_history');
-        return PaginatedResponse.fromRpc(
-          response: response,
-          fromJson: (json) => json,
-          requestedPage: page,
-          requestedPageSize: pageSize,
-        );
-      }
-    } catch (e) {
-      return PaginatedResponse(
-        items: const [],
-        totalCount: 0,
-        page: page,
-        pageSize: pageSize,
+      final response = await _supabase.rpc(
+        'get_points_transactions_page',
+        params: {'p_page': page, 'p_page_size': pageSize},
       );
+      return PaginatedResponse.fromRpc(
+        response: response,
+        fromJson: (json) => json,
+        requestedPage: page,
+        requestedPageSize: pageSize,
+      );
+    } catch (_) {
+      rethrow;
     }
   }
 
@@ -183,7 +190,8 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .map((e) => RedemptionOptionModel.fromJson(e))
           .toList();
     } catch (e) {
-      return [];
+      AppLogger.debug('[ProfileDS] getRedemptionOptions error: $e');
+      rethrow;
     }
   }
 
@@ -192,10 +200,10 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final user = _supabase.auth.currentUser;
       if (user == null) throw const UserNotFoundException();
-      final response = await _supabase.rpc('redeem_points', params: {
-        'p_user_id': user.id,
-        'p_redemption_option_id': optionId,
-      });
+      final response = await _supabase.rpc(
+        'redeem_points',
+        params: {'p_user_id': user.id, 'p_redemption_option_id': optionId},
+      );
       return Map<String, dynamic>.from(response);
     } catch (e) {
       return {'success': false, 'error': e.toString()};
@@ -210,45 +218,43 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       final userId = user.id;
 
       String? avatarUrl;
-      if (params.avatarFile != null) {
+      final avatarFile = params.avatarFile;
+      if (avatarFile != null) {
         avatarUrl = await _storageService.uploadAvatar(
           userId: userId,
-          file: params.avatarFile!,
+          file: avatarFile,
         );
       }
 
       final updateData = <String, dynamic>{
         'full_name': params.name,
         'phone': params.phone,
-        'email':? params.email,
-        'avatar_url':? avatarUrl,
+        'email': ?params.email,
+        'avatar_url': ?avatarUrl,
       };
 
-      updateData.removeWhere((key, value) =>
-          value == null ||
-          value.toString() == 'undefined' ||
-          value.toString() == 'null');
+      updateData.removeWhere(
+        (key, value) =>
+            value == null ||
+            value.toString() == 'undefined' ||
+            value.toString() == 'null',
+      );
 
       await _supabase.from('profiles').update(updateData).eq('id', userId);
 
       await _supabase.auth.updateUser(
         UserAttributes(
           email: params.email,
-          data: {
-            'full_name': params.name,
-            'avatar_url':? avatarUrl,
-          },
+          data: {'full_name': params.name, 'avatar_url': ?avatarUrl},
         ),
       );
 
       AppLogger.debug(' [Profile] Profile updated');
 
-      return UserModel.fromSupabaseUser(_supabase.auth.currentUser!.toJson())
-          .copyWith(
-        name: params.name,
-        phone: params.phone,
-        avatarUrl: avatarUrl,
-      );
+      final refreshedUser = _supabase.auth.currentUser ?? user;
+      return UserModel.fromSupabaseUser(
+        refreshedUser.toJson(),
+      ).copyWith(name: params.name, phone: params.phone, avatarUrl: avatarUrl);
     } on AppException {
       rethrow;
     } catch (e) {
@@ -265,16 +271,22 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     if (permission == LocationPermission.denied) {
       permission = await locationService.requestPermission();
       if (permission == LocationPermission.denied) {
-        throw const AppException('يرجى تفعيل صلاحية الوصول إلى الموقع للاستفادة من خدمات التطبيق');
+        throw const AppException(
+          'يرجى تفعيل صلاحية الوصول إلى الموقع للاستفادة من خدمات التطبيق',
+        );
       }
     }
     if (permission == LocationPermission.deniedForever) {
-      throw const AppException('صلاحية الموقع مرفوضة بشكل دائم. يرجى تفعيلها من إعدادات الجهاز');
+      throw const AppException(
+        'صلاحية الموقع مرفوضة بشكل دائم. يرجى تفعيلها من إعدادات الجهاز',
+      );
     }
 
     final position = await locationService.getCurrentLocation();
     if (position == null) {
-      throw const AppException('تعذر تحديد موقعك الحالي. الموقع غير واضح أو غير مدعوم');
+      throw const AppException(
+        'تعذر تحديد موقعك الحالي. الموقع غير واضح أو غير مدعوم',
+      );
     }
 
     final user = _supabase.auth.currentUser;
@@ -289,11 +301,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
 
     // 2. Direct update to profiles table so coordinates are always persisted
     try {
-      await _supabase.from('profiles').update({
-        'latitude': position.latitude,
-        'longitude': position.longitude,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }).eq('id', user.id);
+      await _supabase
+          .from('profiles')
+          .update({
+            'latitude': position.latitude,
+            'longitude': position.longitude,
+            'updated_at': DateTime.now().toUtc().toIso8601String(),
+          })
+          .eq('id', user.id);
     } catch (e) {
       AppLogger.debug('[Profile] Direct profiles location update error: $e');
     }
@@ -302,16 +317,13 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       await _supabase.functions.invoke(
         'update-user-location',
-        body: {
-          'latitude': position.latitude,
-          'longitude': position.longitude,
-        },
+        body: {'latitude': position.latitude, 'longitude': position.longitude},
       );
     } on FunctionException catch (e) {
       if (e.status == 422) {
         AppLogger.debug('[Profile] City not in cities table yet.');
       } else if (e.status == 401 || e.status == 403) {
-        throw const AppException('انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى');
+        throw AppException(AppStrings.sessionExpired.tr());
       }
     } catch (e) {
       AppLogger.debug('[Profile] Edge function invoke exception: $e');
@@ -338,17 +350,26 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .single();
 
       var userModel = UserModel.fromJson(Map<String, dynamic>.from(data));
-      if (userModel.referralCode == null || userModel.referralCode!.trim().isEmpty) {
+      if (userModel.referralCode == null ||
+          userModel.referralCode!.trim().isEmpty) {
         final fallbackCode = 'PLAY-${user.id.substring(0, 6).toUpperCase()}';
         try {
-          await _supabase.from('profiles').update({'referral_code': fallbackCode}).eq('id', user.id);
+          await _supabase
+              .from('profiles')
+              .update({'referral_code': fallbackCode})
+              .eq('id', user.id);
           userModel = userModel.copyWith(referralCode: fallbackCode);
-        } catch (_) {}
+        } catch (e) {
+          AppLogger.debug(
+            'ProfileRemoteDataSource backfill referral_code failed: $e',
+          );
+        }
       }
       return userModel;
     } catch (e) {
       final userModel = UserModel.fromSupabaseUser(user.toJson());
-      if (userModel.referralCode == null || userModel.referralCode!.trim().isEmpty) {
+      if (userModel.referralCode == null ||
+          userModel.referralCode!.trim().isEmpty) {
         return userModel.copyWith(
           referralCode: 'PLAY-${user.id.substring(0, 6).toUpperCase()}',
         );
@@ -362,9 +383,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final user = _supabase.auth.currentUser;
       if (user == null) return;
-      await _supabase.from('profiles').update({'fcm_token': token}).eq('id', user.id);
+      await _supabase
+          .from('profiles')
+          .update({'fcm_token': token})
+          .eq('id', user.id);
       AppLogger.debug('[ProfileDS] FCM token updated for user: ${user.id}');
-
     } catch (e) {
       AppLogger.debug('[ProfileDS] Update FCM token error: $e');
     }
@@ -383,7 +406,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .maybeSingle();
 
       if (response != null) {
-        return NotificationSettingsModel.fromJson(Map<String, dynamic>.from(response));
+        return NotificationSettingsModel.fromJson(
+          Map<String, dynamic>.from(response),
+        );
       }
     } catch (e) {
       AppLogger.debug(' [Profile] Error getting notification settings: $e');
@@ -392,17 +417,18 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   }
 
   @override
-  Future<void> updateNotificationSettings(NotificationSettingsModel settings) async {
+  Future<void> updateNotificationSettings(
+    NotificationSettingsModel settings,
+  ) async {
     final user = _supabase.auth.currentUser;
     if (user == null) return;
 
-    final data = {
-      'user_id': user.id,
-      ...settings.toJson(),
-    };
+    final data = {'user_id': user.id, ...settings.toJson()};
 
     try {
-      await _supabase.from('notification_settings').upsert(data, onConflict: 'user_id');
+      await _supabase
+          .from('notification_settings')
+          .upsert(data, onConflict: 'user_id');
     } catch (e) {
       AppLogger.debug(' [Profile] Error updating notification settings: $e');
     }
@@ -421,15 +447,22 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     }
 
     try {
-      final response = await _supabase.rpc('get_loyalty_status', params: {
-        'p_user_id': user.id,
-      });
+      final response = await _supabase.rpc(
+        'get_loyalty_status',
+        params: {'p_user_id': user.id},
+      );
 
       if (response != null) {
         if (response is Map) {
-          return LoyaltyStatusModel.fromJson(Map<String, dynamic>.from(response));
-        } else if (response is List && response.isNotEmpty && response.first is Map) {
-          return LoyaltyStatusModel.fromJson(Map<String, dynamic>.from(response.first));
+          return LoyaltyStatusModel.fromJson(
+            Map<String, dynamic>.from(response),
+          );
+        } else if (response is List &&
+            response.isNotEmpty &&
+            response.first is Map) {
+          return LoyaltyStatusModel.fromJson(
+            Map<String, dynamic>.from(response.first),
+          );
         }
       }
     } catch (e) {
@@ -439,7 +472,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     final points = await getPointsBalance();
     return LoyaltyStatusModel(
       pointsBalance: points,
-      currentLevel: points >= 1000 ? 'Gold' : (points >= 500 ? 'Silver' : 'Bronze'),
+      currentLevel: points >= 1000
+          ? 'Gold'
+          : (points >= 500 ? 'Silver' : 'Bronze'),
       nextLevelPoints: points >= 1000 ? 2000 : (points >= 500 ? 1000 : 500),
       multiplier: points >= 1000 ? 1.5 : (points >= 500 ? 1.2 : 1.0),
     );
@@ -474,12 +509,15 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       return (missionsRes as List).map((m) {
         final mMap = Map<String, dynamic>.from(m as Map);
         final mId = mMap['id']?.toString() ?? '';
-        return LoyaltyMissionModel.fromJson(mMap, progressJson: progressMap[mId]);
+        return LoyaltyMissionModel.fromJson(
+          mMap,
+          progressJson: progressMap[mId],
+        );
       }).toList();
     } catch (e) {
       AppLogger.debug('[Profile] Error fetching loyalty missions: $e');
+      rethrow;
     }
-    return [];
   }
 
   @override
@@ -500,9 +538,11 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .select('referral_code')
           .eq('id', user.id)
           .maybeSingle();
-      refCode = profile?['referral_code']?.toString() ??
+      refCode =
+          profile?['referral_code']?.toString() ??
           'PLAY-${user.id.substring(0, 6).toUpperCase()}';
-    } catch (_) {
+    } catch (e) {
+      AppLogger.debug('[ProfileDS] referral_code lookup error: $e');
       refCode = 'PLAY-${user.id.substring(0, 6).toUpperCase()}';
     }
 
@@ -512,17 +552,21 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final referralsRes = await _supabase
           .from('referrals')
-          .select('*')
-          .eq('referrer_id', user.id);
+          .select('id, reward_points, points, points_awarded')
+          .eq('referrer_id', user.id)
+          .range(0, 199);
 
       final list = referralsRes as List;
       count = list.length;
       for (final item in list) {
         if (item is Map) {
-          points += ((item['reward_points'] ??
-                  item['points'] ??
-                  item['points_awarded']) as num?)
-              ?.toInt() ?? 0;
+          points +=
+              ((item['reward_points'] ??
+                          item['points'] ??
+                          item['points_awarded'])
+                      as num?)
+                  ?.toInt() ??
+              0;
         }
       }
     } catch (e) {
@@ -535,13 +579,19 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
             .from('points_transactions')
             .select('points')
             .eq('user_id', user.id)
-            .or('source_type.eq.referral,source_type.eq.referral_bonus,description.ilike.%referral%');
+            .or(
+              'source_type.eq.referral,source_type.eq.referral_bonus,description.ilike.%referral%',
+            );
         for (final tx in (txRes as List)) {
           if (tx is Map) {
             points += ((tx['points']) as num?)?.toInt() ?? 0;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        AppLogger.debug(
+          'ProfileRemoteDataSource getReferralStats points lookup failed: $e',
+        );
+      }
     }
 
     return UserReferralStatsModel(
@@ -570,9 +620,10 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     }
 
     try {
-      final response = await _supabase.rpc('claim_referral_code', params: {
-        'p_referral_code': cleanCode,
-      });
+      final response = await _supabase.rpc(
+        'claim_referral_code',
+        params: {'p_referral_code': cleanCode},
+      );
 
       if (response != null) {
         if (response is Map) {

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 import '../checkout_cubit.dart';
@@ -12,43 +12,44 @@ import '../checkout_cubit.dart';
 class CheckoutVoucherPickerTile extends StatelessWidget {
   final List<Map<String, dynamic>> vouchers;
 
-  const CheckoutVoucherPickerTile({
-    super.key,
-    required this.vouchers,
-  });
+  const CheckoutVoucherPickerTile({super.key, required this.vouchers});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final colors = PlaySpotColors.of(context);
+    return PlaySpotSurfaceCard(
+      borderRadius: 15,
+      padding: EdgeInsets.all(16.w),
       onTap: () => _showVoucherPickerSheet(context, vouchers),
-      child: GlassContainer(
-        borderRadius: 15,
-        child: Padding(
-          padding: EdgeInsets.all(16.w),
-          child: Row(
-            children: [
-              const Icon(Icons.local_offer_outlined, color: AppColors.neonBlue),
-              SizedBox(width: 12.w),
-              AppText(
-                text: AppStrings.selectVoucher.tr(),
-                fontSize: 14.sp,
-                color: Colors.white,
-              ),
-              const Spacer(),
-              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-            ],
+      child: Row(
+        children: [
+          Icon(Icons.local_offer_outlined, color: colors.accent),
+          SizedBox(width: 12.w),
+          AppText(
+            text: AppStrings.selectVoucher.tr(),
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w600,
+            color: colors.ink,
           ),
-        ),
+          const Spacer(),
+          Icon(Icons.chevron_right, color: colors.inkSecondary),
+        ],
       ),
     );
   }
 
-  void _showVoucherPickerSheet(BuildContext context, List<Map<String, dynamic>> vouchers) {
+  void _showVoucherPickerSheet(
+    BuildContext context,
+    List<Map<String, dynamic>> vouchers,
+  ) {
     final checkoutCubit = context.read<CheckoutCubit>();
+    final colors = PlaySpotColors.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.scaffoldBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25.r))),
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25.r)),
+      ),
       builder: (sheetContext) => Container(
         padding: EdgeInsets.all(24.w),
         child: Column(
@@ -59,7 +60,7 @@ class CheckoutVoucherPickerTile extends StatelessWidget {
               text: AppStrings.availableVouchers.tr(),
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
             ),
             SizedBox(height: 20.h),
             Flexible(
@@ -69,38 +70,40 @@ class CheckoutVoucherPickerTile extends StatelessWidget {
                 separatorBuilder: (_, index) => SizedBox(height: 12.h),
                 itemBuilder: (context, index) {
                   final voucher = vouchers[index];
-                  return GestureDetector(
+                  return PlaySpotSurfaceCard(
+                    borderRadius: 15,
+                    padding: EdgeInsets.all(16.w),
+                    backgroundColor: colors.surfaceSunken,
+                    elevated: false,
                     onTap: () {
                       checkoutCubit.selectVoucher(voucher);
                       Navigator.pop(sheetContext);
                     },
-                    child: GlassContainer(
-                      borderRadius: 15,
-                      child: Padding(
-                        padding: EdgeInsets.all(16.w),
-                        child: Row(
+                    child: Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                AppText(
-                                  text: voucher['code'] ?? '',
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.neonBlue,
-                                ),
-                                AppText(
-                                  text: _getRewardDescription(voucher),
-                                  fontSize: 12.sp,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ],
+                            AppText(
+                              text: voucher['code']?.toString() ?? '',
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.bold,
+                              color: colors.accent,
                             ),
-                            const Spacer(),
-                            Icon(Icons.arrow_forward_ios, size: 14.sp, color: AppColors.textSecondary),
+                            AppText(
+                              text: _getRewardDescription(voucher),
+                              fontSize: 12.sp,
+                              color: colors.inkSecondary,
+                            ),
                           ],
                         ),
-                      ),
+                        const Spacer(),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          size: 14.sp,
+                          color: colors.inkSecondary,
+                        ),
+                      ],
                     ),
                   );
                 },

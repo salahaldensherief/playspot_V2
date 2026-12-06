@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../theme/play_spot_theme.dart';
 
 class BackButtonWidget extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -18,30 +19,42 @@ class BackButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Center(
-      child: Container(
-        width: 36.w,
-        height: 36.h,
-        decoration: BoxDecoration(
-          color: backgroundColor ?? Colors.black.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-          icon: Icon(
-            icon ?? Icons.arrow_back,
-            color: color ?? Colors.white,
-            size: 20.sp,
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap:
+                onPressed ??
+                () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  }
+                },
+            child: Center(
+              child: Container(
+                width: 38.w,
+                height: 38.w,
+                decoration: BoxDecoration(
+                  color: backgroundColor ?? colors.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colors.border),
+                  boxShadow: colors.isDark ? const [] : colors.cardShadow,
+                ),
+                child: Icon(
+                  icon ?? Icons.arrow_back_rounded,
+                  color: color ?? colors.ink,
+                  size: 19.sp,
+                ),
+              ),
+            ),
           ),
-          onPressed: onPressed ??
-              () {
-                if (context.canPop()) {
-                  context.pop();
-                } else if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                }
-              },
         ),
       ),
     );

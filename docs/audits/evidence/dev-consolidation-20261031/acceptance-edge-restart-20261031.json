@@ -1,0 +1,9 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "controlledRestart": true,
+  "sameStaffIdentity": true,
+  "authAccountsForEmail": 1,
+  "noVerifierDisabled": true,
+  "cacheSurvivedWithoutServiceEgress": true,
+  "evidence": "Actual owner provisioning replay after Edge stop/start; one real Auth account; no client UI or hosted claim"
+}

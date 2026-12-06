@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/assets_manager.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/widgets/svg_icon/svg_icon_widget.dart';
+import 'package:playspot/art_core/widgets/chips/play_spot_filter_pill.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/art_core/widgets/text_field/app_text_field.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
@@ -72,11 +72,11 @@ class _SearchScreenState extends State<SearchScreen> {
   bool get _hasActiveFilters =>
       _isOpenNowFilter || _sortFilterIndex != 0 || _searchQuery.isNotEmpty;
 
-
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       body: SafeArea(
         child: Column(
           children: [
@@ -90,11 +90,16 @@ class _SearchScreenState extends State<SearchScreen> {
                     previous.status != current.status ||
                     previous.lounges != current.lounges,
                 builder: (context, state) {
-                  if (state.status == SearchStatus.loading && state.lounges.isEmpty) {
+                  if (state.status == SearchStatus.loading &&
+                      state.lounges.isEmpty) {
                     return const AppLoader(size: 40);
                   }
 
                   final lounges = state.lounges;
+
+                  if (state.status == SearchStatus.failure) {
+                    return AppStateView.error(onRetry: _runSearch);
+                  }
 
                   if (lounges.isEmpty) {
                     return Center(
@@ -106,14 +111,14 @@ class _SearchScreenState extends State<SearchScreen> {
                             Icon(
                               Icons.search_off_outlined,
                               size: 64.sp,
-                              color: AppColors.textSecondary,
+                              color: colors.inkSecondary,
                             ),
                             SizedBox(height: 16.h),
                             AppText(
                               text: AppStrings.noLoungesFound.tr(),
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.white,
+                              color: colors.ink,
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -122,16 +127,38 @@ class _SearchScreenState extends State<SearchScreen> {
                     );
                   }
 
-                  return ListView.separated(
-                    padding: EdgeInsets.all(16.w),
-                    itemCount: lounges.length + 1,
-                    separatorBuilder: (context, index) => SizedBox(height: 16.h),
-                    itemBuilder: (context, index) {
-                      if (index == lounges.length) {
-                        return const SafeBottomSpacer();
-                      }
-                      return SearchLoungeCard(lounge: lounges[index]);
-                    },
+                  final sortLabel = _sortFilterIndex == 1
+                      ? AppStrings.highestRated.tr()
+                      : AppStrings.nearest.tr();
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
+                        child: AppText(
+                          text:
+                              '${AppStrings.loungesFoundCount.tr(args: ['${lounges.length}'])} · ${AppStrings.sortedByLabel.tr(args: [sortLabel])}',
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: colors.inkMuted,
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.separated(
+                          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+                          itemCount: lounges.length + 1,
+                          separatorBuilder: (context, index) =>
+                              SizedBox(height: 12.h),
+                          itemBuilder: (context, index) {
+                            if (index == lounges.length) {
+                              return const SafeBottomSpacer();
+                            }
+                            return SearchLoungeCard(lounge: lounges[index]);
+                          },
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -143,11 +170,13 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.fromLTRB(12.w, 8.h, 16.w, 6.h),
       child: Row(
         children: [
           const BackButtonWidget(),
+          SizedBox(width: 6.w),
           Expanded(
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _searchController,
@@ -155,12 +184,20 @@ class _SearchScreenState extends State<SearchScreen> {
                 return AppTextField(
                   controller: _searchController,
                   hint: AppStrings.searchLoungesHint.tr(),
-                  borderRadius: 25.r,
+                  borderRadius: 999,
                   onChanged: _onSearchChanged,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+                  prefixIcon: Icons.search_rounded,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 10.h,
+                  ),
                   suffixIcon: value.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear, color: AppColors.textSecondary),
+                          icon: Icon(
+                            Icons.clear,
+                            color: colors.inkSecondary,
+                            size: 18.sp,
+                          ),
                           onPressed: () {
                             _searchController.clear();
                             _onSearchChanged('');
@@ -171,29 +208,15 @@ class _SearchScreenState extends State<SearchScreen> {
               },
             ),
           ),
-          SizedBox(width: 8.w),
-          InkWell(
-            onTap: _resetAllFilters,
-            borderRadius: BorderRadius.circular(12.r),
-            child: Container(
-              padding: EdgeInsets.all(10.w),
-              decoration: BoxDecoration(
-                color: _hasActiveFilters
-                    ? AppColors.neonBlue.withValues(alpha: 0.15)
-                    : AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: _hasActiveFilters ? AppColors.neonBlue : AppColors.borderDefault,
-                ),
-              ),
-              child: SvgIconWidget(
-                path: AssetsManager.filter,
-                color: _hasActiveFilters ? AppColors.neonBlue : AppColors.white,
-                width: 20.w,
-                height: 20.h,
-              ),
+          if (_hasActiveFilters) ...[
+            SizedBox(width: 4.w),
+            IconButton(
+              onPressed: _resetAllFilters,
+              tooltip: AppStrings.clearSearchFilters.tr(),
+              icon: const Icon(Icons.filter_alt_off_outlined),
+              color: colors.isDark ? colors.secondaryAccent : colors.accent,
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -208,7 +231,7 @@ class _SearchScreenState extends State<SearchScreen> {
     ];
 
     return SizedBox(
-      height: 40.h,
+      height: 38.h,
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
         scrollDirection: Axis.horizontal,
@@ -227,7 +250,9 @@ class _SearchScreenState extends State<SearchScreen> {
             isSelected = _sortFilterIndex == filter['sortIndex'];
           }
 
-          return GestureDetector(
+          return PlaySpotFilterPill(
+            label: label,
+            selected: isSelected,
             onTap: () {
               setState(() {
                 if (filter['isAll'] == true) {
@@ -242,34 +267,6 @@ class _SearchScreenState extends State<SearchScreen> {
               });
               _runSearch();
             },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: EdgeInsets.symmetric(horizontal: 14.w),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.neonBlue.withValues(alpha: 0.15) : AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(
-                  color: isSelected ? AppColors.neonBlue : AppColors.borderDefault,
-                  width: isSelected ? 1.2 : 0.8,
-                ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: AppColors.neonBlue.withValues(alpha: 0.2),
-                          blurRadius: 4.r,
-                          spreadRadius: 1.r,
-                        )
-                      ]
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: AppText(
-                text: label,
-                fontSize: 13.sp,
-                color: isSelected ? AppColors.neonBlue : AppColors.white,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              ),
-            ),
           );
         },
       ),

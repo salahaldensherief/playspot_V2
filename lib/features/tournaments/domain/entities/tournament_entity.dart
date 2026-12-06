@@ -375,6 +375,7 @@ class TournamentEntity extends Equatable {
   final int registeredParticipantsCount;
   final int bracketSize;
   final double entryFee;
+  final double? totalPrizePool;
   final String? rules;
   final String? rulesAr;
   final String? rulesEn;
@@ -418,6 +419,7 @@ class TournamentEntity extends Equatable {
     required this.registeredParticipantsCount,
     required this.bracketSize,
     required this.entryFee,
+    this.totalPrizePool,
     this.rules,
     this.rulesAr,
     this.rulesEn,
@@ -440,48 +442,49 @@ class TournamentEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        titleAr,
-        titleEn,
-        description,
-        descriptionAr,
-        descriptionEn,
-        game,
-        cityId,
-        cityName,
-        loungeId,
-        loungeName,
-        latitude,
-        longitude,
-        mapsLink,
-        imageUrl,
-        bannerUrl,
-        thumbnailUrl,
-        status,
-        maxParticipants,
-        registeredParticipantsCount,
-        bracketSize,
-        entryFee,
-        rules,
-        rulesAr,
-        rulesEn,
-        startDate,
-        endDate,
-        registrationOpensAt,
-        registrationClosesAt,
-        paymentDeadlineMinutes,
-        checkInOpensAt,
-        checkInClosesAt,
-        checkInDeadline,
-        championParticipantId,
-        allowWaitlist,
-        currency,
-        visibilityScope,
-        visibilityRadiusKm,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    title,
+    titleAr,
+    titleEn,
+    description,
+    descriptionAr,
+    descriptionEn,
+    game,
+    cityId,
+    cityName,
+    loungeId,
+    loungeName,
+    latitude,
+    longitude,
+    mapsLink,
+    imageUrl,
+    bannerUrl,
+    thumbnailUrl,
+    status,
+    maxParticipants,
+    registeredParticipantsCount,
+    bracketSize,
+    entryFee,
+    totalPrizePool,
+    rules,
+    rulesAr,
+    rulesEn,
+    startDate,
+    endDate,
+    registrationOpensAt,
+    registrationClosesAt,
+    paymentDeadlineMinutes,
+    checkInOpensAt,
+    checkInClosesAt,
+    checkInDeadline,
+    championParticipantId,
+    allowWaitlist,
+    currency,
+    visibilityScope,
+    visibilityRadiusKm,
+    createdAt,
+    updatedAt,
+  ];
 }
 
 class TournamentParticipantEntity extends Equatable {
@@ -531,27 +534,27 @@ class TournamentParticipantEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        tournamentId,
-        userId,
-        userName,
-        userAvatarUrl,
-        status,
-        paymentStatus,
-        paymentMethod,
-        receiptUrl,
-        paymentDeadline,
-        approvedBy,
-        approvedAt,
-        paymentRejectionReason,
-        checkedIn,
-        checkedInAt,
-        waitlistPosition,
-        cashReceivedBy,
-        cashReceivedAt,
-        cashReferenceNote,
-        createdAt,
-      ];
+    id,
+    tournamentId,
+    userId,
+    userName,
+    userAvatarUrl,
+    status,
+    paymentStatus,
+    paymentMethod,
+    receiptUrl,
+    paymentDeadline,
+    approvedBy,
+    approvedAt,
+    paymentRejectionReason,
+    checkedIn,
+    checkedInAt,
+    waitlistPosition,
+    cashReceivedBy,
+    cashReceivedAt,
+    cashReferenceNote,
+    createdAt,
+  ];
 }
 
 class TournamentMatchEntity extends Equatable {
@@ -559,6 +562,7 @@ class TournamentMatchEntity extends Equatable {
   final String tournamentId;
   final int roundNumber;
   final int matchOrder;
+  final String matchType;
   final String? player1Id;
   final String? player1Name;
   final String? player1Avatar;
@@ -593,6 +597,7 @@ class TournamentMatchEntity extends Equatable {
     required this.tournamentId,
     required this.roundNumber,
     required this.matchOrder,
+    this.matchType = 'bracket',
     this.player1Id,
     this.player1Name,
     this.player1Avatar,
@@ -623,43 +628,45 @@ class TournamentMatchEntity extends Equatable {
     this.resolutionNotes,
   });
 
-  bool get isBye => player1Id == null || player2Id == null;
+  bool get isBye => status == MatchStatus.walkover;
+  bool get isThirdPlace => matchType == 'third_place';
 
   @override
   List<Object?> get props => [
-        id,
-        tournamentId,
-        roundNumber,
-        matchOrder,
-        player1Id,
-        player1Name,
-        player1Avatar,
-        player1Score,
-        player2Id,
-        player2Name,
-        player2Avatar,
-        player2Score,
-        winnerId,
-        nextMatchId,
-        nextMatchSlot,
-        roomId,
-        stationNumber,
-        scheduledAt,
-        scheduledEndAt,
-        startedAt,
-        completedAt,
-        status,
-        proofUrl,
-        submittedBy,
-        resultSubmittedAt,
-        confirmationDeadline,
-        disputeReason,
-        disputedBy,
-        disputedAt,
-        resolvedBy,
-        resolvedAt,
-        resolutionNotes,
-      ];
+    id,
+    tournamentId,
+    roundNumber,
+    matchOrder,
+    matchType,
+    player1Id,
+    player1Name,
+    player1Avatar,
+    player1Score,
+    player2Id,
+    player2Name,
+    player2Avatar,
+    player2Score,
+    winnerId,
+    nextMatchId,
+    nextMatchSlot,
+    roomId,
+    stationNumber,
+    scheduledAt,
+    scheduledEndAt,
+    startedAt,
+    completedAt,
+    status,
+    proofUrl,
+    submittedBy,
+    resultSubmittedAt,
+    confirmationDeadline,
+    disputeReason,
+    disputedBy,
+    disputedAt,
+    resolvedBy,
+    resolvedAt,
+    resolutionNotes,
+  ];
 }
 
 class TournamentPrizeEntity extends Equatable {
@@ -697,21 +704,21 @@ class TournamentPrizeEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        tournamentId,
-        placement,
-        title,
-        prizeTitleAr,
-        prizeTitleEn,
-        prizeType,
-        amount,
-        cashAmount,
-        points,
-        bonus,
-        productName,
-        description,
-        metadata,
-      ];
+    id,
+    tournamentId,
+    placement,
+    title,
+    prizeTitleAr,
+    prizeTitleEn,
+    prizeType,
+    amount,
+    cashAmount,
+    points,
+    bonus,
+    productName,
+    description,
+    metadata,
+  ];
 }
 
 class TournamentPlacementEntity extends Equatable {
@@ -735,13 +742,12 @@ class TournamentPlacementEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        tournamentId,
-        userId,
-        userName,
-        rank,
-        pointsEarned,
-        prizeAmount,
-      ];
+    id,
+    tournamentId,
+    userId,
+    userName,
+    rank,
+    pointsEarned,
+    prizeAmount,
+  ];
 }
-

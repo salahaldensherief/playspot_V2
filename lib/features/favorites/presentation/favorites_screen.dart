@@ -1,8 +1,11 @@
+import 'package:playspot/art_core/app_strings.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/helper/screens_size_handler.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/theme/app_sizes.dart';
 import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
@@ -32,21 +35,28 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: colors.canvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        centerTitle: true,
         leading: const BackButtonWidget(),
-        title: const AppText(
-          text: "My Favorites",
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
+        title: AppText(
+          text: AppStrings.favoritesTitle.tr(),
+          color: colors.ink,
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w800,
         ),
       ),
       body: AppRefreshIndicator(
         onRefresh: () => context.read<FavoritesCubit>().getFavoriteLounges(),
         child: BlocBuilder<FavoritesCubit, FavoritesState>(
+          buildWhen: (prev, curr) =>
+              prev.status != curr.status ||
+              prev.favoriteLounges != curr.favoriteLounges,
           builder: (context, state) {
             if (state.status == FavoritesStatus.loading) {
               return const AppLoader(size: 40);
@@ -54,7 +64,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
             if (state.status == FavoritesStatus.failure) {
               return AppStateView.error(
-                title: state.errorMessage ?? "Error loading favorites",
+                title: AppStrings.favoritesLoadError.tr(),
                 onRetry: () =>
                     context.read<FavoritesCubit>().getFavoriteLounges(),
               );
@@ -62,11 +72,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
             if (state.favoriteLounges.isEmpty) {
               return AppStateView.empty(
-                title: "No favorites yet",
-                subtitle: "Your favorite lounges will appear here",
+                title: AppStrings.favoritesEmptyTitle.tr(),
+                subtitle: AppStrings.favoritesEmptyDescription.tr(),
                 icon: Icons.favorite_border,
               );
             }
+
+            final textScale = MediaQuery.textScalerOf(context).scale(1);
+            final columns = DeviceTypeHelper.gridColumnCount(
+              context,
+              textScale: textScale,
+            );
 
             return CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -75,31 +91,26 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   padding: EdgeInsets.all(AppSizes.screenPadding),
                   sliver: SliverGrid(
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                      crossAxisCount: columns,
                       crossAxisSpacing: AppSizes.w12,
                       mainAxisSpacing: AppSizes.s12,
-                      mainAxisExtent: 215.h,
+                      mainAxisExtent: columns == 1 ? 250.h : 206.h,
                     ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final lounge = state.favoriteLounges[index];
-                        final heroTag = 'lounge_${lounge.id}_fav';
-                        return LoungeCard(
-                          lounge: lounge,
-                          heroTag: heroTag,
-                          onTap: () {
-                            context.pushNamed(
-                              RouterKeys.loungeDetails,
-                              extra: {
-                                'lounge': lounge,
-                                'heroTag': heroTag,
-                              },
-                            );
-                          },
-                        );
-                      },
-                      childCount: state.favoriteLounges.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final lounge = state.favoriteLounges[index];
+                      final heroTag = 'lounge_${lounge.id}_fav';
+                      return LoungeCard(
+                        lounge: lounge,
+                        heroTag: heroTag,
+                        compact: columns > 1,
+                        onTap: () {
+                          context.pushNamed(
+                            RouterKeys.loungeDetails,
+                            extra: {'lounge': lounge, 'heroTag': heroTag},
+                          );
+                        },
+                      );
+                    }, childCount: state.favoriteLounges.length),
                   ),
                 ),
                 const SliverBottomSpacing(),

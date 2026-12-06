@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -34,7 +35,9 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        context.read<ActiveSessionCubit>().loadActiveSession(bookingId: widget.bookingId);
+        context.read<ActiveSessionCubit>().loadActiveSession(
+          bookingId: widget.bookingId,
+        );
       }
     });
   }
@@ -52,7 +55,8 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
               prev.session?.extensionStatus != curr.session?.extensionStatus ||
               prev.session?.endTime != curr.session?.endTime ||
               (prev.status != curr.status &&
-                  (curr.status == ActiveSessionStatus.empty || curr.status == ActiveSessionStatus.loaded)),
+                  (curr.status == ActiveSessionStatus.empty ||
+                      curr.status == ActiveSessionStatus.loaded)),
           listener: (context, state) {
             final session = state.session;
             if (state.status == ActiveSessionStatus.loaded &&
@@ -106,45 +110,40 @@ class _ActiveSessionScreenState extends State<ActiveSessionScreen> {
                 (state.extendStatus == ActionStatus.error ||
                     state.orderStatus == ActionStatus.error ||
                     state.staffRequestStatus == ActionStatus.error)) {
-              GameHudToast.show(
-                context,
-                errorMsg,
-                type: ToastType.error,
-              );
+              GameHudToast.show(context, errorMsg, type: ToastType.error);
             }
           },
           child: Scaffold(
+            backgroundColor: PlaySpotColors.of(context).canvas,
             appBar: AppBar(
               title: AppText(
                 text: AppStrings.activeSession.tr(),
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: PlaySpotColors.of(context).ink,
               ),
               backgroundColor: Colors.transparent,
               elevation: 0,
               centerTitle: true,
               leading: const BackButtonWidget(),
             ),
-            body: Stack(
-              children: [
-                const ActiveSessionBody(),
-                if (_showExtensionBanner)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: ExtensionPromptCard(
-                      initialMinutes: _extensionBannerMinutes,
-                      onDismiss: () {
-                        setState(() {
-                          _showExtensionBanner = false;
-                        });
-                      },
-                    ),
-                  ),
-              ],
-            ),
+            body: const ActiveSessionBody(),
+            bottomNavigationBar:
+                _showExtensionBanner &&
+                    context
+                            .watch<ActiveSessionCubit>()
+                            .state
+                            .session
+                            ?.isOpenTime !=
+                        true
+                ? ExtensionPromptCard(
+                    initialMinutes: _extensionBannerMinutes,
+                    onDismiss: () {
+                      if (!mounted) return;
+                      setState(() => _showExtensionBanner = false);
+                    },
+                  )
+                : null,
           ),
         ),
       ),

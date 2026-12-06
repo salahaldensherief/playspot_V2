@@ -1,0 +1,113 @@
+{
+  "source": {
+    "mobile": "fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2",
+    "backend": "a92e9c53f082a011ef6331b4302978878f1d986c",
+    "dashboard": "139ef002f5bdaf407c61962bc51591f8a68b9310"
+  },
+  "artifacts": [
+    {
+      "name": "PlaySpot-1.0.0+1-fbd5b271-LOCAL-ONLY.aab",
+      "sha256": "42a693d7d727efd8b405d9287715904bbd6d580b774f4c80afcc41c6e74923d0"
+    },
+    {
+      "name": "PlaySpot-1.0.0+1-fbd5b271-LOCAL-ONLY.apk",
+      "sha256": "0b5694b76ba621dcd1bc3c8bd310ba5397889eb1ae9cbf8d2bff8e767c2b0177"
+    },
+    {
+      "name": "Mobile-Web-fbd5b271-BUNDLED-LOCAL-ONLY.zip",
+      "sha256": "3a01154321c0b360c65c592ad9f19c6bdf599f29e1bf7948018fd77e9747a4be"
+    },
+    {
+      "name": "Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip",
+      "sha256": "85e4bbd010fe408fed388eda39b3d38300b37b6c159d30c0e1c0c990848cf6ce"
+    }
+  ],
+  "api": "http://127.0.0.1:56821",
+  "postgres": "17.11",
+  "syntheticMarker": true,
+  "reviewedDiscoveryBodiesMatch": true,
+  "databaseVerification": "Focused read-only identity/function/scenario check; not full catalog revalidation",
+  "authenticatedRoles": [
+    "owner",
+    "cashier",
+    "customer",
+    "cashier_deposit_branch"
+  ],
+  "lounges": [
+    {
+      "id": "0d67a040-798d-4248-a7c8-61b4f1243c39",
+      "name": "LOCAL SYNTHETIC DEV",
+      "name_ar": "صالة اختبار محلية",
+      "name_en": "Local synthetic lounge",
+      "require_deposit_for_future": false,
+      "future_deposit_percentage": 20,
+      "allow_cash_payment": true
+    },
+    {
+      "id": "3d494eba-442a-4cf4-aee4-9389d917a88f",
+      "name": "SYNTHETIC ACTIVITY CLIENT ACCEPTANCE",
+      "name_ar": "اختبار عميل الأنشطة",
+      "name_en": "Synthetic activity clients",
+      "require_deposit_for_future": true,
+      "future_deposit_percentage": 20,
+      "allow_cash_payment": true
+    },
+    {
+      "id": "f03b3081-22c2-4320-9148-fda6b8447ccb",
+      "name": "SYNTHETIC NO DEPOSIT CLIENTS",
+      "name_ar": null,
+      "name_en": null,
+      "require_deposit_for_future": false,
+      "future_deposit_percentage": 20,
+      "allow_cash_payment": false
+    }
+  ],
+  "rooms": [
+    {
+      "id": "32ffd6e4-db8a-4a4a-afde-8e76c85e7a21",
+      "lounge_id": "0d67a040-798d-4248-a7c8-61b4f1243c39",
+      "name": "PS5 1",
+      "hourly_rate_single": "100"
+    },
+    {
+      "id": "67806bb4-d494-40fb-a9eb-29c4aa085331",
+      "lounge_id": "3d494eba-442a-4cf4-aee4-9389d917a88f",
+      "name": "Synthetic activity room",
+      "hourly_rate_single": "100.0"
+    },
+    {
+      "id": "daa9e955-a30a-410f-aae6-5b1650e9cc43",
+      "lounge_id": "f03b3081-22c2-4320-9148-fda6b8447ccb",
+      "name": "No deposit activities",
+      "hourly_rate_single": "100.0"
+    }
+  ],
+  "activities": [
+    {
+      "room_id": "67806bb4-d494-40fb-a9eb-29c4aa085331",
+      "label": "كوتشينة / Cards",
+      "name": "synthetic-client-cards",
+      "mode": "mixed",
+      "hourly_rate_minor": "8000",
+      "enabled": true
+    },
+    {
+      "room_id": "67806bb4-d494-40fb-a9eb-29c4aa085331",
+      "label": "لعبة كورة / Football",
+      "name": "synthetic-client-football-game",
+      "mode": "mixed",
+      "hourly_rate_minor": null,
+      "enabled": true
+    },
+    {
+      "room_id": "daa9e955-a30a-410f-aae6-5b1650e9cc43",
+      "label": "كوتشينة / Cards",
+      "name": "synthetic-postpay-ab479328-1bd9-4b13-8153-6d7ad42d1cf6",
+      "mode": "mixed",
+      "hourly_rate_minor": "6000",
+      "enabled": true
+    }
+  ],
+  "financialWrites": false,
+  "manualUIAcceptance": "PENDING"
+}

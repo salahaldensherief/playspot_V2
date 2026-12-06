@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
 import 'rating_display_widget.dart';
 
 /// Interactive rating input widget allowing users to select half-star increments
@@ -12,7 +11,7 @@ class InteractiveRatingInput extends StatefulWidget {
   final double step;
   final double starSize;
   final double spacing;
-  final Color filledColor;
+  final Color? filledColor;
   final Color? unfilledColor;
 
   const InteractiveRatingInput({
@@ -24,7 +23,7 @@ class InteractiveRatingInput extends StatefulWidget {
     this.step = 0.5,
     this.starSize = 44,
     this.spacing = 8,
-    this.filledColor = AppColors.warning,
+    this.filledColor,
     this.unfilledColor,
   });
 
@@ -52,7 +51,9 @@ class _InteractiveRatingInputState extends State<InteractiveRatingInput> {
   }
 
   double _snapRating(double rawRating) {
-    if (widget.step <= 0) return rawRating.clamp(widget.minRating, widget.maxRating.toDouble());
+    if (widget.step <= 0) {
+      return rawRating.clamp(widget.minRating, widget.maxRating.toDouble());
+    }
     final snapped = (rawRating / widget.step).round() * widget.step;
     return snapped.clamp(widget.minRating, widget.maxRating.toDouble());
   }
@@ -83,13 +84,21 @@ class _InteractiveRatingInputState extends State<InteractiveRatingInput> {
           onTapDown: (details) {
             final renderBox = context.findRenderObject() as RenderBox?;
             if (renderBox != null) {
-              _updateRatingFromOffset(details.localPosition, renderBox.size, isRtl);
+              _updateRatingFromOffset(
+                details.localPosition,
+                renderBox.size,
+                isRtl,
+              );
             }
           },
           onPanUpdate: (details) {
             final renderBox = context.findRenderObject() as RenderBox?;
             if (renderBox != null) {
-              _updateRatingFromOffset(details.localPosition, renderBox.size, isRtl);
+              _updateRatingFromOffset(
+                details.localPosition,
+                renderBox.size,
+                isRtl,
+              );
             }
           },
           child: RatingDisplayWidget(

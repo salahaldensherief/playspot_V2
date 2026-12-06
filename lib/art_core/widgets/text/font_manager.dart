@@ -1,14 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 
 class FontsManager {
-  static const String englishFontFamily = "Orbitron";
+  static const String englishFontFamily = 'Tajawal';
 
-  /// Returns Tajawal Google Font for Arabic
-  static String get arabicFontFamily => GoogleFonts.tajawal().fontFamily ?? 'Tajawal';
+  /// Bundled Arabic family, available without network access.
+  static const String arabicFontFamily = 'Tajawal';
 
   /// Helper to check if current locale is Arabic
   static bool isArabic(BuildContext context) {
@@ -44,14 +43,17 @@ class FontsManager {
 
   /// Calculates balanced font weight for Arabic vs English
   static FontWeight getFontWeight(BuildContext context, FontWeight? weight) {
+    final w = weight ?? FontWeight.w400;
     if (isArabic(context)) {
-      final w = weight ?? FontWeight.w400;
-      // Upgrade regular (w400) to Medium (w500) for Arabic to match Orbitron's visual presence
+      // Upgrade regular (w400) to Medium (w500) for Arabic to match visual presence
       if (w == FontWeight.w400) return FontWeight.w500;
       if (w == FontWeight.w300) return FontWeight.w400;
       return w;
     }
-    return weight ?? FontWeight.w400;
+    // Tajawal-Bold (w700) merges the lowercase 'i' tittle at small Latin sizes;
+    // w600 resolves to crisp Tajawal-Medium while w800 keeps ExtraBold headlines.
+    if (w == FontWeight.w700) return FontWeight.w600;
+    return w;
   }
 
   /// Calculates proper letter spacing (Arabic cursive script breaks if letterSpacing > 0)
@@ -76,22 +78,40 @@ class FontsManager {
     TextStyle? baseStyle,
   }) {
     final isAr = isArabic(context);
-    final rawSize = fontSize ?? 14.sp;
+    final rawSize = fontSize ?? baseStyle?.fontSize ?? 14.sp;
     final finalSize = getScaledFontSize(context, rawSize);
-    final finalFamily = fontFamily ?? (isAr ? arabicFontFamily : englishFontFamily);
-    final finalWeight = getFontWeight(context, fontWeight ?? baseStyle?.fontWeight);
-    final finalHeight = getLineHeight(context, height: height ?? baseStyle?.height);
-    final finalLetterSpacing = getLetterSpacing(context, letterSpacing ?? baseStyle?.letterSpacing);
+    final finalFamily = isAr
+        ? arabicFontFamily
+        : (fontFamily ?? englishFontFamily);
+    // Lounge names and addresses can contain Arabic in the English interface.
+    // Orbitron does not contain those glyphs; use the bundled family offline.
+    final fallbackFamilies = <String>{
+      ...?baseStyle?.fontFamilyFallback,
+      if (finalFamily != arabicFontFamily) arabicFontFamily,
+    }.toList();
+    final finalWeight = getFontWeight(
+      context,
+      fontWeight ?? baseStyle?.fontWeight,
+    );
+    final finalHeight = getLineHeight(
+      context,
+      height: height ?? baseStyle?.height,
+    );
+    final finalLetterSpacing = getLetterSpacing(
+      context,
+      letterSpacing ?? baseStyle?.letterSpacing,
+    );
 
-    final defaultColor = color ??
+    final defaultColor =
+        color ??
         baseStyle?.color ??
-        Theme.of(context).textTheme.bodyMedium?.color ??
-        AppColors.primary;
+        PlaySpotColors.of(context).ink;
 
     if (baseStyle != null) {
       return baseStyle.copyWith(
         fontSize: finalSize,
         fontFamily: finalFamily,
+        fontFamilyFallback: fallbackFamilies,
         fontWeight: finalWeight,
         color: defaultColor,
         height: finalHeight,
@@ -107,6 +127,7 @@ class FontsManager {
       fontWeight: finalWeight,
       height: finalHeight,
       fontFamily: finalFamily,
+      fontFamilyFallback: fallbackFamilies,
       letterSpacing: finalLetterSpacing,
       decoration: textDecoration,
       decorationColor: defaultColor,

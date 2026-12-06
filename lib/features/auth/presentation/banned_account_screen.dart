@@ -4,12 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
@@ -21,10 +22,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class BannedAccountScreen extends StatefulWidget {
   final String? reason;
 
-  const BannedAccountScreen({
-    super.key,
-    this.reason,
-  });
+  const BannedAccountScreen({super.key, this.reason});
 
   @override
   State<BannedAccountScreen> createState() => _BannedAccountScreenState();
@@ -38,10 +36,13 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
     String targetPhone = '';
     try {
       final settings = await sl<SupportRemoteDataSource>().getSupportSettings();
-      targetPhone = settings['whatsapp_phone']?.toString().trim() ??
+      targetPhone =
+          settings['whatsapp_phone']?.toString().trim() ??
           settings['support_phone']?.toString().trim() ??
           '';
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('BannedAccountScreen support settings lookup failed: $e');
+    }
 
     if (mounted) {
       setState(() => _isLoadingSupport = false);
@@ -50,7 +51,7 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
     if (targetPhone.isNotEmpty) {
       await ContactLauncherService.launchWhatsApp(
         phone: targetPhone,
-        message: 'مرحباً فِريق دعم PlaySpot 👋\nتم حظر حسابي وأود الاستفسار حول ذلك.',
+        message: AppStrings.bannedSupportWhatsAppMessage.tr(),
       );
     } else if (mounted) {
       GameHudToast.show(
@@ -63,8 +64,12 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
+    final reasonText = widget.reason?.trim() ?? '';
+
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: colors.canvas,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
@@ -75,23 +80,16 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
               Container(
                 padding: EdgeInsets.all(24.w),
                 decoration: BoxDecoration(
-                  color: AppColors.danger.withValues(alpha: 0.12),
+                  color: colors.dangerSoft,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppColors.danger.withValues(alpha: 0.35),
+                    color: colors.danger.withValues(alpha: 0.35),
                     width: 2.0,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.danger.withValues(alpha: 0.15),
-                      blurRadius: 16.r,
-                      spreadRadius: 2.r,
-                    ),
-                  ],
                 ),
                 child: Icon(
                   Icons.block_rounded,
-                  color: AppColors.danger,
+                  color: colors.danger,
                   size: 64.sp,
                 ),
               ),
@@ -100,41 +98,42 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
                 text: AppStrings.accountBannedTitle.tr(),
                 fontSize: 22.sp,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: colors.ink,
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 12.h),
               AppText(
                 text: AppStrings.accountBannedMsg.tr(),
                 fontSize: 14.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 textAlign: TextAlign.center,
                 height: 1.5,
               ),
-              if (widget.reason != null && widget.reason!.trim().isNotEmpty) ...[
+              if (reasonText.isNotEmpty) ...[
                 SizedBox(height: 24.h),
-                GlassContainer(
-                  borderRadius: 16,
-                  child: Padding(
-                    padding: EdgeInsets.all(16.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppText(
-                          text: AppStrings.bannedReasonLabel.tr(),
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.danger,
-                        ),
-                        SizedBox(height: 6.h),
-                        AppText(
-                          text: widget.reason!.trim(),
-                          fontSize: 12.5.sp,
-                          color: Colors.white,
-                          height: 1.4,
-                        ),
-                      ],
-                    ),
+                PlaySpotSurfaceCard(
+                  borderRadius: 18,
+                  padding: EdgeInsets.all(16.w),
+                  backgroundColor: colors.dangerSoft,
+                  borderColor: colors.danger.withValues(alpha: 0.4),
+                  elevated: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppText(
+                        text: AppStrings.bannedReasonLabel.tr(),
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: colors.danger,
+                      ),
+                      SizedBox(height: 6.h),
+                      AppText(
+                        text: reasonText,
+                        fontSize: 12.5.sp,
+                        color: colors.ink,
+                        height: 1.4,
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -142,25 +141,24 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
               AppButton(
                 content: ButtonContent(
                   label: AppStrings.supportContactUs.tr(),
-                  icon: const Icon(Icons.support_agent_rounded, color: Colors.white),
+                  icon: Icon(
+                    Icons.support_agent_rounded,
+                    color: colors.onAccent,
+                  ),
                 ),
                 behavior: ButtonBehavior.tap(
                   isLoading: _isLoadingSupport,
                   onTap: _contactSupport,
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 52.h,
-                  borderRadius: 14.r,
-                  gradient: const LinearGradient(
-                    colors: [AppColors.neonBlue, AppColors.neonPurple],
-                  ),
+                  height: 50.h,
+                  borderRadius: 999,
+                  gradient: colors.primaryGradient,
                 ),
               ),
               SizedBox(height: 12.h),
               AppButton(
-                content: ButtonContent(
-                  label: AppStrings.logOut.tr(),
-                ),
+                content: ButtonContent(label: AppStrings.logOut.tr()),
                 behavior: ButtonBehavior.tap(
                   onTap: () async {
                     await Supabase.instance.client.auth.signOut();
@@ -170,17 +168,19 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
                   },
                 ),
                 buttonConfig: ButtonConfig(
-                  height: 48.h,
+                  height: 46.h,
                   backgroundColor: Colors.transparent,
-                  borderColor: AppColors.borderDefault,
-                  borderRadius: 14.r,
+                  borderColor: colors.borderStrong,
+                  isOutlined: true,
+                  borderRadius: 999,
                   textStyle: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SafeBottomSpacer(extraPadding: 20),
+              const SafeBottomSpacer(),
             ],
           ),
         ),

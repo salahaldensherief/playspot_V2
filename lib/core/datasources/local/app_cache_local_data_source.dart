@@ -5,6 +5,8 @@ import '../../../features/home/data/models/category_model.dart';
 import '../../../features/home/data/models/promo_model.dart';
 import '../../../features/lounge_details/data/models/room_model.dart';
 import '../../../features/lounge_details/data/models/extra_model.dart';
+import '../../../features/my_bookings/data/models/booking_model.dart';
+import '../../../art_core/utils/app_logger.dart';
 
 abstract class AppCacheLocalDataSource {
   // Lounge Profile Cache
@@ -32,6 +34,11 @@ abstract class AppCacheLocalDataSource {
   List<PromoModel>? getCachedPromotions();
   Future<void> invalidatePromotions();
 
+  // My Bookings Cache
+  Future<void> cacheMyBookings(List<BookingModel> bookings);
+  List<BookingModel>? getCachedMyBookings();
+  Future<void> invalidateMyBookings();
+
   // Clear all cache on Logout
   Future<void> clearAllCache();
 }
@@ -41,9 +48,9 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
 
   AppCacheLocalDataSourceImpl([GetStorage? box]) : _box = box ?? GetStorage();
 
-  String _loungeKey(String id) => '${CachingKey.LOUNGE_PROFILES_PREFIX}$id';
-  String _roomsKey(String id) => '${CachingKey.LOUNGE_ROOMS_PREFIX}$id';
-  String _extrasKey(String id) => '${CachingKey.LOUNGE_EXTRAS_PREFIX}$id';
+  String _loungeKey(String id) => '${CachingKey.loungeProfilesPrefix}$id';
+  String _roomsKey(String id) => '${CachingKey.loungeRoomsPrefix}$id';
+  String _extrasKey(String id) => '${CachingKey.loungeExtrasPrefix}$id';
 
   @override
   Future<void> cacheLoungeProfile(String loungeId, LoungeModel lounge) async {
@@ -117,12 +124,12 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
   @override
   Future<void> cacheCategories(List<CategoryModel> categories) async {
     final jsonList = categories.map((c) => c.toJson()).toList();
-    await _box.write(CachingKey.CATEGORIES_CACHE, jsonList);
+    await _box.write(CachingKey.categoriesCache, jsonList);
   }
 
   @override
   List<CategoryModel>? getCachedCategories() {
-    final rawList = _box.read(CachingKey.CATEGORIES_CACHE);
+    final rawList = _box.read(CachingKey.categoriesCache);
     if (rawList == null || rawList is! List) return null;
     try {
       return rawList
@@ -135,18 +142,18 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
 
   @override
   Future<void> invalidateCategories() async {
-    await _box.remove(CachingKey.CATEGORIES_CACHE);
+    await _box.remove(CachingKey.categoriesCache);
   }
 
   @override
   Future<void> cachePromotions(List<PromoModel> promotions) async {
     final jsonList = promotions.map((p) => p.toJson()).toList();
-    await _box.write(CachingKey.PROMOTIONS_CACHE, jsonList);
+    await _box.write(CachingKey.promotionsCache, jsonList);
   }
 
   @override
   List<PromoModel>? getCachedPromotions() {
-    final rawList = _box.read(CachingKey.PROMOTIONS_CACHE);
+    final rawList = _box.read(CachingKey.promotionsCache);
     if (rawList == null || rawList is! List) return null;
     try {
       return rawList
@@ -159,18 +166,51 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
 
   @override
   Future<void> invalidatePromotions() async {
-    await _box.remove(CachingKey.PROMOTIONS_CACHE);
+    await _box.remove(CachingKey.promotionsCache);
+  }
+
+  @override
+  Future<void> cacheMyBookings(List<BookingModel> bookings) async {
+    final jsonList = bookings.map((b) => b.toJson()).toList();
+    await _box.write(CachingKey.myBookingsCache, jsonList);
+  }
+
+  @override
+  List<BookingModel>? getCachedMyBookings() {
+    final rawList = _box.read(CachingKey.myBookingsCache);
+    if (rawList == null || rawList is! List) return null;
+    try {
+      return rawList
+          .whereType<Map>()
+          .map((e) => BookingModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (e) {
+      AppLogger.debug(
+        'AppCacheLocalDataSourceImpl.getCachedMyBookings decode failed: $e',
+      );
+      return null;
+    }
+  }
+
+  @override
+  Future<void> invalidateMyBookings() async {
+    await _box.remove(CachingKey.myBookingsCache);
   }
 
   @override
   Future<void> clearAllCache() async {
     final keys = _box.getKeys<Iterable<String>>();
-    final keysToRemove = keys.where((k) =>
-        k.startsWith(CachingKey.LOUNGE_PROFILES_PREFIX) ||
-        k.startsWith(CachingKey.LOUNGE_ROOMS_PREFIX) ||
-        k.startsWith(CachingKey.LOUNGE_EXTRAS_PREFIX) ||
-        k == CachingKey.CATEGORIES_CACHE ||
-        k == CachingKey.PROMOTIONS_CACHE).toList();
+    final keysToRemove = keys
+        .where(
+          (k) =>
+              k.startsWith(CachingKey.loungeProfilesPrefix) ||
+              k.startsWith(CachingKey.loungeRoomsPrefix) ||
+              k.startsWith(CachingKey.loungeExtrasPrefix) ||
+              k == CachingKey.categoriesCache ||
+              k == CachingKey.promotionsCache ||
+              k == CachingKey.myBookingsCache,
+        )
+        .toList();
 
     for (final key in keysToRemove) {
       await _box.remove(key);

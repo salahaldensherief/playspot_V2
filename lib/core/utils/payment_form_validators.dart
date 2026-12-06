@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'app_validators.dart';
 
 /// Form validation utilities for manual payment and payment proof submission
@@ -34,11 +36,9 @@ class PaymentFormValidators {
   }
 
   /// Returns error string for sender account if invalid, or null if valid.
-  static String? validateSenderAccount(String? value, {bool isArabic = true}) {
+  static String? validateSenderAccount(String? value) {
     if (!isValidSenderAccount(value)) {
-      return isArabic
-          ? 'يرجى إدخال رقم محفظة مصري صحيح (11 رقم) أو عنوان InstaPay (مثال: name@instapay)'
-          : 'Please enter a valid 11-digit Egyptian phone or InstaPay handle (e.g., name@instapay)';
+      return AppStrings.invalidSenderAccount.tr();
     }
     return null;
   }
@@ -89,11 +89,9 @@ class PaymentFormValidators {
   }
 
   /// Returns error string for transaction reference if invalid, or null if valid.
-  static String? validateTransactionReference(String? value, {bool isArabic = true}) {
+  static String? validateTransactionReference(String? value) {
     if (!isValidTransactionReference(value)) {
-      return isArabic
-          ? 'يرجى إدخال رقم مرجعي صحيح للعملية (6 أرقام/حروف على الأقل بدون قيم وهمية)'
-          : 'Please enter a valid transaction reference (at least 6 characters, no dummy values)';
+      return AppStrings.invalidTransactionReference.tr();
     }
     return null;
   }

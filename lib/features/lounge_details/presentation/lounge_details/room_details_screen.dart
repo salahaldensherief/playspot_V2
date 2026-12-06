@@ -2,8 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/features/lounge_details/domain/repositories/lounge_details_repository.dart';
@@ -33,60 +34,77 @@ class _RoomDetailsScreenState extends State<RoomDetailsScreen> {
   }
 
   Future<void> _loadData() async {
-    final roomRes = await sl<LoungeDetailsRepository>().getRoomById(widget.roomId);
-    
-    roomRes.fold(
-      (l) => setState(() { _error = l.message; _isLoading = false; }),
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    final roomRes = await sl<LoungeDetailsRepository>().getRoomById(
+      widget.roomId,
+    );
+    if (!mounted) return;
+    await roomRes.fold<Future<void>>(
+      (failure) async => _showError(failure.message),
       (room) async {
         if (room == null) {
-          setState(() { _error = AppStrings.roomNotFound.tr(); _isLoading = false; });
+          _showError(AppStrings.roomNotFound.tr());
           return;
         }
-        
-        final loungeRes = await sl<HomeRepository>().getLoungeById(room.loungeId);
-        loungeRes.fold(
-          (l) => setState(() { _error = l.message; _isLoading = false; }),
-          (lounge) {
-            if (lounge == null) {
-              setState(() { _error = AppStrings.loungeNotFound.tr(); _isLoading = false; });
-              return;
-            }
-            if (mounted) {
-              setState(() {
-                _lounge = lounge;
-                _roomIdToSelect = room.id;
-                _isLoading = false;
-              });
-              final cubit = context.read<LoungeDetailsCubit>();
-              cubit.init(lounge);
-              if (_roomIdToSelect != null) {
-                cubit.toggleRoomSelection(_roomIdToSelect!);
-              }
-            }
-          }
+
+        final loungeRes = await sl<HomeRepository>().getLoungeById(
+          room.loungeId,
         );
-      }
+        if (!mounted) return;
+        loungeRes.fold((failure) => _showError(failure.message), (lounge) {
+          if (lounge == null) {
+            _showError(AppStrings.loungeNotFound.tr());
+            return;
+          }
+          setState(() {
+            _lounge = lounge;
+            _roomIdToSelect = room.id;
+            _isLoading = false;
+          });
+          final cubit = context.read<LoungeDetailsCubit>();
+          cubit.init(lounge);
+          if (_roomIdToSelect case final roomId?) {
+            cubit.toggleRoomSelection(roomId);
+          }
+        });
+      },
     );
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    setState(() {
+      _error = message;
+      _isLoading = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
-        body: AppLoader(size: 40),
-      );
-    }
-
-    if (_error != null) {
       return Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
-        body: Center(child: AppText(text: _error!, color: Colors.white)),
+        backgroundColor: colors.canvas,
+        body: const AppLoader(size: 40),
       );
     }
 
-    if (_lounge != null) {
-      return LoungeDetailsScreen(lounge: _lounge!);
+    if (_error case final error?) {
+      return Scaffold(
+        backgroundColor: colors.canvas,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          leading: const BackButtonWidget(),
+        ),
+        body: AppStateView.error(title: error, onRetry: _loadData),
+      );
+    }
+
+    if (_lounge case final lounge?) {
+      return LoungeDetailsScreen(lounge: lounge);
     }
 
     return const SizedBox.shrink();

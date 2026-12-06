@@ -1,9 +1,18 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/utils/repository_helper.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:playspot/features/booking/data/models/booking_price_quote_model.dart';
+import 'package:playspot/features/booking/data/models/lounge_price_range_model.dart';
+import 'package:playspot/features/booking/data/models/room_slot_price_model.dart';
+import 'package:playspot/features/booking/domain/entities/booking_price_quote.dart';
+import 'package:playspot/features/booking/domain/entities/lounge_price_range.dart';
+import 'package:playspot/features/booking/domain/entities/room_slot_price.dart';
 import 'package:playspot/features/booking/domain/repositories/booking_repository.dart';
 import 'package:playspot/features/booking/data/datasources/remote/booking_remote_data_source.dart';
-import 'package:playspot/features/booking/data/models/booking_params.dart';
 import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
 
 class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
@@ -92,8 +101,8 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
     String? senderWalletPhone,
     String? receiptUrl,
   }) async {
-    return await callRepository(
-      () => _remoteDataSource.createBookingCheckout(
+    try {
+      final res = await _remoteDataSource.createBookingCheckout(
         holdToken: holdToken,
         roomRequests: roomRequests,
         extraItems: extraItems,
@@ -101,8 +110,127 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
         paymentMethod: paymentMethod,
         senderWalletPhone: senderWalletPhone,
         receiptUrl: receiptUrl,
-      ),
-    );
+      );
+      return Right(res);
+    } catch (e) {
+      if (_isPriceChangedError(e)) {
+        final parsed = _extractPriceChangeAmounts(e);
+        var oldPrice = parsed.$1 ?? 0.0;
+        var newPrice = parsed.$2 ?? 0.0;
+        if (newPrice <= 0) {
+          try {
+            final freshQuote = await _remoteDataSource.quoteBookingCheckout(
+              holdToken: holdToken,
+              roomRequests: roomRequests,
+              extraItems: extraItems,
+              voucherCode: voucherCode,
+            );
+            newPrice = (freshQuote['final_total'] as num?)?.toDouble() ?? 0.0;
+          } catch (_) {
+            // Fall through so CheckoutCubit can still supply/resolve amounts.
+          }
+        }
+        return Left(
+          PriceChangedFailure(
+            message: AppStrings.priceUpdatedDesc,
+            oldPrice: oldPrice,
+            newPrice: newPrice,
+          ),
+        );
+      }
+      return await callRepository(() => throw e);
+    }
+  }
+
+  bool _isPriceChangedError(Object error) {
+    if (error is PostgrestException) {
+      final code = error.code?.toUpperCase() ?? '';
+      final msg = error.message.toUpperCase();
+      if (code == 'PRICE_CHANGED' || msg.contains('PRICE_CHANGED')) {
+        return true;
+      }
+    }
+    return error.toString().toUpperCase().contains('PRICE_CHANGED');
+  }
+
+  (double?, double?) _extractPriceChangeAmounts(Object error) {
+    Map<String, dynamic>? payload;
+    if (error is PostgrestException) {
+      final details = error.details;
+      if (details is Map) {
+        payload = Map<String, dynamic>.from(details);
+      } else if (details is String && details.trim().startsWith('{')) {
+        try {
+          final decoded = jsonDecode(details);
+          if (decoded is Map) {
+            payload = Map<String, dynamic>.from(decoded);
+          }
+        } catch (_) {}
+      }
+    }
+    if (payload == null) return (null, null);
+    final oldVal =
+        (payload['old_price'] ??
+                payload['old_total'] ??
+                payload['previous_total'])
+            as num?;
+    final newVal =
+        (payload['new_price'] ?? payload['new_total'] ?? payload['final_total'])
+            as num?;
+    return (oldVal?.toDouble(), newVal?.toDouble());
+  }
+
+  @override
+  Future<Either<Failure, BookingPriceQuote>> quoteBookingPrice({
+    required String roomId,
+    required String date,
+    required String startTime,
+    required String endTime,
+    String playMode = 'single',
+    int extraControllers = 0,
+    String? couponCode,
+  }) async {
+    return await callRepository<BookingPriceQuote>(() async {
+      final res = await _remoteDataSource.quoteBookingPrice(
+        roomId: roomId,
+        date: date,
+        startTime: startTime,
+        endTime: endTime,
+        playMode: playMode,
+        extraControllers: extraControllers,
+        couponCode: couponCode,
+      );
+      return BookingPriceQuoteModel.fromJson(res);
+    });
+  }
+
+  @override
+  Future<Either<Failure, List<RoomSlotPrice>>> getRoomSlotsWithPrices({
+    required String roomId,
+    required String date,
+  }) async {
+    return await callRepository<List<RoomSlotPrice>>(() async {
+      final rawList = await _remoteDataSource.getRoomSlotsWithPrices(
+        roomId: roomId,
+        date: date,
+      );
+      final slots = rawList
+          .map((json) => RoomSlotPriceModel.fromJson(json))
+          // Rule requirement: filter out unpriced slots (hourlyRate <= 0)
+          .where((slot) => slot.isValidPriced)
+          .toList();
+      return slots;
+    });
+  }
+
+  @override
+  Future<Either<Failure, LoungePriceRange>> getLoungePriceRange(
+    String loungeId,
+  ) async {
+    return await callRepository<LoungePriceRange>(() async {
+      final res = await _remoteDataSource.getLoungePriceRange(loungeId);
+      return LoungePriceRangeModel.fromJson(res);
+    });
   }
 
   @override
@@ -116,13 +244,6 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
         receiptPath: receiptPath,
       ),
     );
-  }
-
-  @override
-  Future<Either<Failure, Map<String, dynamic>>> createBooking(
-    CreateBookingParams params,
-  ) async {
-    return await callRepository(() => _remoteDataSource.createBooking(params));
   }
 
   @override
