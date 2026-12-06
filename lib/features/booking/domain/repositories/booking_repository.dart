@@ -37,6 +37,7 @@ abstract class BookingRepository {
     required String paymentMethod,
     String? senderWalletPhone,
     String? receiptUrl,
+    String? transactionReference,
   });
   Future<Either<Failure, BookingPriceQuote>> quoteBookingPrice({
     required String roomId,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -329,6 +331,30 @@ class BookingCubit extends Cubit<BookingState> {
     );
   }
 
+  void _releaseActiveHoldIfAny() {
+    final token = state.holdToken;
+    if (token != null && token.isNotEmpty) {
+      try {
+        unawaited(_bookingRepository.releaseBookingHold(token));
+      } on Object catch (_) {}
+    }
+  }
+
+  /// Refreshes booked slots and slot pricing for the currently selected date.
+  Future<void> refreshAvailability() async {
+    if (isClosed) return;
+    await Future.wait([
+      fetchBookedSlots(state.selectedDate),
+      fetchRoomSlotsWithPrices(state.selectedDate),
+    ]);
+  }
+
+  @override
+  Future<void> close() {
+    _releaseActiveHoldIfAny();
+    return super.close();
+  }
+
   void selectDate(DateTime date) {
     if (date.year == state.selectedDate.year &&
         date.month == state.selectedDate.month &&
@@ -336,6 +362,7 @@ class BookingCubit extends Cubit<BookingState> {
       return;
     }
 
+    _releaseActiveHoldIfAny();
     ++_holdRequestVersion;
     HapticFeedback.lightImpact();
     emit(
@@ -387,7 +414,7 @@ class BookingCubit extends Cubit<BookingState> {
   void selectStartTime(TimeOfDay time) {
     if (isSlotBooked(time)) return;
 
-    final now = DateTime.now();
+    final now = const OperationalSlotClock().nowInVenue();
     final isToday =
         state.selectedDate.year == now.year &&
         state.selectedDate.month == now.month &&
@@ -411,6 +438,7 @@ class BookingCubit extends Cubit<BookingState> {
     final maxAllowed = getMaxAvailableDurationMinutes(time, tempState);
     final cappedDuration = state.durationMinutes.clamp(15, maxAllowed);
 
+    _releaseActiveHoldIfAny();
     ++_holdRequestVersion;
     emit(tempState.copyWith(durationMinutes: cappedDuration, clearHold: true));
     fetchPriceQuote();
@@ -420,6 +448,7 @@ class BookingCubit extends Cubit<BookingState> {
     final maxAllowed = getMaxAvailableDurationMinutes();
     final cappedMinutes = minutes.clamp(15, maxAllowed);
     HapticFeedback.lightImpact();
+    _releaseActiveHoldIfAny();
     ++_holdRequestVersion;
     emit(state.copyWith(durationMinutes: cappedMinutes, clearHold: true));
     fetchPriceQuote();
@@ -438,6 +467,7 @@ class BookingCubit extends Cubit<BookingState> {
     }
 
     HapticFeedback.lightImpact();
+    _releaseActiveHoldIfAny();
     ++_holdRequestVersion;
     emit(state.copyWith(durationMinutes: newDuration, clearHold: true));
     fetchPriceQuote();

@@ -205,6 +205,7 @@ void main() {
         paymentMethod: any(named: 'paymentMethod'),
         senderWalletPhone: any(named: 'senderWalletPhone'),
         receiptUrl: any(named: 'receiptUrl'),
+        transactionReference: any(named: 'transactionReference'),
       ),
     ).thenAnswer((_) async => const Right({'primary_booking_id': 'booking-1'}));
     when(
@@ -369,6 +370,7 @@ void main() {
           paymentMethod: 'manual_transfer',
           senderWalletPhone: 'customer@instapay',
           receiptUrl: any(named: 'receiptUrl'),
+          transactionReference: any(named: 'transactionReference'),
         ),
       ).called(1);
     },

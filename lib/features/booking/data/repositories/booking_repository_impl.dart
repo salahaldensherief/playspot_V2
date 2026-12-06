@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
 import 'package:playspot/art_core/app_strings.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/utils/repository_helper.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -100,6 +101,7 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
     required String paymentMethod,
     String? senderWalletPhone,
     String? receiptUrl,
+    String? transactionReference,
   }) async {
     try {
       final res = await _remoteDataSource.createBookingCheckout(
@@ -110,6 +112,7 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
         paymentMethod: paymentMethod,
         senderWalletPhone: senderWalletPhone,
         receiptUrl: receiptUrl,
+        transactionReference: transactionReference,
       );
       return Right(res);
     } catch (e) {
@@ -138,19 +141,51 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
           ),
         );
       }
+      if (e is PostgrestException) {
+        AppLogger.warning(
+          'BookingRepositoryImpl.createBookingCheckout unhandled PostgrestException code=${e.code}: ${e.message}',
+        );
+      }
       return await callRepository(() => throw e);
     }
   }
 
+  static const Set<String> _priceChangedCodes = {
+    'P0409',
+    'PRICE_CHANGED',
+    'CHECKOUT_PRICE_CHANGED',
+    'BOOKING_PRICE_CHANGED',
+  };
+
   bool _isPriceChangedError(Object error) {
-    if (error is PostgrestException) {
-      final code = error.code?.toUpperCase() ?? '';
-      final msg = error.message.toUpperCase();
-      if (code == 'PRICE_CHANGED' || msg.contains('PRICE_CHANGED')) {
-        return true;
-      }
+    if (error is! PostgrestException) return false;
+    final code = error.code?.trim().toUpperCase() ?? '';
+    if (_priceChangedCodes.contains(code)) {
+      return true;
     }
-    return error.toString().toUpperCase().contains('PRICE_CHANGED');
+    final detailCode = _extractDetailsPayload(
+      error,
+    )?['code']?.toString().trim().toUpperCase();
+    if (detailCode != null && _priceChangedCodes.contains(detailCode)) {
+      return true;
+    }
+    return false;
+  }
+
+  Map<String, dynamic>? _extractDetailsPayload(PostgrestException error) {
+    final details = error.details;
+    if (details is Map) {
+      return Map<String, dynamic>.from(details);
+    }
+    if (details is String && details.trim().startsWith('{')) {
+      try {
+        final decoded = jsonDecode(details);
+        if (decoded is Map) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      } catch (_) {}
+    }
+    return null;
   }
 
   (double?, double?) _extractPriceChangeAmounts(Object error) {

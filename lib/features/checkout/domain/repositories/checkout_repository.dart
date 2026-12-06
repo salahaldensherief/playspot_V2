@@ -20,6 +20,7 @@ abstract class CheckoutRepository {
     String? voucherCode,
     required String paymentMethod,
     String? senderWalletPhone,
+    String? transactionReference,
   });
 
   Future<Either<Failure, Map<String, dynamic>>> acquireBookingHold({

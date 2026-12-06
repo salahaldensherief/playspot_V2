@@ -30,7 +30,8 @@ mixin RepositoryHelper {
             const ServerFailure("This lounge is already in your favorites."),
           );
         }
-        if (e.message.contains('review') || e.message.contains('booking')) {
+        if (e.message.contains('unique_user_booking_review') ||
+            e.message.contains('lounge_reviews')) {
           return Left(
             const ServerFailure(
               "A review for this session has already been submitted.",

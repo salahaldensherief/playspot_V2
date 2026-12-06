@@ -49,6 +49,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
     String? voucherCode,
     required String paymentMethod,
     String? senderWalletPhone,
+    String? transactionReference,
   }) {
     return _bookingRepository.createBookingCheckout(
       holdToken: holdToken,
@@ -58,6 +59,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
       paymentMethod: paymentMethod,
       senderWalletPhone: senderWalletPhone,
       receiptUrl: null,
+      transactionReference: transactionReference,
     );
   }
 
@@ -88,9 +90,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
     try {
       final userId = _preferenceManager.userId();
       if (userId == null || userId.isEmpty) {
-        return const Left(
-          ServerFailure('Authenticated user id is missing'),
-        );
+        return const Left(ServerFailure('Authenticated user id is missing'));
       }
 
       final receiptPath = await _storageService.uploadPaymentProof(

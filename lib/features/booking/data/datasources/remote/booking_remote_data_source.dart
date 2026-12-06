@@ -1,4 +1,5 @@
 import 'dart:developer' as dev;
+import 'package:playspot/core/utils/venue_time_converter.dart';
 import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -34,6 +35,7 @@ abstract class BookingRemoteDataSource {
     required String paymentMethod,
     String? senderWalletPhone,
     String? receiptUrl,
+    String? transactionReference,
   });
   Future<Map<String, dynamic>> quoteBookingPrice({
     required String roomId,
@@ -115,8 +117,8 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
       'check_room_availability_local',
       params: {
         'p_room_id': roomId,
-        'p_start_time': startTime.toIso8601String(),
-        'p_end_time': endTime.toIso8601String(),
+        'p_start_time': VenueTimeConverter.toVenueWallClockIso(startTime),
+        'p_end_time': VenueTimeConverter.toVenueWallClockIso(endTime),
       },
     );
 
@@ -134,8 +136,8 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
       'acquire_booking_hold',
       params: {
         'p_room_ids': roomIds,
-        'p_start_at': startTime.toIso8601String(),
-        'p_end_at': endTime.toIso8601String(),
+        'p_start_at': VenueTimeConverter.toVenueWallClockIso(startTime),
+        'p_end_at': VenueTimeConverter.toVenueWallClockIso(endTime),
         'p_hold_minutes': holdMinutes,
       },
     );
@@ -180,6 +182,7 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     required String paymentMethod,
     String? senderWalletPhone,
     String? receiptUrl,
+    String? transactionReference,
   }) async {
     try {
       final response = await _client.rpc(
@@ -192,12 +195,17 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
           'p_payment_method': paymentMethod,
           'p_sender_wallet_phone': senderWalletPhone,
           'p_receipt_url': receiptUrl,
+          'p_transaction_reference': transactionReference,
         },
       );
 
       return Map<String, dynamic>.from(response as Map);
-    } catch (e) {
-      _checkPriceChangedError(e);
+    } on PostgrestException catch (e) {
+      dev.log(
+        'create_my_booking_checkout PostgrestException code=${e.code}',
+        name: 'BookingRemoteDataSource',
+        error: e,
+      );
       rethrow;
     }
   }
@@ -249,16 +257,6 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
     );
 
     return Map<String, dynamic>.from(response as Map);
-  }
-
-  void _checkPriceChangedError(dynamic error) {
-    if (error is PostgrestException) {
-      return;
-    }
-    final errStr = error.toString();
-    if (errStr.contains('PRICE_CHANGED')) {
-      throw Exception('PRICE_CHANGED: $errStr');
-    }
   }
 
   @override

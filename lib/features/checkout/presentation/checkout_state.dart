@@ -79,6 +79,7 @@ class CheckoutState extends Equatable {
   final BookingStatus? liveBookingStatus;
   final String? rejectionReason;
   final BookingModel? confirmedBooking;
+  final bool isRealtimeDisconnected;
 
   final PriceChangedFailure? priceChangedFailure;
 
@@ -110,6 +111,7 @@ class CheckoutState extends Equatable {
     this.liveBookingStatus,
     this.rejectionReason,
     this.confirmedBooking,
+    this.isRealtimeDisconnected = false,
     this.priceChangedFailure,
   });
 
@@ -123,6 +125,7 @@ class CheckoutState extends Equatable {
     CheckoutStatus? status,
     PaymentMethod? selectedMethod,
     String? errorMessage,
+    bool clearErrorMessage = false,
     Map<String, dynamic>? selectedVoucher,
     double? discountAmount,
     bool? allowCashPayment,
@@ -151,6 +154,7 @@ class CheckoutState extends Equatable {
     BookingStatus? liveBookingStatus,
     String? rejectionReason,
     BookingModel? confirmedBooking,
+    bool? isRealtimeDisconnected,
     bool clearCreatedBooking = false,
     PriceChangedFailure? priceChangedFailure,
     bool clearPriceChangedFailure = false,
@@ -158,7 +162,9 @@ class CheckoutState extends Equatable {
     return CheckoutState(
       status: status ?? this.status,
       selectedMethod: selectedMethod ?? this.selectedMethod,
-      errorMessage: errorMessage,
+      errorMessage: clearErrorMessage
+          ? null
+          : (errorMessage ?? this.errorMessage),
       selectedVoucher: clearVoucher
           ? null
           : (selectedVoucher ?? this.selectedVoucher),
@@ -205,6 +211,9 @@ class CheckoutState extends Equatable {
       confirmedBooking: clearCreatedBooking
           ? null
           : (confirmedBooking ?? this.confirmedBooking),
+      isRealtimeDisconnected: clearCreatedBooking
+          ? false
+          : (isRealtimeDisconnected ?? this.isRealtimeDisconnected),
       priceChangedFailure: clearPriceChangedFailure
           ? null
           : (priceChangedFailure ?? this.priceChangedFailure),
@@ -240,6 +249,7 @@ class CheckoutState extends Equatable {
     liveBookingStatus,
     rejectionReason,
     confirmedBooking,
+    isRealtimeDisconnected,
     priceChangedFailure,
   ];
 }
