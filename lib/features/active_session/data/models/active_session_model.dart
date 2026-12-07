@@ -23,6 +23,7 @@ class ActiveSessionModel extends ActiveSession {
     super.extensionStatus,
     super.requestedExtensionMinutes,
     super.openTimeEndedAt,
+    super.serverClockOffset,
   });
 
   factory ActiveSessionModel.fromEntity(ActiveSession entity) {
@@ -43,6 +44,7 @@ class ActiveSessionModel extends ActiveSession {
       extensionStatus: entity.extensionStatus,
       requestedExtensionMinutes: entity.requestedExtensionMinutes,
       openTimeEndedAt: entity.openTimeEndedAt,
+      serverClockOffset: entity.serverClockOffset,
     );
   }
 
@@ -64,6 +66,7 @@ class ActiveSessionModel extends ActiveSession {
     String? extensionStatus,
     int? requestedExtensionMinutes,
     DateTime? openTimeEndedAt,
+    Duration? serverClockOffset,
   }) {
     return ActiveSessionModel(
       bookingId: bookingId ?? this.bookingId,
@@ -84,6 +87,7 @@ class ActiveSessionModel extends ActiveSession {
       requestedExtensionMinutes:
           requestedExtensionMinutes ?? this.requestedExtensionMinutes,
       openTimeEndedAt: openTimeEndedAt ?? this.openTimeEndedAt,
+      serverClockOffset: serverClockOffset ?? this.serverClockOffset,
     );
   }
 
@@ -154,23 +158,56 @@ class ActiveSessionModel extends ActiveSession {
         0;
 
     // The booked end is updated by the server when an extension is approved.
-    // Duration already includes that extension; adding it again extends the
-    // client's countdown without changing the actual booking.
-    final endTime = _parseEndTimeFallback(
-      json,
-      startTime,
-      fallbackMinutes: json['is_open_time'] == true
-          ? durationMins
-          : (durationMins > 0 ? durationMins : 30 + addedMins),
-    );
+    // S-04: When actual_start_time / open_time_started_at is present on a fixed
+    // session, anchor endTime to startTime + duration_minutes so a late start
+    // gives the customer their full duration.
+    final hasActualStart =
+        json['actual_start_time'] != null ||
+        json['open_time_started_at'] != null ||
+        json['checked_in_at'] != null;
+    final DateTime endTime;
+    if (json['is_open_time'] != true && hasActualStart && durationMins > 0) {
+      endTime = startTime.add(Duration(minutes: durationMins));
+    } else {
+      final rawScheduledEnd = json['scheduled_end_utc']?.toString().trim();
+      final parsedScheduledEnd =
+          (rawScheduledEnd != null && rawScheduledEnd.isNotEmpty)
+          ? DateTime.tryParse(rawScheduledEnd)?.toLocal()
+          : null;
+      endTime =
+          parsedScheduledEnd ??
+          _parseEndTimeFallback(
+            json,
+            startTime,
+            fallbackMinutes: json['is_open_time'] == true
+                ? durationMins
+                : (durationMins > 0 ? durationMins : 30 + addedMins),
+          );
+    }
 
-    // Parse canteen order items:
-    // Check canteen_orders -> canteen_order_items -> extras, OR fallback to booking_items
+    // S-04: Derive server clock offset from server_now_utc so countdowns do not
+    // depend on the device's local clock accuracy.
+    Duration serverClockOffset = Duration.zero;
+    final rawServerNow = json['server_now_utc']?.toString().trim();
+    if (rawServerNow != null && rawServerNow.isNotEmpty) {
+      final parsedServerNow = DateTime.tryParse(rawServerNow);
+      if (parsedServerNow != null) {
+        final referenceDeviceNow = (json['_fetched_at_utc'] is DateTime
+            ? (json['_fetched_at_utc'] as DateTime).toUtc()
+            : DateTime.now().toUtc());
+        serverClockOffset = parsedServerNow.toUtc().difference(
+          referenceDeviceNow,
+        );
+      }
+    }
+
+    // S-03: Build orders from ONE authoritative source so canteen items written
+    // to both booking_items and canteen_order_items are never double-counted.
     final List<OrderItemModel> parsedOrders = [];
 
     final bookingItems =
         json['items'] as List? ?? json['booking_items'] as List?;
-    if (bookingItems != null) {
+    if (bookingItems != null && bookingItems.isNotEmpty) {
       for (var item in bookingItems) {
         if (item is Map) {
           try {
@@ -185,7 +222,9 @@ class ActiveSessionModel extends ActiveSession {
     }
 
     final canteenOrders = json['canteen_orders'] as List?;
-    if (canteenOrders != null && canteenOrders.isNotEmpty) {
+    if (parsedOrders.isEmpty &&
+        canteenOrders != null &&
+        canteenOrders.isNotEmpty) {
       for (var cOrder in canteenOrders) {
         if (cOrder is! Map) continue;
         final String? orderStatus = cOrder['status']?.toString();
@@ -262,15 +301,36 @@ class ActiveSessionModel extends ActiveSession {
           ? Map<String, dynamic>.from(json['open_time_pricing_snapshot'] as Map)
           : const {},
       openTimeEndedAt: openTimeEndedAt,
+      serverClockOffset: serverClockOffset,
     );
   }
 
   static DateTime _parseStartTime(Map<String, dynamic> json) {
-    if (json['is_open_time'] == true) {
-      final started = DateTime.tryParse(
-        json['open_time_started_at']?.toString() ?? '',
-      );
-      if (started != null) return started.toLocal();
+    // S-04: Prefer actual_start_time / open_time_started_at / checked_in_at
+    // over scheduled date + start_time so late starts don't cut customer time.
+    final actualCandidates = json['is_open_time'] == true
+        ? [
+            json['open_time_started_at'],
+            json['actual_start_time'],
+            json['checked_in_at'],
+          ]
+        : [
+            json['actual_start_time'],
+            json['open_time_started_at'],
+            json['checked_in_at'],
+          ];
+    for (final raw in actualCandidates) {
+      final str = raw?.toString().trim();
+      if (str != null && str.isNotEmpty) {
+        final parsed = DateTime.tryParse(str);
+        if (parsed != null) return parsed.toLocal();
+      }
+    }
+
+    final rawScheduledStart = json['scheduled_start_utc']?.toString().trim();
+    if (rawScheduledStart != null && rawScheduledStart.isNotEmpty) {
+      final parsed = DateTime.tryParse(rawScheduledStart);
+      if (parsed != null) return parsed.toLocal();
     }
     final rawStartTime = json['start_time'] ?? json['startTime'];
     final dateRaw = json['date'] ?? json['booking_date'];

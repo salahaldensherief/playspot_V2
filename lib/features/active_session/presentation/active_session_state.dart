@@ -24,6 +24,7 @@ class ActiveSessionState extends Equatable {
   final ActionStatus extendStatus;
   final ActionStatus orderStatus;
   final ActionStatus staffRequestStatus;
+  final Map<int, double> extensionQuotes;
   final String? errorMessage;
 
   const ActiveSessionState({
@@ -40,6 +41,7 @@ class ActiveSessionState extends Equatable {
     this.extendStatus = ActionStatus.initial,
     this.orderStatus = ActionStatus.initial,
     this.staffRequestStatus = ActionStatus.initial,
+    this.extensionQuotes = const {},
     this.errorMessage,
   });
 
@@ -57,6 +59,7 @@ class ActiveSessionState extends Equatable {
     ActionStatus? extendStatus,
     ActionStatus? orderStatus,
     ActionStatus? staffRequestStatus,
+    Map<int, double>? extensionQuotes,
     Object? errorMessage = _unchanged,
   }) {
     return ActiveSessionState(
@@ -80,6 +83,7 @@ class ActiveSessionState extends Equatable {
       extendStatus: extendStatus ?? this.extendStatus,
       orderStatus: orderStatus ?? this.orderStatus,
       staffRequestStatus: staffRequestStatus ?? this.staffRequestStatus,
+      extensionQuotes: extensionQuotes ?? this.extensionQuotes,
       errorMessage: identical(errorMessage, _unchanged)
           ? this.errorMessage
           : errorMessage as String?,
@@ -101,6 +105,7 @@ class ActiveSessionState extends Equatable {
     extendStatus,
     orderStatus,
     staffRequestStatus,
+    extensionQuotes,
     errorMessage,
   ];
 }

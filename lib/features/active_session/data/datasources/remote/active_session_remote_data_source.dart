@@ -24,6 +24,10 @@ abstract class ActiveSessionRemoteDataSource {
     required String bookingId,
     required int requestedMinutes,
   });
+  Future<double?> quoteExtension({
+    required String bookingId,
+    required int requestedMinutes,
+  });
   Future<void> placeOrder(String bookingId, List<OrderItemModel> items);
   Future<List<ExtraModel>> getLoungeMenu(String loungeId);
   Future<CanteenMenuData> getCanteenMenu(String loungeId);
@@ -110,6 +114,16 @@ class ActiveSessionRemoteDataSourceImpl
             final canteenOrders = rpcMap['canteen_orders'];
             if (canteenOrders is List) {
               hydrated['canteen_orders'] = canteenOrders;
+            }
+
+            if (rpcMap['server_now_utc'] != null) {
+              hydrated['server_now_utc'] = rpcMap['server_now_utc'];
+            }
+            if (rpcMap['scheduled_start_utc'] != null) {
+              hydrated['scheduled_start_utc'] = rpcMap['scheduled_start_utc'];
+            }
+            if (rpcMap['scheduled_end_utc'] != null) {
+              hydrated['scheduled_end_utc'] = rpcMap['scheduled_end_utc'];
             }
           }
 
@@ -322,6 +336,29 @@ class ActiveSessionRemoteDataSourceImpl
         throw Exception("يوجد طلب تمديد قيد المراجعة بالفعل لهذا الحجز.");
       }
       rethrow;
+    }
+  }
+
+  @override
+  Future<double?> quoteExtension({
+    required String bookingId,
+    required int requestedMinutes,
+  }) async {
+    try {
+      final res = await _client.rpc(
+        'quote_booking_extension',
+        params: {
+          'p_booking_id': bookingId,
+          'p_requested_minutes': requestedMinutes,
+        },
+      );
+      if (res is Map) {
+        return (res['extension_cost'] as num?)?.toDouble();
+      }
+      return null;
+    } catch (e) {
+      dev.log("[LIVESESSION_DS] QUOTE_BOOKING_EXTENSION RPC error: $e");
+      return null;
     }
   }
 

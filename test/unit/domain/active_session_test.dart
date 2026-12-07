@@ -46,6 +46,15 @@ class FakeActiveSessionRepository implements ActiveSessionRepository {
   }
 
   @override
+  Future<Either<Failure, double?>> quoteExtension({
+    required String bookingId,
+    required int requestedMinutes,
+  }) async {
+    if (mockFailure != null) return Left(mockFailure!);
+    return const Right(null);
+  }
+
+  @override
   Future<Either<Failure, void>> requestExtension({
     required String bookingId,
     required int requestedMinutes,

@@ -18,6 +18,7 @@ class ActiveSession extends Equatable {
   final String? extensionStatus;
   final int? requestedExtensionMinutes;
   final DateTime? openTimeEndedAt;
+  final Duration serverClockOffset;
 
   const ActiveSession({
     required this.bookingId,
@@ -36,6 +37,7 @@ class ActiveSession extends Equatable {
     this.extensionStatus,
     this.requestedExtensionMinutes,
     this.openTimeEndedAt,
+    this.serverClockOffset = Duration.zero,
   });
 
   @override
@@ -56,6 +58,7 @@ class ActiveSession extends Equatable {
     extensionStatus,
     requestedExtensionMinutes,
     openTimeEndedAt,
+    serverClockOffset,
   ];
 
   ActiveSession copyWith({
@@ -75,6 +78,7 @@ class ActiveSession extends Equatable {
     String? extensionStatus,
     int? requestedExtensionMinutes,
     DateTime? openTimeEndedAt,
+    Duration? serverClockOffset,
   }) {
     return ActiveSession(
       bookingId: bookingId ?? this.bookingId,
@@ -95,6 +99,7 @@ class ActiveSession extends Equatable {
       requestedExtensionMinutes:
           requestedExtensionMinutes ?? this.requestedExtensionMinutes,
       openTimeEndedAt: openTimeEndedAt ?? this.openTimeEndedAt,
+      serverClockOffset: serverClockOffset ?? this.serverClockOffset,
     );
   }
 
@@ -103,22 +108,31 @@ class ActiveSession extends Equatable {
       .fold(0.0, (sum, item) => sum + item.total);
   double get grandTotal => basePrice + extensionsPrice + ordersTotal;
 
-  bool get hasStarted => !DateTime.now().isBefore(startTime);
-  bool get isUpcoming => DateTime.now().isBefore(startTime);
-  Duration get timeUntilStart => startTime.difference(DateTime.now());
+  /// Current server-aligned time (`server_now_utc` + elapsed local time since fetch).
+  DateTime serverNowAt(DateTime deviceNow) => deviceNow.add(serverClockOffset);
+  DateTime get serverNow => serverNowAt(DateTime.now());
+
+  /// Remaining duration computed against the server clock.
+  Duration remainingAt(DateTime deviceNow) =>
+      endTime.difference(serverNowAt(deviceNow));
+  Duration get remainingTime => remainingAt(DateTime.now());
+
+  bool get hasStarted => !serverNow.isBefore(startTime);
+  bool get isUpcoming => serverNow.isBefore(startTime);
+  Duration get timeUntilStart => startTime.difference(serverNow);
 
   bool get isExtensionPending => extensionStatus == 'pending';
   bool get isExtensionRejected => extensionStatus == 'rejected';
 
   bool get isExpiringSoon {
     if (isOpenTime) return false;
-    final remaining = endTime.difference(DateTime.now());
+    final remaining = endTime.difference(serverNow);
     return remaining.inMinutes > 0 && remaining.inMinutes <= 15;
   }
 
   bool get isOvertime {
     if (isOpenTime) return false;
-    return DateTime.now().isAfter(endTime);
+    return serverNow.isAfter(endTime);
   }
 
   /// Calculates extension cost based on basePrice / duration in hours * additionalMinutes

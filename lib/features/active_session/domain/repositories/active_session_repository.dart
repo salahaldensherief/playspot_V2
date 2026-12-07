@@ -20,6 +20,10 @@ abstract class ActiveSessionRepository {
     required String bookingId,
     required int requestedMinutes,
   });
+  Future<Either<Failure, double?>> quoteExtension({
+    required String bookingId,
+    required int requestedMinutes,
+  });
   Future<Either<Failure, void>> placeOrder(
     String bookingId,
     List<OrderItem> items,
