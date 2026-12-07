@@ -17,6 +17,7 @@ class SubmitCheckoutUseCase {
     String? activityQuoteId,
     String? voucherCode,
     String? senderWalletPhone,
+    String? transactionReference,
   }) {
     final cleanVoucher = voucherCode?.trim().toUpperCase();
     return _repository.createBookingCheckout(
@@ -32,6 +33,7 @@ class SubmitCheckoutUseCase {
           : cleanVoucher,
       paymentMethod: paymentMethod,
       senderWalletPhone: senderWalletPhone,
+      transactionReference: transactionReference,
     );
   }
 

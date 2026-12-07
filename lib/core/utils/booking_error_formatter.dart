@@ -57,6 +57,18 @@ String getBookingErrorMessage(Object error, bool isEnglish) {
         : 'إحدى الإضافات المختارة لم تعد متاحة حالياً.';
   }
 
+  if (message.contains('booking_start_in_past')) {
+    return isEnglish
+        ? 'This time has already passed. Please pick another time slot.'
+        : 'هذا الوقت قد فات بالفعل. يرجى اختيار موعد آخر.';
+  }
+
+  if (message.contains('deposit_requires_manual_transfer')) {
+    return isEnglish
+        ? 'This booking requires a reservation deposit via manual transfer (E-Wallet / InstaPay).'
+        : 'يتطلب هذا الحجز دفع عربون عبر التحويل اليدوي (المحفظة الإلكترونية / InstaPay).';
+  }
+
   if (message.contains('first booking must use manual_transfer') ||
       message.contains('first_booking_manual_transfer_required')) {
     return isEnglish

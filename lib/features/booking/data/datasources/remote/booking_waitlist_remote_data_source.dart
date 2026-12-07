@@ -1,3 +1,4 @@
+import 'package:playspot/core/utils/venue_time_converter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class BookingWaitlistRemoteDataSource {
@@ -14,8 +15,8 @@ class BookingWaitlistRemoteDataSource {
         .from('booking_waitlist')
         .select('id')
         .eq('room_id', roomId)
-        .eq('start_at', startAt.toIso8601String())
-        .eq('end_at', endAt.toIso8601String())
+        .eq('start_at', VenueTimeConverter.toVenueWallClockIso(startAt))
+        .eq('end_at', VenueTimeConverter.toVenueWallClockIso(endAt))
         .eq('status', 'waiting')
         .maybeSingle();
     return row?['id']?.toString();
@@ -30,8 +31,8 @@ class BookingWaitlistRemoteDataSource {
       'join_booking_waitlist',
       params: {
         'p_room_id': roomId,
-        'p_start_at': startAt.toIso8601String(),
-        'p_end_at': endAt.toIso8601String(),
+        'p_start_at': VenueTimeConverter.toVenueWallClockIso(startAt),
+        'p_end_at': VenueTimeConverter.toVenueWallClockIso(endAt),
       },
     );
     return Map<String, dynamic>.from(result as Map);

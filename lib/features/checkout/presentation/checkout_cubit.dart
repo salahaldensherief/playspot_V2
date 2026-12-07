@@ -317,7 +317,12 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     if (_inactive) return;
     _realtimeSubscription?.cancel();
     final subscriptionVersion = ++_bookingStatusVersion;
-    emit(state.copyWith(createdBookingId: bookingId));
+    emit(
+      state.copyWith(
+        createdBookingId: bookingId,
+        isRealtimeDisconnected: false,
+      ),
+    );
 
     _realtimeSubscription = _watchBookingUseCase(bookingId).listen(
       (updatedBooking) {
@@ -330,12 +335,14 @@ class CheckoutCubit extends Cubit<CheckoutState> {
             state.copyWith(
               liveBookingStatus: BookingStatus.upcoming,
               confirmedBooking: updatedBooking,
+              isRealtimeDisconnected: false,
             ),
           );
         } else if (updatedBooking.status == BookingStatus.cancelled) {
           emit(
             state.copyWith(
               liveBookingStatus: BookingStatus.cancelled,
+              isRealtimeDisconnected: false,
               rejectionReason:
                   updatedBooking.rejectionReason ??
                   updatedBooking.cancellationReason ??
@@ -343,7 +350,12 @@ class CheckoutCubit extends Cubit<CheckoutState> {
             ),
           );
         } else {
-          emit(state.copyWith(liveBookingStatus: updatedBooking.status));
+          emit(
+            state.copyWith(
+              liveBookingStatus: updatedBooking.status,
+              isRealtimeDisconnected: false,
+            ),
+          );
         }
       },
       onError: (error, stackTrace) {
@@ -356,6 +368,14 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           return;
         }
 
+        // M-02: Once a booking is created, never overwrite success with a
+        // failure state when the realtime socket drops. Surface a soft banner
+        // flag so the customer can manually refresh status instead.
+        if (state.createdBookingId != null) {
+          emit(state.copyWith(isRealtimeDisconnected: true));
+          return;
+        }
+
         emit(
           state.copyWith(
             status: CheckoutStatus.failure,
@@ -364,6 +384,13 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         );
       },
     );
+  }
+
+  /// Manually restarts the realtime booking-status stream after a socket drop.
+  void refreshBookingStatus() {
+    final bookingId = state.createdBookingId;
+    if (_inactive || bookingId == null || bookingId.isEmpty) return;
+    listenToBookingStatus(bookingId);
   }
 
   Future<void> applyVoucher(String code) async {
@@ -784,6 +811,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           paymentProofUploadFailed: false,
           paymentProofAttached: false,
           isSlotTaken: false,
+          clearErrorMessage: true,
           clearPriceChangedFailure: true,
         ),
       );
@@ -815,6 +843,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         senderWalletPhone: method == 'manual_transfer'
             ? effectiveAccount
             : null,
+        transactionReference: method == 'manual_transfer' ? effectiveRef : null,
       );
 
       if (_inactive) return;
@@ -862,6 +891,9 @@ class CheckoutCubit extends Cubit<CheckoutState> {
           voucherCode: voucherCode,
           senderWalletPhone: method == 'manual_transfer'
               ? effectiveAccount
+              : null,
+          transactionReference: method == 'manual_transfer'
+              ? effectiveRef
               : null,
         );
         if (_inactive) return;
@@ -956,19 +988,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     required double agreedOldPrice,
     String? voucherCode,
   }) async {
-    if (failure == null) return false;
-    final PriceChangedFailure baseFailure;
-    if (failure is PriceChangedFailure) {
-      baseFailure = failure;
-    } else if (failure.message.toUpperCase().contains('PRICE_CHANGED')) {
-      baseFailure = PriceChangedFailure(
-        message: AppStrings.priceUpdatedDesc,
-        oldPrice: 0.0,
-        newPrice: 0.0,
-      );
-    } else {
-      return false;
-    }
+    if (failure is! PriceChangedFailure) return false;
+    final baseFailure = failure;
 
     final resolvedOld = baseFailure.oldPrice > 0
         ? baseFailure.oldPrice

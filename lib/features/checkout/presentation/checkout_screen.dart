@@ -100,7 +100,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         listenWhen: (previous, current) =>
             previous.status != current.status ||
             previous.liveBookingStatus != current.liveBookingStatus ||
-            previous.isHoldExpired != current.isHoldExpired,
+            previous.errorMessage != current.errorMessage ||
+            previous.priceChangedFailure != current.priceChangedFailure,
         listener: (context, state) {
           final confirmedBooking = state.confirmedBooking;
           if (state.liveBookingStatus == BookingStatus.upcoming &&
@@ -145,9 +146,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               });
               return;
             }
+            final rawMessage = state.errorMessage;
+            if (rawMessage == null || rawMessage.trim().isEmpty) {
+              return;
+            }
             final isEnglish = context.locale.languageCode == 'en';
-            final rawMessage = state.errorMessage ?? '';
-            final errorMsg = state.isSlotTaken && rawMessage.isNotEmpty
+            final errorMsg = state.isSlotTaken
                 ? rawMessage
                 : getBookingErrorMessage(rawMessage, isEnglish);
             GameHudToast.show(context, errorMsg, type: ToastType.error);
@@ -173,6 +177,67 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                BlocBuilder<CheckoutCubit, CheckoutState>(
+                  buildWhen: (previous, current) =>
+                      previous.isRealtimeDisconnected !=
+                          current.isRealtimeDisconnected ||
+                      previous.createdBookingId != current.createdBookingId,
+                  builder: (context, state) {
+                    if (!state.isRealtimeDisconnected ||
+                        state.createdBookingId == null) {
+                      return const SizedBox.shrink();
+                    }
+                    final colors = PlaySpotColors.of(context);
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 12.h),
+                      child: Container(
+                        key: const Key('checkout_realtime_disconnected_banner'),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 10.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.warningSoft,
+                          borderRadius: BorderRadius.circular(14.r),
+                          border: Border.all(
+                            color: colors.warning.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: AppText(
+                                text: AppStrings.realtimeConnectionLost.tr(),
+                                fontSize: 12.sp,
+                                color: colors.ink,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            InkWell(
+                              onTap: () => context
+                                  .read<CheckoutCubit>()
+                                  .refreshBookingStatus(),
+                              borderRadius: BorderRadius.circular(8.r),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 8.h,
+                                ),
+                                child: AppText(
+                                  text: AppStrings.retry.tr(),
+                                  fontSize: 12.sp,
+                                  color: colors.warning,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 const CheckoutCountdownTimerWidget(),
                 SizedBox(height: 14.h),
                 CheckoutSummaryCard(params: widget.params),

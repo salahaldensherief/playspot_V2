@@ -170,7 +170,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
             .from('promotions')
             .select()
             .eq('is_active', true)
-            .gt('expires_at', DateTime.now().toIso8601String());
+            .gt('expires_at', DateTime.now().toUtc().toIso8601String());
         if (loungeId != null && loungeId.isNotEmpty) {
           query = query.eq('lounge_id', loungeId);
         }
