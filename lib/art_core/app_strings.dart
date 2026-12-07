@@ -921,4 +921,9 @@ class AppStrings {
   static const String priceOnRequest = "priceOnRequest";
   static const String refreshFailedBanner = "refreshFailedBanner";
   static const String automaticCity = "automaticCity";
+  static const String notificationsBlockedTitle = "notificationsBlockedTitle";
+  static const String notificationsBlockedDesc = "notificationsBlockedDesc";
+  static const String openSystemSettings = "openSystemSettings";
+  static const String notificationTargetUnavailable =
+      "notificationTargetUnavailable";
 }

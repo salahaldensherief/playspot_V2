@@ -276,6 +276,17 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
 
   @override
   Future<void> signOut() async {
+    // N-11: Clear the server-side device token while still authenticated
+    try {
+      final currentToken = await PushNotificationService.instance.getToken();
+      await _supabase.rpc(
+        'clear_my_fcm_token',
+        params: {'p_token': currentToken},
+      );
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut clear_my_fcm_token failed: $e');
+    }
+
     Object? remoteSignOutError;
     try {
       await _supabase.auth.signOut();

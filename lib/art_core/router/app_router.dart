@@ -73,6 +73,7 @@ import '../../features/app_status/presentation/screens/force_update_screen.dart'
 import '../../features/app_status/domain/entities/app_status_entity.dart';
 import '../../features/app_status/presentation/cubit/app_status_cubit.dart';
 import '../../core/notifications/notification_router.dart';
+import '../../core/notifications/strategies/notification_action_strategy.dart';
 import '../presentation/locale_cubit.dart';
 import '../theme/play_spot_theme.dart';
 
@@ -101,8 +102,12 @@ class AppRouter {
     NotificationRouter.configure((data) {
       final user = sl<AuthRepository>().getCurrentUser();
       if (user == null) {
-        // Unauthenticated users cannot trigger private notification actions
-        return false;
+        final context = AppRouter.navigatorKey.currentContext;
+        if (context != null) {
+          context.goNamed(RouterKeys.signIn);
+        }
+        // N-16: Retain pending payload so MainScreen replays it after sign-in
+        return NotificationHandleOutcome.deferredForAuth;
       }
       return NotificationRouter.registry.handleNotification(data);
     });

@@ -10,6 +10,7 @@ abstract class NotificationsRemoteDataSource {
     int page = 1,
     int pageSize = 20,
   });
+  Future<int> getUnreadCount();
   Future<void> markAsRead(String notificationId);
   Future<void> markAllAsRead();
   Stream<Map<String, dynamic>> subscribeToNewNotifications();
@@ -48,6 +49,14 @@ class NotificationsRemoteDataSourceImpl
       dev.log("FETCH_NOTIFICATIONS_ERROR: $e");
       rethrow;
     }
+  }
+
+  @override
+  Future<int> getUnreadCount() async {
+    final response = await _client.rpc('get_unread_notification_count');
+    if (response is int) return response;
+    if (response is num) return response.toInt();
+    return int.tryParse(response?.toString() ?? '') ?? 0;
   }
 
   @override

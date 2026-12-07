@@ -9,6 +9,7 @@ class NotificationSettingsState extends Equatable {
   final bool offersPromotions;
   final bool systemStatus;
   final bool tournamentsAndEvents;
+  final bool isOsPermissionDenied;
   final String? errorMessage;
 
   const NotificationSettingsState({
@@ -18,6 +19,7 @@ class NotificationSettingsState extends Equatable {
     this.offersPromotions = true,
     this.systemStatus = true,
     this.tournamentsAndEvents = true,
+    this.isOsPermissionDenied = false,
     this.errorMessage,
   });
 
@@ -28,6 +30,7 @@ class NotificationSettingsState extends Equatable {
     bool? offersPromotions,
     bool? systemStatus,
     bool? tournamentsAndEvents,
+    bool? isOsPermissionDenied,
     String? errorMessage,
   }) {
     return NotificationSettingsState(
@@ -38,6 +41,7 @@ class NotificationSettingsState extends Equatable {
       offersPromotions: offersPromotions ?? this.offersPromotions,
       systemStatus: systemStatus ?? this.systemStatus,
       tournamentsAndEvents: tournamentsAndEvents ?? this.tournamentsAndEvents,
+      isOsPermissionDenied: isOsPermissionDenied ?? this.isOsPermissionDenied,
       errorMessage: errorMessage ?? this.errorMessage,
     );
   }
@@ -50,6 +54,7 @@ class NotificationSettingsState extends Equatable {
     offersPromotions,
     systemStatus,
     tournamentsAndEvents,
+    isOsPermissionDenied,
     errorMessage,
   ];
 }

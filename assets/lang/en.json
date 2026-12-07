@@ -914,5 +914,9 @@
     "locationMayBeOutdated":  "May be outdated",
     "priceOnRequest":  "Price on request",
     "refreshFailedBanner":  "Couldn't refresh lounges",
-    "automaticCity":  "Automatic"
+    "automaticCity":  "Automatic",
+    "notificationsBlockedTitle":  "Notifications are turned off",
+    "notificationsBlockedDesc":  "Enable notifications in your device settings to receive booking updates and alerts.",
+    "openSystemSettings":  "Open Settings",
+    "notificationTargetUnavailable":  "This item is no longer available."
 }

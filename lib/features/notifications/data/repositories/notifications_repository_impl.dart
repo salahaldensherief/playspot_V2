@@ -26,6 +26,11 @@ class NotificationsRepositoryImpl
   }
 
   @override
+  Future<Either<Failure, int>> getUnreadCount() async {
+    return await callRepository(() => _remoteDataSource.getUnreadCount());
+  }
+
+  @override
   Future<Either<Failure, void>> markAsRead(String notificationId) async {
     return await callRepository(
       () => _remoteDataSource.markAsRead(notificationId),

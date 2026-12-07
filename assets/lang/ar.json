@@ -914,5 +914,9 @@
     "locationMayBeOutdated":  "قد يكون غير محدث",
     "priceOnRequest":  "السعر عند الطلب",
     "refreshFailedBanner":  "تعذر تحديث قائمة الصالات",
-    "automaticCity":  "تلقائي"
+    "automaticCity":  "تلقائي",
+    "notificationsBlockedTitle":  "الإشعارات مغلقة على جهازك",
+    "notificationsBlockedDesc":  "فعّل الإشعارات من إعدادات الجهاز لاستلام تحديثات الحجوزات والتنبيهات.",
+    "openSystemSettings":  "فتح الإعدادات",
+    "notificationTargetUnavailable":  "هذا العنصر لم يعد متاحاً."
 }

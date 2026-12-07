@@ -133,6 +133,16 @@ class ProfileRepositoryImpl with RepositoryHelper implements ProfileRepository {
   }
 
   @override
+  Future<void> clearFcmToken({String? token}) async {
+    await _remoteSource.clearFcmToken(token: token);
+  }
+
+  @override
+  Future<void> updateLanguage(String languageCode) async {
+    await _remoteSource.updateLanguage(languageCode);
+  }
+
+  @override
   Future<Either<Failure, NotificationSettingsModel>>
   getNotificationSettings() async {
     return await callRepository(() => _remoteSource.getNotificationSettings());

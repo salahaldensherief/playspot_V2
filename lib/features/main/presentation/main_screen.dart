@@ -23,6 +23,8 @@ import 'package:playspot/features/my_bookings/presentation/my_bookings_screen.da
 import '../../../art_core/presentation/locale_cubit.dart';
 import '../../../art_core/router/router_keys.dart';
 import '../../../art_core/widgets/layout/app_bottom_sheet.dart';
+import '../../../core/notifications/notification_router.dart';
+import '../../../core/notifications/push_notification_service.dart';
 import '../../active_session/presentation/active_session_cubit.dart';
 import '../../active_session/presentation/active_session_state.dart';
 import '../../active_session/presentation/widgets/lounge_review_bottom_sheet.dart';
@@ -42,7 +44,7 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   late int _selectedIndex;
   int? _previousPointsBalance;
 
@@ -56,11 +58,19 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _selectedIndex = widget.initialIndex;
     _previousPointsBalance = context.read<ProfileCubit>().state.pointsBalance;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final lang = context.locale.languageCode;
+      // N-07: Load server unread count and start realtime subscription at shell start
+      unawaited(
+        context.read<NotificationsCubit>().initializeUnreadAndRealtime(lang),
+      );
+      // N-16: Replay any notification tap that was deferred while signing in
+      NotificationRouter.handlePending();
       if (_selectedIndex == 0) {
         context.read<ActiveSessionCubit>().loadActiveSession();
       } else {
@@ -71,7 +81,16 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // N-20: Re-attempt FCM token sync on foreground resume if APNs was slow at launch
+      unawaited(PushNotificationService.instance.retryTokenSyncIfNeeded());
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     for (final timer in _pendingRefreshTimers.values) {
       timer?.cancel();
     }
