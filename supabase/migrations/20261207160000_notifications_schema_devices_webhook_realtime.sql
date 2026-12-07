@@ -154,6 +154,16 @@ BEGIN
 END;
 $function$;
 
+-- Security: ensure internal_get_edge_function_key() cannot be executed by PUBLIC, anon, or authenticated
+DO $revoke_edge_key$
+BEGIN
+  IF to_regprocedure('public.internal_get_edge_function_key()') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.internal_get_edge_function_key() FROM PUBLIC, anon, authenticated;
+    GRANT EXECUTE ON FUNCTION public.internal_get_edge_function_key() TO service_role;
+  END IF;
+END;
+$revoke_edge_key$;
+
 -- N-04: Persist user preferred push language on profiles
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS language text NOT NULL DEFAULT 'ar';

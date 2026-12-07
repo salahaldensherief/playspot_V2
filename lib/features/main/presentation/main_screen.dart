@@ -65,6 +65,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final lang = context.locale.languageCode;
+      // N-04: Sync profiles.language once after auth if it differs from current locale
+      unawaited(context.read<LocaleCubit>().syncProfileLanguageIfNeeded());
       // N-07: Load server unread count and start realtime subscription at shell start
       unawaited(
         context.read<NotificationsCubit>().initializeUnreadAndRealtime(lang),

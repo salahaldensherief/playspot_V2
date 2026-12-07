@@ -18,7 +18,14 @@ try {
     ALTER TABLE public.profiles
       ADD COLUMN IF NOT EXISTS fcm_token text,
       ADD COLUMN IF NOT EXISTS is_active boolean DEFAULT true,
+      ADD COLUMN IF NOT EXISTS is_banned boolean DEFAULT false,
+      ADD COLUMN IF NOT EXISTS role text DEFAULT 'user',
       ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();
+    CREATE OR REPLACE FUNCTION public.internal_get_edge_function_key()
+    RETURNS text
+    LANGUAGE sql
+    SECURITY DEFINER
+    AS $$ SELECT 'fixture-vault-secret'::text $$;
     ALTER TABLE public.lounges
       ADD COLUMN IF NOT EXISTS name_ar text,
       ADD COLUMN IF NOT EXISTS name_en text,
@@ -306,7 +313,7 @@ try {
   assert.equal(dedupeCanteen.rows[0].c, 1);
   console.log('PASS N-12 booking and non-booking dedupe guards collapse duplicate inserts');
 
-  // 8) N-21: send_user_notification & send_topic_notification reject invalid p_type
+  // 8) N-21: send_user_notification, send_topic_notification, send_broadcast_notification reject invalid p_type
   await db.query(`SELECT set_config('playspot.test_super_admin', '1', false)`);
   await assert.rejects(
     db.query(
@@ -321,7 +328,25 @@ try {
     ),
     /INVALID_NOTIFICATION_TYPE/,
   );
-  console.log('PASS N-21 send_user_notification and send_topic_notification validate p_type');
+  await assert.rejects(
+    db.query(
+      `SELECT public.send_broadcast_notification('ع', 'En', 'ن', 'Body', '__bogus__')`,
+    ),
+    /INVALID_NOTIFICATION_TYPE/,
+  );
+  console.log('PASS N-21 send_user_notification, send_topic_notification, and send_broadcast_notification validate p_type');
+
+  // 8b) Security: anon and authenticated roles cannot execute internal_get_edge_function_key()
+  for (const roleName of ['anon', 'authenticated']) {
+    await db.exec(`BEGIN; SET LOCAL ROLE ${roleName};`);
+    await assert.rejects(
+      db.query(`SELECT public.internal_get_edge_function_key()`),
+      /permission denied/i,
+      `${roleName} must not execute internal_get_edge_function_key()`,
+    );
+    await db.exec(`ROLLBACK;`);
+  }
+  console.log('PASS Security: anon and authenticated cannot execute internal_get_edge_function_key()');
 
   // 9) N-21 & N-22: RLS isolation — Customer B cannot read Customer A's row;
   //    Staff cannot UPDATE Customer A's lounge-tagged notification.

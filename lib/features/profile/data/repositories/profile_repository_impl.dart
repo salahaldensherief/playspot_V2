@@ -138,6 +138,11 @@ class ProfileRepositoryImpl with RepositoryHelper implements ProfileRepository {
   }
 
   @override
+  Future<String?> getProfileLanguage() async {
+    return await _remoteSource.getProfileLanguage();
+  }
+
+  @override
   Future<void> updateLanguage(String languageCode) async {
     await _remoteSource.updateLanguage(languageCode);
   }

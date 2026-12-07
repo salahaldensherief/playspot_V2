@@ -45,6 +45,7 @@ abstract class ProfileRemoteDataSource {
   });
   Future<void> updateFcmToken(String token);
   Future<void> clearFcmToken({String? token});
+  Future<String?> getProfileLanguage();
   Future<void> updateLanguage(String languageCode);
   Future<NotificationSettingsModel> getNotificationSettings();
   Future<void> updateNotificationSettings(NotificationSettingsModel settings);
@@ -401,6 +402,18 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       params: {'p_token': token},
     );
     AppLogger.debug('[ProfileDS] FCM device token cleared for user: ${user.id}');
+  }
+
+  @override
+  Future<String?> getProfileLanguage() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return null;
+    final row = await _supabase
+        .from('profiles')
+        .select('language')
+        .eq('id', user.id)
+        .maybeSingle();
+    return row?['language']?.toString();
   }
 
   @override

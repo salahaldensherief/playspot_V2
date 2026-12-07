@@ -26,6 +26,7 @@ import 'package:playspot/core/notifications/strategies/notification_action_strat
 import 'package:playspot/core/notifications/strategies/offer_notification_strategy.dart';
 import 'package:playspot/core/notifications/strategies/room_notification_strategy.dart';
 import 'package:playspot/core/notifications/strategies/tournament_notification_strategy.dart';
+import 'package:playspot/features/auth/data/models/user_model.dart';
 import 'package:playspot/features/notifications/data/models/notification_model.dart';
 import 'package:playspot/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:playspot/features/notifications/presentation/notifications_cubit.dart';
@@ -83,6 +84,57 @@ void main() {
   tearDown(() {
     NotificationRouter.resetForTest();
     NotificationStrategyHelper.isAuthenticatedOverride = null;
+  });
+
+  group('N-04: Post-auth profile.language sync', () {
+    test(
+      'syncProfileLanguageIfNeeded writes current locale once when profile.language differs',
+      () async {
+        final pref = _MockPreferenceManager();
+        final profileRepo = _MockProfileRepository();
+        when(() => pref.currentLang()).thenReturn('en');
+        when(() => profileRepo.getCurrentUser())
+            .thenReturn(const UserModel(id: 'user-en'));
+        when(() => profileRepo.getProfileLanguage())
+            .thenAnswer((_) async => 'ar');
+        when(() => profileRepo.updateLanguage('en')).thenAnswer((_) async {});
+
+        final localeCubit = LocaleCubit(preferenceManager: pref);
+        await localeCubit.syncProfileLanguageIfNeeded(
+          profileRepository: profileRepo,
+        );
+        // Second call for the same authenticated user is a no-op
+        await localeCubit.syncProfileLanguageIfNeeded(
+          profileRepository: profileRepo,
+        );
+
+        verify(() => profileRepo.getProfileLanguage()).called(1);
+        verify(() => profileRepo.updateLanguage('en')).called(1);
+        await localeCubit.close();
+      },
+    );
+
+    test(
+      'syncProfileLanguageIfNeeded skips updateLanguage when profile.language already matches',
+      () async {
+        final pref = _MockPreferenceManager();
+        final profileRepo = _MockProfileRepository();
+        when(() => pref.currentLang()).thenReturn('en');
+        when(() => profileRepo.getCurrentUser())
+            .thenReturn(const UserModel(id: 'user-match'));
+        when(() => profileRepo.getProfileLanguage())
+            .thenAnswer((_) async => 'en');
+
+        final localeCubit = LocaleCubit(preferenceManager: pref);
+        await localeCubit.syncProfileLanguageIfNeeded(
+          profileRepository: profileRepo,
+        );
+
+        verify(() => profileRepo.getProfileLanguage()).called(1);
+        verifyNever(() => profileRepo.updateLanguage(any()));
+        await localeCubit.close();
+      },
+    );
   });
 
   group('N-07: Server unread notification count before screen open', () {
