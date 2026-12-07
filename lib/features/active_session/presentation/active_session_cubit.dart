@@ -147,7 +147,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
       if (isClosed || state.session?.bookingId != session.bookingId) {
         return null;
       }
-      return result.fold((_) => null, (cost) {
+      final double? quotedCost = result.fold<double?>((_) => null, (cost) {
         if (cost != null) {
           emit(
             state.copyWith(
@@ -160,6 +160,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
         }
         return cost;
       });
+      return quotedCost;
     } catch (_) {
       return null;
     }
