@@ -21,6 +21,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:playspot/firebase_options.dart';
 
 import 'art_core/router/app_router.dart';
+import 'package:playspot/core/services/play_spot_secure_storage.dart';
+import 'package:playspot/core/services/secure_supabase_auth_options.dart';
+import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
 import 'core/di.dart';
 import 'core/services/network_connectivity_service.dart';
 import 'art_core/widgets/notifications/network_status_banner.dart';
@@ -85,7 +88,7 @@ void main() async {
       Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
     EasyLocalization.ensureInitialized(),
     init(),
-    initSupabase(),
+    _safeInitSupabase(),
   ]);
 
   // Explicitly enable Crashlytics collection for production error tracking
@@ -109,6 +112,35 @@ void main() async {
   );
 
   _initPostAppServices();
+}
+
+Future<void> _safeInitSupabase() async {
+  try {
+    await initSupabase();
+  } on Object catch (e, stack) {
+    dev.log(
+      'SUPABASE INIT ERROR (clearing corrupted session and continuing signed out): $e',
+      stackTrace: stack,
+    );
+    // Wipe the entire secure storage store so a corrupted KeyStore entry
+    // (e.g. BadPaddingException on Android) cannot cause removePersistedSession
+    // / storage.delete to fail again and leave the app without a Supabase client.
+    try {
+      await PlaySpotSecureStorage.instance.deleteAll();
+    } on Object catch (_) {}
+    try {
+      final options = SecureSupabaseAuthOptions.forUrl(AppConfig.supabaseUrl);
+      await options.localStorage?.removePersistedSession();
+    } on Object catch (_) {}
+    try {
+      await sl<AuthRepository>().signOut();
+    } on Object catch (_) {}
+    try {
+      await initSupabase();
+    } on Object catch (retryErr, retryStack) {
+      dev.log('SUPABASE INIT RETRY ERROR: $retryErr', stackTrace: retryStack);
+    }
+  }
 }
 
 void _initPostAppServices() {

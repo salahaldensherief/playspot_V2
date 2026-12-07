@@ -104,7 +104,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
         );
       }
 
-      return _bookingRepository.attachBookingReceipt(
+      return await _bookingRepository.attachBookingReceipt(
         bookingId: bookingId,
         receiptPath: receiptPath,
       );

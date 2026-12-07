@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -14,14 +11,8 @@ import '../../../../art_core/widgets/text/app_text.dart';
 class SocialButtons extends StatelessWidget {
   final void Function()? googleOnTap;
   final void Function()? facebookOnTap;
-  final void Function()? appleOnTap;
 
-  const SocialButtons({
-    super.key,
-    this.googleOnTap,
-    this.appleOnTap,
-    this.facebookOnTap,
-  });
+  const SocialButtons({super.key, this.googleOnTap, this.facebookOnTap});
 
   @override
   Widget build(BuildContext context) {
@@ -48,17 +39,6 @@ class SocialButtons extends StatelessWidget {
                 onTap: facebookOnTap,
               ),
             ),
-            if (!kIsWeb && Platform.isIOS) ...[
-              SizedBox(width: 10.w),
-              Expanded(
-                child: _socialMediaContainer(
-                  colors: colors,
-                  image: AssetsManager.appleDark,
-                  label: '',
-                  onTap: appleOnTap,
-                ),
-              ),
-            ],
           ],
         ),
         SizedBox(height: 14.h),

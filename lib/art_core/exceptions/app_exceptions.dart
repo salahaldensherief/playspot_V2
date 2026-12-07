@@ -35,6 +35,40 @@ class FacebookSignInCancelledException extends AppException {
     : super('Facebook sign in cancelled', code: 'facebook_cancelled');
 }
 
+class OAuthCancelledException extends AppException {
+  const OAuthCancelledException([super.message = 'Sign in was cancelled'])
+    : super(code: 'oauth_cancelled');
+}
+
+class OAuthProviderException extends AppException {
+  const OAuthProviderException(
+    super.message, {
+    super.code = 'oauth_provider_error',
+  });
+}
+
+class OAuthTimeoutException extends AppException {
+  const OAuthTimeoutException([
+    super.message = 'Sign in timed out. Please try again.',
+  ]) : super(code: 'oauth_timeout');
+}
+
+class OAuthBrowserUnavailableException extends AppException {
+  const OAuthBrowserUnavailableException([
+    super.message = 'Could not open browser for sign in',
+  ]) : super(code: 'oauth_browser_unavailable');
+}
+
+class ProfileInitializationException extends AppException {
+  final Object? cause;
+
+  const ProfileInitializationException(
+    super.message, {
+    this.cause,
+    super.code = 'profile_initialization_failed',
+  });
+}
+
 class NetworkException extends AppException {
   const NetworkException()
     : super('No internet connection', code: 'network_error');

@@ -90,7 +90,7 @@ class SignInScreen extends StatelessWidget {
   }
 
   void _handleStateChange(BuildContext context, LoginState state) {
-    if (state.status.isSuccessSocial || state.params.isNewUser) {
+    if (state.status.isSuccessSocial) {
       context.goNamed(RouterKeys.completeProfile, extra: state.params);
       return;
     }

@@ -14,10 +14,10 @@ import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
 import 'package:playspot/core/di.dart';
 import 'package:playspot/core/services/contact_launcher_service.dart';
 import 'package:playspot/features/profile/data/datasources/remote/support_remote_data_source.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class BannedAccountScreen extends StatefulWidget {
   final String? reason;
@@ -161,7 +161,7 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
                 content: ButtonContent(label: AppStrings.logOut.tr()),
                 behavior: ButtonBehavior.tap(
                   onTap: () async {
-                    await Supabase.instance.client.auth.signOut();
+                    await sl<AuthRepository>().signOut();
                     if (context.mounted) {
                       context.goNamed(RouterKeys.signIn);
                     }

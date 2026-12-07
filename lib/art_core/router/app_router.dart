@@ -1,14 +1,17 @@
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../di/provider_scope.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/features/auth/data/datasources/local/auth_local_data_source.dart';
 import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
 import 'package:playspot/features/auth/presentation/banned_account_screen.dart';
 import 'package:playspot/features/auth/presentation/sign_in/signin_screen.dart';
@@ -77,8 +80,21 @@ class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
 
-  AppRouter() {
+  StreamSubscription<AuthState>? _authStateSubscription;
+  final Future<void> Function()? _onSessionEnded;
+  GoRouter? _activeRouterOverride;
+
+  AppRouter({
+    Stream<AuthState>? authStateStream,
+    Future<void> Function()? onSessionEnded,
+  }) : _onSessionEnded = onSessionEnded {
     _setupNotificationHandler();
+    _setupAuthStateListener(authStateStream: authStateStream);
+  }
+
+  @visibleForTesting
+  void attachTestRouter(GoRouter testRouter) {
+    _activeRouterOverride = testRouter;
   }
 
   void _setupNotificationHandler() {
@@ -90,6 +106,65 @@ class AppRouter {
       }
       return NotificationRouter.registry.handleNotification(data);
     });
+  }
+
+  void _setupAuthStateListener({Stream<AuthState>? authStateStream}) {
+    Stream<AuthState>? stream = authStateStream;
+    if (stream == null) {
+      try {
+        stream = Supabase.instance.client.auth.onAuthStateChange;
+      } on Object catch (e) {
+        AppLogger.debug('[AppRouter] Auth state stream unavailable: $e');
+        return;
+      }
+    }
+
+    _authStateSubscription?.cancel();
+    _authStateSubscription = stream.listen(
+      (data) {
+        if (data.event == AuthChangeEvent.signedOut) {
+          unawaited(_handleSessionEnded());
+        }
+      },
+      onError: (Object error, StackTrace stack) {
+        AppLogger.warning('[AppRouter] Auth state stream error: $error');
+        if (error is AuthException &&
+            (error.statusCode == '401' || error.statusCode == '403')) {
+          unawaited(_handleSessionEnded());
+        }
+      },
+    );
+  }
+
+  Future<void> _handleSessionEnded() async {
+    try {
+      if (_onSessionEnded != null) {
+        await _onSessionEnded();
+      } else if (sl.isRegistered<AuthLocalDataSource>()) {
+        await sl<AuthLocalDataSource>().clearUserData();
+      }
+    } on Object catch (e) {
+      AppLogger.warning(
+        '[AppRouter] Failed to clear cached user on session end: $e',
+      );
+    }
+
+    final activeRouter = _activeRouterOverride ?? router;
+    final currentLocation =
+        activeRouter.routerDelegate.currentConfiguration.uri.path;
+    final isAlreadyOnAuth =
+        currentLocation == RouterKeys.signIn ||
+        currentLocation == RouterKeys.signUp ||
+        currentLocation == RouterKeys.onboarding ||
+        currentLocation == RouterKeys.splash;
+    if (!isAlreadyOnAuth) {
+      activeRouter.go(RouterKeys.signIn);
+    }
+  }
+
+  void dispose() {
+    _authStateSubscription?.cancel();
+    _authStateSubscription = null;
   }
 
   static const Set<String> _protectedRoutes = {
@@ -122,104 +197,108 @@ class AppRouter {
     );
   }
 
+  @visibleForTesting
+  String? evaluateRedirect(BuildContext context, GoRouterState state) {
+    if (state.uri.queryParameters.containsKey('ref') ||
+        state.uri.queryParameters.containsKey('referral') ||
+        state.uri.queryParameters.containsKey('code') ||
+        state.uri.queryParameters.containsKey('p_referral_code')) {
+      try {
+        sl<DeepLinkService>().handleIncomingUri(state.uri);
+      } catch (e, stack) {
+        AppLogger.error(
+          'DeepLink handling failed for URI: ${state.uri}',
+          e,
+          stack,
+        );
+      }
+    }
+
+    final user = sl<AuthRepository>().getCurrentUser();
+    final currentPath = state.uri.path;
+    final currentName = state.name;
+
+    final isAuthPath =
+        currentPath == RouterKeys.splash ||
+        currentPath == RouterKeys.onboarding ||
+        currentPath == RouterKeys.signIn ||
+        currentPath == RouterKeys.signUp ||
+        currentPath == RouterKeys.verifySignupOTP ||
+        currentPath == RouterKeys.completeProfile;
+
+    if (user == null) {
+      final isProtected =
+          _protectedRoutes.contains(currentPath) ||
+          (currentName != null && _protectedRoutes.contains(currentName)) ||
+          currentPath.startsWith('/booking-details') ||
+          currentPath.startsWith('/tournaments/');
+      if (isProtected) {
+        return RouterKeys.signIn;
+      }
+      return null;
+    }
+
+    final isPhoneMissing = (user.phone?.trim().isEmpty ?? true);
+    if (isPhoneMissing &&
+        !isAuthPath &&
+        currentPath != RouterKeys.bannedAccount) {
+      return RouterKeys.completeProfile;
+    }
+
+    if (user.isBanned) {
+      if (currentPath != RouterKeys.bannedAccount) {
+        return RouterKeys.bannedAccount;
+      }
+      return null;
+    }
+
+    // Live System Maintenance Guard with fresh active session check
+    try {
+      final appStatusCubit = sl<AppStatusCubit>();
+      final statusEntity = appStatusCubit.state.statusEntity;
+
+      if (statusEntity != null && statusEntity.maintenanceMode) {
+        // Direct live session check at redirect time
+        final activeSession = sl<ActiveSessionCubit>().state.session;
+        final hasLiveActiveSession =
+            activeSession != null && activeSession.status == 'in_progress';
+
+        if (!hasLiveActiveSession) {
+          // User has NO live active session -> send to Maintenance Screen
+          if (currentPath != RouterKeys.maintenance) {
+            return RouterKeys.maintenance;
+          }
+          return null;
+        } else {
+          // User HAS a live active session -> allow active session controls, block NEW booking creation
+          final isNewBookingAttempt =
+              currentName == RouterKeys.booking ||
+              currentName == RouterKeys.checkout ||
+              currentPath.startsWith('/booking') ||
+              currentPath.startsWith('/checkout');
+
+          if (isNewBookingAttempt) {
+            return RouterKeys.home;
+          }
+        }
+      }
+    } catch (e, stack) {
+      AppLogger.error(
+        'Maintenance guard check failed in router redirect',
+        e,
+        stack,
+      );
+    }
+
+    return null;
+  }
+
   late final GoRouter router = GoRouter(
     navigatorKey: navigatorKey,
     initialLocation: RouterKeys.splash,
     debugLogDiagnostics: kDebugMode,
     extraCodec: const MyExtraCodec(),
-    redirect: (context, state) {
-      if (state.uri.queryParameters.containsKey('ref') ||
-          state.uri.queryParameters.containsKey('referral') ||
-          state.uri.queryParameters.containsKey('code') ||
-          state.uri.queryParameters.containsKey('p_referral_code')) {
-        try {
-          sl<DeepLinkService>().handleIncomingUri(state.uri);
-        } catch (e, stack) {
-          AppLogger.error(
-            'DeepLink handling failed for URI: ${state.uri}',
-            e,
-            stack,
-          );
-        }
-      }
-
-      final user = sl<AuthRepository>().getCurrentUser();
-      final currentPath = state.uri.path;
-      final currentName = state.name;
-
-      final isAuthPath =
-          currentPath == RouterKeys.splash ||
-          currentPath == RouterKeys.onboarding ||
-          currentPath == RouterKeys.signIn ||
-          currentPath == RouterKeys.signUp ||
-          currentPath == RouterKeys.verifySignupOTP ||
-          currentPath == RouterKeys.completeProfile;
-
-      if (user == null) {
-        final isProtected =
-            (currentName != null && _protectedRoutes.contains(currentName)) ||
-            currentPath.startsWith('/booking-details') ||
-            currentPath.startsWith('/tournaments/');
-        if (isProtected) {
-          return RouterKeys.signIn;
-        }
-        return null;
-      }
-
-      final isPhoneMissing = (user.phone?.trim().isEmpty ?? true);
-      if (isPhoneMissing &&
-          !isAuthPath &&
-          currentPath != RouterKeys.bannedAccount) {
-        return RouterKeys.completeProfile;
-      }
-
-      if (user.isBanned) {
-        if (currentPath != RouterKeys.bannedAccount) {
-          return RouterKeys.bannedAccount;
-        }
-        return null;
-      }
-
-      // Live System Maintenance Guard with fresh active session check
-      try {
-        final appStatusCubit = sl<AppStatusCubit>();
-        final statusEntity = appStatusCubit.state.statusEntity;
-
-        if (statusEntity != null && statusEntity.maintenanceMode) {
-          // Direct live session check at redirect time
-          final activeSession = sl<ActiveSessionCubit>().state.session;
-          final hasLiveActiveSession =
-              activeSession != null && activeSession.status == 'in_progress';
-
-          if (!hasLiveActiveSession) {
-            // User has NO live active session -> send to Maintenance Screen
-            if (currentPath != RouterKeys.maintenance) {
-              return RouterKeys.maintenance;
-            }
-            return null;
-          } else {
-            // User HAS a live active session -> allow active session controls, block NEW booking creation
-            final isNewBookingAttempt =
-                currentName == RouterKeys.booking ||
-                currentName == RouterKeys.checkout ||
-                currentPath.startsWith('/booking') ||
-                currentPath.startsWith('/checkout');
-
-            if (isNewBookingAttempt) {
-              return RouterKeys.home;
-            }
-          }
-        }
-      } catch (e, stack) {
-        AppLogger.error(
-          'Maintenance guard check failed in router redirect',
-          e,
-          stack,
-        );
-      }
-
-      return null;
-    },
+    redirect: evaluateRedirect,
     routes: [
       ShellRoute(
         builder: (context, state, child) {
