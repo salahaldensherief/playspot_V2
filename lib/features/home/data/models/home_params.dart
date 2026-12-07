@@ -11,6 +11,7 @@ class GetLoungesParams extends Equatable {
   final bool isOpenOnly;
   final int limit;
   final int offset;
+  final double? radiusKm;
 
   const GetLoungesParams({
     this.lat,
@@ -22,6 +23,7 @@ class GetLoungesParams extends Equatable {
     this.isOpenOnly = false,
     this.limit = 20,
     this.offset = 0,
+    this.radiusKm = 100,
   });
 
   Map<String, dynamic> toJson() {
@@ -36,6 +38,7 @@ class GetLoungesParams extends Equatable {
       'p_is_open_only': isOpenOnly,
       'p_limit': limit,
       'p_offset': offset,
+      'p_radius_km': radiusKm,
     };
   }
 
@@ -50,5 +53,6 @@ class GetLoungesParams extends Equatable {
     isOpenOnly,
     limit,
     offset,
+    radiusKm,
   ];
 }

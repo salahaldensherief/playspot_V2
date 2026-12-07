@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../features/auth/data/models/user_model.dart';
+import '../models/geo_coordinates.dart';
 
 import 'caching_key.dart';
 
@@ -12,6 +14,33 @@ class PreferenceManager {
   }
 
   final GetStorage _box = GetStorage();
+
+  /// L-12: Atomically persists a latitude/longitude pair under a single key.
+  Future<void> saveCoordinates(double latitude, double longitude) => _box.write(
+    CachingKey.coordinates,
+    jsonEncode({'lat': latitude, 'lng': longitude}),
+  );
+
+  /// L-12: Reads the atomic coordinate pair, falling back to legacy split keys.
+  GeoCoordinates? savedCoordinates() {
+    final raw = _box.read(CachingKey.coordinates);
+    if (raw is String && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final parsed = GeoCoordinates.fromPair(
+            decoded['lat'],
+            decoded['lng'],
+          );
+          if (parsed != null) return parsed;
+        }
+      } catch (_) {}
+    } else if (raw is Map) {
+      final parsed = GeoCoordinates.fromPair(raw['lat'], raw['lng']);
+      if (parsed != null) return parsed;
+    }
+    return GeoCoordinates.fromPair(latitude(), longitude());
+  }
 
   Future<void> saveLatitude(double latitude) =>
       _box.write(CachingKey.latitude, latitude);
@@ -130,6 +159,7 @@ class PreferenceManager {
     await _box.remove(CachingKey.currentAddress);
     await _box.remove(CachingKey.latitude);
     await _box.remove(CachingKey.longitude);
+    await _box.remove(CachingKey.coordinates);
     await _box.remove(CachingKey.pendingReferralCode);
     await saveIsLoggedIn(false);
 

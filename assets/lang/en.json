@@ -905,5 +905,14 @@
     "vodafoneCashOnly":  "Vodafone Cash",
     "vodafoneCashOnlySubtitle":  "Direct transfer via Vodafone Cash",
     "transferUnavailableForLounge":  "Transfer payment is currently unavailable for this lounge",
-    "transferUnavailableButtonLabel":  "Transfer Unavailable"
+    "transferUnavailableButtonLabel":  "Transfer Unavailable",
+    "noLoungesAvailable":  "No lounges available right now",
+    "noLoungesWithinRadius":  "No lounges found within {} km",
+    "searchFurther":  "Search further",
+    "nearestLocationOff":  "Nearest (location off)",
+    "turnOnLocation":  "Turn on location",
+    "locationMayBeOutdated":  "May be outdated",
+    "priceOnRequest":  "Price on request",
+    "refreshFailedBanner":  "Couldn't refresh lounges",
+    "automaticCity":  "Automatic"
 }

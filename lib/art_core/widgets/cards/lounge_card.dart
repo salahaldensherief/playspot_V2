@@ -73,9 +73,7 @@ class _LoungeCardState extends State<LoungeCard> {
                     child: _buildCoverStack(context, lounge, colors),
                   )
                 else
-                  Expanded(
-                    child: _buildCoverStack(context, lounge, colors),
-                  ),
+                  Expanded(child: _buildCoverStack(context, lounge, colors)),
 
                 // 2. Clean Editorial Content Body
                 if (widget.compact)
@@ -213,8 +211,9 @@ class _LoungeCardState extends State<LoungeCard> {
               ],
             ),
             PlaySpotStatusPill(
-              label:
-                  '${AppStrings.from.tr()} ${discountedPrice.toInt()} ${AppStrings.egp.tr()}',
+              label: lounge.pricePerHour <= 0
+                  ? AppStrings.priceOnRequest.tr()
+                  : '${AppStrings.from.tr()} ${discountedPrice.toInt()} ${AppStrings.egp.tr()}',
               foregroundColor: priceColor,
               backgroundColor: priceBg,
               fontSize: 10.5,
@@ -328,11 +327,7 @@ class _LoungeCardState extends State<LoungeCard> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.local_offer_rounded,
-            size: 11.sp,
-            color: colors.onAccent,
-          ),
+          Icon(Icons.local_offer_rounded, size: 11.sp, color: colors.onAccent),
           SizedBox(width: 4.w),
           AppText(
             text: label,
@@ -374,11 +369,7 @@ class _LoungeCardState extends State<LoungeCard> {
         if (locationText.isNotEmpty && distanceText.isNotEmpty)
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 6.w),
-            child: AppText(
-              text: '•',
-              fontSize: 12.sp,
-              color: colors.inkMuted,
-            ),
+            child: AppText(text: '•', fontSize: 12.sp, color: colors.inkMuted),
           ),
         if (distanceText.isNotEmpty)
           AppText(
@@ -415,37 +406,46 @@ class _LoungeCardState extends State<LoungeCard> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
-        children: [
-          AppText(
-            text: '${AppStrings.from.tr()} ',
-            fontSize: 10.5.sp,
-            color: colors.inkSecondary,
-            fontWeight: FontWeight.w600,
-          ),
-          if (hasDiscount) ...[
-            AppText(
-              text: '${lounge.pricePerHour.toInt()}',
-              style: TextStyle(
-                fontSize: 10.5.sp,
-                color: colors.inkMuted,
-                decoration: TextDecoration.lineThrough,
-              ),
-            ),
-            SizedBox(width: 4.w),
-          ],
-          AppText(
-            text: '${discountedPrice.toInt()}',
-            fontSize: 14.sp,
-            fontWeight: FontWeight.w900,
-            color: fg,
-          ),
-          AppText(
-            text: ' ${AppStrings.egp.tr()}',
-            fontSize: 10.5.sp,
-            fontWeight: FontWeight.w700,
-            color: fg,
-          ),
-        ],
+        children: lounge.pricePerHour <= 0
+            ? [
+                AppText(
+                  text: AppStrings.priceOnRequest.tr(),
+                  fontSize: 11.5.sp,
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                ),
+              ]
+            : [
+                AppText(
+                  text: '${AppStrings.from.tr()} ',
+                  fontSize: 10.5.sp,
+                  color: colors.inkSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+                if (hasDiscount) ...[
+                  AppText(
+                    text: '${lounge.pricePerHour.toInt()}',
+                    style: TextStyle(
+                      fontSize: 10.5.sp,
+                      color: colors.inkMuted,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                ],
+                AppText(
+                  text: '${discountedPrice.toInt()}',
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w900,
+                  color: fg,
+                ),
+                AppText(
+                  text: ' ${AppStrings.egp.tr()}',
+                  fontSize: 10.5.sp,
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                ),
+              ],
       ),
     );
   }

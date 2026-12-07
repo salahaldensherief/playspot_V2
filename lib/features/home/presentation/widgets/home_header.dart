@@ -23,6 +23,10 @@ class HomeHeader extends StatelessWidget {
   final String? selectedCity;
   final int pointsBalance;
   final Function(String?) onCitySelected;
+  final bool showTurnOnLocation;
+  final VoidCallback? onTurnOnLocation;
+  final bool isManualCitySelection;
+  final VoidCallback? onEnableAutoCity;
 
   const HomeHeader({
     super.key,
@@ -32,6 +36,10 @@ class HomeHeader extends StatelessWidget {
     required this.selectedCity,
     required this.pointsBalance,
     required this.onCitySelected,
+    this.showTurnOnLocation = false,
+    this.onTurnOnLocation,
+    this.isManualCitySelection = false,
+    this.onEnableAutoCity,
   });
 
   String _getDisplayName(String fullName) {
@@ -156,21 +164,32 @@ class HomeHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     SizedBox(height: 2.h),
-                    Row(
-                      children: [
-                        PlaySpotSvgIcon(PlaySpotIcons.loungePin, size: 14.sp),
-                        SizedBox(width: 4.w),
-                        Expanded(
-                          child: AppText(
-                            text: currentLocation,
-                            fontSize: 12.sp,
-                            color: colors.inkSecondary,
-                            fontWeight: FontWeight.w600,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                    InkWell(
+                      key: showTurnOnLocation
+                          ? const Key('home_turn_on_location_row')
+                          : null,
+                      onTap: showTurnOnLocation ? onTurnOnLocation : null,
+                      borderRadius: BorderRadius.circular(8.r),
+                      child: Row(
+                        children: [
+                          PlaySpotSvgIcon(PlaySpotIcons.loungePin, size: 14.sp),
+                          SizedBox(width: 4.w),
+                          Expanded(
+                            child: AppText(
+                              text: showTurnOnLocation
+                                  ? '${AppStrings.turnOnLocation.tr()} · $currentLocation'
+                                  : currentLocation,
+                              fontSize: 12.sp,
+                              color: showTurnOnLocation
+                                  ? colors.accent
+                                  : colors.inkSecondary,
+                              fontWeight: FontWeight.w600,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -245,13 +264,44 @@ class HomeHeader extends StatelessWidget {
               height: _cityHeight(context),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: cities.length + 1,
+                itemCount:
+                    cities.length +
+                    1 +
+                    (isManualCitySelection && onEnableAutoCity != null ? 1 : 0),
                 separatorBuilder: (context, index) => SizedBox(width: 8.w),
                 itemBuilder: (context, index) {
-                  if (index == 0) {
+                  final showAutoChip =
+                      isManualCitySelection && onEnableAutoCity != null;
+                  if (showAutoChip && index == 0) {
+                    return InkWell(
+                      key: const Key('home_auto_city_chip'),
+                      onTap: onEnableAutoCity,
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14.w,
+                          vertical: 4.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.accentSoft,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: colors.accent),
+                        ),
+                        alignment: Alignment.center,
+                        child: AppText(
+                          text: AppStrings.automaticCity.tr().toUpperCase(),
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.w900,
+                          color: colors.accent,
+                        ),
+                      ),
+                    );
+                  }
+                  final adjustedIndex = showAutoChip ? index - 1 : index;
+                  if (adjustedIndex == 0) {
                     return _buildCityChip(context, null, AppStrings.all.tr());
                   }
-                  final city = cities[index - 1];
+                  final city = cities[adjustedIndex - 1];
                   return _buildCityChip(context, city['city'], city['city']);
                 },
               ),

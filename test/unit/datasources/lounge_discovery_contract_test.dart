@@ -57,6 +57,7 @@ void main() {
         'p_is_open_only': true,
         'p_limit': 10,
         'p_offset': 20,
+        'p_radius_km': 100,
       });
       expect(lounges.single.lat, 30.0444);
       expect(lounges.single.lng, 31.2357);

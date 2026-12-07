@@ -126,8 +126,13 @@ class _SortToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     return BlocBuilder<HomeCubit, HomeState>(
-      buildWhen: (previous, current) => previous.sortType != current.sortType,
+      buildWhen: (previous, current) =>
+          previous.sortType != current.sortType ||
+          previous.hasLocation != current.hasLocation,
       builder: (context, state) {
+        final nearestEnabled = state.hasLocation;
+        final effectiveTopRated =
+            !nearestEnabled || state.sortType == LoungeSortType.topRated;
         return Container(
           padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
@@ -139,15 +144,18 @@ class _SortToggle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _SortItem(
-                label: AppStrings.nearest.tr(),
-                isSelected: state.sortType == LoungeSortType.nearest,
+                label: nearestEnabled
+                    ? AppStrings.nearest.tr()
+                    : AppStrings.nearestLocationOff.tr(),
+                isSelected: nearestEnabled && !effectiveTopRated,
+                enabled: nearestEnabled,
                 onTap: () => context.read<HomeCubit>().changeSortType(
                   LoungeSortType.nearest,
                 ),
               ),
               _SortItem(
                 label: AppStrings.topRated.tr(),
-                isSelected: state.sortType == LoungeSortType.topRated,
+                isSelected: effectiveTopRated,
                 onTap: () => context.read<HomeCubit>().changeSortType(
                   LoungeSortType.topRated,
                 ),
@@ -163,11 +171,13 @@ class _SortToggle extends StatelessWidget {
 class _SortItem extends StatelessWidget {
   final String label;
   final bool isSelected;
+  final bool enabled;
   final VoidCallback onTap;
 
   const _SortItem({
     required this.label,
     required this.isSelected,
+    this.enabled = true,
     required this.onTap,
   });
 
@@ -175,20 +185,23 @@ class _SortItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
     return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 11.w),
-        decoration: BoxDecoration(
-          color: isSelected ? colors.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: const [],
-        ),
-        child: AppText(
-          text: label,
-          fontSize: 11.5.sp,
-          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-          color: isSelected ? colors.onAccent : colors.inkSecondary,
+      onTap: enabled ? onTap : null,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.55,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: EdgeInsets.symmetric(vertical: 6.h, horizontal: 11.w),
+          decoration: BoxDecoration(
+            color: isSelected ? colors.accent : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: const [],
+          ),
+          child: AppText(
+            text: label,
+            fontSize: 11.5.sp,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            color: isSelected ? colors.onAccent : colors.inkSecondary,
+          ),
         ),
       ),
     );

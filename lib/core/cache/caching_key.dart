@@ -24,6 +24,7 @@ class CachingKey {
 
   static const String latitude = 'LATITUDE';
   static const String longitude = 'LONGITUDE';
+  static const String coordinates = 'USER_COORDINATES_V1';
 
   // Notification Settings
   static const String pushNotifEnabled = 'PUSH_NOTIF_ENABLED';
