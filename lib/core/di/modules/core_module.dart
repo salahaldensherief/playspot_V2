@@ -9,6 +9,7 @@ import '../../services/location_service.dart';
 import '../../services/directions_service.dart';
 import '../../services/directions_service_impl.dart';
 import '../../services/deep_link_service.dart';
+import '../../supabase/typed_supabase_client.dart';
 import '../../../art_core/presentation/locale_cubit.dart';
 
 final sl = GetIt.instance;
@@ -26,6 +27,9 @@ Future<void> initCoreModule() async {
 
   // Supabase
   sl.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);
+  sl.registerLazySingleton<TypedSupabaseClient>(
+    () => TypedSupabaseClient(sl<SupabaseClient>()),
+  );
 
   // Services
   sl.registerLazySingleton<StorageService>(
