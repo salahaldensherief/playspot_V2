@@ -44,6 +44,9 @@ jobs:
             fi
           fi
 
+      - name: Verify generated Supabase Dart types are up to date
+        run: dart run tool/gen_supabase_types.dart --check
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
