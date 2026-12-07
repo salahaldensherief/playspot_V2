@@ -726,6 +726,12 @@ abstract final class Database {
         columns: UserBanRequestsRow.columns,
         fromJson: UserBanRequestsRow.fromJson,
       );
+  static const DatabaseTable<UserDevicesRow> userDevices =
+      DatabaseTable<UserDevicesRow>(
+        name: 'user_devices',
+        columns: UserDevicesRow.columns,
+        fromJson: UserDevicesRow.fromJson,
+      );
   static const DatabaseTable<UserMissionProgressRow> userMissionProgress =
       DatabaseTable<UserMissionProgressRow>(
         name: 'user_mission_progress',
@@ -816,6 +822,7 @@ abstract final class Database {
     'upsell_events': UpsellEventsRow.columns,
     'upsell_rules': UpsellRulesRow.columns,
     'user_ban_requests': UserBanRequestsRow.columns,
+    'user_devices': UserDevicesRow.columns,
     'user_mission_progress': UserMissionProgressRow.columns,
     'user_vouchers': UserVouchersRow.columns,
   };
@@ -4172,6 +4179,7 @@ class NotificationSettingsRow extends Equatable {
     'events_enabled',
     'system_notifications',
     'updated_at',
+    'staff_alerts',
   ];
 
   final String userId;
@@ -4181,6 +4189,7 @@ class NotificationSettingsRow extends Equatable {
   final bool? eventsEnabled;
   final bool? systemNotifications;
   final DateTime? updatedAt;
+  final bool staffAlerts;
 
   const NotificationSettingsRow({
     required this.userId,
@@ -4190,6 +4199,7 @@ class NotificationSettingsRow extends Equatable {
     this.eventsEnabled,
     this.systemNotifications,
     this.updatedAt,
+    required this.staffAlerts,
   });
 
   factory NotificationSettingsRow.fromJson(Map<String, dynamic> json) {
@@ -4201,6 +4211,7 @@ class NotificationSettingsRow extends Equatable {
       eventsEnabled: _asNullableBool(json['events_enabled']),
       systemNotifications: _asNullableBool(json['system_notifications']),
       updatedAt: _asNullableDateTime(json['updated_at']),
+      staffAlerts: _asBool(json['staff_alerts']),
     );
   }
 
@@ -4212,6 +4223,7 @@ class NotificationSettingsRow extends Equatable {
     'events_enabled': eventsEnabled,
     'system_notifications': systemNotifications,
     'updated_at': updatedAt?.toUtc().toIso8601String(),
+    'staff_alerts': staffAlerts,
   };
 
   @override
@@ -4223,6 +4235,7 @@ class NotificationSettingsRow extends Equatable {
     eventsEnabled,
     systemNotifications,
     updatedAt,
+    staffAlerts,
   ];
 }
 
@@ -4244,6 +4257,9 @@ class NotificationsRow extends Equatable {
     'metadata',
     'lounge_id',
     'is_attended',
+    'push_attempted_at',
+    'push_status',
+    'push_error',
   ];
 
   final String id;
@@ -4260,6 +4276,9 @@ class NotificationsRow extends Equatable {
   final Object? metadata;
   final String? loungeId;
   final bool? isAttended;
+  final DateTime? pushAttemptedAt;
+  final String? pushStatus;
+  final String? pushError;
 
   const NotificationsRow({
     required this.id,
@@ -4276,6 +4295,9 @@ class NotificationsRow extends Equatable {
     this.metadata,
     this.loungeId,
     this.isAttended,
+    this.pushAttemptedAt,
+    this.pushStatus,
+    this.pushError,
   });
 
   factory NotificationsRow.fromJson(Map<String, dynamic> json) {
@@ -4294,6 +4316,9 @@ class NotificationsRow extends Equatable {
       metadata: json['metadata'],
       loungeId: _asNullableString(json['lounge_id']),
       isAttended: _asNullableBool(json['is_attended']),
+      pushAttemptedAt: _asNullableDateTime(json['push_attempted_at']),
+      pushStatus: _asNullableString(json['push_status']),
+      pushError: _asNullableString(json['push_error']),
     );
   }
 
@@ -4312,6 +4337,9 @@ class NotificationsRow extends Equatable {
     'metadata': metadata,
     'lounge_id': loungeId,
     'is_attended': isAttended,
+    'push_attempted_at': pushAttemptedAt?.toUtc().toIso8601String(),
+    'push_status': pushStatus,
+    'push_error': pushError,
   };
 
   @override
@@ -4330,6 +4358,9 @@ class NotificationsRow extends Equatable {
     metadata,
     loungeId,
     isAttended,
+    pushAttemptedAt,
+    pushStatus,
+    pushError,
   ];
 }
 
@@ -5033,6 +5064,7 @@ class ProfilesRow extends Equatable {
     'completed_bookings_count',
     'banned_reason',
     'notification_preferences',
+    'language',
   ];
 
   final String id;
@@ -5057,6 +5089,7 @@ class ProfilesRow extends Equatable {
   final int completedBookingsCount;
   final String? bannedReason;
   final Object? notificationPreferences;
+  final String language;
 
   const ProfilesRow({
     required this.id,
@@ -5081,6 +5114,7 @@ class ProfilesRow extends Equatable {
     required this.completedBookingsCount,
     this.bannedReason,
     this.notificationPreferences,
+    required this.language,
   });
 
   factory ProfilesRow.fromJson(Map<String, dynamic> json) {
@@ -5107,6 +5141,7 @@ class ProfilesRow extends Equatable {
       completedBookingsCount: _asInt(json['completed_bookings_count']),
       bannedReason: _asNullableString(json['banned_reason']),
       notificationPreferences: json['notification_preferences'],
+      language: _asString(json['language']),
     );
   }
 
@@ -5133,6 +5168,7 @@ class ProfilesRow extends Equatable {
     'completed_bookings_count': completedBookingsCount,
     'banned_reason': bannedReason,
     'notification_preferences': notificationPreferences,
+    'language': language,
   };
 
   @override
@@ -5159,6 +5195,7 @@ class ProfilesRow extends Equatable {
     completedBookingsCount,
     bannedReason,
     notificationPreferences,
+    language,
   ];
 }
 
@@ -8170,6 +8207,65 @@ class UserBanRequestsRow extends Equatable {
     evidenceNotes,
     status,
     adminNotes,
+    createdAt,
+  ];
+}
+
+/// Typed row model for `public.user_devices`.
+class UserDevicesRow extends Equatable {
+  static const String tableName = 'user_devices';
+  static const List<String> columns = [
+    'id',
+    'user_id',
+    'token',
+    'platform',
+    'last_seen_at',
+    'created_at',
+  ];
+
+  final String id;
+  final String userId;
+  final String token;
+  final String platform;
+  final DateTime lastSeenAt;
+  final DateTime createdAt;
+
+  const UserDevicesRow({
+    required this.id,
+    required this.userId,
+    required this.token,
+    required this.platform,
+    required this.lastSeenAt,
+    required this.createdAt,
+  });
+
+  factory UserDevicesRow.fromJson(Map<String, dynamic> json) {
+    return UserDevicesRow(
+      id: _asString(json['id']),
+      userId: _asString(json['user_id']),
+      token: _asString(json['token']),
+      platform: _asString(json['platform']),
+      lastSeenAt: _asDateTime(json['last_seen_at']),
+      createdAt: _asDateTime(json['created_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'user_id': userId,
+    'token': token,
+    'platform': platform,
+    'last_seen_at': lastSeenAt.toUtc().toIso8601String(),
+    'created_at': createdAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    id,
+    userId,
+    token,
+    platform,
+    lastSeenAt,
     createdAt,
   ];
 }
