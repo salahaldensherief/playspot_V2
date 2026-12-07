@@ -63,7 +63,37 @@ try {
   assert.equal(profileRes.rows[0].full_name, 'New Player');
   assert.equal(profileRes.rows[0].is_setup_completed, false);
 
-  // 3. Trigger failure must propagate loudly (not be swallowed by WHEN OTHERS).
+  // 3. Sibling signup triggers (award_signup_bonus and handle_new_user_notification_settings)
+  //    must catch their own failures so they never block signup even when their
+  //    target tables fail or are unavailable.
+  await db.exec(`
+    CREATE TRIGGER trg_award_signup_bonus
+      AFTER INSERT ON public.profiles
+      FOR EACH ROW EXECUTE FUNCTION public.award_signup_bonus();
+    CREATE TRIGGER trg_new_user_notification_settings
+      AFTER INSERT ON auth.users
+      FOR EACH ROW EXECUTE FUNCTION public.handle_new_user_notification_settings();
+  `);
+  // Neither public.points_transactions nor public.notification_settings exists in
+  // this fixture, so both sibling triggers hit undefined_table and must swallow it
+  // while the profile insert still succeeds.
+  await db.query(`
+    INSERT INTO auth.users (id, email, raw_user_meta_data)
+    VALUES (
+      '00000000-0000-0000-0000-000000000104',
+      'sibling-resilient@example.invalid',
+      '{"full_name": "Resilient Player"}'::jsonb
+    );
+  `);
+  const resilientProfile = await db.query(`
+    SELECT id, role, full_name
+    FROM public.profiles
+    WHERE id = '00000000-0000-0000-0000-000000000104';
+  `);
+  assert.equal(resilientProfile.rows.length, 1);
+  assert.equal(resilientProfile.rows[0].role, 'user');
+
+  // 4. handle_new_user failure must still propagate loudly (not be swallowed by WHEN OTHERS).
   await db.exec(`
     ALTER TABLE public.profiles
       ADD CONSTRAINT profiles_email_required CHECK (email IS NOT NULL);
@@ -76,7 +106,7 @@ try {
     err => err.code === '23514',
   );
 
-  console.log('PASS block3_auth_profile_bootstrap (A-07)');
+  console.log('PASS block3_auth_profile_bootstrap (A-07 + sibling trigger isolation)');
 } finally {
   await db.close();
 }

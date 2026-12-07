@@ -21,6 +21,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:playspot/firebase_options.dart';
 
 import 'art_core/router/app_router.dart';
+import 'package:playspot/core/services/play_spot_secure_storage.dart';
 import 'package:playspot/core/services/secure_supabase_auth_options.dart';
 import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
 import 'core/di.dart';
@@ -121,6 +122,12 @@ Future<void> _safeInitSupabase() async {
       'SUPABASE INIT ERROR (clearing corrupted session and continuing signed out): $e',
       stackTrace: stack,
     );
+    // Wipe the entire secure storage store so a corrupted KeyStore entry
+    // (e.g. BadPaddingException on Android) cannot cause removePersistedSession
+    // / storage.delete to fail again and leave the app without a Supabase client.
+    try {
+      await PlaySpotSecureStorage.instance.deleteAll();
+    } on Object catch (_) {}
     try {
       final options = SecureSupabaseAuthOptions.forUrl(AppConfig.supabaseUrl);
       await options.localStorage?.removePersistedSession();
