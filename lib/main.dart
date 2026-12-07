@@ -11,9 +11,8 @@ import 'package:playspot/art_core/helper/screens_size_handler.dart';
 import 'package:playspot/art_core/theme/app_theme.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 
-import 'dart:developer' as dev;
-
 import 'package:flutter/foundation.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -36,6 +35,7 @@ import 'package:playspot/features/profile/domain/repositories/profile_repository
 import 'package:playspot/art_core/theme/theme_mode_controller.dart';
 
 import 'core/services/play_spot_live_activity_service.dart';
+import 'core/services/deep_link_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,10 +62,9 @@ void main() async {
   Bloc.observer = AppBlocObserver();
 
   FlutterError.onError = (details) {
-    // Keep framework failures visible in the attached console and adb logcat.
-    // dev.log alone only reaches the VM logging stream.
+    // Keep framework failures visible in debug console only (Q-05).
     if (kDebugMode) FlutterError.presentError(details);
-    dev.log("FLUTTER ERROR: ${details.exception}", stackTrace: details.stack);
+    AppLogger.error('FLUTTER ERROR', details.exception, details.stack);
     if (!kIsWeb && !localAcceptance) {
       FirebaseCrashlytics.instance.recordFlutterFatalError(details);
     }
@@ -76,7 +75,7 @@ void main() async {
       debugPrint('[APP-ERROR] unhandled ${error.runtimeType}');
       debugPrintStack(stackTrace: stack);
     }
-    dev.log("PLATFORM ERROR: $error", stackTrace: stack);
+    AppLogger.error('PLATFORM ERROR', error, stack);
     if (!kIsWeb && !localAcceptance) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     }
@@ -118,10 +117,10 @@ Future<void> _safeInitSupabase() async {
   try {
     await initSupabase();
   } on Object catch (e, stack) {
-    dev.log(
+    AppLogger.warning(
       'SUPABASE INIT ERROR (clearing corrupted session and continuing signed out): $e',
-      stackTrace: stack,
     );
+    AppLogger.error('SUPABASE INIT STACK', e, stack);
     // Wipe the entire secure storage store so a corrupted KeyStore entry
     // (e.g. BadPaddingException on Android) cannot cause removePersistedSession
     // / storage.delete to fail again and leave the app without a Supabase client.
@@ -138,7 +137,7 @@ Future<void> _safeInitSupabase() async {
     try {
       await initSupabase();
     } on Object catch (retryErr, retryStack) {
-      dev.log('SUPABASE INIT RETRY ERROR: $retryErr', stackTrace: retryStack);
+      AppLogger.error('SUPABASE INIT RETRY ERROR', retryErr, retryStack);
     }
   }
 }
@@ -155,19 +154,31 @@ void _initPostAppServices() {
           );
           LocalNotificationService.instance.handlePendingInitialNotification();
         })
-        .catchError((e) {
-          dev.log("NOTIFICATION INIT ERROR: $e");
+        .catchError((Object e, StackTrace st) {
+          AppLogger.error('NOTIFICATION INIT ERROR', e, st);
         });
-  } catch (e) {
-    dev.log("POST APP NOTIFICATION INIT EXCEPTION: $e");
+  } catch (e, st) {
+    AppLogger.error('POST APP NOTIFICATION INIT EXCEPTION', e, st);
   }
 
   try {
-    PlaySpotLiveActivityService.instance.init().catchError((e) {
-      dev.log("LIVE ACTIVITY INIT ERROR: $e");
+    sl<DeepLinkService>().handleInitialPlatformRoute();
+    sl<DeepLinkService>().attachToRouteInformationProvider(
+      _appRouter.router.routeInformationProvider,
+    );
+  } catch (e, st) {
+    AppLogger.error('DEEP LINK LISTENER INIT EXCEPTION', e, st);
+  }
+
+  try {
+    PlaySpotLiveActivityService.instance.init().catchError((
+      Object e,
+      StackTrace st,
+    ) {
+      AppLogger.error('LIVE ACTIVITY INIT ERROR', e, st);
     });
-  } catch (e) {
-    dev.log("LIVE ACTIVITY INIT EXCEPTION: $e");
+  } catch (e, st) {
+    AppLogger.error('LIVE ACTIVITY INIT EXCEPTION', e, st);
   }
 }
 

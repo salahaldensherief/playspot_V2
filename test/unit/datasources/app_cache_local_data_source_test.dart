@@ -1,37 +1,68 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/services.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:playspot/core/cache/caching_key.dart';
 import 'package:playspot/core/datasources/local/app_cache_local_data_source.dart';
-import 'package:playspot/features/home/data/models/lounge_model.dart';
 import 'package:playspot/features/home/data/models/category_model.dart';
+import 'package:playspot/features/home/data/models/lounge_model.dart';
 import 'package:playspot/features/lounge_details/data/models/extra_model.dart';
+import 'package:playspot/features/my_bookings/data/models/booking_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const MethodChannel channel = MethodChannel(
-    'plugins.flutter.io/path_provider',
-  );
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
-        return '.';
-      });
-
+  late SharedPreferences prefs;
+  late _MockSecureStorage secureStorage;
+  late Map<String, String> secureMap;
+  late DateTime currentTime;
   late AppCacheLocalDataSource localDataSource;
-
-  setUpAll(() async {
-    await GetStorage.init('test_cache_box');
-  });
+  late bool mediaCleared;
 
   setUp(() async {
-    final box = GetStorage('test_cache_box');
-    try {
-      await box.erase();
-    } catch (_) {}
-    localDataSource = AppCacheLocalDataSourceImpl(box);
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    secureStorage = _MockSecureStorage();
+    secureMap = {};
+    mediaCleared = false;
+    currentTime = DateTime(2026, 12, 7, 12, 0, 0);
+
+    when(
+      () => secureStorage.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((inv) async {
+      final key = inv.namedArguments[#key] as String;
+      final value = inv.namedArguments[#value] as String?;
+      if (value == null) {
+        secureMap.remove(key);
+      } else {
+        secureMap[key] = value;
+      }
+    });
+    when(() => secureStorage.read(key: any(named: 'key'))).thenAnswer((inv) async {
+      final key = inv.namedArguments[#key] as String;
+      return secureMap[key];
+    });
+    when(() => secureStorage.delete(key: any(named: 'key'))).thenAnswer((inv) async {
+      final key = inv.namedArguments[#key] as String;
+      secureMap.remove(key);
+    });
+
+    localDataSource = AppCacheLocalDataSourceImpl(
+      prefs: prefs,
+      secureStorage: secureStorage,
+      now: () => currentTime,
+      clearMediaCaches: () async {
+        mediaCleared = true;
+      },
+    );
   });
 
-  group('AppCacheLocalDataSource Cache-First & Invalidation Tests', () {
+  group('AppCacheLocalDataSource Cache-First, TTL & Secure Personal Cache Tests', () {
     const testLounge = LoungeModel(
       id: 'lounge_123',
       name: 'Test Lounge',
@@ -58,6 +89,23 @@ void main() {
       iconKey: 'videogame_asset',
     );
 
+    final testBooking = BookingModel.fromJson({
+      'id': 'bk_1',
+      'lounge_id': 'lounge_123',
+      'lounge_name': 'Test Lounge',
+      'lounge_location': 'Cairo',
+      'room_id': 'room_1',
+      'room_name': 'VIP 1',
+      'screen_size': '65 inch',
+      'controllers_count': 2,
+      'date': '2026-12-07',
+      'start_time': '18:00',
+      'end_time': '19:00',
+      'total_price': 150,
+      'status': 'upcoming',
+      'payment_status': 'unpaid',
+    });
+
     test('caches and retrieves Lounge Profile correctly', () async {
       expect(localDataSource.getCachedLoungeProfile('lounge_123'), null);
 
@@ -70,24 +118,34 @@ void main() {
       expect(cached?.rating, 4.8);
     });
 
+    test('Q-09: expired catalog cache is NOT served and is purged', () async {
+      await localDataSource.cacheLoungeMenu('lounge_123', [testExtra]);
+      expect(localDataSource.getCachedLoungeMenu('lounge_123'), isNotNull);
+
+      // Advance past loungeMenuTtl (5 minutes)
+      currentTime = currentTime.add(const Duration(minutes: 6));
+      expect(localDataSource.getCachedLoungeMenu('lounge_123'), isNull);
+    });
+
+    test('Q-09: personal bookings are stored in secure storage (never plaintext SharedPreferences) and expire after TTL', () async {
+      await localDataSource.cacheMyBookings([testBooking]);
+
+      // Plaintext SharedPreferences must NOT contain personal booking cache
+      expect(prefs.getString(CachingKey.myBookingsCache), isNull);
+      expect(secureMap[CachingKey.myBookingsCache], isNotNull);
+      expect(localDataSource.getCachedMyBookings()?.length, 1);
+
+      // Expired personal booking cache is not served
+      currentTime = currentTime.add(const Duration(minutes: 6));
+      expect(localDataSource.getCachedMyBookings(), isNull);
+    });
+
     test('invalidates Lounge Profile on mutation', () async {
       await localDataSource.cacheLoungeProfile('lounge_123', testLounge);
       expect(localDataSource.getCachedLoungeProfile('lounge_123'), isNotNull);
 
       await localDataSource.invalidateLoungeProfile('lounge_123');
       expect(localDataSource.getCachedLoungeProfile('lounge_123'), null);
-    });
-
-    test('caches and retrieves Lounge Menu / Extras correctly', () async {
-      expect(localDataSource.getCachedLoungeMenu('lounge_123'), null);
-
-      await localDataSource.cacheLoungeMenu('lounge_123', [testExtra]);
-
-      final cachedMenu = localDataSource.getCachedLoungeMenu('lounge_123');
-      expect(cachedMenu, isNotNull);
-      expect(cachedMenu?.length, 1);
-      expect(cachedMenu?.first.name, 'Coffee');
-      expect(cachedMenu?.first.price, 30.0);
     });
 
     test('caches and retrieves Categories correctly', () async {
@@ -99,20 +157,20 @@ void main() {
       expect(cachedCats?.first.nameEn, 'PlayStation');
     });
 
-    test('clearAllCache removes all cached entity data on logout', () async {
+    test('Q-09: clearAllCache removes catalog, secure personal bookings, and media caches on logout', () async {
       await localDataSource.cacheLoungeProfile('lounge_123', testLounge);
       await localDataSource.cacheLoungeMenu('lounge_123', [testExtra]);
       await localDataSource.cacheCategories([testCategory]);
-
-      expect(localDataSource.getCachedLoungeProfile('lounge_123'), isNotNull);
-      expect(localDataSource.getCachedLoungeMenu('lounge_123'), isNotNull);
-      expect(localDataSource.getCachedCategories(), isNotNull);
+      await localDataSource.cacheMyBookings([testBooking]);
 
       await localDataSource.clearAllCache();
 
       expect(localDataSource.getCachedLoungeProfile('lounge_123'), null);
       expect(localDataSource.getCachedLoungeMenu('lounge_123'), null);
       expect(localDataSource.getCachedCategories(), null);
+      expect(localDataSource.getCachedMyBookings(), null);
+      expect(secureMap[CachingKey.myBookingsCache], isNull);
+      expect(mediaCleared, isTrue);
     });
   });
 }

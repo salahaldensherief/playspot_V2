@@ -10,7 +10,11 @@ abstract class Failure extends Equatable {
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure(super.message);
+  final String? code;
+  const ServerFailure(super.message, {this.code});
+
+  @override
+  List<Object?> get props => [message, code];
 }
 
 class NetworkFailure extends Failure {
@@ -18,11 +22,52 @@ class NetworkFailure extends Failure {
 }
 
 class AuthFailure extends Failure {
-  const AuthFailure(super.message);
+  final String? code;
+  const AuthFailure(super.message, {this.code});
+
+  @override
+  List<Object?> get props => [message, code];
 }
 
 class CacheFailure extends Failure {
   const CacheFailure(super.message);
+}
+
+/// Q-02: Typed Postgrest / SQLSTATE failure subclasses
+class BookingConflictFailure extends ServerFailure {
+  const BookingConflictFailure(super.message, {super.code});
+}
+
+class DuplicateRecordFailure extends ServerFailure {
+  const DuplicateRecordFailure(super.message, {super.code});
+}
+
+class ForeignKeyFailure extends ServerFailure {
+  const ForeignKeyFailure(super.message, {super.code});
+}
+
+class ValidationFailure extends ServerFailure {
+  const ValidationFailure(super.message, {super.code});
+}
+
+class NotFoundFailure extends ServerFailure {
+  const NotFoundFailure(super.message, {super.code});
+}
+
+class StateConflictFailure extends ServerFailure {
+  const StateConflictFailure(super.message, {super.code});
+}
+
+class PermissionDeniedFailure extends AuthFailure {
+  const PermissionDeniedFailure(super.message, {super.code});
+}
+
+class SessionExpiredFailure extends AuthFailure {
+  const SessionExpiredFailure(super.message, {super.code});
+}
+
+class UnknownSupabaseFailure extends ServerFailure {
+  const UnknownSupabaseFailure(super.message, {super.code});
 }
 
 class PriceChangedFailure extends Failure {

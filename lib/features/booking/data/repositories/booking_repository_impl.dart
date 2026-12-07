@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dartz/dartz.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/core/datasources/local/app_cache_local_data_source.dart';
+import 'package:playspot/core/di.dart';
 import 'package:playspot/core/error/failures.dart';
 import 'package:playspot/core/utils/repository_helper.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -131,6 +134,19 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
             newPrice = (freshQuote['final_total'] as num?)?.toDouble() ?? 0.0;
           } catch (_) {
             // Fall through so CheckoutCubit can still supply/resolve amounts.
+          }
+        }
+        // Q-09: Invalidate cached room/menu prices on price-change rejection
+        if (sl.isRegistered<AppCacheLocalDataSource>()) {
+          final cache = sl<AppCacheLocalDataSource>();
+          final loungeIds = roomRequests
+              .map((r) => r['lounge_id']?.toString())
+              .whereType<String>()
+              .where((id) => id.isNotEmpty)
+              .toSet();
+          for (final id in loungeIds) {
+            unawaited(cache.invalidateLoungeRooms(id));
+            unawaited(cache.invalidateLoungeMenu(id));
           }
         }
         return Left(

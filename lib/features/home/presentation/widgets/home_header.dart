@@ -345,24 +345,28 @@ class HomeHeader extends StatelessWidget {
     BuildContext context,
     PlaySpotColors colors,
   ) {
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: () => context.pushNamed(RouterKeys.tournaments),
-        child: Center(
-          child: Container(
-            width: 38.w,
-            height: 38.w,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              shape: BoxShape.circle,
-              border: Border.all(color: colors.border),
-              boxShadow: colors.isDark ? const [] : colors.cardShadow,
-            ),
-            child: Center(
-              child: PlaySpotSvgIcon(PlaySpotIcons.trophy, size: 19.sp),
+    return Semantics(
+      button: true,
+      label: AppStrings.tournaments.tr(),
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => context.pushNamed(RouterKeys.tournaments),
+          child: Center(
+            child: Container(
+              width: 38.w,
+              height: 38.w,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.border),
+                boxShadow: colors.isDark ? const [] : colors.cardShadow,
+              ),
+              child: Center(
+                child: PlaySpotSvgIcon(PlaySpotIcons.trophy, size: 19.sp),
+              ),
             ),
           ),
         ),
@@ -371,23 +375,26 @@ class HomeHeader extends StatelessWidget {
   }
 
   Widget _buildNotificationBell(BuildContext context, PlaySpotColors colors) {
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: () => context.pushNamed(RouterKeys.notifications),
-        child: Center(
-          child: Container(
-            width: 38.w,
-            height: 38.w,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              shape: BoxShape.circle,
-              border: Border.all(color: colors.border),
-              boxShadow: colors.isDark ? const [] : colors.cardShadow,
-            ),
-            child: BlocBuilder<NotificationsCubit, NotificationsState>(
+    return Semantics(
+      button: true,
+      label: AppStrings.notifications.tr(),
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => context.pushNamed(RouterKeys.notifications),
+          child: Center(
+            child: Container(
+              width: 38.w,
+              height: 38.w,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.border),
+                boxShadow: colors.isDark ? const [] : colors.cardShadow,
+              ),
+              child: BlocBuilder<NotificationsCubit, NotificationsState>(
               buildWhen: (previous, current) =>
                   previous.unreadCount != current.unreadCount,
               builder: (context, state) {
@@ -418,6 +425,7 @@ class HomeHeader extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

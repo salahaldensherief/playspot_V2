@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../cache/preference_manager.dart';
@@ -15,11 +16,17 @@ import '../../../art_core/presentation/locale_cubit.dart';
 final sl = GetIt.instance;
 
 Future<void> initCoreModule() async {
-  // Cache
+  // Cache (Q-09: unified SharedPreferences + FlutterSecureStorage for personal data)
   await PreferenceManager.init();
-  sl.registerLazySingleton(() => PreferenceManager());
+  SharedPreferences? sharedPrefs;
+  try {
+    sharedPrefs = await SharedPreferences.getInstance();
+  } catch (_) {
+    sharedPrefs = null;
+  }
+  sl.registerLazySingleton(() => PreferenceManager(prefs: sharedPrefs));
   sl.registerLazySingleton<AppCacheLocalDataSource>(
-    () => AppCacheLocalDataSourceImpl(),
+    () => AppCacheLocalDataSourceImpl(prefs: sharedPrefs),
   );
 
   // Locale Cubit

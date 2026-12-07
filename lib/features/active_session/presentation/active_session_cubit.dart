@@ -25,8 +25,8 @@ import '../domain/usecases/stream_active_session_usecase.dart';
 import '../domain/usecases/submit_lounge_review_usecase.dart';
 import '../domain/usecases/watch_user_active_session_usecase.dart';
 import 'active_session_state.dart';
-import 'package:get_storage/get_storage.dart';
-import '../../../../core/cache/caching_key.dart';
+import 'package:playspot/core/cache/preference_manager.dart';
+import 'package:playspot/core/di.dart';
 
 part 'active_session_stream.dart';
 part 'active_session_menu.dart';
@@ -166,23 +166,20 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     }
   }
 
+  PreferenceManager get _preferences =>
+      sl.isRegistered<PreferenceManager>()
+      ? sl<PreferenceManager>()
+      : PreferenceManager();
+
   bool _hasBeenReviewed(String bookingId) {
-    final rawList =
-        GetStorage().read<List>(CachingKey.confirmedReviewedBookings) ?? [];
+    final rawList = _preferences.getConfirmedReviewedBookings();
     return _confirmedReviews.contains(bookingId) || rawList.contains(bookingId);
   }
 
   Future<void> _markAsReviewed(String bookingId) async {
     _confirmedReviews.add(bookingId);
     try {
-      final rawList =
-          GetStorage().read<List>(CachingKey.confirmedReviewedBookings) ?? [];
-      if (!rawList.contains(bookingId)) {
-        await GetStorage().write(CachingKey.confirmedReviewedBookings, [
-          ...rawList,
-          bookingId,
-        ]);
-      }
+      await _preferences.addConfirmedReviewedBooking(bookingId);
     } catch (_) {
       // The backend review has already succeeded; local cache is best effort.
       dev.log('[LIVESESSION_CUBIT] Review persisted; local cache write failed');
