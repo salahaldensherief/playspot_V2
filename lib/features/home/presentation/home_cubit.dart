@@ -9,6 +9,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/cache/caching_key.dart';
 import '../../../core/cache/preference_manager.dart';
 import '../../../core/di.dart';
+import '../../../core/models/geo_coordinates.dart';
 import '../../../core/services/location_service.dart';
 import '../../tournaments/domain/usecases/get_tournaments_usecase.dart';
 import '../../tournaments/domain/usecases/get_home_tournament_usecase.dart';
@@ -21,6 +22,8 @@ import '../data/models/lounge_model.dart';
 import '../data/models/home_params.dart';
 
 class HomeCubit extends Cubit<HomeState> {
+  static const double _manualCityResetDistanceKm = 25.0;
+
   final HomeRepository _homeRepository;
   final DiscoverLoungesUseCase _discover;
   final RecalculateLoungeDistancesUseCase _recalculate;
@@ -39,6 +42,8 @@ class HomeCubit extends Cubit<HomeState> {
   int _homeDataFetchToken = 0;
   int _locationReadToken = 0;
   bool _manualCitySelection = false;
+  GeoCoordinates? _manualCityCoordinates;
+  GeoCoordinates? _serverLoadedCoordinates;
 
   HomeCubit(
     this._homeRepository,
@@ -75,12 +80,14 @@ class HomeCubit extends Cubit<HomeState> {
     _metadata.loadCached();
     _applyDistanceEstimates();
     final cached = state.nearestLounges.isNotEmpty;
+    final hasCoords = _location.coordinates != null;
     _safeEmit(
       state.copyWith(
         status: cached ? HomeStatus.success : HomeStatus.loading,
         isLoungesLoading: !cached,
         isPromosLoading: state.promotions.isEmpty,
         isCategoriesLoading: state.categories.isEmpty,
+        hasLocation: hasCoords,
       ),
     );
     final cities = _metadata.loadCities();
@@ -114,7 +121,12 @@ class HomeCubit extends Cubit<HomeState> {
       return;
     }
     final coordinates = _location.coordinates;
-    _applyDistanceEstimates();
+    // L-09: Only recompute local haversine distances for cached/offline data or
+    // when coordinates changed since the last authoritative server fetch.
+    if (_serverLoadedCoordinates == null ||
+        _serverLoadedCoordinates != coordinates) {
+      _applyDistanceEstimates();
+    }
     final token = ++_homeDataFetchToken;
     _location.lastRequested = coordinates;
     final nextPage = isLoadMore ? state.currentPage + 1 : 0;
@@ -123,30 +135,59 @@ class HomeCubit extends Cubit<HomeState> {
         !isLoadMore &&
         !forceLoading &&
         !state.isLoungesLoading;
-    _prepareLoungesRequest(isLoadMore, background, nextPage);
+    _prepareLoungesRequest(
+      isLoadMore,
+      background,
+      nextPage,
+      coordinates != null,
+    );
+
+    // L-05: When coordinates are unavailable, do not request 'nearest' and
+    // pretend distance sorting happened — send 'top_rated'.
+    final effectiveSortType =
+        (coordinates == null || state.sortType == LoungeSortType.topRated)
+        ? 'top_rated'
+        : 'nearest';
+
+    // L-02: Apply search radius only when coordinates are present and no
+    // explicit city filter overrides the area.
+    final effectiveRadiusKm =
+        (coordinates != null &&
+            (state.selectedCity == null || state.selectedCity!.isEmpty))
+        ? state.searchRadiusKm
+        : null;
+
     final result = await _discover(
       GetLoungesParams(
         lat: coordinates?.latitude,
         lng: coordinates?.longitude,
         city: state.selectedCity,
         categoryIds: state.selectedCategoryIds,
-        sortType: state.sortType == LoungeSortType.topRated
-            ? 'top_rated'
-            : 'nearest',
+        sortType: effectiveSortType,
         limit: 10,
         offset: nextPage * 10,
+        radiusKm: effectiveRadiusKm,
       ),
     );
     if (token != _homeDataFetchToken || isClosed) return;
     result.fold(
       (f) => _safeEmit(
-        state.copyWith(status: HomeStatus.failure, isLoungesLoading: false),
+        state.copyWith(
+          status: HomeStatus.failure,
+          isLoungesLoading: false,
+          errorMessage: f.message,
+        ),
       ),
-      (lounges) => _applyLounges(lounges, isLoadMore),
+      (lounges) => _applyLounges(lounges, isLoadMore, coordinates),
     );
   }
 
-  void _prepareLoungesRequest(bool isLoadMore, bool background, int nextPage) {
+  void _prepareLoungesRequest(
+    bool isLoadMore,
+    bool background,
+    int nextPage,
+    bool hasCoords,
+  ) {
     _safeEmit(
       state.copyWith(
         status: isLoadMore
@@ -157,11 +198,17 @@ class HomeCubit extends Cubit<HomeState> {
         isLoungesLoading: !isLoadMore && !background,
         currentPage: nextPage,
         hasReachedMax: isLoadMore ? state.hasReachedMax : false,
+        hasLocation: hasCoords,
       ),
     );
   }
 
-  void _applyLounges(List<LoungeModel> lounges, bool isLoadMore) {
+  void _applyLounges(
+    List<LoungeModel> lounges,
+    bool isLoadMore,
+    GeoCoordinates? fetchedCoordinates,
+  ) {
+    _serverLoadedCoordinates = fetchedCoordinates;
     final updated = isLoadMore
         ? [...state.nearestLounges, ...lounges]
         : lounges;
@@ -171,6 +218,7 @@ class HomeCubit extends Cubit<HomeState> {
         isLoungesLoading: false,
         nearestLounges: updated,
         hasReachedMax: lounges.length < 10,
+        hasLocation: fetchedCoordinates != null,
       ),
     );
     if (!isLoadMore) {
@@ -198,6 +246,9 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   void changeSortType(LoungeSortType type) {
+    if (type == LoungeSortType.nearest && _location.coordinates == null) {
+      return;
+    }
     if (state.sortType == type) return;
     _safeEmit(state.copyWith(sortType: type, isLoungesLoading: true));
     getHomeData();
@@ -210,16 +261,89 @@ class HomeCubit extends Cubit<HomeState> {
 
   void loadMore() => getHomeData(isLoadMore: true);
 
+  /// L-02: Widens the nearby search radius (100 km -> 500 km -> unlimited).
+  Future<void> widenSearchRadius() async {
+    final current = state.searchRadiusKm;
+    if (current == null) {
+      await getHomeData(forceLoading: true);
+      return;
+    }
+    if (current < 500) {
+      _safeEmit(state.copyWith(searchRadiusKm: 500.0, isLoungesLoading: true));
+    } else {
+      _safeEmit(
+        state.copyWith(clearSearchRadius: true, isLoungesLoading: true),
+      );
+    }
+    await getHomeData(forceLoading: true);
+  }
+
+  /// L-06: Lets the user recover from denied / disabled location right from the app.
+  Future<void> openLocationSettings() async {
+    switch (state.locationStatus) {
+      case LocationFixStatus.permissionDeniedForever:
+        await _locationService.openAppSettings();
+        break;
+      case LocationFixStatus.serviceDisabled:
+        await _locationService.openLocationSettings();
+        break;
+      default:
+        await _detectLocation(
+          state.availableCities.isEmpty
+              ? _metadata.loadCities()
+              : Future.value(state.availableCities),
+        );
+        break;
+    }
+  }
+
+  void _maybeResetManualCityOnTravel(GeoCoordinates current) {
+    if (!_manualCitySelection || _manualCityCoordinates == null) return;
+    final movedKm = _manualCityCoordinates!.distanceInKilometersTo(current);
+    if (movedKm > _manualCityResetDistanceKm) {
+      _manualCitySelection = false;
+      _manualCityCoordinates = null;
+      _safeEmit(state.copyWith(isManualCitySelection: false));
+    }
+  }
+
   Future<void> _detectLocation(
     Future<List<Map<String, dynamic>>> citiesFuture,
   ) async {
     final token = ++_locationReadToken;
-    final pos = await _locationService.getCurrentLocation();
-    if (pos == null || isClosed || token != _locationReadToken) return;
+    final fix = await _locationService.getCurrentLocationWithStatus();
+    if (isClosed || token != _locationReadToken) return;
+    final pos = fix.position;
+    if (pos == null) {
+      // L-01 & L-06: Keep last address on screen marked as possibly outdated,
+      // and surface the permission/service status so the user can recover.
+      _safeEmit(
+        state.copyWith(
+          locationStatus: fix.status,
+          hasLocation: _location.coordinates != null,
+          isAddressOutdated:
+              (state.currentAddress?.trim().isNotEmpty ?? false) ||
+              _pref.getValue(CachingKey.currentAddress).trim().isNotEmpty,
+        ),
+      );
+      return;
+    }
+
     final moved = _location.hasMoved(pos);
     if (!await _location.save(pos) || isClosed || token != _locationReadToken) {
       return;
     }
+    final nextCoords = GeoCoordinates.fromPair(pos.latitude, pos.longitude);
+    if (nextCoords != null) {
+      _maybeResetManualCityOnTravel(nextCoords);
+    }
+    _safeEmit(
+      state.copyWith(
+        locationStatus: LocationFixStatus.ok,
+        hasLocation: true,
+        isAddressOutdated: false,
+      ),
+    );
     final address = await _locationService.getAddressFromLatLng(
       pos.latitude,
       pos.longitude,
@@ -230,7 +354,9 @@ class HomeCubit extends Cubit<HomeState> {
     if (address != null) {
       await _pref.saveValue(CachingKey.currentAddress, address);
       if (isClosed || token != _locationReadToken) return;
-      _safeEmit(state.copyWith(currentAddress: address));
+      _safeEmit(
+        state.copyWith(currentAddress: address, isAddressOutdated: false),
+      );
     }
     if (moved || cityChanged) unawaited(getHomeData());
   }
@@ -257,6 +383,20 @@ class HomeCubit extends Cubit<HomeState> {
         !moved) {
       return;
     }
+    final nextCoords = GeoCoordinates.fromPair(
+      position.latitude,
+      position.longitude,
+    );
+    if (nextCoords != null) {
+      _maybeResetManualCityOnTravel(nextCoords);
+    }
+    _safeEmit(
+      state.copyWith(
+        locationStatus: LocationFixStatus.ok,
+        hasLocation: true,
+        isAddressOutdated: false,
+      ),
+    );
     final address = await _locationService.getAddressFromLatLng(
       position.latitude,
       position.longitude,
@@ -270,7 +410,9 @@ class HomeCubit extends Cubit<HomeState> {
     if (address != null) {
       await _pref.saveValue(CachingKey.currentAddress, address);
       if (isClosed || token != _locationReadToken) return;
-      _safeEmit(state.copyWith(currentAddress: address));
+      _safeEmit(
+        state.copyWith(currentAddress: address, isAddressOutdated: false),
+      );
     }
     await getHomeData();
   }
@@ -301,25 +443,58 @@ class HomeCubit extends Cubit<HomeState> {
 
   Future<void> selectCity(String? city) async {
     _manualCitySelection = true;
+    _manualCityCoordinates = _location.coordinates;
     if (city == state.selectedCity) return;
     _safeEmit(
       city == null || city.isEmpty
-          ? state.copyWith(clearCity: true, isLoungesLoading: true)
-          : state.copyWith(selectedCity: city, isLoungesLoading: true),
+          ? state.copyWith(
+              clearCity: true,
+              isLoungesLoading: true,
+              isManualCitySelection: true,
+            )
+          : state.copyWith(
+              selectedCity: city,
+              isLoungesLoading: true,
+              isManualCitySelection: true,
+            ),
     );
+    await getHomeData();
+  }
+
+  /// L-13: Re-enables automatic city detection from GPS.
+  Future<void> enableAutoCity() async {
+    _manualCitySelection = false;
+    _manualCityCoordinates = null;
+    _safeEmit(
+      state.copyWith(
+        clearCity: true,
+        isManualCitySelection: false,
+        searchRadiusKm: 100.0,
+        isLoungesLoading: true,
+      ),
+    );
+    final address = state.currentAddress;
+    if (address != null && state.availableCities.isNotEmpty) {
+      _updateDetectedCity(address, state.availableCities);
+    }
     await getHomeData();
   }
 
   Future<void> clearFilters() async {
     _manualCitySelection = true;
-    if (state.selectedCity == null && state.selectedCategoryIds.isEmpty) {
+    _manualCityCoordinates = _location.coordinates;
+    if (state.selectedCity == null &&
+        state.selectedCategoryIds.isEmpty &&
+        state.searchRadiusKm == 100.0) {
       return;
     }
     _safeEmit(
       state.copyWith(
         clearCity: true,
         selectedCategoryIds: const [],
+        searchRadiusKm: 100.0,
         isLoungesLoading: true,
+        isManualCitySelection: true,
       ),
     );
     await getHomeData();

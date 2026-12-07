@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -65,6 +66,8 @@ mixin RepositoryHelper {
 
       // Return error code in message for easier filtering in repositories if needed
       return Left(ServerFailure("${e.code}: ${e.message}"));
+    } on TimeoutException {
+      return Left(NetworkFailure(AppStrings.noInternetConnection.tr()));
     } on NetworkException catch (e) {
       return Left(NetworkFailure(e.message));
     } on AuthException catch (e) {

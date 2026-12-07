@@ -51,9 +51,10 @@ class _SplashScreenState extends State<SplashScreen>
       end: 1,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
 
-    _scaleAnim = Tween<double>(begin: 0.9, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.9,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _controller.forward();
@@ -125,8 +126,7 @@ class _SplashScreenState extends State<SplashScreen>
         final position = await locationService.getCurrentLocation();
         if (position != null) {
           final pref = sl<PreferenceManager>();
-          await pref.saveLatitude(position.latitude);
-          await pref.saveLongitude(position.longitude);
+          await pref.saveCoordinates(position.latitude, position.longitude);
 
           final address = await locationService.getAddressFromLatLng(
             position.latitude,

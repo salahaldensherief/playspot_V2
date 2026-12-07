@@ -912,4 +912,13 @@ class AppStrings {
       "transferUnavailableForLounge";
   static const String transferUnavailableButtonLabel =
       "transferUnavailableButtonLabel";
+  static const String noLoungesAvailable = "noLoungesAvailable";
+  static const String noLoungesWithinRadius = "noLoungesWithinRadius";
+  static const String searchFurther = "searchFurther";
+  static const String nearestLocationOff = "nearestLocationOff";
+  static const String turnOnLocation = "turnOnLocation";
+  static const String locationMayBeOutdated = "locationMayBeOutdated";
+  static const String priceOnRequest = "priceOnRequest";
+  static const String refreshFailedBanner = "refreshFailedBanner";
+  static const String automaticCity = "automaticCity";
 }

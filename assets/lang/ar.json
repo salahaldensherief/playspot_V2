@@ -905,5 +905,14 @@
     "vodafoneCashOnly":  "فودافون كاش",
     "vodafoneCashOnlySubtitle":  "تحويل مباشر عبر فودافون كاش",
     "transferUnavailableForLounge":  "الدفع بالتحويل غير متاح لهذه الصالة حالياً",
-    "transferUnavailableButtonLabel":  "التحويل غير متاح"
+    "transferUnavailableButtonLabel":  "التحويل غير متاح",
+    "noLoungesAvailable":  "لا توجد صالات متاحة حاليًا",
+    "noLoungesWithinRadius":  "لم يتم العثور على صالات خلال {} كم",
+    "searchFurther":  "البحث في نطاق أوسع",
+    "nearestLocationOff":  "الأقرب (الموقع متوقف)",
+    "turnOnLocation":  "تشغيل الموقع",
+    "locationMayBeOutdated":  "قد يكون غير محدث",
+    "priceOnRequest":  "السعر عند الطلب",
+    "refreshFailedBanner":  "تعذر تحديث قائمة الصالات",
+    "automaticCity":  "تلقائي"
 }

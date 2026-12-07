@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../core/services/location_service.dart';
 import '../../tournaments/domain/entities/tournament_entity.dart';
 import '../data/models/lounge_model.dart';
 import '../data/models/promo_model.dart';
@@ -33,12 +34,22 @@ class HomeState extends Equatable {
   final bool isLoungesLoading;
   final bool isPromosLoading;
   final bool isCategoriesLoading;
+  final bool hasLocation;
+  final bool isAddressOutdated;
+  final LocationFixStatus locationStatus;
+  final double? searchRadiusKm;
+  final bool isManualCitySelection;
 
   const HomeState({
     this.status = HomeStatus.initial,
     this.isLoungesLoading = false,
     this.isPromosLoading = false,
     this.isCategoriesLoading = false,
+    this.hasLocation = false,
+    this.isAddressOutdated = false,
+    this.locationStatus = LocationFixStatus.unknown,
+    this.searchRadiusKm = 100.0,
+    this.isManualCitySelection = false,
     this.nearestLounges = const [],
     this.topRatedLounges = const [],
     this.promotions = const [],
@@ -63,6 +74,12 @@ class HomeState extends Equatable {
     bool? isLoungesLoading,
     bool? isPromosLoading,
     bool? isCategoriesLoading,
+    bool? hasLocation,
+    bool? isAddressOutdated,
+    LocationFixStatus? locationStatus,
+    double? searchRadiusKm,
+    bool clearSearchRadius = false,
+    bool? isManualCitySelection,
     List<LoungeModel>? nearestLounges,
     List<LoungeModel>? topRatedLounges,
     List<PromoModel>? promotions,
@@ -90,6 +107,14 @@ class HomeState extends Equatable {
       isLoungesLoading: isLoungesLoading ?? this.isLoungesLoading,
       isPromosLoading: isPromosLoading ?? this.isPromosLoading,
       isCategoriesLoading: isCategoriesLoading ?? this.isCategoriesLoading,
+      hasLocation: hasLocation ?? this.hasLocation,
+      isAddressOutdated: isAddressOutdated ?? this.isAddressOutdated,
+      locationStatus: locationStatus ?? this.locationStatus,
+      searchRadiusKm: clearSearchRadius
+          ? null
+          : (searchRadiusKm ?? this.searchRadiusKm),
+      isManualCitySelection:
+          isManualCitySelection ?? this.isManualCitySelection,
       nearestLounges: nearestLounges ?? this.nearestLounges,
       topRatedLounges: topRatedLounges ?? this.topRatedLounges,
       promotions: promotions ?? this.promotions,
@@ -122,6 +147,11 @@ class HomeState extends Equatable {
     isLoungesLoading,
     isPromosLoading,
     isCategoriesLoading,
+    hasLocation,
+    isAddressOutdated,
+    locationStatus,
+    searchRadiusKm,
+    isManualCitySelection,
     nearestLounges,
     topRatedLounges,
     promotions,

@@ -111,10 +111,9 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
 
   @override
   Future<List<LoungeModel>> getLounges(GetLoungesParams params) async {
-    final response = await _client.rpc(
-      'discover_lounges',
-      params: params.toJson(),
-    );
+    final response = await _client
+        .rpc('discover_lounges', params: params.toJson())
+        .timeout(const Duration(seconds: 12));
 
     final list = response is List
         ? response

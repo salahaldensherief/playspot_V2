@@ -1,6 +1,5 @@
 import 'package:playspot/art_core/extension/global_extensions.dart';
 import 'package:playspot/core/cache/preference_manager.dart';
-import 'package:playspot/core/models/geo_coordinates.dart';
 import '../../tournaments/domain/usecases/get_tournaments_usecase.dart';
 import '../../tournaments/domain/usecases/get_home_tournament_usecase.dart';
 import '../../tournaments/domain/usecases/get_my_active_tournament_usecase.dart';
@@ -31,10 +30,7 @@ class HomeTournamentsLoader {
     final result = await _getHomeTournamentUseCase();
     await result.fold(
       (_) async {
-        final coordinates = GeoCoordinates.fromPair(
-          pref.latitude(),
-          pref.longitude(),
-        );
+        final coordinates = pref.savedCoordinates();
         final res = await _getTournamentsUseCase(
           latitude: coordinates?.latitude,
           longitude: coordinates?.longitude,

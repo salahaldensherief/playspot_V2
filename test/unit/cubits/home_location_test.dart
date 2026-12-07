@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:playspot/core/error/failures.dart';
+import 'package:playspot/core/models/geo_coordinates.dart';
 import 'package:playspot/features/home/data/models/home_params.dart';
 import 'package:playspot/features/home/data/models/lounge_model.dart';
 import 'package:playspot/features/home/presentation/home_cubit.dart';
@@ -59,9 +60,16 @@ void main() {
     lng = '';
     when(() => pref.latitude()).thenAnswer((_) => lat);
     when(() => pref.longitude()).thenAnswer((_) => lng);
+    when(
+      () => pref.savedCoordinates(),
+    ).thenAnswer((_) => GeoCoordinates.fromPair(lat, lng));
     when(() => pref.userId()).thenReturn('');
     when(() => pref.getValue(any())).thenReturn('');
     when(() => pref.saveValue(any(), any())).thenAnswer((_) async {});
+    when(() => pref.saveCoordinates(any(), any())).thenAnswer((call) async {
+      lat = '${call.positionalArguments[0]}';
+      lng = '${call.positionalArguments[1]}';
+    });
     when(() => pref.saveLatitude(any())).thenAnswer((call) async {
       lat = '${call.positionalArguments.first}';
     });
@@ -283,9 +291,10 @@ void main() {
     () async {
       final block = Completer<void>();
       var calls = 0;
-      when(() => pref.saveLatitude(any())).thenAnswer((call) async {
+      when(() => pref.saveCoordinates(any(), any())).thenAnswer((call) async {
         if (++calls == 1) await block.future;
-        lat = '${call.positionalArguments.first}';
+        lat = '${call.positionalArguments[0]}';
+        lng = '${call.positionalArguments[1]}';
       });
       final tracker = HomeLocationTracker(pref);
       final old = tracker.save(position(30, 31));
