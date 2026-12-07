@@ -21,18 +21,20 @@ class SearchRepositoryImpl implements SearchRepository {
     required bool isOpenOnly,
     required String sortType,
   }) {
-    final lat = double.tryParse(_preferenceManager.latitude());
-    final lng = double.tryParse(_preferenceManager.longitude());
+    final coordinates = _preferenceManager.savedCoordinates();
+    final trimmedQuery = query.trim();
+    final hasTextQuery = trimmedQuery.isNotEmpty;
 
     return _discoverLoungesUseCase(
       GetLoungesParams(
-        lat: lat,
-        lng: lng,
-        searchQuery: query.trim().isEmpty ? null : query.trim(),
+        lat: coordinates?.latitude,
+        lng: coordinates?.longitude,
+        searchQuery: hasTextQuery ? trimmedQuery : null,
         sortType: sortType,
         isOpenOnly: isOpenOnly,
         limit: 100,
         offset: 0,
+        radiusKm: hasTextQuery ? null : 100,
       ),
     );
   }

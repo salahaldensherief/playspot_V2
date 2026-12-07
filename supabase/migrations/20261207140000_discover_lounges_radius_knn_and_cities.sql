@@ -65,13 +65,11 @@ AS $function$
         o.origin IS NULL
         OR p_radius_km IS NULL
         OR p_radius_km <= 0
-        OR (
-          l.location_point IS NOT NULL
-          AND public.ST_DWithin(
-            l.location_point,
-            o.origin,
-            (p_radius_km * 1000.0)::double precision
-          )
+        OR l.location_point IS NULL
+        OR public.ST_DWithin(
+          l.location_point,
+          o.origin,
+          (p_radius_km * 1000.0)::double precision
         )
       )
       AND (
@@ -88,6 +86,17 @@ AS $function$
         OR l.city ILIKE '%' || btrim(p_search_query) || '%'
         OR l.location ILIKE '%' || btrim(p_search_query) || '%'
         OR l.address ILIKE '%' || btrim(p_search_query) || '%'
+        OR EXISTS (
+          -- room_activity_title_discovery_v1
+          SELECT 1 FROM public.room_activities search_assignment
+          JOIN public.activity_types search_activity ON search_activity.id = search_assignment.activity_type_id
+          JOIN public.rooms search_room ON search_room.id = search_assignment.room_id
+          WHERE search_room.lounge_id = l.id
+            AND search_room.is_active IS TRUE
+            AND COALESCE(search_room.status, 'available') NOT IN ('maintenance', 'deleted')
+            AND (search_activity.name ILIKE '%' || btrim(p_search_query) || '%'
+              OR search_activity.label ILIKE '%' || btrim(p_search_query) || '%')
+        )
       )
       AND (
         COALESCE(p_is_open_only, false) IS FALSE
@@ -131,18 +140,16 @@ AS $function$
   paged_with_price AS (
     SELECT
       r.*,
-      (
-        SELECT MIN(
-          NULLIF(
-            COALESCE(rm.hourly_rate_single, rm.hourly_rate_multi, rm.hourly_rate),
-            0
-          )
-        )
-        FROM public.rooms AS rm
-        WHERE rm.lounge_id = r.id
-          AND rm.is_active IS TRUE
-          AND rm.status <> 'deleted'
-      ) AS min_price_per_hour
+      public.get_lounge_activity_starting_price(
+        r.id,
+        p_category_ids,
+        p_search_query
+      ) AS min_price_per_hour,
+      public.get_lounge_activity_discovery_context(
+        r.id,
+        p_category_ids,
+        p_search_query
+      )->'activity_ids' AS discovery_activity_ids
     FROM ranked AS r
   )
   SELECT COALESCE(
@@ -151,6 +158,7 @@ AS $function$
       || jsonb_build_object(
         'distance_km', r.distance_km,
         'price_per_hour', COALESCE(r.min_price_per_hour, 0),
+        'discovery_activity_ids', r.discovery_activity_ids,
         'price_on_request', (r.min_price_per_hour IS NULL OR r.min_price_per_hour <= 0),
         'promotions', COALESCE(
           (
