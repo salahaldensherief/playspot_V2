@@ -1,6 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../cache/preference_manager.dart';
 import '../../di.dart';
+
+/// Outcome of routing a notification payload through a strategy.
+enum NotificationHandleOutcome {
+  /// Navigation or action completed; pending payload can be cleared.
+  handled,
+
+  /// User was redirected to sign-in; pending payload MUST be retained for replay after login.
+  deferredForAuth,
+
+  /// Handler explicitly declined the payload; do not fall through to registry.
+  declined,
+
+  /// Router context unavailable or payload could not be routed yet.
+  unhandled,
+}
 
 /// Abstract Strategy interface for notification navigation & actions.
 /// Encapsulates routing logic for specific FCM notification payload types.
@@ -9,13 +25,15 @@ abstract class NotificationActionStrategy {
   bool canHandle(Map<String, dynamic> data);
 
   /// Executes navigation or action corresponding to the notification payload.
-  /// Returns true if handled successfully, false otherwise.
-  bool handle(Map<String, dynamic> data);
+  NotificationHandleOutcome handle(Map<String, dynamic> data);
 }
 
 /// Helper methods for Notification Action Strategies.
 class NotificationStrategyHelper {
   NotificationStrategyHelper._();
+
+  @visibleForTesting
+  static bool Function()? isAuthenticatedOverride;
 
   /// Sanitizes raw string inputs by trimming and filtering 'null', 'undefined', or empty strings.
   static String? cleanString(dynamic val) {
@@ -29,6 +47,8 @@ class NotificationStrategyHelper {
 
   /// Verifies if user is authenticated via local preference and Supabase session.
   static bool isAuthenticated() {
+    final override = isAuthenticatedOverride;
+    if (override != null) return override();
     if (!sl.isRegistered<PreferenceManager>()) return false;
     final pref = sl<PreferenceManager>();
     final supabase = sl.isRegistered<SupabaseClient>()

@@ -24,13 +24,13 @@ class ActiveSessionNotificationStrategy implements NotificationActionStrategy {
   }
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     final reminderKey = NotificationStrategyHelper.extractFirst(data, const [
@@ -59,7 +59,7 @@ class ActiveSessionNotificationStrategy implements NotificationActionStrategy {
       } else {
         context.pushNamed(RouterKeys.activeSession);
       }
-      return true;
+      return NotificationHandleOutcome.handled;
     }
 
     final sessionId = NotificationStrategyHelper.getSessionId(data);
@@ -71,6 +71,6 @@ class ActiveSessionNotificationStrategy implements NotificationActionStrategy {
     } else {
       context.pushNamed(RouterKeys.activeSession);
     }
-    return true;
+    return NotificationHandleOutcome.handled;
   }
 }

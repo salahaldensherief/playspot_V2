@@ -20,6 +20,27 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   NotificationsCubit(this._repository) : super(const NotificationsState());
 
+  /// N-07: Called at shell startup so the bell badge shows the true server
+  /// unread count before NotificationsScreen is ever opened, and stays fresh
+  /// via realtime inserts.
+  Future<void> initializeUnreadAndRealtime(String lang) async {
+    if (_inactive) return;
+    _lastLang = lang;
+    _subscribeToNotifications();
+    await loadUnreadCount();
+  }
+
+  Future<void> loadUnreadCount() async {
+    if (_inactive) return;
+    final result = await _repository.getUnreadCount();
+    if (_inactive) return;
+    result.fold((_) {}, (count) {
+      if (!isClosed) {
+        emit(state.copyWith(serverUnreadCount: count));
+      }
+    });
+  }
+
   void getNotifications(String lang, {bool silent = false}) {
     loadNotifications(lang, silent: silent);
   }
@@ -76,6 +97,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           if (!silent && !isClosed) {
             _subscribeToNotifications();
           }
+          unawaited(loadUnreadCount());
         }
       },
     );
@@ -150,13 +172,17 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           lang,
         );
 
-        // Add to list locally
+        // Add to list locally and increment server unread count (N-07)
         final updatedList = [newNotification, ...state.notifications];
+        final nextUnread = newNotification.isRead
+            ? state.unreadCount
+            : state.unreadCount + 1;
         if (!isClosed) {
           emit(
             state.copyWith(
               notifications: updatedList,
               totalCount: state.totalCount + 1,
+              serverUnreadCount: nextUnread,
             ),
           );
         }
@@ -249,12 +275,22 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
     _inFlightMarkAsReadIds.add(id);
 
+    final previousServerUnread = state.serverUnreadCount;
+    final nextServerUnread = previousServerUnread != null
+        ? (previousServerUnread > 0 ? previousServerUnread - 1 : 0)
+        : null;
+
     final updatedList = state.notifications.map((n) {
       if (n.id == id) return n.copyWith(isRead: true);
       return n;
     }).toList();
 
-    emit(state.copyWith(notifications: updatedList));
+    emit(
+      state.copyWith(
+        notifications: updatedList,
+        serverUnreadCount: nextServerUnread,
+      ),
+    );
 
     final result = await _repository.markAsRead(id);
     _inFlightMarkAsReadIds.remove(id);
@@ -271,6 +307,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             notifications: revertedList,
+            serverUnreadCount: previousServerUnread,
             errorMessage: failure.message,
           ),
         );
@@ -283,6 +320,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     if (state.unreadCount == 0) return; // Skip if all already read
 
     _isMarkingAllAsRead = true;
+    final previousServerUnread = state.serverUnreadCount;
     final previousReadStates = {
       for (final notification in state.notifications)
         notification.id: notification.isRead,
@@ -291,7 +329,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         .map((n) => n.copyWith(isRead: true))
         .toList();
 
-    emit(state.copyWith(notifications: updatedList));
+    emit(state.copyWith(notifications: updatedList, serverUnreadCount: 0));
 
     final result = await _repository.markAllAsRead();
     _isMarkingAllAsRead = false;
@@ -308,6 +346,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
                   ? notification
                   : notification.copyWith(isRead: previous);
             }).toList(),
+            serverUnreadCount: previousServerUnread,
             errorMessage: failure.message,
           ),
         );

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:playspot/core/di.dart';
@@ -43,6 +44,9 @@ abstract class ProfileRemoteDataSource {
     required String bookingId,
   });
   Future<void> updateFcmToken(String token);
+  Future<void> clearFcmToken({String? token});
+  Future<String?> getProfileLanguage();
+  Future<void> updateLanguage(String languageCode);
   Future<NotificationSettingsModel> getNotificationSettings();
   Future<void> updateNotificationSettings(NotificationSettingsModel settings);
   Future<LoyaltyStatusModel> getLoyaltyStatus();
@@ -380,17 +384,59 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
 
   @override
   Future<void> updateFcmToken(String token) async {
-    try {
-      final user = _supabase.auth.currentUser;
-      if (user == null) return;
-      await _supabase
-          .from('profiles')
-          .update({'fcm_token': token})
-          .eq('id', user.id);
-      AppLogger.debug('[ProfileDS] FCM token updated for user: ${user.id}');
-    } catch (e) {
-      AppLogger.debug('[ProfileDS] Update FCM token error: $e');
-    }
+    final user = _supabase.auth.currentUser;
+    if (user == null) return;
+    await _supabase.rpc(
+      'register_my_device_token',
+      params: {'p_token': token, 'p_platform': _devicePlatform()},
+    );
+    AppLogger.debug('[ProfileDS] FCM device token registered for user: ${user.id}');
+  }
+
+  @override
+  Future<void> clearFcmToken({String? token}) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return;
+    await _supabase.rpc(
+      'clear_my_fcm_token',
+      params: {'p_token': token},
+    );
+    AppLogger.debug('[ProfileDS] FCM device token cleared for user: ${user.id}');
+  }
+
+  @override
+  Future<String?> getProfileLanguage() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return null;
+    final row = await _supabase
+        .from('profiles')
+        .select('language')
+        .eq('id', user.id)
+        .maybeSingle();
+    return row?['language']?.toString();
+  }
+
+  @override
+  Future<void> updateLanguage(String languageCode) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return;
+    await _supabase.rpc(
+      'set_my_language',
+      params: {'p_language': languageCode},
+    );
+    AppLogger.debug('[ProfileDS] Language synced ($languageCode) for user: ${user.id}');
+  }
+
+  String _devicePlatform() {
+    if (kIsWeb) return 'web';
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'android',
+      TargetPlatform.iOS => 'ios',
+      TargetPlatform.macOS => 'macos',
+      TargetPlatform.windows => 'windows',
+      TargetPlatform.linux => 'linux',
+      TargetPlatform.fuchsia => 'fuchsia',
+    };
   }
 
   @override

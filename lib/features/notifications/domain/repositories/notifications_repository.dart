@@ -6,6 +6,7 @@ import 'package:playspot/features/notifications/data/models/notification_model.d
 abstract class NotificationsRepository {
   Future<Either<Failure, PaginatedResponse<NotificationModel>>>
   getNotifications(String lang, {int page = 1, int pageSize = 20});
+  Future<Either<Failure, int>> getUnreadCount();
   Future<Either<Failure, void>> markAsRead(String notificationId);
   Future<Either<Failure, void>> markAllAsRead();
   Stream<Map<String, dynamic>> subscribeToNewNotifications();

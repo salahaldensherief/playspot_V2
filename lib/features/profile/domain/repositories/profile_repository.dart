@@ -36,6 +36,9 @@ abstract class ProfileRepository {
     required String bookingId,
   });
   Future<void> updateFcmToken(String token);
+  Future<void> clearFcmToken({String? token});
+  Future<String?> getProfileLanguage();
+  Future<void> updateLanguage(String languageCode);
   Future<Either<Failure, NotificationSettingsModel>> getNotificationSettings();
   Future<Either<Failure, void>> updateNotificationSettings(
     NotificationSettingsModel settings,

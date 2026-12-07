@@ -70,8 +70,14 @@ async function isAuthorized(req: Request): Promise<boolean> {
   return !!refreshed && safeEqual(provided, refreshed);
 }
 
-function isEnglish(record: Record<string, unknown>): boolean {
-  const language = String(record.language ?? record.locale ?? record.lang ?? "").toLowerCase();
+// N-04: Prefer profile.language over record fields (notifications table has no language column)
+function isEnglish(
+  record: Record<string, unknown>,
+  profileLanguage?: unknown,
+): boolean {
+  const language = String(
+    profileLanguage ?? record.language ?? record.locale ?? record.lang ?? "",
+  ).toLowerCase().trim();
   return language === "en" || language.startsWith("en-");
 }
 
@@ -80,16 +86,20 @@ function localizedValue(
   arabicKey: string,
   englishKey: string,
   genericKey: string,
-  fallback: string,
+  arabicFallback: string,
+  englishFallback: string,
+  profileLanguage?: unknown,
 ): string {
-  const preferred = isEnglish(record)
+  const english = isEnglish(record, profileLanguage);
+  const preferred = english
     ? [record[englishKey], record[arabicKey], record[genericKey]]
     : [record[arabicKey], record[englishKey], record[genericKey]];
 
   const value = preferred.find(
     (item) => typeof item === "string" && item.trim().length > 0,
   );
-  return typeof value === "string" ? value.trim() : fallback;
+  if (typeof value === "string") return value.trim();
+  return english ? englishFallback : arabicFallback;
 }
 
 type NotificationSettings = {
@@ -98,8 +108,20 @@ type NotificationSettings = {
   offers_enabled?: boolean | null;
   events_enabled?: boolean | null;
   system_notifications?: boolean | null;
+  staff_alerts?: boolean | null;
 };
 
+const STAFF_ALERT_TYPES = new Set([
+  "staff_alert",
+  "staff_action_required",
+  "staff_assigned",
+  "shift_approved",
+  "shift_pending_approval",
+  "service_call",
+  "client_request",
+]);
+
+// N-17: Dedicated staff_alerts gate so turning off booking_updates does not silence staff alerts
 function shouldDeliverPush(
   notificationType: string,
   settings: NotificationSettings | null,
@@ -108,7 +130,10 @@ function shouldDeliverPush(
   if (settings.push_enabled === false) return false;
 
   const type = notificationType.toLowerCase().trim();
-  if (type.includes("booking") || type.includes("canteen") || type.includes("service")) {
+  if (STAFF_ALERT_TYPES.has(type) || type.startsWith("staff_") || type.startsWith("shift_")) {
+    return settings.staff_alerts !== false;
+  }
+  if (type.includes("booking") || type.includes("canteen")) {
     return settings.booking_updates !== false;
   }
   if (type.includes("offer") || type.includes("promo")) {
@@ -127,7 +152,29 @@ function stringifyDataValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
+// N-09: Persist push delivery status on the notification row
+async function recordPushAttempt(
+  notificationId: string | null,
+  status: "sent" | "partial" | "failed" | "skipped",
+  errorDetail: string | null = null,
+): Promise<void> {
+  if (!notificationId) return;
+  try {
+    await supabase
+      .from("notifications")
+      .update({
+        push_attempted_at: new Date().toISOString(),
+        push_status: status,
+        push_error: errorDetail ? errorDetail.slice(0, 1000) : null,
+      })
+      .eq("id", notificationId);
+  } catch (err) {
+    console.error("Failed to record push delivery status:", err);
+  }
+}
+
 Deno.serve(async (req: Request) => {
+  let notificationId: string | null = null;
   try {
     if (!(await isAuthorized(req))) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -146,8 +193,13 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    notificationId = typeof record.id === "string" && record.id.trim().length > 0
+      ? record.id.trim()
+      : null;
+
     const userId = typeof record.user_id === "string" ? record.user_id : null;
     if (!userId) {
+      await recordPushAttempt(notificationId, "skipped", "No user_id");
       return new Response(JSON.stringify({ success: true, message: "No user_id" }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
@@ -156,12 +208,13 @@ Deno.serve(async (req: Request) => {
 
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("fcm_token, notification_preferences")
+      .select("fcm_token, language, notification_preferences")
       .eq("id", userId)
       .maybeSingle();
 
     if (profileError) {
-      console.error("Failed to load user FCM token:", profileError.message);
+      console.error("Failed to load user profile:", profileError.message);
+      await recordPushAttempt(notificationId, "failed", profileError.message);
       return new Response(JSON.stringify({ error: "Failed to load recipient" }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
@@ -171,7 +224,7 @@ Deno.serve(async (req: Request) => {
     const { data: settings, error: settingsError } = await supabase
       .from("notification_settings")
       .select(
-        "push_enabled, booking_updates, offers_enabled, events_enabled, system_notifications",
+        "push_enabled, booking_updates, offers_enabled, events_enabled, system_notifications, staff_alerts",
       )
       .eq("user_id", userId)
       .maybeSingle();
@@ -185,6 +238,7 @@ Deno.serve(async (req: Request) => {
 
     const notificationType = String(record.type ?? "general");
     if (!shouldDeliverPush(notificationType, settings ?? null)) {
+      await recordPushAttempt(notificationId, "skipped", "Push disabled by user preference");
       return new Response(
         JSON.stringify({
           success: true,
@@ -197,31 +251,6 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    if (!profile?.fcm_token) {
-      return new Response(JSON.stringify({ success: true, message: "User has no FCM token" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
-    const title = localizedValue(
-      record,
-      "title_ar",
-      "title_en",
-      "title",
-      "إشعار جديد",
-    );
-    const body = localizedValue(
-      record,
-      "body_ar",
-      "body_en",
-      "body",
-      "لديك إشعار جديد من PlaySpot",
-    );
-
-    const metadata = record.metadata && typeof record.metadata === "object"
-      ? record.metadata as Record<string, unknown>
-      : {};
     const legacyPushEnabled =
       profile?.notification_preferences &&
       typeof profile.notification_preferences === "object"
@@ -230,6 +259,7 @@ Deno.serve(async (req: Request) => {
           ]
         : null;
     if (legacyPushEnabled === false) {
+      await recordPushAttempt(notificationId, "skipped", "Push disabled by profile preference");
       return new Response(
         JSON.stringify({
           success: true,
@@ -241,6 +271,61 @@ Deno.serve(async (req: Request) => {
         },
       );
     }
+
+    // N-08: Collect all registered device tokens from user_devices plus legacy profiles.fcm_token
+    const tokenSet = new Set<string>();
+    const { data: deviceRows, error: devicesError } = await supabase
+      .from("user_devices")
+      .select("token")
+      .eq("user_id", userId);
+
+    if (devicesError) {
+      console.error("Failed to load user_devices:", devicesError.message);
+    } else if (Array.isArray(deviceRows)) {
+      for (const row of deviceRows) {
+        if (typeof row?.token === "string" && row.token.trim().length > 0) {
+          tokenSet.add(row.token.trim());
+        }
+      }
+    }
+
+    if (typeof profile?.fcm_token === "string" && profile.fcm_token.trim().length > 0) {
+      tokenSet.add(profile.fcm_token.trim());
+    }
+
+    const tokens = Array.from(tokenSet);
+    if (tokens.length === 0) {
+      await recordPushAttempt(notificationId, "skipped", "User has no FCM token");
+      return new Response(JSON.stringify({ success: true, message: "User has no FCM token" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // N-04: Localize title & body using profile.language
+    const profileLanguage = profile?.language;
+    const title = localizedValue(
+      record,
+      "title_ar",
+      "title_en",
+      "title",
+      "إشعار جديد",
+      "New Notification",
+      profileLanguage,
+    );
+    const body = localizedValue(
+      record,
+      "body_ar",
+      "body_en",
+      "body",
+      "لديك إشعار جديد من PlaySpot",
+      "You have a new notification from PlaySpot",
+      profileLanguage,
+    );
+
+    const metadata = record.metadata && typeof record.metadata === "object"
+      ? record.metadata as Record<string, unknown>
+      : {};
 
     const data: Record<string, string> = {
       type: stringifyDataValue(notificationType),
@@ -261,9 +346,14 @@ Deno.serve(async (req: Request) => {
 
     if (!accessToken) throw new Error("Failed to obtain Firebase access token");
 
-    const fcmResponse = await fetch(
-      `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/messages:send`,
-      {
+    const fcmEndpoint =
+      `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/messages:send`;
+
+    let sentCount = 0;
+    const failures: Array<{ status: number; details: unknown }> = [];
+
+    for (const token of tokens) {
+      const fcmResponse = await fetch(fcmEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -271,42 +361,78 @@ Deno.serve(async (req: Request) => {
         },
         body: JSON.stringify({
           message: {
-            token: profile.fcm_token,
+            token,
             notification: { title, body },
             data,
           },
         }),
-      },
-    );
+      });
 
-    const fcmResult = await fcmResponse.json().catch(() => ({}));
+      const fcmResult = await fcmResponse.json().catch(() => ({}));
 
-    if (!fcmResponse.ok) {
+      if (fcmResponse.ok) {
+        sentCount++;
+        continue;
+      }
+
       console.error("FCM request failed:", fcmResponse.status, JSON.stringify(fcmResult));
+      failures.push({ status: fcmResponse.status, details: fcmResult });
 
-      // Clean up stale or unregistered FCM tokens to prevent repeated failed delivery attempts
+      // N-08: Prune unregistered device token from user_devices (and legacy profiles.fcm_token if matching)
       const errStr = JSON.stringify(fcmResult).toUpperCase();
       if (fcmResponse.status === 404 || errStr.includes("UNREGISTERED") || errStr.includes("NOT_FOUND")) {
         console.log(`Clearing unregistered FCM token for user ${userId}`);
         await supabase
-          .from("profiles")
-          .update({ fcm_token: null })
-          .eq("id", userId);
-      }
+          .from("user_devices")
+          .delete()
+          .eq("user_id", userId)
+          .eq("token", token);
 
-      return new Response(JSON.stringify({ error: "FCM request failed", details: fcmResult }), {
-        status: 502,
-        headers: { "Content-Type": "application/json" },
-      });
+        if (profile?.fcm_token === token) {
+          await supabase
+            .from("profiles")
+            .update({ fcm_token: null })
+            .eq("id", userId);
+        }
+      }
     }
 
-    return new Response(JSON.stringify({ success: true }), {
+    if (sentCount === 0) {
+      const errorSummary = JSON.stringify(failures[0]?.details ?? { error: "FCM request failed" });
+      await recordPushAttempt(notificationId, "failed", errorSummary);
+      return new Response(
+        JSON.stringify({ error: "FCM request failed", details: failures }),
+        {
+          status: 502,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    if (failures.length > 0) {
+      await recordPushAttempt(
+        notificationId,
+        "partial",
+        `${sentCount}/${tokens.length} devices delivered; failures: ${JSON.stringify(failures)}`,
+      );
+      return new Response(
+        JSON.stringify({ success: true, sent: sentCount, failed: failures.length }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    }
+
+    await recordPushAttempt(notificationId, "sent", null);
+    return new Response(JSON.stringify({ success: true, sent: sentCount }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("FCM function error:", message);
+    await recordPushAttempt(notificationId, "failed", message);
     return new Response(JSON.stringify({ error: "Notification delivery failed" }), {
       status: 500,
       headers: { "Content-Type": "application/json" },

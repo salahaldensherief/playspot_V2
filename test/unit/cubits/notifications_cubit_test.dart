@@ -31,6 +31,9 @@ void main() {
     when(
       () => mockRepository.subscribeToNewNotifications(),
     ).thenAnswer((_) => const Stream.empty());
+    when(
+      () => mockRepository.getUnreadCount(),
+    ).thenAnswer((_) async => const Left(ServerFailure('unconfigured')));
 
     cubit = NotificationsCubit(mockRepository);
   });

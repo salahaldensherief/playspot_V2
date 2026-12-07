@@ -11,6 +11,7 @@ class NotificationsState extends Equatable {
   final bool isLoadingMore;
   final int page;
   final int totalCount;
+  final int? serverUnreadCount;
   final String? pendingActiveSessionKey;
 
   const NotificationsState({
@@ -21,6 +22,7 @@ class NotificationsState extends Equatable {
     this.isLoadingMore = false,
     this.page = 1,
     this.totalCount = 0,
+    this.serverUnreadCount,
     this.pendingActiveSessionKey,
   });
 
@@ -32,6 +34,7 @@ class NotificationsState extends Equatable {
     bool? isLoadingMore,
     int? page,
     int? totalCount,
+    int? serverUnreadCount,
     String? pendingActiveSessionKey,
     bool clearPendingActiveSession = false,
   }) {
@@ -43,13 +46,15 @@ class NotificationsState extends Equatable {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       page: page ?? this.page,
       totalCount: totalCount ?? this.totalCount,
+      serverUnreadCount: serverUnreadCount ?? this.serverUnreadCount,
       pendingActiveSessionKey: clearPendingActiveSession
           ? null
           : (pendingActiveSessionKey ?? this.pendingActiveSessionKey),
     );
   }
 
-  int get unreadCount => notifications.where((n) => !n.isRead).length;
+  int get unreadCount =>
+      serverUnreadCount ?? notifications.where((n) => !n.isRead).length;
 
   @override
   List<Object?> get props => [
@@ -60,6 +65,7 @@ class NotificationsState extends Equatable {
     isLoadingMore,
     page,
     totalCount,
+    serverUnreadCount,
     pendingActiveSessionKey,
   ];
 }

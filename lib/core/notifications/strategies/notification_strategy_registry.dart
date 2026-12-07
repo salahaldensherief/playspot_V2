@@ -13,8 +13,8 @@ class NotificationStrategyRegistry {
   }) : _strategies = strategies,
        _fallbackStrategy = fallbackStrategy;
 
-  /// Routes and handles notification payload using the matching strategy
-  bool handleNotification(Map<String, dynamic> data) {
+  /// Routes and handles notification payload using the matching strategy.
+  NotificationHandleOutcome handleNotification(Map<String, dynamic> data) {
     try {
       for (final strategy in _strategies) {
         if (strategy.canHandle(data)) {
@@ -28,7 +28,7 @@ class NotificationStrategyRegistry {
         e,
         st,
       );
-      return false;
+      return NotificationHandleOutcome.unhandled;
     }
   }
 }

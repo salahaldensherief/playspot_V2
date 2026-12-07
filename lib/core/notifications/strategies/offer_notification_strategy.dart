@@ -21,13 +21,13 @@ class OfferNotificationStrategy implements NotificationActionStrategy {
   }
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     final loungeId = NotificationStrategyHelper.getLoungeId(data);
@@ -49,7 +49,7 @@ class OfferNotificationStrategy implements NotificationActionStrategy {
         type: ToastType.success,
       );
     }
-    return true;
+    return NotificationHandleOutcome.handled;
   }
 
   /// Only copies codes sent in an explicit payload key — guessing codes out of

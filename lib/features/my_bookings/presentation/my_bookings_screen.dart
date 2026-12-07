@@ -43,6 +43,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
   late final TabController _tabController;
   final Map<String, GlobalKey> _cardKeys = {};
   bool _hasHighlighted = false;
+  bool _hasNotifiedMissingTarget = false;
   String? _previousCancellingId;
 
   @override
@@ -72,6 +73,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     if (widget.highlightedBookingId != oldWidget.highlightedBookingId ||
         widget.initialTabIndex != oldWidget.initialTabIndex) {
       _hasHighlighted = false;
+      _hasNotifiedMissingTarget = false;
       final requestedTab = widget.initialTabIndex;
       if (requestedTab != null &&
           requestedTab >= 0 &&
@@ -101,6 +103,14 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
         targetTabIndex = 1;
       } else if (state.upcomingBookings.any((b) => b.id == targetId)) {
         targetTabIndex = 0;
+      } else if (state.status == MyBookingsStatus.success &&
+          !_hasNotifiedMissingTarget) {
+        _hasNotifiedMissingTarget = true;
+        GameHudToast.show(
+          context,
+          AppStrings.notificationTargetUnavailable.tr(),
+          type: ToastType.info,
+        );
       }
     }
 

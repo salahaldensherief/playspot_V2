@@ -10,16 +10,16 @@ class DefaultNotificationStrategy implements NotificationActionStrategy {
   bool canHandle(Map<String, dynamic> data) => true;
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     context.pushNamed(RouterKeys.notifications);
-    return true;
+    return NotificationHandleOutcome.handled;
   }
 }

@@ -156,7 +156,7 @@ void main() {
     });
 
     test('9 & 10. localization model key consistency', () {
-      expect(NotificationSettingsState().props.length, equals(7));
+      expect(NotificationSettingsState().props.length, equals(8));
     });
   });
 }

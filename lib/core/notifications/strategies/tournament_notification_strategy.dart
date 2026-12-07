@@ -16,13 +16,13 @@ class TournamentNotificationStrategy implements NotificationActionStrategy {
   }
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     final tournamentId = NotificationStrategyHelper.getTournamentId(data);
@@ -42,6 +42,6 @@ class TournamentNotificationStrategy implements NotificationActionStrategy {
     } else {
       context.pushNamed(RouterKeys.tournaments);
     }
-    return true;
+    return NotificationHandleOutcome.handled;
   }
 }
