@@ -311,6 +311,12 @@ abstract final class Database {
         columns: AppStatusRow.columns,
         fromJson: AppStatusRow.fromJson,
       );
+  static const DatabaseTable<AuditEventsRow> auditEvents =
+      DatabaseTable<AuditEventsRow>(
+        name: 'audit_events',
+        columns: AuditEventsRow.columns,
+        fromJson: AuditEventsRow.fromJson,
+      );
   static const DatabaseTable<BookingHoldsRow> bookingHolds =
       DatabaseTable<BookingHoldsRow>(
         name: 'booking_holds',
@@ -392,6 +398,12 @@ abstract final class Database {
         columns: ClientRequestsRow.columns,
         fromJson: ClientRequestsRow.fromJson,
       );
+  static const DatabaseTable<EventCatalogRow> eventCatalog =
+      DatabaseTable<EventCatalogRow>(
+        name: 'event_catalog',
+        columns: EventCatalogRow.columns,
+        fromJson: EventCatalogRow.fromJson,
+      );
   static const DatabaseTable<ExtrasRow> extras = DatabaseTable<ExtrasRow>(
     name: 'extras',
     columns: ExtrasRow.columns,
@@ -407,6 +419,12 @@ abstract final class Database {
         name: 'favorites',
         columns: FavoritesRow.columns,
         fromJson: FavoritesRow.fromJson,
+      );
+  static const DatabaseTable<FeatureFlagsRow> featureFlags =
+      DatabaseTable<FeatureFlagsRow>(
+        name: 'feature_flags',
+        columns: FeatureFlagsRow.columns,
+        fromJson: FeatureFlagsRow.fromJson,
       );
   static const DatabaseTable<KycSubmissionsRow> kycSubmissions =
       DatabaseTable<KycSubmissionsRow>(
@@ -495,6 +513,12 @@ abstract final class Database {
     columns: PayoutsRow.columns,
     fromJson: PayoutsRow.fromJson,
   );
+  static const DatabaseTable<PermissionAuditLogsRow> permissionAuditLogs =
+      DatabaseTable<PermissionAuditLogsRow>(
+        name: 'permission_audit_logs',
+        columns: PermissionAuditLogsRow.columns,
+        fromJson: PermissionAuditLogsRow.fromJson,
+      );
   static const DatabaseTable<PlatformSuperAdminsRow> platformSuperAdmins =
       DatabaseTable<PlatformSuperAdminsRow>(
         name: 'platform_super_admins',
@@ -684,6 +708,12 @@ abstract final class Database {
         columns: TournamentsRow.columns,
         fromJson: TournamentsRow.fromJson,
       );
+  static const DatabaseTable<UpsellEventsRow> upsellEvents =
+      DatabaseTable<UpsellEventsRow>(
+        name: 'upsell_events',
+        columns: UpsellEventsRow.columns,
+        fromJson: UpsellEventsRow.fromJson,
+      );
   static const DatabaseTable<UpsellRulesRow> upsellRules =
       DatabaseTable<UpsellRulesRow>(
         name: 'upsell_rules',
@@ -715,6 +745,7 @@ abstract final class Database {
     'announcements': AnnouncementsRow.columns,
     'app_permissions': AppPermissionsRow.columns,
     'app_status': AppStatusRow.columns,
+    'audit_events': AuditEventsRow.columns,
     'booking_holds': BookingHoldsRow.columns,
     'booking_items': BookingItemsRow.columns,
     'booking_time_segments': BookingTimeSegmentsRow.columns,
@@ -729,9 +760,11 @@ abstract final class Database {
     'categories': CategoriesRow.columns,
     'cities': CitiesRow.columns,
     'client_requests': ClientRequestsRow.columns,
+    'event_catalog': EventCatalogRow.columns,
     'extras': ExtrasRow.columns,
     'faqs': FaqsRow.columns,
     'favorites': FavoritesRow.columns,
+    'feature_flags': FeatureFlagsRow.columns,
     'kyc_submissions': KycSubmissionsRow.columns,
     'legal_policies': LegalPoliciesRow.columns,
     'lounge_banned_users': LoungeBannedUsersRow.columns,
@@ -747,6 +780,7 @@ abstract final class Database {
     'payments': PaymentsRow.columns,
     'payout_audit_logs': PayoutAuditLogsRow.columns,
     'payouts': PayoutsRow.columns,
+    'permission_audit_logs': PermissionAuditLogsRow.columns,
     'platform_super_admins': PlatformSuperAdminsRow.columns,
     'points_transactions': PointsTransactionsRow.columns,
     'pricing_rules': PricingRulesRow.columns,
@@ -779,6 +813,7 @@ abstract final class Database {
     'tournament_refunds': TournamentRefundsRow.columns,
     'tournament_stations': TournamentStationsRow.columns,
     'tournaments': TournamentsRow.columns,
+    'upsell_events': UpsellEventsRow.columns,
     'upsell_rules': UpsellRulesRow.columns,
     'user_ban_requests': UserBanRequestsRow.columns,
     'user_mission_progress': UserMissionProgressRow.columns,
@@ -1236,6 +1271,95 @@ class AppStatusRow extends Equatable {
     maintenanceMessageEn,
     updateMessageAr,
     updateMessageEn,
+  ];
+}
+
+/// Typed row model for `public.audit_events`.
+class AuditEventsRow extends Equatable {
+  static const String tableName = 'audit_events';
+  static const List<String> columns = [
+    'id',
+    'lounge_id',
+    'occurred_at',
+    'entity_type',
+    'entity_id',
+    'booking_id',
+    'actor_user_id',
+    'severity',
+    'event_code',
+    'payload',
+    'created_at',
+  ];
+
+  final String id;
+  final String? loungeId;
+  final DateTime occurredAt;
+  final String entityType;
+  final String entityId;
+  final String? bookingId;
+  final String? actorUserId;
+  final String severity;
+  final String eventCode;
+  final Object? payload;
+  final DateTime createdAt;
+
+  const AuditEventsRow({
+    required this.id,
+    this.loungeId,
+    required this.occurredAt,
+    required this.entityType,
+    required this.entityId,
+    this.bookingId,
+    this.actorUserId,
+    required this.severity,
+    required this.eventCode,
+    this.payload,
+    required this.createdAt,
+  });
+
+  factory AuditEventsRow.fromJson(Map<String, dynamic> json) {
+    return AuditEventsRow(
+      id: _asString(json['id']),
+      loungeId: _asNullableString(json['lounge_id']),
+      occurredAt: _asDateTime(json['occurred_at']),
+      entityType: _asString(json['entity_type']),
+      entityId: _asString(json['entity_id']),
+      bookingId: _asNullableString(json['booking_id']),
+      actorUserId: _asNullableString(json['actor_user_id']),
+      severity: _asString(json['severity']),
+      eventCode: _asString(json['event_code']),
+      payload: json['payload'],
+      createdAt: _asDateTime(json['created_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'lounge_id': loungeId,
+    'occurred_at': occurredAt.toUtc().toIso8601String(),
+    'entity_type': entityType,
+    'entity_id': entityId,
+    'booking_id': bookingId,
+    'actor_user_id': actorUserId,
+    'severity': severity,
+    'event_code': eventCode,
+    'payload': payload,
+    'created_at': createdAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    id,
+    loungeId,
+    occurredAt,
+    entityType,
+    entityId,
+    bookingId,
+    actorUserId,
+    severity,
+    eventCode,
+    payload,
+    createdAt,
   ];
 }
 
@@ -1697,9 +1821,12 @@ class BookingsRow extends Equatable {
     'applied_voucher_code',
     'pricing_snapshot',
     'pricing_rule_ids',
+    'open_time_ended_at',
     'refund_policy_version_id',
     'selected_activity_id',
     'needs_manual_review',
+    'manual_review_requested_at',
+    'expiry_warning_sent_at',
     'transaction_reference',
   ];
 
@@ -1765,9 +1892,12 @@ class BookingsRow extends Equatable {
   final String? appliedVoucherCode;
   final Object? pricingSnapshot;
   final List<String> pricingRuleIds;
+  final DateTime? openTimeEndedAt;
   final String? refundPolicyVersionId;
   final String? selectedActivityId;
   final bool needsManualReview;
+  final DateTime? manualReviewRequestedAt;
+  final DateTime? expiryWarningSentAt;
   final String? transactionReference;
 
   const BookingsRow({
@@ -1833,9 +1963,12 @@ class BookingsRow extends Equatable {
     this.appliedVoucherCode,
     this.pricingSnapshot,
     required this.pricingRuleIds,
+    this.openTimeEndedAt,
     this.refundPolicyVersionId,
     this.selectedActivityId,
     required this.needsManualReview,
+    this.manualReviewRequestedAt,
+    this.expiryWarningSentAt,
     this.transactionReference,
   });
 
@@ -1907,11 +2040,16 @@ class BookingsRow extends Equatable {
       appliedVoucherCode: _asNullableString(json['applied_voucher_code']),
       pricingSnapshot: json['pricing_snapshot'],
       pricingRuleIds: _asStringList(json['pricing_rule_ids']),
+      openTimeEndedAt: _asNullableDateTime(json['open_time_ended_at']),
       refundPolicyVersionId: _asNullableString(
         json['refund_policy_version_id'],
       ),
       selectedActivityId: _asNullableString(json['selected_activity_id']),
       needsManualReview: _asBool(json['needs_manual_review']),
+      manualReviewRequestedAt: _asNullableDateTime(
+        json['manual_review_requested_at'],
+      ),
+      expiryWarningSentAt: _asNullableDateTime(json['expiry_warning_sent_at']),
       transactionReference: _asNullableString(json['transaction_reference']),
     );
   }
@@ -1979,9 +2117,14 @@ class BookingsRow extends Equatable {
     'applied_voucher_code': appliedVoucherCode,
     'pricing_snapshot': pricingSnapshot,
     'pricing_rule_ids': pricingRuleIds,
+    'open_time_ended_at': openTimeEndedAt?.toUtc().toIso8601String(),
     'refund_policy_version_id': refundPolicyVersionId,
     'selected_activity_id': selectedActivityId,
     'needs_manual_review': needsManualReview,
+    'manual_review_requested_at': manualReviewRequestedAt
+        ?.toUtc()
+        .toIso8601String(),
+    'expiry_warning_sent_at': expiryWarningSentAt?.toUtc().toIso8601String(),
     'transaction_reference': transactionReference,
   };
 
@@ -2049,9 +2192,12 @@ class BookingsRow extends Equatable {
     appliedVoucherCode,
     pricingSnapshot,
     pricingRuleIds,
+    openTimeEndedAt,
     refundPolicyVersionId,
     selectedActivityId,
     needsManualReview,
+    manualReviewRequestedAt,
+    expiryWarningSentAt,
     transactionReference,
   ];
 }
@@ -2752,6 +2898,77 @@ class ClientRequestsRow extends Equatable {
   ];
 }
 
+/// Typed row model for `public.event_catalog`.
+class EventCatalogRow extends Equatable {
+  static const String tableName = 'event_catalog';
+  static const List<String> columns = [
+    'code',
+    'entity_type',
+    'default_severity',
+    'label_key',
+    'title_ar',
+    'title_en',
+    'description',
+    'created_at',
+  ];
+
+  final String code;
+  final String entityType;
+  final String defaultSeverity;
+  final String labelKey;
+  final String titleAr;
+  final String titleEn;
+  final String? description;
+  final DateTime createdAt;
+
+  const EventCatalogRow({
+    required this.code,
+    required this.entityType,
+    required this.defaultSeverity,
+    required this.labelKey,
+    required this.titleAr,
+    required this.titleEn,
+    this.description,
+    required this.createdAt,
+  });
+
+  factory EventCatalogRow.fromJson(Map<String, dynamic> json) {
+    return EventCatalogRow(
+      code: _asString(json['code']),
+      entityType: _asString(json['entity_type']),
+      defaultSeverity: _asString(json['default_severity']),
+      labelKey: _asString(json['label_key']),
+      titleAr: _asString(json['title_ar']),
+      titleEn: _asString(json['title_en']),
+      description: _asNullableString(json['description']),
+      createdAt: _asDateTime(json['created_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'code': code,
+    'entity_type': entityType,
+    'default_severity': defaultSeverity,
+    'label_key': labelKey,
+    'title_ar': titleAr,
+    'title_en': titleEn,
+    'description': description,
+    'created_at': createdAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    code,
+    entityType,
+    defaultSeverity,
+    labelKey,
+    titleAr,
+    titleEn,
+    description,
+    createdAt,
+  ];
+}
+
 /// Typed row model for `public.extras`.
 class ExtrasRow extends Equatable {
   static const String tableName = 'extras';
@@ -2997,6 +3214,71 @@ class FavoritesRow extends Equatable {
 
   @override
   List<Object?> get props => [id, userId, loungeId];
+}
+
+/// Typed row model for `public.feature_flags`.
+class FeatureFlagsRow extends Equatable {
+  static const String tableName = 'feature_flags';
+  static const List<String> columns = [
+    'id',
+    'key',
+    'lounge_id',
+    'enabled',
+    'description',
+    'created_at',
+    'updated_at',
+  ];
+
+  final String id;
+  final String key;
+  final String? loungeId;
+  final bool enabled;
+  final String? description;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  const FeatureFlagsRow({
+    required this.id,
+    required this.key,
+    this.loungeId,
+    required this.enabled,
+    this.description,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory FeatureFlagsRow.fromJson(Map<String, dynamic> json) {
+    return FeatureFlagsRow(
+      id: _asString(json['id']),
+      key: _asString(json['key']),
+      loungeId: _asNullableString(json['lounge_id']),
+      enabled: _asBool(json['enabled']),
+      description: _asNullableString(json['description']),
+      createdAt: _asDateTime(json['created_at']),
+      updatedAt: _asDateTime(json['updated_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'key': key,
+    'lounge_id': loungeId,
+    'enabled': enabled,
+    'description': description,
+    'created_at': createdAt.toUtc().toIso8601String(),
+    'updated_at': updatedAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    id,
+    key,
+    loungeId,
+    enabled,
+    description,
+    createdAt,
+    updatedAt,
+  ];
 }
 
 /// Typed row model for `public.kyc_submissions`.
@@ -4399,6 +4681,83 @@ class PayoutsRow extends Equatable {
     cancelledBy,
     cancelledReason,
     updatedAt,
+  ];
+}
+
+/// Typed row model for `public.permission_audit_logs`.
+class PermissionAuditLogsRow extends Equatable {
+  static const String tableName = 'permission_audit_logs';
+  static const List<String> columns = [
+    'id',
+    'lounge_id',
+    'actor_user_id',
+    'target_user_id',
+    'target_role',
+    'permission_key',
+    'old_value',
+    'new_value',
+    'created_at',
+  ];
+
+  final String id;
+  final String loungeId;
+  final String actorUserId;
+  final String? targetUserId;
+  final String? targetRole;
+  final String permissionKey;
+  final bool? oldValue;
+  final bool newValue;
+  final DateTime createdAt;
+
+  const PermissionAuditLogsRow({
+    required this.id,
+    required this.loungeId,
+    required this.actorUserId,
+    this.targetUserId,
+    this.targetRole,
+    required this.permissionKey,
+    this.oldValue,
+    required this.newValue,
+    required this.createdAt,
+  });
+
+  factory PermissionAuditLogsRow.fromJson(Map<String, dynamic> json) {
+    return PermissionAuditLogsRow(
+      id: _asString(json['id']),
+      loungeId: _asString(json['lounge_id']),
+      actorUserId: _asString(json['actor_user_id']),
+      targetUserId: _asNullableString(json['target_user_id']),
+      targetRole: _asNullableString(json['target_role']),
+      permissionKey: _asString(json['permission_key']),
+      oldValue: _asNullableBool(json['old_value']),
+      newValue: _asBool(json['new_value']),
+      createdAt: _asDateTime(json['created_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'lounge_id': loungeId,
+    'actor_user_id': actorUserId,
+    'target_user_id': targetUserId,
+    'target_role': targetRole,
+    'permission_key': permissionKey,
+    'old_value': oldValue,
+    'new_value': newValue,
+    'created_at': createdAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    id,
+    loungeId,
+    actorUserId,
+    targetUserId,
+    targetRole,
+    permissionKey,
+    oldValue,
+    newValue,
+    createdAt,
   ];
 }
 
@@ -7557,6 +7916,83 @@ class TournamentsRow extends Equatable {
     bannerUrl,
     visibilityScope,
     visibilityRadiusKm,
+  ];
+}
+
+/// Typed row model for `public.upsell_events`.
+class UpsellEventsRow extends Equatable {
+  static const String tableName = 'upsell_events';
+  static const List<String> columns = [
+    'id',
+    'lounge_id',
+    'rule_id',
+    'booking_id',
+    'user_id',
+    'event',
+    'canteen_order_id',
+    'amount',
+    'created_at',
+  ];
+
+  final String id;
+  final String loungeId;
+  final String? ruleId;
+  final String? bookingId;
+  final String? userId;
+  final String event;
+  final String? canteenOrderId;
+  final double? amount;
+  final DateTime createdAt;
+
+  const UpsellEventsRow({
+    required this.id,
+    required this.loungeId,
+    this.ruleId,
+    this.bookingId,
+    this.userId,
+    required this.event,
+    this.canteenOrderId,
+    this.amount,
+    required this.createdAt,
+  });
+
+  factory UpsellEventsRow.fromJson(Map<String, dynamic> json) {
+    return UpsellEventsRow(
+      id: _asString(json['id']),
+      loungeId: _asString(json['lounge_id']),
+      ruleId: _asNullableString(json['rule_id']),
+      bookingId: _asNullableString(json['booking_id']),
+      userId: _asNullableString(json['user_id']),
+      event: _asString(json['event']),
+      canteenOrderId: _asNullableString(json['canteen_order_id']),
+      amount: _asNullableDouble(json['amount']),
+      createdAt: _asDateTime(json['created_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'lounge_id': loungeId,
+    'rule_id': ruleId,
+    'booking_id': bookingId,
+    'user_id': userId,
+    'event': event,
+    'canteen_order_id': canteenOrderId,
+    'amount': amount,
+    'created_at': createdAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    id,
+    loungeId,
+    ruleId,
+    bookingId,
+    userId,
+    event,
+    canteenOrderId,
+    amount,
+    createdAt,
   ];
 }
 

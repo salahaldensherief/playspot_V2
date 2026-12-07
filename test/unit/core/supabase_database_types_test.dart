@@ -14,6 +14,11 @@ void main() {
         expect(Database.bookings.columns, contains('transaction_reference'));
         expect(Database.bookings.columns, contains('sender_wallet_phone'));
         expect(Database.bookings.columns, contains('needs_manual_review'));
+        expect(
+          Database.bookings.columns,
+          contains('manual_review_requested_at'),
+        );
+        expect(Database.bookings.columns, contains('expiry_warning_sent_at'));
 
         expect(Database.lounges.name, 'lounges');
         expect(Database.notifications.name, 'notifications');
@@ -183,6 +188,95 @@ void main() {
             missingPath,
           ], runInShell: Platform.isWindows);
           expect(missingResult.exitCode, 1);
+        } finally {
+          tempDir.deleteSync(recursive: true);
+        }
+      },
+    );
+
+    test(
+      'parses multi-column ALTER TABLE, precision/array types, and CREATE TABLE',
+      () {
+        final tempDir = Directory.systemTemp.createTempSync(
+          'gen_types_overlay_',
+        );
+        try {
+          final snapshotFile =
+              File('${tempDir.path}${Platform.pathSeparator}snapshot.json')
+                ..writeAsStringSync('''
+{
+  "enums": [],
+  "tables": [
+    {
+      "name": "bookings",
+      "columns": [
+        {"name": "id", "data_type": "uuid", "udt_name": "uuid", "is_nullable": false, "has_default": false}
+      ]
+    }
+  ]
+}
+''');
+          final migrationsDir = Directory(
+            '${tempDir.path}${Platform.pathSeparator}migrations',
+          )..createSync();
+          File(
+            '${migrationsDir.path}${Platform.pathSeparator}20261208000001_overlay.sql',
+          ).writeAsStringSync('''
+ALTER TABLE public.bookings
+  ADD COLUMN IF NOT EXISTS fee_rate numeric(10,2),
+  ADD COLUMN IF NOT EXISTS multiplier numeric(8,4) NOT NULL DEFAULT 1,
+  ADD COLUMN IF NOT EXISTS rule_ids uuid[] NOT NULL DEFAULT '{}'::uuid[],
+  ADD COLUMN IF NOT EXISTS reviewed_at timestamp with time zone;
+
+CREATE TABLE IF NOT EXISTS public.future_events (
+  id uuid PRIMARY KEY,
+  amount numeric(10,2) NOT NULL,
+  tags text[] DEFAULT '{}'::text[]
+);
+''');
+          final outFile = File(
+            '${tempDir.path}${Platform.pathSeparator}generated.dart',
+          );
+          final genResult = Process.runSync('dart', [
+            'run',
+            'tool/gen_supabase_types.dart',
+            '--snapshot',
+            snapshotFile.path,
+            '--migrations',
+            migrationsDir.path,
+            '--output',
+            outFile.path,
+          ], runInShell: Platform.isWindows);
+          expect(
+            genResult.exitCode,
+            0,
+            reason: 'stderr: ${genResult.stderr}\nstdout: ${genResult.stdout}',
+          );
+
+          final code = outFile.readAsStringSync();
+          expect(code, contains('final double? feeRate;'));
+          expect(code, contains('final double multiplier;'));
+          expect(code, contains('final List<String> ruleIds;'));
+          expect(code, contains('final DateTime? reviewedAt;'));
+          expect(code, contains('class FutureEventsRow extends Equatable'));
+          expect(code, contains('final double amount;'));
+          expect(code, contains('final List<String>? tags;'));
+
+          // Unparseable public CREATE TABLE must fail loudly (exit 1).
+          File(
+            '${migrationsDir.path}${Platform.pathSeparator}20261208000002_broken.sql',
+          ).writeAsStringSync('CREATE TABLE public.broken_table ();');
+          final brokenResult = Process.runSync('dart', [
+            'run',
+            'tool/gen_supabase_types.dart',
+            '--snapshot',
+            snapshotFile.path,
+            '--migrations',
+            migrationsDir.path,
+            '--output',
+            outFile.path,
+          ], runInShell: Platform.isWindows);
+          expect(brokenResult.exitCode, 1);
         } finally {
           tempDir.deleteSync(recursive: true);
         }

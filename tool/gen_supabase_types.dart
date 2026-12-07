@@ -71,7 +71,12 @@ void main(List<String> args) {
             .toList()
           ..sort((a, b) => a.path.compareTo(b.path));
     for (final file in sqlFiles) {
-      _applyMigrationOverlay(file.readAsStringSync(), tables, enums);
+      _applyMigrationOverlay(
+        file.readAsStringSync(),
+        tables,
+        enums,
+        sourceName: file.uri.pathSegments.last,
+      );
     }
   }
 
@@ -130,40 +135,17 @@ String _formatDart(String source) {
 void _applyMigrationOverlay(
   String sql,
   Map<String, List<_ColumnSpec>> tables,
-  Map<String, List<String>> enums,
-) {
-  final addColRegex = RegExp(
-    r'ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:public\.)?"?([a-z_][a-z0-9_]*)"?\s+'
-    r'ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?"?([a-z_][a-z0-9_]*)"?\s+'
-    r'([a-zA-Z0-9_\s]+?)(?:\s+NOT\s+NULL|\s+DEFAULT|\s+CHECK|\s+REFERENCES|\s*,|\s*;)',
-    caseSensitive: false,
-  );
-  for (final match in addColRegex.allMatches(sql)) {
-    final tableName = match.group(1)!.toLowerCase();
-    final colName = match.group(2)!.toLowerCase();
-    final rawType = match.group(3)!.trim().toLowerCase();
-    final cols = tables[tableName];
-    if (cols == null) continue;
-    if (cols.any((c) => c.name == colName)) continue;
-    final fullMatch = match.group(0)!.toUpperCase();
-    final isNotNull = fullMatch.contains('NOT NULL');
-    final hasDefault = fullMatch.contains('DEFAULT');
-    cols.add(
-      _ColumnSpec(
-        name: colName,
-        dataType: rawType,
-        udtName: _sqlTypeToUdt(rawType),
-        isNullable: !isNotNull,
-        hasDefault: hasDefault,
-      ),
-    );
-  }
+  Map<String, List<String>> enums, {
+  String sourceName = 'migration.sql',
+}) {
+  final cleaned = _stripSqlComments(sql);
 
+  // 1. Enum values added by migrations.
   final addEnumValRegex = RegExp(
     r"ALTER\s+TYPE\s+(?:public\.)?([a-z_][a-z0-9_]*)\s+ADD\s+VALUE\s+(?:IF\s+NOT\s+EXISTS\s+)?'([^']+)'",
     caseSensitive: false,
   );
-  for (final match in addEnumValRegex.allMatches(sql)) {
+  for (final match in addEnumValRegex.allMatches(cleaned)) {
     final enumName = match.group(1)!.toLowerCase();
     final val = match.group(2)!;
     final list = enums[enumName];
@@ -171,36 +153,342 @@ void _applyMigrationOverlay(
       list.add(val);
     }
   }
+
+  // 2. CREATE TABLE for public tables missing from the snapshot.
+  //    Fail loudly if a public CREATE TABLE cannot be parsed into columns.
+  final createTableRegex = RegExp(
+    r'\bCREATE\s+(?:(TEMP|TEMPORARY|UNLOGGED)\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:([a-z_][a-z0-9_]*)\.)?"?([a-z_][a-z0-9_]*)"?\s*\(',
+    caseSensitive: false,
+  );
+  for (final match in createTableRegex.allMatches(cleaned)) {
+    final qualifier = match.group(1)?.toUpperCase();
+    if (qualifier == 'TEMP' || qualifier == 'TEMPORARY') continue;
+    final schema = match.group(2)?.toLowerCase();
+    if (schema != null && schema != 'public') continue;
+    final tableName = match.group(3)!.toLowerCase();
+    if (tables.containsKey(tableName)) continue;
+
+    final openParenIndex = match.end - 1;
+    final body = _extractBalancedParens(cleaned, openParenIndex);
+    if (body == null) {
+      stderr.writeln(
+        'Failed to parse CREATE TABLE public.$tableName in $sourceName: '
+        'unbalanced parentheses.',
+      );
+      exit(1);
+    }
+    final parsedCols = <_ColumnSpec>[];
+    for (final rawItem in _splitTopLevelCommas(body)) {
+      final item = rawItem.trim();
+      if (item.isEmpty) continue;
+      if (_isTableConstraintClause(item)) continue;
+      final col = _parseColumnDefinition(item, enums);
+      if (col != null && !parsedCols.any((c) => c.name == col.name)) {
+        parsedCols.add(col);
+      }
+    }
+    if (parsedCols.isEmpty) {
+      stderr.writeln(
+        'Failed to parse columns for CREATE TABLE public.$tableName in '
+        '$sourceName (missing from schema snapshot).',
+      );
+      exit(1);
+    }
+    tables[tableName] = parsedCols;
+  }
+
+  // 3. ALTER TABLE ... ADD COLUMN (every ADD COLUMN clause in each statement).
+  final alterTableRegex = RegExp(
+    r'\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(?:([a-z_][a-z0-9_]*)\.)?"?([a-z_][a-z0-9_]*)"?\s+',
+    caseSensitive: false,
+  );
+  final addColumnPrefixRegex = RegExp(
+    r'^ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?(.+)$',
+    caseSensitive: false,
+    dotAll: true,
+  );
+  for (final match in alterTableRegex.allMatches(cleaned)) {
+    final schema = match.group(1)?.toLowerCase();
+    if (schema != null && schema != 'public') continue;
+    final tableName = match.group(2)!.toLowerCase();
+    final cols = tables[tableName];
+    if (cols == null) continue;
+
+    final stmtBody = _extractUntilSemicolon(cleaned, match.end);
+    for (final rawClause in _splitTopLevelCommas(stmtBody)) {
+      final clause = rawClause.trim();
+      if (clause.isEmpty) continue;
+      final addMatch = addColumnPrefixRegex.firstMatch(clause);
+      if (addMatch == null) continue;
+      final col = _parseColumnDefinition(addMatch.group(1)!.trim(), enums);
+      if (col == null) continue;
+      if (!cols.any((c) => c.name == col.name)) {
+        cols.add(col);
+      }
+    }
+  }
 }
 
-String _sqlTypeToUdt(String rawType) {
-  final t = rawType.replaceAll(RegExp(r'\s+'), ' ').trim();
-  if (t.startsWith('text') ||
-      t.startsWith('varchar') ||
-      t.startsWith('character')) {
+String _stripSqlComments(String sql) {
+  final out = StringBuffer();
+  var i = 0;
+  var inSingleQuote = false;
+  while (i < sql.length) {
+    final ch = sql[i];
+    if (inSingleQuote) {
+      out.write(ch);
+      if (ch == "'") {
+        if (i + 1 < sql.length && sql[i + 1] == "'") {
+          out.write(sql[i + 1]);
+          i += 2;
+          continue;
+        }
+        inSingleQuote = false;
+      }
+      i++;
+      continue;
+    }
+    if (ch == "'") {
+      inSingleQuote = true;
+      out.write(ch);
+      i++;
+      continue;
+    }
+    if (ch == '-' && i + 1 < sql.length && sql[i + 1] == '-') {
+      i += 2;
+      while (i < sql.length && sql[i] != '\n') {
+        i++;
+      }
+      out.write(' ');
+      continue;
+    }
+    if (ch == '/' && i + 1 < sql.length && sql[i + 1] == '*') {
+      i += 2;
+      while (i + 1 < sql.length && !(sql[i] == '*' && sql[i + 1] == '/')) {
+        i++;
+      }
+      i = i + 2 <= sql.length ? i + 2 : sql.length;
+      out.write(' ');
+      continue;
+    }
+    out.write(ch);
+    i++;
+  }
+  return out.toString();
+}
+
+String? _extractBalancedParens(String sql, int openParenIndex) {
+  if (openParenIndex < 0 ||
+      openParenIndex >= sql.length ||
+      sql[openParenIndex] != '(') {
+    return null;
+  }
+  var depth = 0;
+  var inSingleQuote = false;
+  for (var i = openParenIndex; i < sql.length; i++) {
+    final ch = sql[i];
+    if (inSingleQuote) {
+      if (ch == "'") {
+        if (i + 1 < sql.length && sql[i + 1] == "'") {
+          i++;
+        } else {
+          inSingleQuote = false;
+        }
+      }
+      continue;
+    }
+    if (ch == "'") {
+      inSingleQuote = true;
+    } else if (ch == '(') {
+      depth++;
+    } else if (ch == ')') {
+      depth--;
+      if (depth == 0) {
+        return sql.substring(openParenIndex + 1, i);
+      }
+    }
+  }
+  return null;
+}
+
+String _extractUntilSemicolon(String sql, int startIndex) {
+  var depth = 0;
+  var inSingleQuote = false;
+  for (var i = startIndex; i < sql.length; i++) {
+    final ch = sql[i];
+    if (inSingleQuote) {
+      if (ch == "'") {
+        if (i + 1 < sql.length && sql[i + 1] == "'") {
+          i++;
+        } else {
+          inSingleQuote = false;
+        }
+      }
+      continue;
+    }
+    if (ch == "'") {
+      inSingleQuote = true;
+    } else if (ch == '(') {
+      depth++;
+    } else if (ch == ')') {
+      if (depth > 0) depth--;
+    } else if (ch == ';' && depth == 0) {
+      return sql.substring(startIndex, i);
+    }
+  }
+  return sql.substring(startIndex);
+}
+
+List<String> _splitTopLevelCommas(String input) {
+  final parts = <String>[];
+  var depth = 0;
+  var inSingleQuote = false;
+  var start = 0;
+  for (var i = 0; i < input.length; i++) {
+    final ch = input[i];
+    if (inSingleQuote) {
+      if (ch == "'") {
+        if (i + 1 < input.length && input[i + 1] == "'") {
+          i++;
+        } else {
+          inSingleQuote = false;
+        }
+      }
+      continue;
+    }
+    if (ch == "'") {
+      inSingleQuote = true;
+    } else if (ch == '(') {
+      depth++;
+    } else if (ch == ')') {
+      if (depth > 0) depth--;
+    } else if (ch == ',' && depth == 0) {
+      parts.add(input.substring(start, i));
+      start = i + 1;
+    }
+  }
+  parts.add(input.substring(start));
+  return parts;
+}
+
+bool _isTableConstraintClause(String clause) {
+  return RegExp(
+    r'^(?:CONSTRAINT|PRIMARY\s+KEY|UNIQUE|CHECK|FOREIGN\s+KEY|EXCLUDE|LIKE)\b',
+    caseSensitive: false,
+  ).hasMatch(clause);
+}
+
+_ColumnSpec? _parseColumnDefinition(
+  String def,
+  Map<String, List<String>> enums,
+) {
+  final colMatch = RegExp(
+    r'^"?([a-z_][a-z0-9_]*)"?\s+'
+    r'('
+    r'(?:(?:public\.)?(?:'
+    r'timestamp(?:\s*\([^)]*\))?\s+(?:with|without)\s+time\s+zone'
+    r'|time(?:\s*\([^)]*\))?\s+(?:with|without)\s+time\s+zone'
+    r'|double\s+precision'
+    r'|character\s+varying(?:\s*\([^)]*\))?'
+    r'|bit\s+varying(?:\s*\([^)]*\))?'
+    r'|[a-z_][a-z0-9_]*(?:\s*\([^)]*\))?'
+    r'))'
+    r'(?:\s*\[\s*\]|\s+ARRAY)*'
+    r')'
+    r'(.*)$',
+    caseSensitive: false,
+    dotAll: true,
+  ).firstMatch(def.trim());
+  if (colMatch == null) return null;
+
+  final colName = colMatch.group(1)!.toLowerCase();
+  final rawType = colMatch
+      .group(2)!
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .toLowerCase();
+  final tail = colMatch.group(3)!.toUpperCase();
+  final isNotNull =
+      RegExp(r'\bNOT\s+NULL\b').hasMatch(tail) ||
+      RegExp(r'\bPRIMARY\s+KEY\b').hasMatch(tail);
+  final hasDefault = RegExp(r'\bDEFAULT\b').hasMatch(tail);
+
+  return _ColumnSpec(
+    name: colName,
+    dataType: rawType,
+    udtName: _sqlTypeToUdt(rawType, enums),
+    isNullable: !isNotNull,
+    hasDefault: hasDefault,
+  );
+}
+
+String _sqlTypeToUdt(String rawType, Map<String, List<String>> enums) {
+  var t = rawType.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+  if (t.startsWith('public.')) {
+    t = t.substring('public.'.length);
+  }
+
+  var isArray = false;
+  while (t.endsWith('[]') || t.endsWith(' array')) {
+    isArray = true;
+    if (t.endsWith('[]')) {
+      t = t.substring(0, t.length - 2).trim();
+    } else {
+      t = t.substring(0, t.length - ' array'.length).trim();
+    }
+  }
+
+  final base = t.replaceAll(RegExp(r'\s*\([^)]*\)'), '').trim();
+  if (isArray) {
+    if (base == 'uuid') return '_uuid';
+    if (base == 'bigint' || base == 'int8') return '_int8';
+    if (base == 'integer' ||
+        base == 'int' ||
+        base == 'int4' ||
+        base == 'smallint' ||
+        base == 'int2') {
+      return '_int4';
+    }
+    return '_text';
+  }
+
+  if (enums.containsKey(base)) return base;
+  if (base.startsWith('text') ||
+      base.startsWith('varchar') ||
+      base.startsWith('character') ||
+      base == 'char') {
     return 'text';
   }
-  if (t.startsWith('uuid')) return 'uuid';
-  if (t.startsWith('bool')) return 'bool';
-  if (t.startsWith('bigint') || t == 'int8') return 'int8';
-  if (t.startsWith('integer') || t == 'int' || t == 'int4' || t == 'smallint') {
+  if (base == 'uuid') return 'uuid';
+  if (base == 'bool' || base == 'boolean') return 'bool';
+  if (base == 'bigint' || base == 'int8' || base == 'bigserial') return 'int8';
+  if (base == 'integer' ||
+      base == 'int' ||
+      base == 'int4' ||
+      base == 'smallint' ||
+      base == 'int2' ||
+      base == 'serial') {
     return 'int4';
   }
-  if (t.startsWith('numeric') ||
-      t.startsWith('decimal') ||
-      t.startsWith('double') ||
-      t.startsWith('real') ||
-      t == 'float8') {
+  if (base == 'numeric' ||
+      base == 'decimal' ||
+      base == 'double precision' ||
+      base == 'real' ||
+      base == 'float4' ||
+      base == 'float8') {
     return 'numeric';
   }
-  if (t.startsWith('timestamptz') || t.contains('with time zone')) {
+  if (base == 'timestamptz' || base == 'timestamp with time zone') {
     return 'timestamptz';
   }
-  if (t.startsWith('timestamp')) return 'timestamp';
-  if (t == 'date') return 'date';
-  if (t.startsWith('time')) return 'time';
-  if (t == 'jsonb') return 'jsonb';
-  if (t == 'json') return 'json';
+  if (base == 'timestamp' || base == 'timestamp without time zone') {
+    return 'timestamp';
+  }
+  if (base == 'date') return 'date';
+  if (base == 'timetz' || base == 'time with time zone') return 'timetz';
+  if (base == 'time' || base == 'time without time zone') return 'time';
+  if (base == 'jsonb') return 'jsonb';
+  if (base == 'json') return 'json';
   return 'text';
 }
 
