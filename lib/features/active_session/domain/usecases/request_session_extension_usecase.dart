@@ -16,4 +16,14 @@ class RequestSessionExtensionUseCase {
       requestedMinutes: requestedMinutes,
     );
   }
+
+  Future<Either<Failure, double?>> quote({
+    required String bookingId,
+    required int requestedMinutes,
+  }) {
+    return repository.quoteExtension(
+      bookingId: bookingId,
+      requestedMinutes: requestedMinutes,
+    );
+  }
 }

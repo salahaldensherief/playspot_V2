@@ -120,11 +120,49 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     );
   }
 
-  /// Calculates pre-calculated extension cost based on active session rates
+  /// Returns the server-quoted extension cost when available, falling back
+  /// to the entity estimate only before quotes have loaded.
   double calculateExtensionCost(int additionalMinutes) {
+    final quoted = state.extensionQuotes[additionalMinutes];
+    if (quoted != null) return quoted;
     final session = state.session ?? state.completedSession;
     if (session == null) return 0.0;
     return session.calculateExtensionCost(additionalMinutes);
+  }
+
+  /// S-16: Fetches authoritative server extension quote from quote_booking_extension.
+  Future<double?> loadExtensionQuote(int requestedMinutes) async {
+    final session = state.session;
+    if (isClosed ||
+        session == null ||
+        session.isOpenTime ||
+        requestedMinutes <= 0) {
+      return null;
+    }
+    try {
+      final result = await _requestSessionExtensionUseCase.quote(
+        bookingId: session.bookingId,
+        requestedMinutes: requestedMinutes,
+      );
+      if (isClosed || state.session?.bookingId != session.bookingId) {
+        return null;
+      }
+      return result.fold((_) => null, (cost) {
+        if (cost != null) {
+          emit(
+            state.copyWith(
+              extensionQuotes: {
+                ...state.extensionQuotes,
+                requestedMinutes: cost,
+              },
+            ),
+          );
+        }
+        return cost;
+      });
+    } catch (_) {
+      return null;
+    }
   }
 
   bool _hasBeenReviewed(String bookingId) {
@@ -220,19 +258,29 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
           _subscribeToRealtime(session.bookingId);
           loadMenu(session.loungeId);
           loadUpsellSuggestions(session.bookingId);
+          if (!session.isOpenTime) {
+            for (final mins in const [15, 30, 60]) {
+              unawaited(loadExtensionQuote(mins));
+            }
+          }
           _syncLiveActivity(session);
         }
       },
     );
   }
 
-  void _syncLiveActivity(ActiveSession session, {String fallbackLounge = 'Lounge'}) {
+  void _syncLiveActivity(
+    ActiveSession session, {
+    String fallbackLounge = 'Lounge',
+  }) {
     try {
       if (session.isOpenTime) {
         LocalNotificationService.instance.cancelActiveSessionNotification();
         NativeNotificationService.instance.cancelCustomNotification();
         PlaySpotLiveActivityService.instance.endActivity();
       } else {
+        final remaining = session.endTime.difference(session.serverNow);
+        final deviceAdjustedEndTime = DateTime.now().add(remaining);
         PlaySpotLiveActivityService.instance.startActivity(
           sessionId: session.bookingId,
           hallName: session.loungeName.isNotEmpty
@@ -241,7 +289,8 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
           deviceName: session.deviceName.isNotEmpty
               ? session.deviceName
               : session.roomName,
-          endTimeTimestamp: session.endTime.millisecondsSinceEpoch ~/ 1000,
+          endTimeTimestamp:
+              deviceAdjustedEndTime.millisecondsSinceEpoch ~/ 1000,
         );
 
         final notificationId = session.bookingId.hashCode.abs() & 0x7FFFFFFF;
@@ -250,7 +299,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
           loungeName: session.loungeName.isNotEmpty
               ? session.loungeName
               : fallbackLounge,
-          expiryTime: session.endTime,
+          expiryTime: deviceAdjustedEndTime,
         );
       }
     } catch (e) {

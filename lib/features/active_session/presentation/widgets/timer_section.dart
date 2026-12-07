@@ -20,14 +20,17 @@ class TimerSection extends StatelessWidget {
           prev.session?.bookingId != curr.session?.bookingId ||
           prev.session?.endTime != curr.session?.endTime ||
           prev.session?.startTime != curr.session?.startTime ||
-          prev.session?.isOpenTime != curr.session?.isOpenTime,
+          prev.session?.isOpenTime != curr.session?.isOpenTime ||
+          prev.session?.serverClockOffset != curr.session?.serverClockOffset,
       builder: (context, state) {
         final session = state.session;
         if (session == null) return const SizedBox.shrink();
 
         return RepaintBoundary(
           child: AppClockBuilder(
-            builder: (context, now, child) {
+            builder: (context, deviceNow, child) {
+              // S-04: Drive countdown from server_now_utc + elapsed local time.
+              final now = session.serverNowAt(deviceNow);
               final currentStart = session.startTime;
               if (session.isOpenTime) {
                 final elapsed = now.difference(currentStart);

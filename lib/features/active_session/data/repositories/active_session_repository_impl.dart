@@ -77,6 +77,19 @@ class ActiveSessionRepositoryImpl
   }
 
   @override
+  Future<Either<Failure, double?>> quoteExtension({
+    required String bookingId,
+    required int requestedMinutes,
+  }) async {
+    return await callRepository(
+      () => _remoteDataSource.quoteExtension(
+        bookingId: bookingId,
+        requestedMinutes: requestedMinutes,
+      ),
+    );
+  }
+
+  @override
   Future<Either<Failure, void>> placeOrder(
     String bookingId,
     List<OrderItem> items,
