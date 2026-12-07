@@ -1,9 +1,29 @@
-## Summary
-- 
+## What changed
 
-## Checklist
-- [ ] `flutter analyze --no-fatal-infos` passes with no issues
-- [ ] `flutter test --no-pub` passes
-- [ ] If SQL migrations were added, `dart run tool/gen_supabase_types.dart` was run and `lib/core/supabase/database_types.g.dart` is up to date
-- [ ] Accessibility (Q-07): all icon-only controls have localized `Semantics` labels (and `tooltip` where applicable) with >= 48x48 touch targets
-- [ ] No hardcoded user-facing strings; RTL/LTR verified
+Describe the behavior/contract changed by this PR.
+
+## Why
+
+Explain the problem this solves.
+
+## Validation
+
+- [ ] `dart format --output=none --set-exit-if-changed lib test`
+- [ ] `flutter analyze --no-fatal-infos`
+- [ ] `flutter test`
+- [ ] UI checked in Arabic and English when relevant
+- [ ] Accessibility: icon-only controls have localized `Semantics` labels (and `tooltip` where applicable) with >= 48x48 touch targets
+- [ ] No secrets or production credentials added
+
+## Supabase / backend impact
+
+- [ ] No database change
+- [ ] Includes a reviewed migration
+- [ ] RLS / grants / SECURITY DEFINER reviewed
+- [ ] Migration must deploy before client changes
+
+Migration / RPC notes:
+
+## Rollout / risk
+
+Call out compatibility requirements, order-of-deployment constraints, or rollback concerns.

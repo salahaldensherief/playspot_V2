@@ -140,6 +140,21 @@ void main() {
       expect(localDataSource.getCachedMyBookings(), isNull);
     });
 
+    test('Q-09: hydratePersonalCache restores non-expired encrypted bookings on cold start', () async {
+      await localDataSource.cacheMyBookings([testBooking]);
+
+      // Simulate cold start with a fresh instance reading the same secure storage
+      final coldStartCache = AppCacheLocalDataSourceImpl(
+        prefs: prefs,
+        secureStorage: secureStorage,
+        now: () => currentTime,
+      );
+      expect(coldStartCache.getCachedMyBookings(), isNull);
+      await coldStartCache.hydratePersonalCache();
+      expect(coldStartCache.getCachedMyBookings()?.length, 1);
+      expect(coldStartCache.getCachedMyBookings()?.first.id, 'bk_1');
+    });
+
     test('invalidates Lounge Profile on mutation', () async {
       await localDataSource.cacheLoungeProfile('lounge_123', testLounge);
       expect(localDataSource.getCachedLoungeProfile('lounge_123'), isNotNull);

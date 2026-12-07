@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/config/local_acceptance.dart';
 import 'core/constants/app_config.dart';
@@ -36,6 +37,7 @@ import 'package:playspot/art_core/theme/theme_mode_controller.dart';
 
 import 'core/services/play_spot_live_activity_service.dart';
 import 'core/services/deep_link_service.dart';
+import 'core/datasources/local/app_cache_local_data_source.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,9 +64,11 @@ void main() async {
   Bloc.observer = AppBlocObserver();
 
   FlutterError.onError = (details) {
-    // Keep framework failures visible in debug console only (Q-05).
-    if (kDebugMode) FlutterError.presentError(details);
-    AppLogger.error('FLUTTER ERROR', details.exception, details.stack);
+    // Console-only in debug; Crashlytics fatal report below avoids double-reporting.
+    if (kDebugMode) {
+      FlutterError.presentError(details);
+      AppLogger.debug('FLUTTER ERROR: ${details.exception}');
+    }
     if (!kIsWeb && !localAcceptance) {
       FirebaseCrashlytics.instance.recordFlutterFatalError(details);
     }
@@ -74,8 +78,8 @@ void main() async {
     if (kDebugMode) {
       debugPrint('[APP-ERROR] unhandled ${error.runtimeType}');
       debugPrintStack(stackTrace: stack);
+      AppLogger.debug('PLATFORM ERROR: $error');
     }
-    AppLogger.error('PLATFORM ERROR', error, stack);
     if (!kIsWeb && !localAcceptance) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     }
@@ -159,6 +163,12 @@ void _initPostAppServices() {
         });
   } catch (e, st) {
     AppLogger.error('POST APP NOTIFICATION INIT EXCEPTION', e, st);
+  }
+
+  try {
+    unawaited(sl<AppCacheLocalDataSource>().hydratePersonalCache());
+  } catch (e, st) {
+    AppLogger.error('PERSONAL CACHE HYDRATION EXCEPTION', e, st);
   }
 
   try {

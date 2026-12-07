@@ -13,6 +13,8 @@ import 'package:playspot/core/error/supabase_error_mapper.dart';
 import 'package:playspot/core/services/deep_link_service.dart';
 import 'package:playspot/features/auth/data/models/user_model.dart';
 import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
+import 'package:playspot/features/favorites/data/datasources/remote/favorites_remote_data_source.dart';
+import 'package:playspot/features/favorites/data/repositories/favorites_repository_impl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -23,6 +25,9 @@ class _MockDeepLinkService extends Mock implements DeepLinkService {}
 class _MockBuildContext extends Mock implements BuildContext {}
 
 class _MockGoRouterState extends Mock implements GoRouterState {}
+
+class _MockFavoritesRemoteDataSource extends Mock
+    implements FavoritesRemoteDataSource {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -71,6 +76,28 @@ void main() {
       );
       expect(failure, isA<DuplicateRecordFailure>());
       expect(failure.message.toLowerCase(), isNot(contains('review')));
+    });
+
+    test('Q-02: 23505 unique_user_lounge_favorite returns favorite message and FavoritesRepositoryImpl treats it as silent success', () async {
+      final failure = SupabaseErrorMapper.mapPostgrestException(
+        const PostgrestException(
+          message: 'duplicate key value violates unique constraint "unique_user_lounge_favorite"',
+          code: '23505',
+        ),
+      );
+      expect(failure, isA<DuplicateRecordFailure>());
+      expect(failure.message, 'This lounge is already in your favorites.');
+
+      final remote = _MockFavoritesRemoteDataSource();
+      when(() => remote.addFavorite('lounge-1')).thenThrow(
+        const PostgrestException(
+          message: 'duplicate key value violates unique constraint "unique_user_lounge_favorite"',
+          code: '23505',
+        ),
+      );
+      final repo = FavoritesRepositoryImpl(remote);
+      final res = await repo.addFavorite('lounge-1');
+      expect(res.isRight(), isTrue);
     });
 
     test('unknown code logs raw code and returns UnknownSupabaseFailure', () {

@@ -30,6 +30,13 @@ class SupabaseErrorMapper {
 
       // Unique constraint violation — keyed on SQLSTATE 23505 (no generic "booking" match; M-14)
       case '23505':
+        if (exception.message.contains('unique_user_lounge_favorite') ||
+            exception.message.contains('favorites')) {
+          return DuplicateRecordFailure(
+            'This lounge is already in your favorites.',
+            code: code,
+          );
+        }
         if (exception.message.contains('unique_user_booking_review') ||
             exception.message.contains('lounge_reviews')) {
           return DuplicateRecordFailure(
