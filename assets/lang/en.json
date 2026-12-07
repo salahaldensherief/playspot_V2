@@ -918,5 +918,7 @@
     "notificationsBlockedTitle":  "Notifications are turned off",
     "notificationsBlockedDesc":  "Enable notifications in your device settings to receive booking updates and alerts.",
     "openSystemSettings":  "Open Settings",
-    "notificationTargetUnavailable":  "This item is no longer available."
+    "notificationTargetUnavailable":  "This item is no longer available.",
+    "unauthorizedAction":  "You do not have permission to perform this action.",
+    "backButtonLabel":  "Back"
 }

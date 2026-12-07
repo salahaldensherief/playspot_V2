@@ -11,7 +11,9 @@ Explain the problem this solves.
 - [ ] `dart format --output=none --set-exit-if-changed lib test`
 - [ ] `flutter analyze --no-fatal-infos`
 - [ ] `flutter test`
+- [ ] Run `dart run tool/gen_supabase_types.dart` when the PR touches `supabase/migrations`
 - [ ] UI checked in Arabic and English when relevant
+- [ ] Accessibility: icon-only controls have localized `Semantics` labels (and `tooltip` where applicable) with >= 48x48 touch targets
 - [ ] No secrets or production credentials added
 
 ## Supabase / backend impact

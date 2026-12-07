@@ -926,4 +926,6 @@ class AppStrings {
   static const String openSystemSettings = "openSystemSettings";
   static const String notificationTargetUnavailable =
       "notificationTargetUnavailable";
+  static const String unauthorizedAction = "unauthorizedAction";
+  static const String backButtonLabel = "backButtonLabel";
 }

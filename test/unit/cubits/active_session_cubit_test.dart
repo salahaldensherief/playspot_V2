@@ -1,9 +1,8 @@
-import 'dart:io';
-import 'package:flutter/services.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:dartz/dartz.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:playspot/core/cache/preference_manager.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:playspot/core/error/failures.dart';
@@ -32,26 +31,10 @@ class MockActiveSessionRepository extends Mock
     implements ActiveSessionRepository {}
 
 void main() {
-  late Directory storageDirectory;
-  const storageChannel = MethodChannel('plugins.flutter.io/path_provider');
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    storageDirectory = await Directory.systemTemp.createTemp(
-      'playspot_session_test_',
-    );
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          storageChannel,
-          (_) async => storageDirectory.path,
-        );
-    await GetStorage.init();
-  });
-  tearDownAll(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(storageChannel, null);
-    // GetStorage 2.1.1 holds a RandomAccessFile with no public close API.
-    // Windows releases it when this test worker exits; Unix permits unlinking.
-    if (!Platform.isWindows) await storageDirectory.delete(recursive: true);
+    SharedPreferences.setMockInitialValues({});
+    await PreferenceManager.init();
   });
 
   setUpAll(() {

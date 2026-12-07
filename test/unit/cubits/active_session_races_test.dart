@@ -1,13 +1,11 @@
-import 'dart:io';
-import 'package:flutter/services.dart';
-import 'package:get_storage/get_storage.dart';
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:playspot/core/cache/preference_manager.dart';
 import 'package:playspot/core/error/failures.dart';
-import 'package:playspot/core/cache/caching_key.dart';
 import 'package:playspot/features/active_session/domain/entities/active_session.dart';
 import 'package:playspot/features/active_session/domain/entities/order_item.dart';
 import 'package:playspot/features/active_session/data/models/active_session_model.dart';
@@ -28,26 +26,11 @@ import 'package:playspot/features/lounge_details/data/models/extra_model.dart';
 import 'active_session_cubit_test.dart' show MockActiveSessionRepository;
 
 void main() {
-  late Directory storageDirectory;
-  const storageChannel = MethodChannel('plugins.flutter.io/path_provider');
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    storageDirectory = await Directory.systemTemp.createTemp(
-      'playspot_session_test_',
-    );
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          storageChannel,
-          (_) async => storageDirectory.path,
-        );
-    await GetStorage.init();
+    SharedPreferences.setMockInitialValues({});
+    await PreferenceManager.init();
   });
-  // Keep the test path_provider channel in place until the test isolate exits.
-  // GetStorage 2.1.1 starts an unawaited .bak backup even after an awaited
-  // write/remove completes. Clearing the handler in tearDownAll races with
-  // that backup and causes a MissingPluginException after test completion.
-  // GetStorage has no public close API; the ephemeral CI worker cleans up
-  // its temporary storage directory when the process exits.
 
   TestWidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
@@ -372,29 +355,21 @@ void main() {
   test(
     'review pending and failure never mark persisted; retry marks only on success',
     () async {
-      await GetStorage().remove(CachingKey.confirmedReviewedBookings);
+      final prefs = PreferenceManager();
+      await prefs.clearConfirmedReviewedBookings();
       final pending = Completer<Either<Failure, void>>();
       stubReview(() => pending.future);
       final request = cubit.submitReview(rating: 5, reviewSession: a);
-      expect(
-        GetStorage().read<List>(CachingKey.confirmedReviewedBookings) ?? [],
-        isNot(contains('a')),
-      );
+      expect(prefs.getConfirmedReviewedBookings(), isNot(contains('a')));
       pending.complete(const Left(ServerFailure('reviewSubmissionFailed')));
       expect((await request).isLeft(), isTrue);
-      expect(
-        GetStorage().read<List>(CachingKey.confirmedReviewedBookings) ?? [],
-        isNot(contains('a')),
-      );
+      expect(prefs.getConfirmedReviewedBookings(), isNot(contains('a')));
       stubReview(() async => const Right(null));
       expect(
         (await cubit.submitReview(rating: 5, reviewSession: a)).isRight(),
         isTrue,
       );
-      expect(
-        GetStorage().read<List>(CachingKey.confirmedReviewedBookings),
-        contains('a'),
-      );
+      expect(prefs.getConfirmedReviewedBookings(), contains('a'));
     },
   );
 
@@ -426,52 +401,41 @@ void main() {
     pending.complete(const Right(null));
     expect((await request).isRight(), isTrue);
     expect(cubit.state.session?.bookingId, 'b');
-    expect(
-      GetStorage().read<List>(CachingKey.confirmedReviewedBookings),
-      contains('a'),
-    );
+    expect(PreferenceManager().getConfirmedReviewedBookings(), contains('a'));
   });
 
   test(
     'successful review finishes local cache write before returning',
     () async {
-      await GetStorage().remove(CachingKey.confirmedReviewedBookings);
+      final prefs = PreferenceManager();
+      await prefs.clearConfirmedReviewedBookings();
       stubReview(() async => const Right(null));
 
       final result = await cubit.submitReview(rating: 5, reviewSession: a);
 
       expect(result.isRight(), isTrue);
-      expect(
-        GetStorage().read<List>(CachingKey.confirmedReviewedBookings),
-        contains('a'),
-      );
+      expect(prefs.getConfirmedReviewedBookings(), contains('a'));
       // The write has completed, so a subsequent update cannot be undone by
       // a delayed fire-and-forget write from the review submission.
-      await GetStorage().write(CachingKey.confirmedReviewedBookings, <String>[
-        'another-booking',
-      ]);
+      await prefs.clearConfirmedReviewedBookings();
+      await prefs.addConfirmedReviewedBooking('another-booking');
       await Future<void>.delayed(Duration.zero);
-      expect(
-        GetStorage().read<List>(CachingKey.confirmedReviewedBookings),
-        <String>['another-booking'],
-      );
+      expect(prefs.getConfirmedReviewedBookings(), <String>['another-booking']);
     },
   );
 
   test(
     'confirmed persistence survives Cubit disposal without emitting',
     () async {
-      await GetStorage().remove(CachingKey.confirmedReviewedBookings);
+      final prefs = PreferenceManager();
+      await prefs.clearConfirmedReviewedBookings();
       final pending = Completer<Either<Failure, void>>();
       stubReview(() => pending.future);
       final request = cubit.submitReview(rating: 5, reviewSession: a);
       await cubit.close();
       pending.complete(const Right(null));
       expect((await request).isRight(), isTrue);
-      expect(
-        GetStorage().read<List>(CachingKey.confirmedReviewedBookings),
-        contains('a'),
-      );
+      expect(prefs.getConfirmedReviewedBookings(), contains('a'));
     },
   );
 }

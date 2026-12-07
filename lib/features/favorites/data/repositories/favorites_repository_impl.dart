@@ -23,8 +23,7 @@ class FavoritesRepositoryImpl
       () => _remoteDataSource.addFavorite(loungeId),
     );
     return result.fold((failure) {
-      if (failure.message.contains('23505') ||
-          failure.message.contains('unique_user_lounge_favorite')) {
+      if (failure is DuplicateRecordFailure) {
         return const Right(null); // Silent success if already favorited
       }
       return Left(failure);

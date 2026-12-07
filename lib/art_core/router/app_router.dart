@@ -25,7 +25,6 @@ import 'package:playspot/features/search/presentation/search_cubit.dart';
 import 'package:playspot/features/splash/presentation/splash_screen.dart';
 import 'package:playspot/art_core/widgets/layout/swipe_back_wrapper.dart';
 import '../../core/di.dart';
-import '../../core/services/deep_link_service.dart';
 import '../../features/auth/data/models/user_model.dart';
 import '../../features/auth/presentation/forgot_password/otp_verification_screen.dart';
 import '../../features/auth/presentation/sign_in/signin_cubit.dart';
@@ -204,21 +203,8 @@ class AppRouter {
 
   @visibleForTesting
   String? evaluateRedirect(BuildContext context, GoRouterState state) {
-    if (state.uri.queryParameters.containsKey('ref') ||
-        state.uri.queryParameters.containsKey('referral') ||
-        state.uri.queryParameters.containsKey('code') ||
-        state.uri.queryParameters.containsKey('p_referral_code')) {
-      try {
-        sl<DeepLinkService>().handleIncomingUri(state.uri);
-      } catch (e, stack) {
-        AppLogger.error(
-          'DeepLink handling failed for URI: ${state.uri}',
-          e,
-          stack,
-        );
-      }
-    }
-
+    // Q-08: Redirect is a pure synchronous check on already-loaded state.
+    // Deep links are handled once by DeepLinkService.startListening() at startup.
     final user = sl<AuthRepository>().getCurrentUser();
     final currentPath = state.uri.path;
     final currentName = state.name;
