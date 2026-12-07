@@ -22,7 +22,7 @@ class NotificationStrategyRegistry {
         }
       }
       return _fallbackStrategy.handle(data);
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error(
         'Error executing notification strategy in registry',
         e,

@@ -342,7 +342,7 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
       }
 
       if (extractedItems.isNotEmpty) return extractedItems;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         "Error querying canteen_orders: $e, falling back to booking_items",
       );

@@ -103,7 +103,7 @@ class PromoModel extends Equatable {
     String? rawRoomId =
         (json['room_id'] ?? json['roomId'] ?? json['target_room_id'])
             ?.toString();
-    String? rawLoungeId =
+    final String? rawLoungeId =
         (json['lounge_id'] ?? json['loungeId'] ?? json['target_lounge_id'])
             ?.toString();
     final deepLinkStr = (json['deep_link'] ?? json['deepLink'])?.toString();

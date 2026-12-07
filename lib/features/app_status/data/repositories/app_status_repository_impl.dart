@@ -15,7 +15,7 @@ class AppStatusRepositoryImpl implements AppStatusRepository {
     try {
       final status = await remoteDataSource.getAppStatus();
       return Right(status);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[AppStatusRepository] Error: $e');
       return Left(ServerFailure(e.toString()));
     }

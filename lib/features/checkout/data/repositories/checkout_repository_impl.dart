@@ -108,7 +108,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
         bookingId: bookingId,
         receiptPath: receiptPath,
       );
-    } catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       AppLogger.error(
         'Payment proof upload threw for booking $bookingId',
         error,

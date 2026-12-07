@@ -39,7 +39,7 @@ class SupabaseStorageServiceImpl implements StorageService {
             fileOptions: const FileOptions(upsert: true),
           );
       return _supabase.storage.from(bucket).getPublicUrl(path);
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('[StorageService] Upload failed', e, st);
       return null;
     }
@@ -110,7 +110,7 @@ class SupabaseStorageServiceImpl implements StorageService {
             ),
           );
       return path;
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('[StorageService] Payment proof upload failed', e, st);
       return null;
     }

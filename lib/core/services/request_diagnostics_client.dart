@@ -22,7 +22,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
     // Diagnostics must never make a successful operation fail.
     try {
       _sink('[NET] ${jsonEncode(event)}');
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   String _operation(Uri uri) {
@@ -54,7 +54,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
           return code;
         }
       }
-    } catch (_) {}
+    } on Object catch (_) {}
     return null;
   }
 

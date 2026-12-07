@@ -116,7 +116,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
         return null;
       }
       return decoded['data'];
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -149,7 +149,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
     if (data is! Map) return null;
     try {
       return LoungeModel.fromJson(Map<String, dynamic>.from(data));
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -174,7 +174,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
           .whereType<Map>()
           .map((e) => RoomModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -199,7 +199,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
           .whereType<Map>()
           .map((e) => ExtraModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -224,7 +224,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
           .whereType<Map>()
           .map((e) => CategoryModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -249,7 +249,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
           .whereType<Map>()
           .map((e) => PromoModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -274,7 +274,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
         key: CachingKey.myBookingsCache,
         value: encoded,
       );
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         'AppCacheLocalDataSourceImpl.cacheMyBookings secure write failed: $e',
       );
@@ -317,7 +317,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
           .map((e) => BookingModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
       _myBookingsCachedAt = DateTime.fromMillisecondsSinceEpoch(cachedAtMs);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         'AppCacheLocalDataSourceImpl.hydratePersonalCache decode failed: $e',
       );
@@ -331,7 +331,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
     _myBookingsCachedAt = null;
     try {
       await _secureStorage.delete(key: CachingKey.myBookingsCache);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         'AppCacheLocalDataSourceImpl.invalidateMyBookings secure delete failed: $e',
       );
@@ -367,7 +367,7 @@ class AppCacheLocalDataSourceImpl implements AppCacheLocalDataSource {
       } else {
         await AppCacheManager.clearAllCaches();
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         'AppCacheLocalDataSourceImpl.clearAllCache media clear failed: $e',
       );

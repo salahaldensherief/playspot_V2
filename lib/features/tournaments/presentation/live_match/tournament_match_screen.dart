@@ -77,7 +77,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
       if (picked != null && mounted) {
         context.read<TournamentMatchCubit>().setProofFile(picked);
       }
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) {
         GameHudToast.show(
           context,

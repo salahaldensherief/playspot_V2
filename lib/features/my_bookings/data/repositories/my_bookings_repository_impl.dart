@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import '../../../../core/datasources/local/app_cache_local_data_source.dart';
 import '../../../../core/error/failures.dart';
@@ -25,14 +26,18 @@ class MyBookingsRepositoryImpl
       final cached = _cacheLocalDataSource.getCachedMyBookings();
       if (cached != null && cached.isNotEmpty) {
         // Refresh local cache in background while rendering cached bookings immediately.
-        _remoteDataSource
-            .getMyBookings()
-            .then((bookings) => _cacheLocalDataSource.cacheMyBookings(bookings))
-            .catchError((Object e) {
-              AppLogger.debug(
-                'MyBookingsRepositoryImpl background refresh failed: $e',
-              );
-            });
+        unawaited(
+          _remoteDataSource
+              .getMyBookings()
+              .then(
+                (bookings) => _cacheLocalDataSource.cacheMyBookings(bookings),
+              )
+              .catchError((Object e) {
+                AppLogger.debug(
+                  'MyBookingsRepositoryImpl background refresh failed: $e',
+                );
+              }),
+        );
         return Right(cached);
       }
     }

@@ -55,7 +55,7 @@ class _LoungeReviewBottomSheetState extends State<LoungeReviewBottomSheet> {
     Either<Failure, void> result;
     try {
       result = await widget.onSubmit(_rating, comment.isEmpty ? null : comment);
-    } catch (_) {
+    } on Object catch (_) {
       result = const Left(ServerFailure(AppStrings.reviewSubmissionFailed));
     }
     if (!mounted) return;

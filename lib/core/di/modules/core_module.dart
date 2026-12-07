@@ -21,7 +21,7 @@ Future<void> initCoreModule() async {
   SharedPreferences? sharedPrefs;
   try {
     sharedPrefs = await SharedPreferences.getInstance();
-  } catch (_) {
+  } on Object catch (_) {
     sharedPrefs = null;
   }
   sl.registerLazySingleton(() => PreferenceManager(prefs: sharedPrefs));

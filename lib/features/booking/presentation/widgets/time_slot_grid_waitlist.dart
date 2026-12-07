@@ -19,7 +19,7 @@ extension _TimeSlotWaitlist on _TimeSlotGridState {
           ? AppStrings.waitlistExplain
           : AppStrings.waitlistCancelExplain;
 
-      AppDialog.show(
+      await AppDialog.show(
         context,
         type: AppDialogType.confirm,
         title: titleKey,

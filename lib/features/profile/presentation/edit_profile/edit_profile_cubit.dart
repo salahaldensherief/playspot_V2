@@ -141,7 +141,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
         if (!isClosed) {
           try {
             sl<ProfileCubit>().updateUser(user);
-          } catch (e) {
+          } on Object catch (e) {
             AppLogger.debug('EditProfileCubit ProfileCubit sync skipped: $e');
           }
           emit(

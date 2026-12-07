@@ -16,7 +16,7 @@ extension _ActiveSessionReview on ActiveSessionCubit {
     }
     final epoch = _sessionEpoch;
     try {
-      HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       final result = await _submitLoungeReviewUseCase(
         loungeId: session.loungeId,
         bookingId: bookingId,
@@ -48,7 +48,7 @@ extension _ActiveSessionReview on ActiveSessionCubit {
         },
       );
       return result;
-    } catch (_) {
+    } on Object catch (_) {
       return const Left(ServerFailure(AppStrings.reviewSubmissionFailed));
     } finally {
       _reviewSubmissions.remove(bookingId);

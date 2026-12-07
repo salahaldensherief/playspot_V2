@@ -214,7 +214,7 @@ class ActiveSessionModel extends ActiveSession {
             parsedOrders.add(
               OrderItemModel.fromJson(Map<String, dynamic>.from(item)),
             );
-          } catch (e) {
+          } on Object catch (e) {
             AppLogger.debug('[ActiveSessionModel] Skipped booking item: $e');
           }
         }
@@ -239,7 +239,7 @@ class ActiveSessionModel extends ActiveSession {
                   map['status'] = orderStatus;
                 }
                 parsedOrders.add(OrderItemModel.fromJson(map));
-              } catch (e) {
+              } on Object catch (e) {
                 AppLogger.debug(
                   '[ActiveSessionModel] Skipped canteen item: $e',
                 );
@@ -472,7 +472,7 @@ class ActiveSessionModel extends ActiveSession {
         parsed.minute,
         parsed.second,
       ).toLocal();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         '[ActiveSessionModel] Unrecognized timezone $timezone: $e',
       );

@@ -38,7 +38,7 @@ class MaintenanceScreen extends StatelessWidget {
           await launchUrl(telUri);
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('MaintenanceScreen support launch failed: $e');
     }
   }

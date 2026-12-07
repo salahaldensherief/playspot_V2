@@ -36,7 +36,7 @@ extension StringTimeExtensions on String {
       final h = tod.hourOfPeriod == 0 ? 12 : tod.hourOfPeriod;
       final period = tod.period == DayPeriod.am ? 'AM' : 'PM';
       return "$h:${tod.minute.toString().padLeft(2, '0')} $period";
-    } catch (e) {
+    } on Object {
       return this;
     }
   }
@@ -56,7 +56,7 @@ extension StringTimeExtensions on String {
           : timeOfDay.hourOfPeriod;
 
       return "$hourOfPeriod $period";
-    } catch (e) {
+    } on Object {
       return this;
     }
   }

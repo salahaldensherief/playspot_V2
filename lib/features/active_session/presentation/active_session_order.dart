@@ -9,7 +9,7 @@ extension _ActiveSessionOrder on ActiveSessionCubit {
       return;
     }
 
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
 
     final bookingId = session.bookingId;
     final epoch = _sessionEpoch;

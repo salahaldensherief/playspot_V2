@@ -74,7 +74,7 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
               policy['content_en'] ??
               policy['content'];
 
-          List<Map<String, String>> parsedItems = [];
+          final List<Map<String, String>> parsedItems = [];
           if (content is String && content.trim().isNotEmpty) {
             parsedItems.add({
               't': policy['title']?.toString() ?? '',
@@ -107,7 +107,7 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
         }
       }
       if (mounted) setState(() => _policiesLoading = false);
-    } catch (_) {
+    } on Object catch (_) {
       if (mounted && request == _policyRequest) {
         setState(() {
           _policiesLoading = false;

@@ -53,7 +53,7 @@ class BookingAvailabilityService {
       }
 
       return TimeRange(start: start, end: end);
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -152,7 +152,7 @@ class BookingAvailabilityService {
       }
 
       return (closeDuration - openDuration).inMinutes / 60.0;
-    } catch (_) {
+    } on Object catch (_) {
       return 16.0;
     }
   }

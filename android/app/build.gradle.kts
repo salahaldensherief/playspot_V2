@@ -25,8 +25,9 @@ val hasReleaseSigning =
 val releaseTaskRequested = gradle.startParameter.taskNames.any {
     it.contains("release", ignoreCase = true)
 }
+val isCiBuild = System.getenv("CI").equals("true", ignoreCase = true)
 val allowDebugReleaseSigning =
-    providers.gradleProperty("allowDebugReleaseSigning").orNull == "true"
+    isCiBuild && providers.gradleProperty("allowDebugReleaseSigning").orNull == "true"
 
 // Native startup happens before Dart: keep Firebase's automatic provider off
 // for the explicitly selected local acceptance build as well.
@@ -43,7 +44,7 @@ if (releaseTaskRequested && !hasReleaseSigning && !allowDebugReleaseSigning) {
     throw GradleException(
         "Release signing is not configured. Copy android/key.properties.example " +
             "to android/key.properties and provide the release keystore values. " +
-            "CI compile-only builds may explicitly set -PallowDebugReleaseSigning=true.",
+            "Compile-only debug signing (-PallowDebugReleaseSigning=true) is restricted to CI (CI=true).",
     )
 }
 

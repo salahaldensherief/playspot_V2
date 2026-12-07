@@ -47,7 +47,7 @@ class _XFileImageState extends State<XFileImage> {
       final bytes = await widget.file.readAsBytes();
       if (!mounted) return;
       setState(() => _bytes = bytes);
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) return;
       setState(() => _bytes = null);
     }

@@ -17,7 +17,7 @@ Run:
 ```bash
 flutter pub get
 dart format --output=none --set-exit-if-changed lib test
-flutter analyze --no-fatal-infos
+flutter analyze --fatal-infos
 flutter test
 ```
 

@@ -79,7 +79,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
   Future<void> _completeOnboarding() async {
     try {
       await sl<PreferenceManager>().saveIsFirstTime(false);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         'ONBOARDING_STORAGE_ERROR: Failed to save isFirstTime(false): $e',
       );

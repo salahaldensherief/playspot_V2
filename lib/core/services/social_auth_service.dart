@@ -27,7 +27,7 @@ class SocialAuthServiceImpl implements SocialAuthService {
         );
         _isInitialized = true;
         _initializedNonce = nonce;
-      } catch (e, st) {
+      } on Object catch (e, st) {
         AppLogger.error(
           '[SocialAuth] GoogleSignIn initialize exception',
           e,
@@ -77,7 +77,7 @@ class SocialAuthServiceImpl implements SocialAuthService {
   Future<void> googleSignOut() async {
     try {
       await GoogleSignIn.instance.signOut();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('SocialAuthService.googleSignOut failed: $e');
     }
   }
@@ -86,7 +86,7 @@ class SocialAuthServiceImpl implements SocialAuthService {
   Future<void> facebookSignOut() async {
     try {
       await FacebookAuth.instance.logOut();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('SocialAuthService.facebookSignOut failed: $e');
     }
   }

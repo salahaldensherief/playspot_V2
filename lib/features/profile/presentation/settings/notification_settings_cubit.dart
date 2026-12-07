@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -78,7 +79,7 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
           ),
         );
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         'NotificationSettingsCubit.refreshOsPermissionStatus failed: $e',
       );
@@ -88,7 +89,7 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
   Future<void> openSystemNotificationSettings() async {
     try {
       await _openSystemSettings();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         'NotificationSettingsCubit.openSystemNotificationSettings failed: $e',
       );
@@ -103,23 +104,23 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
     switch (key) {
       case 'push':
         newState = state.copyWith(pushNotificationsEnabled: value);
-        _pref.savePushEnabled(value);
+        unawaited(_pref.savePushEnabled(value));
         break;
       case 'booking':
         newState = state.copyWith(bookingUpdates: value);
-        _pref.saveBookingUpdatesEnabled(value);
+        unawaited(_pref.saveBookingUpdatesEnabled(value));
         break;
       case 'offers':
         newState = state.copyWith(offersPromotions: value);
-        _pref.saveOffersEnabled(value);
+        unawaited(_pref.saveOffersEnabled(value));
         break;
       case 'system':
         newState = state.copyWith(systemStatus: value);
-        _pref.saveSystemNotifEnabled(value);
+        unawaited(_pref.saveSystemNotifEnabled(value));
         break;
       case 'tournaments':
         newState = state.copyWith(tournamentsAndEvents: value);
-        _pref.saveTournamentsEnabled(value);
+        unawaited(_pref.saveTournamentsEnabled(value));
         break;
     }
 
@@ -149,7 +150,7 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
           );
         }
       }, (_) {});
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('NotificationSettingsCubit._syncSetting failed: $e');
     }
   }

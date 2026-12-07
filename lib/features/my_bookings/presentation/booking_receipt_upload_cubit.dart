@@ -63,7 +63,7 @@ class BookingReceiptUploadCubit extends Cubit<ReceiptUploadState> {
         return;
       }
       emit(ReceiptUploadState(ReceiptUploadStatus.attached, path: path));
-    } catch (_) {
+    } on Object catch (_) {
       if (!isClosed) emit(const ReceiptUploadState(ReceiptUploadStatus.failed));
     }
   }

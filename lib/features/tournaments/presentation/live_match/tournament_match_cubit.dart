@@ -124,7 +124,7 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
           loadMatch(tournamentId: match.tournamentId, matchId: match.id);
         },
       );
-    } catch (_) {
+    } on Object catch (_) {
       emit(
         state.copyWith(
           isSubmittingResult: false,

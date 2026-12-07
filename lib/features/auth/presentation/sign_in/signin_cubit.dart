@@ -49,8 +49,8 @@ class SignInCubit extends Cubit<LoginState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (!isClosed) {
           emit(
             state.copyWith(
@@ -84,8 +84,8 @@ class SignInCubit extends Cubit<LoginState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (isClosed) return;
         final lower = failure.message.toLowerCase();
         if (lower.contains('cancelled') ||
@@ -125,8 +125,8 @@ class SignInCubit extends Cubit<LoginState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (isClosed) return;
         final lower = failure.message.toLowerCase();
         if (lower.contains('cancelled') || lower.contains('canceled')) {

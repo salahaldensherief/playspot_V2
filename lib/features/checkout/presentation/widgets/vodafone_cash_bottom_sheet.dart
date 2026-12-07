@@ -213,7 +213,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
             });
           }
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug(
           'VodafoneCashBottomSheet._fetchFallbackSettingsIfNeeded failed: $e',
         );
@@ -259,7 +259,7 @@ class _VodafoneCashBottomSheetState extends State<VodafoneCashBottomSheet> {
           transferMethod: _selectedMethod,
         );
       }
-    } catch (e) {
+    } on Object {
       if (!mounted) return;
       GameHudToast.show(
         context,

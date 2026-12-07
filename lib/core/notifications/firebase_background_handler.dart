@@ -15,7 +15,7 @@ Future<void> handleFirebaseBackgroundMessage(RemoteMessage message) async {
         options: DefaultFirebaseOptions.currentPlatform,
       );
       await PreferenceManager.init();
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Firebase background init exception', e, st);
     }
 
@@ -32,7 +32,7 @@ Future<void> handleFirebaseBackgroundMessage(RemoteMessage message) async {
       body: content.body,
       data: content.data,
     );
-  } catch (e, st) {
+  } on Object catch (e, st) {
     AppLogger.error('Error handling background Firebase message', e, st);
   }
 }

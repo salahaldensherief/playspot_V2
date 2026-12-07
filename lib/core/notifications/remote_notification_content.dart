@@ -35,7 +35,7 @@ class RemoteNotificationContent {
     } else {
       try {
         currentLang = PreferenceManager().currentLang().toLowerCase().trim();
-      } catch (_) {
+      } on Object catch (_) {
         currentLang = 'ar';
       }
     }

@@ -53,7 +53,7 @@ mixin RealtimeWatcherMixin {
           onDone: () => unawaited(output.close()),
         );
         if (output.isPaused) active?.pause();
-      } catch (error, stack) {
+      } on Object catch (error, stack) {
         handleError(error, stack);
       }
     };

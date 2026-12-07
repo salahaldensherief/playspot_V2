@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
@@ -192,8 +193,8 @@ class ProfileCubit extends Cubit<ProfileState> {
         }
 
         // Check if there is a pending referral code to claim after successful auth & email confirmation
-        claimPendingReferralCode();
-      } catch (e) {
+        unawaited(claimPendingReferralCode());
+      } on Object catch (e) {
         if (!isClosed) {
           emit(
             state.copyWith(
@@ -267,8 +268,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(state.copyWith(status: ProfileStatus.loading));
     final result = await _profileRepository.redeemPoints(optionId);
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (!isClosed) {
           emit(
             state.copyWith(

@@ -55,10 +55,13 @@ jobs:
         run: dart run tool/gen_supabase_types.dart --check
 
       - name: Analyze
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze --fatal-infos
 
-      - name: Run tests
-        run: flutter test
+      - name: Run tests with coverage
+        run: flutter test --coverage
+
+      - name: Check checkout coverage floor
+        run: dart run tool/check_coverage_floor.dart coverage/lcov.info
 
       - name: Verify Android release build
         env:

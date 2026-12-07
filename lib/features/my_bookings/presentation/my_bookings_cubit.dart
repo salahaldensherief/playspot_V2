@@ -83,7 +83,7 @@ class MyBookingsCubit extends Cubit<MyBookingsState> {
           );
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (isClosed) return;
       emit(
         state.copyWith(

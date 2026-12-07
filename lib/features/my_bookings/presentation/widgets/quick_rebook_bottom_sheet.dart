@@ -59,7 +59,7 @@ class QuickRebookBottomSheet extends StatelessWidget {
     if (!context.mounted || checkoutParams == null) return;
 
     Navigator.of(context).pop();
-    router.pushNamed(RouterKeys.checkout, extra: checkoutParams);
+    unawaited(router.pushNamed(RouterKeys.checkout, extra: checkoutParams));
   }
 
   void _navigateToCustomize(BuildContext context, QuickRebookState state) {

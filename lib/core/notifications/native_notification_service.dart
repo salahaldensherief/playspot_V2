@@ -25,7 +25,7 @@ class NativeNotificationService {
       });
     } on MissingPluginException {
       // Missing platform channel implementation for this build/platform
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error invoking native custom notification', e, st);
     }
   }
@@ -36,7 +36,7 @@ class NativeNotificationService {
       await _channel.invokeMethod('cancelCustomNotification');
     } on MissingPluginException {
       // Missing platform channel implementation for this build/platform
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error canceling native custom notification', e, st);
     }
   }

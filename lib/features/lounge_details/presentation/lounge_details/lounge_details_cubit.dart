@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:dartz/dartz.dart';
@@ -226,7 +227,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
         requestToken: _selectDateFetchToken,
       );
       log("getLoungeDetails COMPLETED");
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       if (isClosed || epoch != _detailsEpoch) return;
       log("CUBIT ERROR: $e", stackTrace: stack);
       emit(state.copyWith(status: LoungeDetailsStatus.error));
@@ -237,7 +238,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
 
   /// Non-flickering date selection: Only sets `isDateLoading: true` without toggling global status to loading
   Future<void> selectDate(DateTime date) async {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final currentLounge = state.lounge;
     if (state.rooms.isEmpty || currentLounge == null) {
       emit(state.copyWith(selectedDate: date));
@@ -261,7 +262,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
         requestToken: currentToken,
         detailsEpoch: _detailsEpoch,
       );
-    } catch (e) {
+    } on Object {
       if (currentToken == _selectDateFetchToken) {
         emit(state.copyWith(isDateLoading: false));
       }
@@ -377,7 +378,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
   }
 
   void toggleRoomSelection(String roomId) {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final updated = Set<String>.from(state.selectedRoomIds);
     if (updated.contains(roomId)) {
       updated.remove(roomId);
@@ -393,19 +394,19 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
 
   void setSpaceType(String spaceType) {
     if (state.selectedSpaceType == spaceType) return;
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     emit(state.copyWith(selectedSpaceType: spaceType));
   }
 
   void setRoomPlayMode(String roomId, String mode) {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final updated = Map<String, String>.from(state.roomPlayModes);
     updated[roomId] = mode;
     emit(state.copyWith(roomPlayModes: updated));
   }
 
   void updateRoomExtraControllers(String roomId, int delta) {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final current = state.roomExtraControllers[roomId] ?? 0;
     final updated = Map<String, int>.from(state.roomExtraControllers);
     updated[roomId] = (current + delta).clamp(0, 4);
@@ -424,7 +425,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
     final requestVersion = ++_categoryRequestVersion;
     final detailsEpoch = _detailsEpoch;
 
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     emit(
       state.copyWith(
         selectedCategory: categoryId,
@@ -468,7 +469,7 @@ class LoungeDetailsCubit extends Cubit<LoungeDetailsState> {
   }
 
   void updateExtraQuantity(String extraId, int delta) {
-    HapticFeedback.selectionClick();
+    unawaited(HapticFeedback.selectionClick());
     final currentQty = state.selectedExtras[extraId] ?? 0;
     final newQty = (currentQty + delta).clamp(0, 99);
     final updatedExtras = Map<String, int>.from(state.selectedExtras);

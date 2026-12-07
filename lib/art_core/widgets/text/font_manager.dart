@@ -11,7 +11,7 @@ class FontsManager {
   static bool isArabic(BuildContext context) {
     try {
       return context.locale.languageCode == 'ar';
-    } catch (_) {
+    } on Object catch (_) {
       return false;
     }
   }

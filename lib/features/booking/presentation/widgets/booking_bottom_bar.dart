@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -199,9 +200,11 @@ class _BookingBottomBarState extends State<BookingBottomBar> {
                             );
 
                             if (context.mounted) {
-                              context.pushNamed(
-                                RouterKeys.checkout,
-                                extra: checkoutParams,
+                              unawaited(
+                                context.pushNamed(
+                                  RouterKeys.checkout,
+                                  extra: checkoutParams,
+                                ),
                               );
                             }
                           }

@@ -29,7 +29,7 @@ class _BookingTimelineWidgetState extends State<BookingTimelineWidget> {
       final easyLoc = EasyLocalization.of(context);
       if (easyLoc != null) return easyLoc.locale.languageCode;
       return Localizations.localeOf(context).languageCode;
-    } catch (_) {
+    } on Object catch (_) {
       return 'ar';
     }
   }
@@ -364,7 +364,7 @@ class _TimelineTileNode extends StatelessWidget {
       final formattedTime = DateFormat.jm(lang).format(dt);
       final formattedDate = DateFormat.yMMMd(lang).format(dt);
       return '$formattedDate · $formattedTime';
-    } catch (_) {
+    } on Object catch (_) {
       return dt.toIso8601String();
     }
   }

@@ -273,7 +273,7 @@ class AppRouter {
           }
         }
       }
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       AppLogger.error(
         'Maintenance guard check failed in router redirect',
         e,
@@ -581,7 +581,7 @@ class AppRouter {
                       params = BookingDetailsParams.fromMap(
                         state.extra as Map<String, dynamic>,
                       );
-                    } catch (e, stack) {
+                    } on Object catch (e, stack) {
                       AppLogger.error(
                         'Failed to parse BookingDetailsParams from extra map',
                         e,
@@ -633,7 +633,7 @@ class AppRouter {
                       params = CheckoutParams.fromMap(
                         state.extra as Map<String, dynamic>,
                       );
-                    } catch (e, stack) {
+                    } on Object catch (e, stack) {
                       AppLogger.error(
                         'Failed to parse CheckoutParams from extra map',
                         e,

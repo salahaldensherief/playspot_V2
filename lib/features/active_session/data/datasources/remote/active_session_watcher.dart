@@ -156,7 +156,7 @@ class ActiveSessionWatcher {
     _auth = null;
     try {
       await _clearChannels();
-    } catch (error, stack) {
+    } on Object catch (error, stack) {
       dev.log(
         '[LIVESESSION_DS] Session cleanup error',
         error: error,

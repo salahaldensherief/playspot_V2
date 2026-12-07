@@ -206,7 +206,7 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
           return;
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('TournamentDetailsCubit pre-check participant lookup failed: $e');
     }
 
@@ -246,7 +246,7 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
           );
         },
       );
-    } catch (_) {
+    } on Object catch (_) {
       emit(
         state.copyWith(
           isSubmittingPayment: false,

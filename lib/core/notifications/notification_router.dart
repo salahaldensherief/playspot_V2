@@ -87,7 +87,7 @@ class NotificationRouter {
           _pendingData = Map<String, dynamic>.from(data);
           break;
       }
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error during notification routing navigation', e, st);
     }
   }
@@ -112,7 +112,7 @@ class NotificationRouter {
       }
 
       navigate(payload);
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error creating payload from NotificationModel', e, st);
     }
   }
@@ -136,7 +136,7 @@ class NotificationRouter {
       if (outcome == NotificationHandleOutcome.handled) {
         _pendingData = null;
       }
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error executing pending notification routing', e, st);
     }
   }

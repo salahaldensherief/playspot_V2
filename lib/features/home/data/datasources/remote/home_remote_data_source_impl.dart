@@ -17,7 +17,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
     final loungeMaps = rawLounges
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
-    bool needsPromoFetch = loungeMaps.any(
+    final bool needsPromoFetch = loungeMaps.any(
       (l) =>
           (l['promotions'] == null ||
               (l['promotions'] is List && (l['promotions'] as List).isEmpty)) &&
@@ -52,7 +52,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
             }
           }
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.warning("LOUNGE_PROMO_HYDRATION_ERROR: $e");
       }
     }
@@ -77,7 +77,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
         if (hydrated.isNotEmpty) return hydrated.first;
       }
       return null;
-    } catch (e) {
+    } on Object {
       try {
         final fallbackRes = await _client
             .from('lounges')
@@ -90,7 +90,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
         final hydrated = await _hydrateLoungesWithPromotions([fallbackRes]);
         if (hydrated.isNotEmpty) return hydrated.first;
         return null;
-      } catch (_) {
+      } on Object catch (_) {
         return null;
       }
     }
@@ -104,7 +104,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
         params: {'p_user_id': userId},
       );
       return (response as num?)?.toInt() ?? 0;
-    } catch (e) {
+    } on Object {
       return 0;
     }
   }
@@ -152,7 +152,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
           .map((e) {
             try {
               return PromoModel.fromJson(Map<String, dynamic>.from(e));
-            } catch (e) {
+            } on Object catch (e) {
               AppLogger.warning("PROMO_PARSING_ERROR: $e");
               return null;
             }
@@ -162,7 +162,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
 
       AppLogger.info("PROMOTIONS_PARSED_SUCCESSFULLY: ${promos.length}");
       return promos;
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.error("GET_PROMOTIONS_CRITICAL_ERROR: $e");
       try {
         var query = _client
@@ -179,13 +179,13 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
             .map((e) {
               try {
                 return PromoModel.fromJson(Map<String, dynamic>.from(e));
-              } catch (_) {
+              } on Object catch (_) {
                 return null;
               }
             })
             .whereType<PromoModel>()
             .toList();
-      } catch (fallbackError) {
+      } on Object catch (fallbackError) {
         AppLogger.error("GET_PROMOTIONS_FALLBACK_ERROR: $fallbackError");
         return [];
       }
@@ -205,7 +205,7 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
             )
             .toList();
       }
-    } catch (error) {
+    } on Object catch (error) {
       AppLogger.warning('DISCOVERY_ACTIVITIES_RPC_ERROR: $error');
     }
 

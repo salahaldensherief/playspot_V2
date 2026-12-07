@@ -71,12 +71,16 @@ flutter run \
 
 See `.env.example` for the variable names. The app reads compile-time dart defines; copying values into a local `.env` file alone does not inject them into Flutter builds.
 
+## Supported platforms
+
+PlaySpot Mobile targets **Android** and **iOS** only (`android/` and `ios/`). Unused desktop and web runner targets (`web`, `linux`, `macos`, `windows`) are intentionally omitted.
+
 ## Local development
 
 ```bash
 flutter pub get
 dart format --output=none --set-exit-if-changed lib test
-flutter analyze --no-fatal-infos
+flutter analyze --fatal-infos
 flutter test
 ```
 

@@ -81,7 +81,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         _faqs = faqs;
         _supportLoading = false;
       });
-    } catch (_) {
+    } on Object catch (_) {
       if (!mounted) return;
       setState(() {
         _supportLoading = false;
@@ -116,7 +116,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         AppStrings.ticketSentSuccess.tr(),
         type: ToastType.success,
       );
-    } catch (e) {
+    } on Object {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
       GameHudToast.show(

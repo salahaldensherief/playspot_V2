@@ -27,12 +27,12 @@ class PostAuthLocationSync {
             await profileRepository.updateUserLocation();
             return;
           }
-        } catch (e) {
+        } on Object catch (e) {
           AppLogger.debug('Profile check retry $i failed after $label: $e');
         }
         await Future<void>.delayed(const Duration(seconds: 1));
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('Background location update error after $label: $e');
     }
   }

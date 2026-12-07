@@ -233,10 +233,10 @@ class BillingBreakdownWidget extends StatelessWidget {
     bool isArabic = false;
     try {
       isArabic = context.locale.languageCode == 'ar';
-    } catch (_) {
+    } on Object catch (_) {
       try {
         isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('BillingBreakdownWidget locale lookup skipped: $e');
       }
     }
@@ -280,10 +280,10 @@ class BillingBreakdownWidget extends StatelessWidget {
     bool isArabic = false;
     try {
       isArabic = context.locale.languageCode == 'ar';
-    } catch (_) {
+    } on Object catch (_) {
       try {
         isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('BillingBreakdownWidget locale lookup skipped: $e');
       }
     }
@@ -294,7 +294,7 @@ class BillingBreakdownWidget extends StatelessWidget {
     String currency = 'EGP';
     try {
       currency = AppStrings.egp.tr();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('BillingBreakdownWidget currency fallback to EGP: $e');
     }
 

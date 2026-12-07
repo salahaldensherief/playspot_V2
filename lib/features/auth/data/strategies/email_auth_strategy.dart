@@ -64,7 +64,7 @@ class EmailAuthStrategy implements AuthStrategy {
         if (map.containsKey('message')) {
           return map['message'].toString();
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('EmailAuthStrategy JSON message parse failed: $e');
       }
     }

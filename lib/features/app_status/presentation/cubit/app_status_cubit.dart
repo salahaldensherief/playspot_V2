@@ -32,7 +32,7 @@ class AppStatusCubit extends Cubit<AppStatusState> {
       dev.log(
         '[AppStatusCubit] Current Installed App Version: $currentVersion',
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[AppStatusCubit] PackageInfo error: $e');
     }
 
