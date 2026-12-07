@@ -87,7 +87,9 @@ class SignInCubit extends Cubit<LoginState> {
     result.fold(
       (failure) {
         if (isClosed) return;
-        if (failure.message.contains('cancelled') ||
+        final lower = failure.message.toLowerCase();
+        if (lower.contains('cancelled') ||
+            lower.contains('canceled') ||
             failure.message.contains('GoogleSignInCancelledException')) {
           emit(state.copyWith(status: LoginStatus.initial));
         } else {
@@ -126,12 +128,17 @@ class SignInCubit extends Cubit<LoginState> {
     result.fold(
       (failure) {
         if (isClosed) return;
-        emit(
-          state.copyWith(
-            status: LoginStatus.failure,
-            errorMessage: failure.message,
-          ),
-        );
+        final lower = failure.message.toLowerCase();
+        if (lower.contains('cancelled') || lower.contains('canceled')) {
+          emit(state.copyWith(status: LoginStatus.initial));
+        } else {
+          emit(
+            state.copyWith(
+              status: LoginStatus.failure,
+              errorMessage: failure.message,
+            ),
+          );
+        }
       },
       (user) async {
         if (!user.isNewUser) await _onLoginSuccess();

@@ -276,14 +276,36 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
 
   @override
   Future<void> signOut() async {
+    Object? remoteSignOutError;
+    try {
+      await _supabase.auth.signOut();
+    } on Object catch (e) {
+      remoteSignOutError = e;
+    }
+
     try {
       await PushNotificationService.instance.deleteToken();
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut deleteToken failed: $e');
+    }
+    try {
       PushNotificationService.instance.dispose();
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut push dispose failed: $e');
+    }
+    try {
       await _socialAuthService.googleSignOut();
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut googleSignOut failed: $e');
+    }
+    try {
       await _socialAuthService.facebookSignOut();
-      await _supabase.auth.signOut();
-    } catch (e) {
-      throw AppException(e.toString());
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut facebookSignOut failed: $e');
+    }
+
+    if (remoteSignOutError != null) {
+      throw AppException(remoteSignOutError.toString());
     }
   }
 
@@ -298,10 +320,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       final cleanEmail = email.trim();
-      await _supabase.auth.resetPasswordForEmail(
-        cleanEmail,
-        redirectTo: 'com.playspot.client://login-callback',
-      );
+      await _supabase.auth.resetPasswordForEmail(cleanEmail);
       AppLogger.debug(' [Auth] Password reset email request sent successfully');
     } on AuthException catch (e, stackTrace) {
       AppLogger.debug(
