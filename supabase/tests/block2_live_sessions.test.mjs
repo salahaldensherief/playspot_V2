@@ -1,8 +1,23 @@
 import {createFixtureDatabase} from './runtime/database.mjs';
 import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
 
 const db = await createFixtureDatabase();
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+
+async function source(file, name) {
+  const sql = await read('../migrations/' + file);
+  const start = sql.indexOf('CREATE OR REPLACE FUNCTION ' + name + '(');
+  assert.ok(start >= 0, 'Missing canonical function ' + name);
+  const tail = sql.slice(start);
+  const delimiter = tail.match(/AS (\$[a-z_]*\$)/i)[1];
+  return tail.slice(
+    0,
+    tail.indexOf(delimiter + ';', tail.indexOf(delimiter) + delimiter.length) +
+      delimiter.length +
+      1,
+  );
+}
 
 try {
   await db.exec(await read('./runtime/checkout_canteen_schema.sql'));
@@ -114,6 +129,11 @@ try {
       ADD COLUMN IF NOT EXISTS line_kind text NOT NULL DEFAULT 'item',
       ADD COLUMN IF NOT EXISTS upsell_rule_id uuid;
   `);
+
+  const startOpenTimeSql = (
+    await source('20260928000014_open_time_sessions.sql', 'public.start_open_time_session')
+  ).replaceAll("to_char(v_local_started_at, 'HH24:MI:SS')", 'v_local_started_at::time');
+  await db.exec(startOpenTimeSql);
 
   for (const file of [
     '20261207120000_shift_close_session_guard_and_overdue_cron.sql',

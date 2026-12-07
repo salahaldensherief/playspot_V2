@@ -177,6 +177,8 @@ CREATE TRIGGER trg_sync_room_status_on_booking_end
   EXECUTE FUNCTION public.trg_sync_room_status_on_booking_end();
 
 -- S-12: Prevent direct INSERT of status = 'in_progress' bypassing start_booking_session
+--       while allowing legitimate walk-in open-time session starts (matching
+--       fn_validate_and_clamp_booking_price / enforce_cash_booking_approval walk-in shape).
 CREATE OR REPLACE FUNCTION public.trg_guard_direct_in_progress_insert()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -185,6 +187,20 @@ CREATE OR REPLACE FUNCTION public.trg_guard_direct_in_progress_insert()
 AS $function$
 BEGIN
   IF NEW.status = 'in_progress'::public.booking_status THEN
+    IF NEW.is_open_time IS TRUE
+       AND NEW.payment_method = 'cash'
+       AND NEW.user_id IS NULL
+       AND NEW.open_time_started_at IS NOT NULL
+       AND (
+         public.is_super_admin() IS TRUE
+         OR (
+           public.has_lounge_permission(NEW.lounge_id, 'sessions_control') IS TRUE
+           AND public.has_lounge_permission(NEW.lounge_id, 'bookings.manage') IS TRUE
+         )
+       ) THEN
+      RETURN NEW;
+    END IF;
+
     IF current_setting('playspot.session_start_context', true) IS DISTINCT FROM '1'
        AND NOT EXISTS (
          SELECT 1
@@ -275,7 +291,10 @@ DECLARE
   v_booking public.bookings%ROWTYPE;
   v_room public.rooms%ROWTYPE;
   v_lounge public.lounges%ROWTYPE;
+  v_shift public.shifts%ROWTYPE;
   v_at timestamptz := (p_operation->>'occurred_at')::timestamptz;
+  v_shift_start timestamptz;
+  v_shift_end_bound timestamptz;
   v_final numeric;
   v_start_time timestamptz;
   v_elapsed_minutes integer;
@@ -301,6 +320,17 @@ BEGIN
     v_start_time := COALESCE(v_booking.open_time_started_at, v_booking.actual_start_time, v_booking.created_at);
     IF v_start_time IS NULL OR v_at IS NULL OR v_at < v_start_time THEN
       RAISE EXCEPTION 'OFFLINE_SESSION_NOT_READY_TO_CLOSE' USING ERRCODE = '55000';
+    END IF;
+
+    -- S-11: Bound device-supplied occurred_at to the shift window so a
+    -- manipulated device clock cannot set an arbitrary open-time bill.
+    SELECT s.* INTO v_shift FROM public.shifts s WHERE s.id = v_booking.shift_id;
+    v_shift_start := COALESCE(v_shift.opened_at, v_shift.start_time);
+    v_shift_end_bound := COALESCE(v_shift.closed_at, clock_timestamp());
+    IF v_shift_start IS NULL
+       OR v_at < v_shift_start
+       OR v_at > v_shift_end_bound THEN
+      RAISE EXCEPTION 'OFFLINE_CLOSE_OUTSIDE_SHIFT_WINDOW' USING ERRCODE = '22023';
     END IF;
 
     v_snap := v_booking.open_time_pricing_snapshot;

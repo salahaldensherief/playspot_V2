@@ -30,10 +30,20 @@ DECLARE
   v_manager boolean;
   v_actor uuid := auth.uid();
   v_now timestamptz := clock_timestamp();
+  v_lounge_id uuid;
 BEGIN
-  IF p_counted_cash IS NULL OR p_counted_cash < 0 THEN
+  IF p_counted_cash IS NULL
+     OR p_counted_cash < 0
+     OR p_counted_cash::text IN ('NaN', 'Infinity', '-Infinity')
+     OR p_counted_cash <> round(p_counted_cash, 2) THEN
     RAISE EXCEPTION 'Counted cash must be non-negative' USING ERRCODE = '22023';
   END IF;
+
+  SELECT lounge_id INTO v_lounge_id FROM public.shifts WHERE id = p_shift_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Shift not found' USING ERRCODE = 'P0002';
+  END IF;
+  PERFORM private.lock_cashier_lounge(v_lounge_id);
 
   SELECT s.* INTO v_shift FROM public.shifts s WHERE s.id = p_shift_id FOR UPDATE;
   IF NOT FOUND THEN

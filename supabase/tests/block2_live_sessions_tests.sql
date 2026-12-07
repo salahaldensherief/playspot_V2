@@ -55,12 +55,12 @@ BEGIN
     is_active, is_available, status, open_time_enabled
   ) VALUES
     (v_room_id, v_lounge_id, 'Room A', 'Room A', 'غرفة أ', 100, 120, true, false, 'occupied', true),
-    (v_room2_id, v_lounge_id, 'Room B', 'Room B', 'غرفة ب', 120, 150, true, false, 'occupied', true);
+    (v_room2_id, v_lounge_id, 'Room B', 'Room B', 'غرفة ب', 120, 150, true, true, 'available', true);
 
   INSERT INTO public.shifts (
     id, lounge_id, cashier_id, staff_user_id, status, starting_cash, start_time, opened_at
   ) VALUES (
-    v_shift_id, v_lounge_id, v_cashier_id, v_cashier_id, 'open', 500, now(), now()
+    v_shift_id, v_lounge_id, v_cashier_id, v_cashier_id, 'open', 500, now() - interval '2 hours', now() - interval '2 hours'
   );
 
   INSERT INTO public.extras (
@@ -105,26 +105,41 @@ BEGIN
     60, 100, 100, 'in_progress', 'cash', 'single',
     now() - interval '80 minutes', 'Africa/Cairo'
   );
-
-  -- Insert an open-time in_progress booking on Room B (started 45 min ago)
-  INSERT INTO public.bookings (
-    id, user_id, lounge_id, room_id, shift_id, date, start_time, end_time,
-    duration_minutes, room_price, total_price, status, payment_method, play_mode,
-    is_open_time, open_time_started_at, actual_start_time, cashier_booking_timezone,
-    open_time_pricing_snapshot
-  ) VALUES (
-    v_open_booking_id, v_customer_id, v_lounge_id, v_room2_id, v_shift_id,
-    (now() AT TIME ZONE 'Africa/Cairo')::date, time '10:00', time '11:00',
-    60, 0, 0, 'in_progress', 'cash', 'single',
-    true, now() - interval '45 minutes', now() - interval '45 minutes', 'Africa/Cairo',
-    jsonb_build_object(
-      'effective_hourly_rate', 120,
-      'minimum_minutes', 30,
-      'rounding_minutes', 15,
-      'max_minutes', 720
-    )
-  );
   PERFORM set_config('playspot.session_start_context', '', true);
+
+  -- S-12: Call the REAL public.start_open_time_session WITHOUT setting session_start_context
+  -- by hand; counter walk-in open-time start must succeed under trg_guard_direct_in_progress_insert.
+  PERFORM set_config('request.jwt.claim.sub', v_cashier_id::text, true);
+  PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
+  v_res := public.start_open_time_session(v_room2_id, 'Walk-in Guest', '01000000999', 'single')::jsonb;
+  IF (v_res->>'success')::boolean IS NOT TRUE OR (v_res->>'booking_id') IS NULL THEN
+    RAISE EXCEPTION 'S-12 FAILED: real start_open_time_session failed: %', v_res;
+  END IF;
+  v_open_booking_id := (v_res->>'booking_id')::uuid;
+  -- Backdate open_time_started_at to 45 minutes ago (within shift window) for S-11 billing test
+  UPDATE public.bookings
+  SET open_time_started_at = now() - interval '45 minutes',
+      actual_start_time = now() - interval '45 minutes',
+      user_id = v_customer_id,
+      cashier_booking_timezone = 'Africa/Cairo'
+  WHERE id = v_open_booking_id;
+
+  -- S-01 / NaN guard: blind_close_shift rejects NaN, Infinity, and >2 decimals
+  v_caught := false;
+  BEGIN
+    PERFORM public.blind_close_shift(v_shift_id, v_cashier_id, 'NaN'::numeric, 'nan');
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%Counted cash must be non-negative%' THEN v_caught := true; ELSE RAISE; END IF;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'blind_close_shift FAILED: NaN was not rejected'; END IF;
+
+  v_caught := false;
+  BEGIN
+    PERFORM public.blind_close_shift(v_shift_id, v_cashier_id, 10.123, 'sub-piastre');
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%Counted cash must be non-negative%' THEN v_caught := true; ELSE RAISE; END IF;
+  END;
+  IF NOT v_caught THEN RAISE EXCEPTION 'blind_close_shift FAILED: >2 decimal places was not rejected'; END IF;
 
   -- S-01: All three shift close RPCs refuse with OPEN_SESSIONS_MUST_CLOSE_FIRST while in_progress exists
   PERFORM set_config('request.jwt.claim.sub', v_cashier_id::text, true);
@@ -231,15 +246,34 @@ BEGIN
     RAISE EXCEPTION 'S-10 FAILED: cancelling running booking left room status=%', v_room_status;
   END IF;
 
-  -- S-11: Offline open-time close reconciles to the same bill as complete_booking_session (45m @ 120/h = 90)
+  -- S-11: Offline open-time close rejects occurred_at outside the shift window (e.g. future clock)
   PERFORM set_config('request.jwt.claim.sub', v_cashier_id::text, true);
+  v_caught := false;
+  BEGIN
+    PERFORM private.apply_cashier_close_operation(
+      jsonb_build_object(
+        'kind', 'close',
+        'booking_id', v_open_booking_id,
+        'lounge_id', v_lounge_id,
+        'shift_id', v_shift_id,
+        'occurred_at', to_char((now() + interval '10 minutes') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+      )
+    );
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%OFFLINE_CLOSE_OUTSIDE_SHIFT_WINDOW%' THEN v_caught := true; ELSE RAISE; END IF;
+  END;
+  IF NOT v_caught THEN
+    RAISE EXCEPTION 'S-11 FAILED: future occurred_at outside shift window was not rejected';
+  END IF;
+
+  -- S-11: Offline open-time close inside shift window reconciles to the same bill as complete_booking_session (45m @ 120/h = 90)
   v_res := private.apply_cashier_close_operation(
     jsonb_build_object(
       'kind', 'close',
       'booking_id', v_open_booking_id,
       'lounge_id', v_lounge_id,
       'shift_id', v_shift_id,
-      'occurred_at', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+      'occurred_at', to_char((now() - interval '1 second') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
     )
   );
   IF (v_res->>'status') <> 'completed' OR (v_res->>'total_minor')::numeric <> 9000 THEN
