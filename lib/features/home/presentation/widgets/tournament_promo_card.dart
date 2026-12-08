@@ -60,11 +60,7 @@ class TournamentPromoCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
-            colors: [
-              Color(0xFF111827),
-              Color(0xFF1E293B),
-              Color(0xFF0F172A),
-            ],
+            colors: [Color(0xFF111827), Color(0xFF1E293B), Color(0xFF0F172A)],
           ),
           border: Border.all(color: const Color(0xFF242F45)),
           boxShadow: colors.cardShadow,
@@ -159,7 +155,9 @@ class TournamentPromoCard extends StatelessWidget {
                             vertical: 4.h,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.22),
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.22),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: AppText(

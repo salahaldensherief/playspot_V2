@@ -71,10 +71,7 @@ class AuthAppBar extends StatelessWidget {
                 offsetY: 10,
                 child: Column(
                   children: [
-                    LogoWidget(
-                      showWordmark: false,
-                      width: 62.w,
-                    ),
+                    LogoWidget(showWordmark: false, width: 62.w),
                     SizedBox(height: 14.h),
                     AppText(
                       text: title ?? AppStrings.createAnAcc.tr(),

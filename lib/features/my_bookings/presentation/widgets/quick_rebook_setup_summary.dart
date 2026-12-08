@@ -90,9 +90,7 @@ class QuickRebookSetupSummary extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.warningSoft,
               borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: colors.warning.withValues(alpha: 0.35),
-              ),
+              border: Border.all(color: colors.warning.withValues(alpha: 0.35)),
             ),
             child: Row(
               children: [

@@ -117,10 +117,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
                 SizedBox(height: 14.h),
                 AppText(
                   text: AppStrings.disputeReason.tr(),
-                  style: TextStyle(
-                    color: colors.inkSecondary,
-                    fontSize: 13.sp,
-                  ),
+                  style: TextStyle(color: colors.inkSecondary, fontSize: 13.sp),
                 ),
                 SizedBox(height: 8.h),
                 TextField(
@@ -733,10 +730,7 @@ class _TournamentMatchScreenState extends State<TournamentMatchScreen> {
         Container(
           width: 48.w,
           height: 48.w,
-          decoration: BoxDecoration(
-            color: avatarColor,
-            shape: BoxShape.circle,
-          ),
+          decoration: BoxDecoration(color: avatarColor, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: AppText(
             text: _initials(name),

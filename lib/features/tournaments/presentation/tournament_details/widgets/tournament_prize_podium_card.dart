@@ -54,18 +54,15 @@ class TournamentPrizePodiumCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPodiumTile(
-    PlaySpotColors colors,
-    TournamentPrizeEntity prize,
-  ) {
+  Widget _buildPodiumTile(PlaySpotColors colors, TournamentPrizeEntity prize) {
     final isFirst = prize.placement == 1;
     final rankLabel = prize.placement == 1
         ? AppStrings.firstPlace.tr()
         : prize.placement == 2
-            ? AppStrings.secondPlace.tr()
-            : prize.placement == 3
-                ? AppStrings.thirdPlace.tr()
-                : '#${prize.placement}';
+        ? AppStrings.secondPlace.tr()
+        : prize.placement == 3
+        ? AppStrings.thirdPlace.tr()
+        : '#${prize.placement}';
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 11.h),

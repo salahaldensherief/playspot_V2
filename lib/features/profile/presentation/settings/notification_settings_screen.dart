@@ -81,9 +81,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                             _buildSettingsGroup(
                               context: context,
                               title: AppStrings.notifications.tr(),
-                              children: [
-                                _buildOsPermissionBlockedRow(context),
-                              ],
+                              children: [_buildOsPermissionBlockedRow(context)],
                             )
                           else ...[
                             _buildSettingsGroup(
@@ -94,8 +92,8 @@ class NotificationSettingsScreen extends StatelessWidget {
                                   context: context,
                                   icon: TablerIcons.bell,
                                   title: AppStrings.pushNotifications.tr(),
-                                  subtitle:
-                                      AppStrings.pushNotificationsDesc.tr(),
+                                  subtitle: AppStrings.pushNotificationsDesc
+                                      .tr(),
                                   value: state.pushNotificationsEnabled,
                                   onChanged: (val) => context
                                       .read<NotificationSettingsCubit>()
@@ -105,12 +103,14 @@ class NotificationSettingsScreen extends StatelessWidget {
                             ),
                             AnimatedOpacity(
                               duration: const Duration(milliseconds: 400),
-                              opacity:
-                                  state.pushNotificationsEnabled ? 1.0 : 0.0,
+                              opacity: state.pushNotificationsEnabled
+                                  ? 1.0
+                                  : 0.0,
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 400),
-                                height:
-                                    state.pushNotificationsEnabled ? null : 0,
+                                height: state.pushNotificationsEnabled
+                                    ? null
+                                    : 0,
                                 curve: Curves.easeInOut,
                                 child: SingleChildScrollView(
                                   physics: const NeverScrollableScrollPhysics(),
@@ -398,9 +398,7 @@ class NotificationSettingsScreen extends StatelessWidget {
                   .read<NotificationSettingsCubit>()
                   .openSystemNotificationSettings(),
             ),
-            content: ButtonContent(
-              label: AppStrings.openSystemSettings.tr(),
-            ),
+            content: ButtonContent(label: AppStrings.openSystemSettings.tr()),
           ),
         ],
       ),
@@ -528,9 +526,7 @@ class NotificationSettingsScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected ? colors.accentSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: isSelected ? colors.accent : colors.border,
-          ),
+          border: Border.all(color: isSelected ? colors.accent : colors.border),
         ),
         child: Row(
           children: [

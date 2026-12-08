@@ -20,7 +20,8 @@ class MyBookingsCubit extends Cubit<MyBookingsState> {
   }) async {
     final lastFetch = _lastFetchTime;
     final isStale =
-        lastFetch == null || DateTime.now().difference(lastFetch) > staleDuration;
+        lastFetch == null ||
+        DateTime.now().difference(lastFetch) > staleDuration;
 
     if (!force && !isStale && state.status == MyBookingsStatus.success) {
       return;

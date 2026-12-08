@@ -22,18 +22,18 @@ class RoomPlayModeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = PlaySpotColors.of(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 10.w,
+      runSpacing: 8.h,
       children: [
-        Flexible(
-          child: AppText(
-            text: AppStrings.playMode.tr(),
-            fontSize: 12.5.sp,
-            color: colors.inkSecondary,
-            fontWeight: FontWeight.w700,
-          ),
+        AppText(
+          text: AppStrings.playMode.tr(),
+          fontSize: 12.5.sp,
+          color: colors.inkSecondary,
+          fontWeight: FontWeight.w700,
         ),
-        SizedBox(width: 10.w),
         Container(
           padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
@@ -91,11 +91,15 @@ class RoomPlayModeSelector extends StatelessWidget {
           children: [
             Icon(icon, size: 14.sp, color: fgColor),
             SizedBox(width: 5.w),
-            AppText(
-              text: label,
-              fontSize: 11.5.sp,
-              fontWeight: FontWeight.w700,
-              color: fgColor,
+            Flexible(
+              child: AppText(
+                text: label,
+                fontSize: 11.5.sp,
+                fontWeight: FontWeight.w700,
+                color: fgColor,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

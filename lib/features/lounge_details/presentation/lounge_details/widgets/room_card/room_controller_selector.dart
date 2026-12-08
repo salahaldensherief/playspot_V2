@@ -23,23 +23,26 @@ class RoomControllerSelector extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppText(
-              text: AppStrings.extraControllers.tr(),
-              fontSize: 12.sp,
-              color: colors.ink,
-              fontWeight: FontWeight.bold,
-            ),
-            AppText(
-              text:
-                  "+${room.extraControllerPrice.toInt()} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}",
-              fontSize: 10.sp,
-              color: colors.warning,
-            ),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppText(
+                text: AppStrings.extraControllers.tr(),
+                fontSize: 12.sp,
+                color: colors.ink,
+                fontWeight: FontWeight.bold,
+              ),
+              AppText(
+                text:
+                    "+${room.extraControllerPrice.toInt()} ${AppStrings.egp.tr()}/${AppStrings.hourUnit.tr()}",
+                fontSize: 10.sp,
+                color: colors.warning,
+              ),
+            ],
+          ),
         ),
+        SizedBox(width: 8.w),
         Row(
           children: [
             _buildStepButton(

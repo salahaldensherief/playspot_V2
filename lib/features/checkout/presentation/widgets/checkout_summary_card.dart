@@ -113,8 +113,7 @@ class CheckoutSummaryCard extends StatelessWidget {
         } else if (state.serverDepositRequired && deposit != null) {
           sessionRows.add({
             'label': AppStrings.reservationDeposit.tr(),
-            'value':
-                '${deposit.toStringAsFixed(2)} ${AppStrings.egp.tr()}',
+            'value': '${deposit.toStringAsFixed(2)} ${AppStrings.egp.tr()}',
           });
           sessionRows.add({
             'label': AppStrings.balanceAfterDeposit.tr(),

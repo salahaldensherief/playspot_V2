@@ -176,126 +176,126 @@ class MyVouchersScreen extends StatelessWidget {
           child: Opacity(
             opacity: isInactive ? 0.55 : 1.0,
             child: PlaySpotSurfaceCard(
-            borderRadius: 18,
-            padding: EdgeInsets.all(15.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Row: Badge + Expiry
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    PlaySpotStatusPill(
-                      label: statusLabel,
-                      foregroundColor: isInactive
-                          ? colors.inkMuted
-                          : isFreeHour
-                          ? colors.success
-                          : (colors.isDark
-                                ? colors.secondaryAccent
-                                : colors.accent),
-                      backgroundColor: isInactive
-                          ? colors.surfaceSubtle
-                          : isFreeHour
-                          ? colors.successSoft
-                          : colors.accentSoft,
-                      fontSize: 11,
-                    ),
-                    if (!isInactive)
-                      Flexible(
-                        child: _buildExpiryCountdown(
-                          colors,
-                          voucher['expires_at'],
-                        ),
-                      ),
-                  ],
-                ),
-                SizedBox(height: 10.h),
-
-                // Reward Title + Date
-                Row(
-                  children: [
-                    PlaySpotSvgIcon(PlaySpotIcons.voucherStub, size: 26.sp),
-                    SizedBox(width: 10.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppText(
-                            text: _getRewardText(voucher),
-                            fontSize: 15.5.sp,
-                            fontWeight: FontWeight.w800,
-                            color: colors.ink,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: 2.h),
-                          AppText(
-                            text: ProfileRewardLabels.date(
-                              voucher,
-                              context.locale.toString(),
-                            ),
-                            fontSize: 11.5.sp,
-                            color: colors.inkSecondary,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                SizedBox(height: 8.h),
-                TicketTearDivider(horizontalBleed: 16.w),
-                SizedBox(height: 8.h),
-
-                // Bottom Row: Code + Dark Copy Pill (1:1 with Screen 10 of 51885)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: AppText(
-                        text: code,
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w900,
-                        color: isFreeHour
+              borderRadius: 18,
+              padding: EdgeInsets.all(15.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top Row: Badge + Expiry
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      PlaySpotStatusPill(
+                        label: statusLabel,
+                        foregroundColor: isInactive
+                            ? colors.inkMuted
+                            : isFreeHour
                             ? colors.success
                             : (colors.isDark
                                   ? colors.secondaryAccent
                                   : colors.accent),
-                        letterSpacing: 1.2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        backgroundColor: isInactive
+                            ? colors.surfaceSubtle
+                            : isFreeHour
+                            ? colors.successSoft
+                            : colors.accentSoft,
+                        fontSize: 11,
                       ),
-                    ),
-                    SizedBox(width: 10.w),
-                    InkWell(
-                      onTap: () => _copyCode(context, code),
-                      borderRadius: BorderRadius.circular(999),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 7.h,
+                      if (!isInactive)
+                        Flexible(
+                          child: _buildExpiryCountdown(
+                            colors,
+                            voucher['expires_at'],
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: colors.isDark ? colors.accent : colors.ink,
-                          borderRadius: BorderRadius.circular(999),
+                    ],
+                  ),
+                  SizedBox(height: 10.h),
+
+                  // Reward Title + Date
+                  Row(
+                    children: [
+                      PlaySpotSvgIcon(PlaySpotIcons.voucherStub, size: 26.sp),
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppText(
+                              text: _getRewardText(voucher),
+                              fontSize: 15.5.sp,
+                              fontWeight: FontWeight.w800,
+                              color: colors.ink,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(height: 2.h),
+                            AppText(
+                              text: ProfileRewardLabels.date(
+                                voucher,
+                                context.locale.toString(),
+                              ),
+                              fontSize: 11.5.sp,
+                              color: colors.inkSecondary,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: 8.h),
+                  TicketTearDivider(horizontalBleed: 16.w),
+                  SizedBox(height: 8.h),
+
+                  // Bottom Row: Code + Dark Copy Pill (1:1 with Screen 10 of 51885)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
                         child: AppText(
-                          text: AppStrings.copyCode.tr(),
-                          fontSize: 11.5.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          text: code,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w900,
+                          color: isFreeHour
+                              ? colors.success
+                              : (colors.isDark
+                                    ? colors.secondaryAccent
+                                    : colors.accent),
+                          letterSpacing: 1.2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      SizedBox(width: 10.w),
+                      InkWell(
+                        onTap: () => _copyCode(context, code),
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 14.w,
+                            vertical: 7.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.isDark ? colors.accent : colors.ink,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: AppText(
+                            text: AppStrings.copyCode.tr(),
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         );
       },
     );

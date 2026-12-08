@@ -225,11 +225,7 @@ class _TermsAndConditionsScreenState extends State<TermsAndConditionsScreen>
                             color: colors.accentSoft,
                             borderRadius: BorderRadius.circular(9.r),
                           ),
-                          child: Icon(
-                            icon,
-                            color: colors.accent,
-                            size: 18.sp,
-                          ),
+                          child: Icon(icon, color: colors.accent, size: 18.sp),
                         ),
                         SizedBox(width: 12.w),
                         Expanded(

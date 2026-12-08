@@ -23,9 +23,7 @@ class TournamentStatusBadge extends StatelessWidget {
     final colors = PlaySpotColors.of(context);
     final config = _resolveConfig(colors, status);
 
-    final bg = onDarkMedia
-        ? const Color(0xCC0F172A)
-        : config.backgroundColor;
+    final bg = onDarkMedia ? const Color(0xCC0F172A) : config.backgroundColor;
     final fg = onDarkMedia && !colors.isDark
         ? _brightenForDarkMedia(colors, status, config.foregroundColor)
         : config.foregroundColor;

@@ -37,7 +37,8 @@ class DurationSelector extends StatelessWidget {
         return PlaySpotSurfaceCard(
           padding: EdgeInsets.all(14.w),
           borderRadius: 18.r,
-          borderColor: !canIncrease && state.startTime != null && !isOpenSelected
+          borderColor:
+              !canIncrease && state.startTime != null && !isOpenSelected
               ? colors.warning.withValues(alpha: 0.5)
               : colors.border,
           child: Column(
@@ -130,7 +131,9 @@ class DurationSelector extends StatelessWidget {
                   ),
                 ],
               ),
-              if (!canIncrease && state.startTime != null && !isOpenSelected) ...[
+              if (!canIncrease &&
+                  state.startTime != null &&
+                  !isOpenSelected) ...[
                 SizedBox(height: 6.h),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,

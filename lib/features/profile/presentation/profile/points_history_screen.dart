@@ -124,11 +124,12 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
                                 ),
                                 buttonConfig: ButtonConfig(
                                   height: 44.h,
-                                  backgroundColor:
-                                      PlaySpotColors.of(context).accentSoft,
-                                  borderColor: PlaySpotColors.of(context)
-                                      .accent
-                                      .withValues(alpha: 0.25),
+                                  backgroundColor: PlaySpotColors.of(
+                                    context,
+                                  ).accentSoft,
+                                  borderColor: PlaySpotColors.of(
+                                    context,
+                                  ).accent.withValues(alpha: 0.25),
                                   borderRadius: 999,
                                   textStyle: TextStyle(
                                     color: PlaySpotColors.of(context).accent,
@@ -228,8 +229,8 @@ class _PointsHistoryScreenState extends State<PointsHistoryScreen> {
     final type = (item['type'] ?? item['transaction_type'] ?? '').toString();
     final localizedDescription =
         item[isArabic ? 'description_ar' : 'description_en']?.toString();
-    final description = localizedDescription != null &&
-            localizedDescription.trim().isNotEmpty
+    final description =
+        localizedDescription != null && localizedDescription.trim().isNotEmpty
         ? localizedDescription
         : ProfileRewardLabels.transaction(
             type,

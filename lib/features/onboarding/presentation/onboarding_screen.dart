@@ -267,25 +267,20 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
                 // Smooth Pill Page Indicator
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    boardingData.length,
-                    (index) {
-                      final active = _currentIndex == index;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutCubic,
-                        margin: EdgeInsets.symmetric(horizontal: 3.w),
-                        width: active ? 26.w : 7.w,
-                        height: 7.h,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? currentAccent
-                              : colors.borderStrong,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      );
-                    },
-                  ),
+                  children: List.generate(boardingData.length, (index) {
+                    final active = _currentIndex == index;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      margin: EdgeInsets.symmetric(horizontal: 3.w),
+                      width: active ? 26.w : 7.w,
+                      height: 7.h,
+                      decoration: BoxDecoration(
+                        color: active ? currentAccent : colors.borderStrong,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    );
+                  }),
                 ),
 
                 SizedBox(height: 22.h),

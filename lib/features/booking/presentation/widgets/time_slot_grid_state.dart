@@ -80,9 +80,7 @@ class _TimeSlotGridState extends State<TimeSlotGrid> {
             color: colors.surface,
             borderRadius: BorderRadius.circular(20.r),
             border: Border.all(
-              color: colors.isDark
-                  ? colors.borderStrong
-                  : colors.border,
+              color: colors.isDark ? colors.borderStrong : colors.border,
             ),
             boxShadow: colors.isDark ? const [] : colors.cardShadow,
           ),

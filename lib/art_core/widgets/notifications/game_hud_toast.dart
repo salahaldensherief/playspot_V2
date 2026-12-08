@@ -178,11 +178,7 @@ class _GameHudToastState extends State<GameHudToast>
                               color: statusColor.withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              _icon,
-                              color: statusColor,
-                              size: 20.sp,
-                            ),
+                            child: Icon(_icon, color: statusColor, size: 20.sp),
                           ),
                           SizedBox(width: 12.w),
                           Expanded(

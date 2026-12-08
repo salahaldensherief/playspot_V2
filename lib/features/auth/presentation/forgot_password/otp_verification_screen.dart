@@ -125,7 +125,9 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
                           width: double.infinity,
                           height: 48.h,
                         ),
-                        content: ButtonContent(label: AppStrings.verifyOTP.tr()),
+                        content: ButtonContent(
+                          label: AppStrings.verifyOTP.tr(),
+                        ),
                         behavior: TapBehavior(
                           isLoading: state.status.isLoading,
                           onTap: () {

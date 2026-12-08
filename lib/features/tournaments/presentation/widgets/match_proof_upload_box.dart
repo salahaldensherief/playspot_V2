@@ -61,10 +61,7 @@ class MatchProofUploadBox extends StatelessWidget {
     }
 
     return CustomPaint(
-      painter: DashedRRectPainter(
-        color: colors.borderStrong,
-        radius: 14.r,
-      ),
+      painter: DashedRRectPainter(color: colors.borderStrong, radius: 14.r),
       child: Container(
         padding: EdgeInsets.all(18.w),
         decoration: BoxDecoration(

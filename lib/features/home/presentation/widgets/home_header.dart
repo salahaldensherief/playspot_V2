@@ -395,37 +395,37 @@ class HomeHeader extends StatelessWidget {
                 boxShadow: colors.isDark ? const [] : colors.cardShadow,
               ),
               child: BlocBuilder<NotificationsCubit, NotificationsState>(
-              buildWhen: (previous, current) =>
-                  previous.unreadCount != current.unreadCount,
-              builder: (context, state) {
-                return Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Icon(TablerIcons.bell, color: colors.ink, size: 18.sp),
-                    if (state.unreadCount > 0)
-                      PositionedDirectional(
-                        end: 8.w,
-                        top: 8.h,
-                        child: Container(
-                          width: 7.w,
-                          height: 7.w,
-                          decoration: BoxDecoration(
-                            color: colors.danger,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colors.surface,
-                              width: 1.2,
+                buildWhen: (previous, current) =>
+                    previous.unreadCount != current.unreadCount,
+                builder: (context, state) {
+                  return Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(TablerIcons.bell, color: colors.ink, size: 18.sp),
+                      if (state.unreadCount > 0)
+                        PositionedDirectional(
+                          end: 8.w,
+                          top: 8.h,
+                          child: Container(
+                            width: 7.w,
+                            height: 7.w,
+                            decoration: BoxDecoration(
+                              color: colors.danger,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colors.surface,
+                                width: 1.2,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }

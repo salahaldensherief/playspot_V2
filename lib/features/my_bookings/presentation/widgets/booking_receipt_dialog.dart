@@ -70,7 +70,9 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
           raw = res['receipt_url']?.toString().trim();
         }
       } catch (e) {
-        AppLogger.debug('BookingReceiptDialog fallback receipt fetch failed: $e');
+        AppLogger.debug(
+          'BookingReceiptDialog fallback receipt fetch failed: $e',
+        );
       }
     }
 
@@ -150,8 +152,10 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
             return;
           }
         } catch (e) {
-        AppLogger.debug('BookingReceiptDialog fallback receipt fetch failed: $e');
-      }
+          AppLogger.debug(
+            'BookingReceiptDialog fallback receipt fetch failed: $e',
+          );
+        }
       }
     }
 
@@ -226,9 +230,7 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
     final booking = widget.booking;
     final resolvedUrl = _resolvedReceiptUrl;
     final hasReceiptImage =
-        !_isLoadingUrl &&
-        resolvedUrl != null &&
-        resolvedUrl.trim().isNotEmpty;
+        !_isLoadingUrl && resolvedUrl != null && resolvedUrl.trim().isNotEmpty;
     final isCash = booking.paymentMethod?.toLowerCase() == 'cash';
     final canUploadReceipt =
         !_isLoadingUrl &&
@@ -579,11 +581,7 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
       children: [
         Icon(icon, color: colors.inkMuted, size: 16.sp),
         SizedBox(width: 8.w),
-        AppText(
-          text: label,
-          fontSize: 12.5.sp,
-          color: colors.inkSecondary,
-        ),
+        AppText(text: label, fontSize: 12.5.sp, color: colors.inkSecondary),
         SizedBox(width: 10.w),
         Expanded(
           child: AppText(

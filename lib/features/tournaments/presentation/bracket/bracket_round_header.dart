@@ -73,10 +73,7 @@ class BracketEmptyState extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const PlaySpotSvgIcon(
-          PlaySpotIcons.bracket,
-          size: 56,
-        ),
+        const PlaySpotSvgIcon(PlaySpotIcons.bracket, size: 56),
         const SizedBox(height: 16),
         AppText(
           text: AppStrings.tournamentBracket.tr(),

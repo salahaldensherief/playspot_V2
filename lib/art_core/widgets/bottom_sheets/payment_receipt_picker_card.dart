@@ -116,11 +116,7 @@ class PaymentReceiptPickerCard extends StatelessWidget {
           children: [
             Icon(icon, color: iconColor, size: 24.sp),
             SizedBox(height: 6.h),
-            AppText(
-              text: label,
-              fontSize: 11.sp,
-              color: colors.inkSecondary,
-            ),
+            AppText(text: label, fontSize: 11.sp, color: colors.inkSecondary),
           ],
         ),
       ),

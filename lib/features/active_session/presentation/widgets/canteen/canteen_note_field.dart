@@ -41,10 +41,7 @@ class CanteenNoteField extends StatelessWidget {
                 size: 22.sp,
               ),
               hintText: AppStrings.orderNoteHint.tr(),
-              hintStyle: TextStyle(
-                color: colors.inkMuted,
-                fontSize: 12.5.sp,
-              ),
+              hintStyle: TextStyle(color: colors.inkMuted, fontSize: 12.5.sp),
               border: InputBorder.none,
               contentPadding: EdgeInsetsDirectional.symmetric(
                 horizontal: 14.w,

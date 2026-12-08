@@ -55,9 +55,7 @@ class StationInfo extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.accentSoft,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: colors.accent.withValues(alpha: 0.25),
-            ),
+            border: Border.all(color: colors.accent.withValues(alpha: 0.25)),
           ),
           child: Icon(
             Icons.sports_esports_rounded,
@@ -113,9 +111,7 @@ class StationInfo extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.accentSoft,
             borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(
-              color: colors.accent.withValues(alpha: 0.3),
-            ),
+            border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -131,11 +127,7 @@ class StationInfo extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.copy_rounded,
-                    size: 12.sp,
-                    color: colors.accent,
-                  ),
+                  Icon(Icons.copy_rounded, size: 12.sp, color: colors.accent),
                   SizedBox(width: 4.w),
                   AppText(
                     text: "#$bookingCode",

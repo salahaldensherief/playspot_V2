@@ -32,8 +32,9 @@ class LoungeHeroHeader extends StatelessWidget {
     final hasImage = lounge.galleryImages.isNotEmpty;
     final localeCode = context.locale.languageCode;
     final opensStr = lounge.opensAt.toAppTimeString(locale: localeCode).trim();
-    final closesStr =
-        lounge.closesAt.toAppTimeString(locale: localeCode).trim();
+    final closesStr = lounge.closesAt
+        .toAppTimeString(locale: localeCode)
+        .trim();
     final hasHours = opensStr.isNotEmpty && closesStr.isNotEmpty;
     final location = lounge.location?.trim() ?? '';
 
@@ -104,10 +105,7 @@ class LoungeHeroHeader extends StatelessWidget {
           PositionedDirectional(
             top: MediaQuery.paddingOf(context).top + 12,
             end: 12,
-            child: LoungeGalleryAction(
-              initialLounge: lounge,
-              heroTag: heroTag,
-            ),
+            child: LoungeGalleryAction(initialLounge: lounge, heroTag: heroTag),
           ),
         Align(
           alignment: Alignment.bottomCenter,

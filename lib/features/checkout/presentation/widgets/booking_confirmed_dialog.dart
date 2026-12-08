@@ -47,10 +47,7 @@ class BookingConfirmedDialog extends StatelessWidget {
                 color: colors.successSoft,
                 shape: BoxShape.circle,
               ),
-              child: PlaySpotSvgIcon(
-                PlaySpotIcons.bookingCal,
-                size: 52.sp,
-              ),
+              child: PlaySpotSvgIcon(PlaySpotIcons.bookingCal, size: 52.sp),
             ),
             SizedBox(height: 16.h),
             AppText(

@@ -131,9 +131,7 @@ class BookingState extends Equatable {
   ) {
     // If dynamic priceQuote exists from server, use its exact server-authoritative numbers!
     final quote = priceQuote;
-    if (quote != null &&
-        params.rooms.length <= 1 &&
-        roomActivityIds.isEmpty) {
+    if (quote != null && params.rooms.length <= 1 && roomActivityIds.isEmpty) {
       final double serverTotal = quote.total;
       final double roomSub = quote.roomSubtotal;
       final double extraControllersSub = quote.extraControllersAmount;

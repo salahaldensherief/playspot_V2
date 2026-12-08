@@ -5,11 +5,7 @@ class PlaySpotLivePulse extends StatefulWidget {
   final Color color;
   final double size;
 
-  const PlaySpotLivePulse({
-    super.key,
-    required this.color,
-    this.size = 7,
-  });
+  const PlaySpotLivePulse({super.key, required this.color, this.size = 7});
 
   @override
   State<PlaySpotLivePulse> createState() => _PlaySpotLivePulseState();
@@ -28,12 +24,14 @@ class _PlaySpotLivePulseState extends State<PlaySpotLivePulse>
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     )..repeat();
-    _ringScale = Tween<double>(begin: 1.0, end: 2.2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
-    );
-    _ringOpacity = Tween<double>(begin: 0.55, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _ringScale = Tween<double>(
+      begin: 1.0,
+      end: 2.2,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _ringOpacity = Tween<double>(
+      begin: 0.55,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override

@@ -32,13 +32,10 @@ class ThemeModeController extends ChangeNotifier {
     _mode = mode;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _key,
-      switch (mode) {
-        ThemeMode.light => 'light',
-        ThemeMode.system => 'system',
-        ThemeMode.dark => 'dark',
-      },
-    );
+    await prefs.setString(_key, switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.system => 'system',
+      ThemeMode.dark => 'dark',
+    });
   }
 }

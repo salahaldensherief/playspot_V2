@@ -77,9 +77,9 @@ class _ActiveSessionBannerState extends State<ActiveSessionBanner>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withValues(
-                      alpha: colors.isDark ? 0.35 : 0.14,
-                    ),
+                    color: const Color(
+                      0xFF0F172A,
+                    ).withValues(alpha: colors.isDark ? 0.35 : 0.14),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -254,11 +254,7 @@ class _SessionCountdownText extends StatelessWidget {
           isArabic: isArabic,
         );
 
-        return AppText(
-          text: timeText,
-          fontSize: 11.sp,
-          color: subtleTextColor,
-        );
+        return AppText(text: timeText, fontSize: 11.sp, color: subtleTextColor);
       },
     );
   }
@@ -280,11 +276,7 @@ class _SessionCircularProgress extends StatelessWidget {
     final colors = PlaySpotColors.of(context);
     final ringColor = colors.isDark ? colors.accent : Colors.white;
     final icon = Center(
-      child: Icon(
-        TablerIcons.device_gamepad_2,
-        color: ringColor,
-        size: 22.sp,
-      ),
+      child: Icon(TablerIcons.device_gamepad_2, color: ringColor, size: 22.sp),
     );
     if (isOpenTime) return SizedBox(width: 48.w, height: 48.h, child: icon);
     return AppClockBuilder(

@@ -42,7 +42,9 @@ class NotificationItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
                 color: isUnread
-                    ? colors.accent.withValues(alpha: colors.isDark ? 0.45 : 0.3)
+                    ? colors.accent.withValues(
+                        alpha: colors.isDark ? 0.45 : 0.3,
+                      )
                     : colors.border,
               ),
               boxShadow: colors.cardShadow,

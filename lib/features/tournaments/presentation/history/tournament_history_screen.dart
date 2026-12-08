@@ -291,17 +291,17 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                 foregroundColor: isChampion
                     ? colors.warning
                     : isActiveOrConfirmed
-                        ? colors.success
-                        : isNeutralStatus
-                            ? colors.inkSecondary
-                            : colors.warning,
+                    ? colors.success
+                    : isNeutralStatus
+                    ? colors.inkSecondary
+                    : colors.warning,
                 backgroundColor: isChampion
                     ? colors.warningSoft
                     : isActiveOrConfirmed
-                        ? colors.successSoft
-                        : isNeutralStatus
-                            ? colors.surfaceSubtle
-                            : colors.warningSoft,
+                    ? colors.successSoft
+                    : isNeutralStatus
+                    ? colors.surfaceSubtle
+                    : colors.warningSoft,
                 fontSize: 10.5,
               ),
               AppText(
@@ -339,12 +339,12 @@ class _TournamentHistoryScreenState extends State<TournamentHistoryScreen> {
                 label: participant.paymentStatus.toLocalizedName(),
                 foregroundColor:
                     participant.paymentStatus == PaymentStatus.approved
-                        ? colors.success
-                        : linkColor,
+                    ? colors.success
+                    : linkColor,
                 backgroundColor:
                     participant.paymentStatus == PaymentStatus.approved
-                        ? colors.successSoft
-                        : colors.accentSoft,
+                    ? colors.successSoft
+                    : colors.accentSoft,
                 fontSize: 10.5,
               ),
               Row(

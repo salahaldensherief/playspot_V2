@@ -346,7 +346,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           margin: EdgeInsets.symmetric(horizontal: 24.w),
           height:
               58.h +
-              12.h * (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
+              12.h *
+                  (MediaQuery.textScalerOf(context).scale(1) - 1).clamp(0, 2),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             boxShadow: isDark
@@ -395,11 +396,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       TablerIcons.calendar,
                       AppStrings.bookings.tr(),
                     ),
-                    _buildNavItem(
-                      2,
-                      TablerIcons.user,
-                      AppStrings.profile.tr(),
-                    ),
+                    _buildNavItem(2, TablerIcons.user, AppStrings.profile.tr()),
                   ],
                 ),
               ),

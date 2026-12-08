@@ -79,9 +79,7 @@ class BookingRejectedDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.dangerSoft,
                 borderRadius: BorderRadius.circular(18.r),
-                border: Border.all(
-                  color: colors.danger.withValues(alpha: 0.3),
-                ),
+                border: Border.all(color: colors.danger.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

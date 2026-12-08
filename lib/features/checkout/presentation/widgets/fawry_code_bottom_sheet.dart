@@ -74,10 +74,7 @@ class FawryCodeBottomSheet extends StatelessWidget {
               color: colors.warningSoft,
               shape: BoxShape.circle,
             ),
-            child: PlaySpotSvgIcon(
-              PlaySpotIcons.walletPay,
-              size: 38.sp,
-            ),
+            child: PlaySpotSvgIcon(PlaySpotIcons.walletPay, size: 38.sp),
           ),
           SizedBox(height: 12.h),
           AppText(
@@ -128,9 +125,7 @@ class FawryCodeBottomSheet extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  behavior: ButtonBehavior.tap(
-                    onTap: () => _copyCode(context),
-                  ),
+                  behavior: ButtonBehavior.tap(onTap: () => _copyCode(context)),
                 ),
               ],
             ),
@@ -141,9 +136,7 @@ class FawryCodeBottomSheet extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.warningSoft,
               borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(
-                color: colors.warning.withValues(alpha: 0.3),
-              ),
+              border: Border.all(color: colors.warning.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [

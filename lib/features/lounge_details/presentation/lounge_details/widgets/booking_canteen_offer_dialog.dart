@@ -48,7 +48,9 @@ class _BookingCanteenOfferDialogState extends State<BookingCanteenOfferDialog> {
           final categories = items.map((item) => item.category).toSet();
           final visibleItems = selectedCategory == 'all'
               ? items
-              : items.where((item) => item.category == selectedCategory).toList();
+              : items
+                    .where((item) => item.category == selectedCategory)
+                    .toList();
           final count = items.fold<int>(
             0,
             (sum, item) => sum + (state.selectedExtras[item.id] ?? 0),
@@ -161,10 +163,7 @@ class _OfferHeader extends StatelessWidget {
                 tooltip: AppStrings.close.tr(),
                 onPressed: () => Navigator.of(context).pop(),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: Colors.white,
-                ),
+                icon: const Icon(Icons.close_rounded, color: Colors.white),
               ),
             ],
           ),
@@ -415,7 +414,9 @@ class _OfferFooter extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           AppButton(
-            content: ButtonContent(label: AppStrings.bookingCanteenOfferAdd.tr()),
+            content: ButtonContent(
+              label: AppStrings.bookingCanteenOfferAdd.tr(),
+            ),
             behavior: ButtonBehavior.tap(
               isEnabled: count > 0,
               onTap: count > 0 ? () => Navigator.of(context).pop(true) : null,

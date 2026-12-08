@@ -22,11 +22,7 @@ class QuickRebookHeader extends StatelessWidget {
             color: colors.accentSoft,
             borderRadius: BorderRadius.circular(12.r),
           ),
-          child: Icon(
-            Icons.bolt_rounded,
-            color: colors.accent,
-            size: 24.sp,
-          ),
+          child: Icon(Icons.bolt_rounded, color: colors.accent, size: 24.sp),
         ),
         SizedBox(width: 12.w),
         Expanded(
@@ -49,7 +45,11 @@ class QuickRebookHeader extends StatelessWidget {
           ),
         ),
         IconButton(
-          icon: Icon(Icons.close_rounded, color: colors.inkSecondary, size: 20.sp),
+          icon: Icon(
+            Icons.close_rounded,
+            color: colors.inkSecondary,
+            size: 20.sp,
+          ),
           onPressed: onClose,
         ),
       ],

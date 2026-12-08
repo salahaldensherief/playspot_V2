@@ -88,7 +88,9 @@ class _LogoWidgetState extends State<LogoWidget>
     final colors = PlaySpotColors.of(context);
     final useDarkMark = _useDarkMark(colors);
     final primaryInk =
-        widget.textColor ?? widget.color ?? (useDarkMark ? const Color(0xFFF5F6FA) : colors.ink);
+        widget.textColor ??
+        widget.color ??
+        (useDarkMark ? const Color(0xFFF5F6FA) : colors.ink);
 
     // Standalone App Icon Squircle (Auth / Compact Emblem)
     if (!widget.showWordmark) {
@@ -172,9 +174,9 @@ class _LogoWidgetState extends State<LogoWidget>
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0D0E14).withValues(
-              alpha: colors.isDark ? 0.45 : 0.18,
-            ),
+            color: const Color(
+              0xFF0D0E14,
+            ).withValues(alpha: colors.isDark ? 0.45 : 0.18),
             blurRadius: size * 0.26,
             offset: Offset(0, size * 0.10),
           ),

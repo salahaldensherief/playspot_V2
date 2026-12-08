@@ -15,10 +15,7 @@ class MyBookingsRepositoryImpl
   final MyBookingsRemoteDataSource _remoteDataSource;
   final AppCacheLocalDataSource _cacheLocalDataSource;
 
-  MyBookingsRepositoryImpl(
-    this._remoteDataSource,
-    this._cacheLocalDataSource,
-  );
+  MyBookingsRepositoryImpl(this._remoteDataSource, this._cacheLocalDataSource);
 
   @override
   Future<Either<Failure, List<BookingModel>>> getMyBookings({
@@ -40,7 +37,9 @@ class MyBookingsRepositoryImpl
       }
     }
 
-    final result = await callRepository(() => _remoteDataSource.getMyBookings());
+    final result = await callRepository(
+      () => _remoteDataSource.getMyBookings(),
+    );
     if (result.isRight()) {
       final bookings = result.getOrElse(() => const []);
       await _cacheLocalDataSource.cacheMyBookings(bookings);

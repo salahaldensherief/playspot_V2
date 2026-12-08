@@ -40,10 +40,5 @@ class EditProfileState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    status,
-    user,
-    avatarFile?.path,
-    errorMessage,
-  ];
+  List<Object?> get props => [status, user, avatarFile?.path, errorMessage];
 }

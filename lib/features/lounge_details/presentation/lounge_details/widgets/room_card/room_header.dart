@@ -57,10 +57,7 @@ class RoomHeader extends StatelessWidget {
           alignment: Alignment.center,
           child: Opacity(
             opacity: isAvailable ? 1.0 : 0.45,
-            child: PlaySpotSvgIcon(
-              _archetypeSvg(room.archetype),
-              size: 22,
-            ),
+            child: PlaySpotSvgIcon(_archetypeSvg(room.archetype), size: 22),
           ),
         ),
         10.horizontalSpace,

@@ -247,9 +247,7 @@ class ReviewsSection extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.warning.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: colors.warning.withValues(alpha: 0.3),
-              ),
+              border: Border.all(color: colors.warning.withValues(alpha: 0.3)),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -34,7 +34,8 @@ class SearchLoungeCard extends StatelessWidget {
         ? lounge.pricePerHour * (1 - (lounge.discountPercentage / 100))
         : lounge.pricePerHour;
     final discountLabel =
-        lounge.getDiscountTitle(isArabic) ?? '-${lounge.discountPercentage.toInt()}%';
+        lounge.getDiscountTitle(isArabic) ??
+        '-${lounge.discountPercentage.toInt()}%';
     final accentColor = colors.isDark ? colors.secondaryAccent : colors.accent;
 
     return GestureDetector(

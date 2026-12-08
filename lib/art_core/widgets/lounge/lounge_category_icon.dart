@@ -19,11 +19,7 @@ class LoungeCategoryIcon extends StatelessWidget {
           color: colors.isDark ? colors.surfaceSubtle : colors.surfaceSunken,
           borderRadius: BorderRadius.circular(AppSizes.r4),
         ),
-        child: Icon(
-          icon,
-          size: 12.sp,
-          color: colors.inkSecondary,
-        ),
+        child: Icon(icon, size: 12.sp, color: colors.inkSecondary),
       ),
     );
   }

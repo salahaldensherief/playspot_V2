@@ -135,10 +135,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  String _extractTournamentId(
-    Map<String, dynamic> data,
-    String textFallback,
-  ) {
+  String _extractTournamentId(Map<String, dynamic> data, String textFallback) {
     const keys = [
       'tournament_id',
       'tournamentId',
@@ -325,13 +322,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               },
                             ),
                     );
-                    },
-                  ),
+                  },
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+      ),
     );
   }
 

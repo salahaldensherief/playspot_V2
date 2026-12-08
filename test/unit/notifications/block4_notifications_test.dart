@@ -93,10 +93,12 @@ void main() {
         final pref = _MockPreferenceManager();
         final profileRepo = _MockProfileRepository();
         when(() => pref.currentLang()).thenReturn('en');
-        when(() => profileRepo.getCurrentUser())
-            .thenReturn(const UserModel(id: 'user-en'));
-        when(() => profileRepo.getProfileLanguage())
-            .thenAnswer((_) async => 'ar');
+        when(
+          () => profileRepo.getCurrentUser(),
+        ).thenReturn(const UserModel(id: 'user-en'));
+        when(
+          () => profileRepo.getProfileLanguage(),
+        ).thenAnswer((_) async => 'ar');
         when(() => profileRepo.updateLanguage('en')).thenAnswer((_) async {});
 
         final localeCubit = LocaleCubit(preferenceManager: pref);
@@ -120,10 +122,12 @@ void main() {
         final pref = _MockPreferenceManager();
         final profileRepo = _MockProfileRepository();
         when(() => pref.currentLang()).thenReturn('en');
-        when(() => profileRepo.getCurrentUser())
-            .thenReturn(const UserModel(id: 'user-match'));
-        when(() => profileRepo.getProfileLanguage())
-            .thenAnswer((_) async => 'en');
+        when(
+          () => profileRepo.getCurrentUser(),
+        ).thenReturn(const UserModel(id: 'user-match'));
+        when(
+          () => profileRepo.getProfileLanguage(),
+        ).thenAnswer((_) async => 'en');
 
         final localeCubit = LocaleCubit(preferenceManager: pref);
         await localeCubit.syncProfileLanguageIfNeeded(
@@ -144,12 +148,18 @@ void main() {
         final repo = _MockNotificationsRepository();
         final streamController =
             StreamController<Map<String, dynamic>>.broadcast();
-        when(() => repo.getUnreadCount()).thenAnswer((_) async => const Right(30));
+        when(
+          () => repo.getUnreadCount(),
+        ).thenAnswer((_) async => const Right(30));
         when(
           () => repo.subscribeToNewNotifications(),
         ).thenAnswer((_) => streamController.stream);
-        when(() => repo.markAsRead(any())).thenAnswer((_) async => const Right(null));
-        when(() => repo.markAllAsRead()).thenAnswer((_) async => const Right(null));
+        when(
+          () => repo.markAsRead(any()),
+        ).thenAnswer((_) async => const Right(null));
+        when(
+          () => repo.markAllAsRead(),
+        ).thenAnswer((_) async => const Right(null));
         when(
           () => repo.getNotifications(
             any(),
@@ -213,14 +223,15 @@ void main() {
         when(() => pref.systemNotifEnabled()).thenReturn(true);
         when(() => pref.tournamentsEnabled()).thenReturn(true);
         when(() => pref.savePushEnabled(any())).thenAnswer((_) async {});
-        when(() => pref.saveBookingUpdatesEnabled(any()))
-            .thenAnswer((_) async {});
+        when(
+          () => pref.saveBookingUpdatesEnabled(any()),
+        ).thenAnswer((_) async {});
         when(() => pref.saveOffersEnabled(any())).thenAnswer((_) async {});
         when(() => pref.saveTournamentsEnabled(any())).thenAnswer((_) async {});
         when(() => pref.saveSystemNotifEnabled(any())).thenAnswer((_) async {});
-        when(() => profileRepo.getNotificationSettings()).thenAnswer(
-          (_) async => const Right(NotificationSettingsModel()),
-        );
+        when(
+          () => profileRepo.getNotificationSettings(),
+        ).thenAnswer((_) async => const Right(NotificationSettingsModel()));
 
         final cubit = NotificationSettingsCubit(
           profileRepo,
@@ -429,9 +440,7 @@ void main() {
         await tester.pumpWidget(MaterialApp.router(routerConfig: router));
         await tester.pumpAndSettle();
 
-        NotificationRouter.configure(
-          (_) => NotificationHandleOutcome.declined,
-        );
+        NotificationRouter.configure((_) => NotificationHandleOutcome.declined);
         NotificationRouter.navigate({
           'type': 'booking_confirmed',
           'booking_id': 'bk-declined',
@@ -442,55 +451,58 @@ void main() {
       },
     );
 
-    final strategyCases = <({
-      String name,
-      NotificationActionStrategy strategy,
-      Map<String, dynamic> payload,
-      String expectedRoute,
-    })>[
-      (
-        name: 'BookingNotificationStrategy',
-        strategy: const BookingNotificationStrategy(),
-        payload: {'type': 'booking_confirmed', 'booking_id': 'b-1'},
-        expectedRoute: 'bookingDetails:b-1',
-      ),
-      (
-        name: 'ActiveSessionNotificationStrategy',
-        strategy: const ActiveSessionNotificationStrategy(),
-        payload: {'type': 'active_session', 'session_id': 's-1'},
-        expectedRoute: 'activeSession',
-      ),
-      (
-        name: 'RoomNotificationStrategy',
-        strategy: const RoomNotificationStrategy(),
-        payload: {'type': 'room', 'room_id': 'r-1'},
-        expectedRoute: 'roomDetails:r-1',
-      ),
-      (
-        name: 'OfferNotificationStrategy',
-        strategy: const OfferNotificationStrategy(),
-        payload: {'type': 'offer'},
-        expectedRoute: 'myVouchers',
-      ),
-      (
-        name: 'LoyaltyNotificationStrategy',
-        strategy: const LoyaltyNotificationStrategy(),
-        payload: {'type': 'loyalty_points'},
-        expectedRoute: 'redeemPoints',
-      ),
-      (
-        name: 'TournamentNotificationStrategy',
-        strategy: const TournamentNotificationStrategy(),
-        payload: {'type': 'tournament_match', 'tournament_id': 't-1'},
-        expectedRoute: 'tournamentDetails:t-1',
-      ),
-      (
-        name: 'DefaultNotificationStrategy',
-        strategy: const DefaultNotificationStrategy(),
-        payload: {'type': 'general'},
-        expectedRoute: 'notifications',
-      ),
-    ];
+    final strategyCases =
+        <
+          ({
+            String name,
+            NotificationActionStrategy strategy,
+            Map<String, dynamic> payload,
+            String expectedRoute,
+          })
+        >[
+          (
+            name: 'BookingNotificationStrategy',
+            strategy: const BookingNotificationStrategy(),
+            payload: {'type': 'booking_confirmed', 'booking_id': 'b-1'},
+            expectedRoute: 'bookingDetails:b-1',
+          ),
+          (
+            name: 'ActiveSessionNotificationStrategy',
+            strategy: const ActiveSessionNotificationStrategy(),
+            payload: {'type': 'active_session', 'session_id': 's-1'},
+            expectedRoute: 'activeSession',
+          ),
+          (
+            name: 'RoomNotificationStrategy',
+            strategy: const RoomNotificationStrategy(),
+            payload: {'type': 'room', 'room_id': 'r-1'},
+            expectedRoute: 'roomDetails:r-1',
+          ),
+          (
+            name: 'OfferNotificationStrategy',
+            strategy: const OfferNotificationStrategy(),
+            payload: {'type': 'offer'},
+            expectedRoute: 'myVouchers',
+          ),
+          (
+            name: 'LoyaltyNotificationStrategy',
+            strategy: const LoyaltyNotificationStrategy(),
+            payload: {'type': 'loyalty_points'},
+            expectedRoute: 'redeemPoints',
+          ),
+          (
+            name: 'TournamentNotificationStrategy',
+            strategy: const TournamentNotificationStrategy(),
+            payload: {'type': 'tournament_match', 'tournament_id': 't-1'},
+            expectedRoute: 'tournamentDetails:t-1',
+          ),
+          (
+            name: 'DefaultNotificationStrategy',
+            strategy: const DefaultNotificationStrategy(),
+            payload: {'type': 'general'},
+            expectedRoute: 'notifications',
+          ),
+        ];
 
     for (final c in strategyCases) {
       testWidgets(

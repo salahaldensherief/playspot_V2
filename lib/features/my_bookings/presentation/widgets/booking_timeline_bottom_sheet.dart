@@ -71,10 +71,7 @@ class BookingTimelineBottomSheet extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: AppStrings.close.tr(),
-                  icon: Icon(
-                    Icons.close_rounded,
-                    color: colors.inkSecondary,
-                  ),
+                  icon: Icon(Icons.close_rounded, color: colors.inkSecondary),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -95,9 +92,7 @@ class BookingTimelineBottomSheet extends StatelessWidget {
                 height: 48.h,
                 borderRadius: 999,
               ),
-              behavior: ButtonBehavior.tap(
-                onTap: () => Navigator.pop(context),
-              ),
+              behavior: ButtonBehavior.tap(onTap: () => Navigator.pop(context)),
             ),
           ],
         ),

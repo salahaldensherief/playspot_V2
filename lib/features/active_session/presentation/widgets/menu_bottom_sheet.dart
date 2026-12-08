@@ -284,9 +284,7 @@ class _MenuBottomSheetState extends State<MenuBottomSheet> {
           decoration: BoxDecoration(
             color: colors.canvas,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-            border: Border(
-              top: BorderSide(color: colors.border, width: 1),
-            ),
+            border: Border(top: BorderSide(color: colors.border, width: 1)),
             boxShadow: colors.cardShadow,
           ),
           child: Column(

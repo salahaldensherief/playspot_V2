@@ -46,33 +46,32 @@ class LoungeDetailPanel extends StatelessWidget {
     BuildContext context,
     PlaySpotColors colors,
     TextStyle? titleStyle,
-  ) =>
-      Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
-          clipBehavior: Clip.antiAlias,
-          child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-            childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            iconColor: colors.accent,
-            collapsedIconColor: colors.inkSecondary,
-            leading: Container(
-              width: 32,
-              height: 32,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.accentSoft,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, size: 18, color: colors.accent),
-            ),
-            title: AppText(text: titleKey.tr(), style: titleStyle),
-            children: [child],
+  ) => Theme(
+    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+    child: Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        iconColor: colors.accent,
+        collapsedIconColor: colors.inkSecondary,
+        leading: Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.accentSoft,
+            borderRadius: BorderRadius.circular(10),
           ),
+          child: Icon(icon, size: 18, color: colors.accent),
         ),
-      );
+        title: AppText(text: titleKey.tr(), style: titleStyle),
+        children: [child],
+      ),
+    ),
+  );
 
   Widget _buildExpanded(PlaySpotColors colors, TextStyle? titleStyle) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

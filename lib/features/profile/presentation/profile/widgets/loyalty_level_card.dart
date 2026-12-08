@@ -49,11 +49,7 @@ class LoyaltyLevelCard extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22.r),
             gradient: const LinearGradient(
-              colors: [
-                Color(0xFF11121F),
-                Color(0xFF1C1E38),
-                Color(0xFF0D0E14),
-              ],
+              colors: [Color(0xFF11121F), Color(0xFF1C1E38), Color(0xFF0D0E14)],
               stops: [0.0, 0.52, 1.0],
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
@@ -64,9 +60,9 @@ class LoyaltyLevelCard extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0B1120).withValues(
-                  alpha: colors.isDark ? 0.45 : 0.22,
-                ),
+                color: const Color(
+                  0xFF0B1120,
+                ).withValues(alpha: colors.isDark ? 0.45 : 0.22),
                 blurRadius: 22,
                 offset: const Offset(0, 10),
               ),
@@ -135,11 +131,7 @@ class LoyaltyLevelCard extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  levelIcon,
-                                  color: tierTint,
-                                  size: 14.sp,
-                                ),
+                                Icon(levelIcon, color: tierTint, size: 14.sp),
                                 SizedBox(width: 6.w),
                                 AppText(
                                   text: ProfileRewardLabels.level(currentLevel),
@@ -331,8 +323,10 @@ class LoyaltyLevelCard extends StatelessWidget {
                       LayoutBuilder(
                         builder: (context, constraints) {
                           final fillWidth =
-                              (constraints.maxWidth * progressRatio)
-                                  .clamp(0.0, constraints.maxWidth);
+                              (constraints.maxWidth * progressRatio).clamp(
+                                0.0,
+                                constraints.maxWidth,
+                              );
                           return Container(
                             width: double.infinity,
                             height: 6.h,

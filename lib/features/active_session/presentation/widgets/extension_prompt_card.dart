@@ -119,10 +119,7 @@ class _ExtensionPromptCardState extends State<ExtensionPromptCard>
                     ),
                   ),
                   IconButton(
-                    icon: Icon(
-                      Icons.close_rounded,
-                      color: colors.inkSecondary,
-                    ),
+                    icon: Icon(Icons.close_rounded, color: colors.inkSecondary),
                     onPressed: _handleDismiss,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(

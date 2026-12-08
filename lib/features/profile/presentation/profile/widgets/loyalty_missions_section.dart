@@ -29,11 +29,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  TablerIcons.target,
-                  color: colors.accent,
-                  size: 22.sp,
-                ),
+                Icon(TablerIcons.target, color: colors.accent, size: 22.sp),
                 SizedBox(width: 8.w),
                 AppText(
                   text: AppStrings.loyaltyMissions.tr(),
@@ -71,11 +67,7 @@ class LoyaltyMissionsSection extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 15.w),
       child: Column(
         children: [
-          Icon(
-            TablerIcons.target_off,
-            color: colors.inkMuted,
-            size: 40.sp,
-          ),
+          Icon(TablerIcons.target_off, color: colors.inkMuted, size: 40.sp),
           SizedBox(height: 8.h),
           AppText(
             text: AppStrings.noActiveMissions.tr(),
@@ -108,113 +100,110 @@ class LoyaltyMissionsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(10.w),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Icon(
-                    mission.isCompleted
-                        ? TablerIcons.circle_check
-                        : TablerIcons.trophy,
-                    color: statusColor,
-                    size: 20.sp,
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(10.w),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                child: Icon(
+                  mission.isCompleted
+                      ? TablerIcons.circle_check
+                      : TablerIcons.trophy,
+                  color: statusColor,
+                  size: 20.sp,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      text: title,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.bold,
+                      color: colors.ink,
+                      maxLines: 2,
+                      showAllTextOnTap: true,
+                    ),
+                    if (description.isNotEmpty) ...[
+                      SizedBox(height: 4.h),
                       AppText(
-                        text: title,
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.bold,
-                        color: colors.ink,
+                        text: description,
+                        fontSize: 12.sp,
+                        color: colors.inkSecondary,
                         maxLines: 2,
                         showAllTextOnTap: true,
                       ),
-                      if (description.isNotEmpty) ...[
-                        SizedBox(height: 4.h),
-                        AppText(
-                          text: description,
-                          fontSize: 12.sp,
-                          color: colors.inkSecondary,
-                          maxLines: 2,
-                          showAllTextOnTap: true,
-                        ),
-                      ],
                     ],
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              // Points Reward Badge
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: colors.warningSoft,
+                  borderRadius: BorderRadius.circular(20.r),
+                  border: Border.all(
+                    color: colors.warning.withValues(alpha: 0.3),
                   ),
                 ),
-                SizedBox(width: 8.w),
-                // Points Reward Badge
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.warningSoft,
-                    borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(
-                      color: colors.warning.withValues(alpha: 0.3),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.stars, color: colors.warning, size: 14.sp),
+                    SizedBox(width: 4.w),
+                    AppText(
+                      text: "+${mission.pointsReward}",
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.bold,
+                      color: colors.warning,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.stars, color: colors.warning, size: 14.sp),
-                      SizedBox(width: 4.w),
-                      AppText(
-                        text: "+${mission.pointsReward}",
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.bold,
-                        color: colors.warning,
-                      ),
-                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          // Progress Bar & Mission Status Text
+          Row(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8.r),
+                  child: LinearProgressIndicator(
+                    value: progressRatio,
+                    minHeight: 8.h,
+                    backgroundColor: colors.surfaceSubtle,
+                    valueColor: AlwaysStoppedAnimation<Color>(statusColor),
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            // Progress Bar & Mission Status Text
-            Row(
-              children: [
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8.r),
-                    child: LinearProgressIndicator(
-                      value: progressRatio,
-                      minHeight: 8.h,
-                      backgroundColor: colors.surfaceSubtle,
-                      valueColor: AlwaysStoppedAnimation<Color>(statusColor),
-                    ),
-                  ),
+              ),
+              SizedBox(width: 12.w),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(999),
                 ),
-                SizedBox(width: 12.w),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: AppText(
-                    text:
-                        "$statusText (${mission.currentProgress}/${mission.targetProgress})",
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.bold,
-                    color: statusColor,
-                  ),
+                child: AppText(
+                  text:
+                      "$statusText (${mission.currentProgress}/${mission.targetProgress})",
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.bold,
+                  color: statusColor,
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

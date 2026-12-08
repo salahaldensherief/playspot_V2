@@ -53,9 +53,7 @@ class RoomActionArea extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
           decoration: BoxDecoration(
-            border: BorderDirectional(
-              start: BorderSide(color: colors.border),
-            ),
+            border: BorderDirectional(start: BorderSide(color: colors.border)),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

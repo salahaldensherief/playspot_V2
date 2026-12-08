@@ -54,25 +54,24 @@ class RoomSpaceTypeBadge extends StatelessWidget {
         color: isNeutral ? colors.surfaceSunken : room.archetypeSoftBg(colors),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: isNeutral
-              ? colors.border
-              : themeColor.withValues(alpha: 0.25),
+          color: isNeutral ? colors.border : themeColor.withValues(alpha: 0.25),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          PlaySpotSvgIcon(
-            _archetypeIcon(room.archetype),
-            size: 14.sp,
-          ),
+          PlaySpotSvgIcon(_archetypeIcon(room.archetype), size: 14.sp),
           SizedBox(width: 5.w),
-          AppText(
-            text: label,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: isNeutral ? colors.inkSecondary : themeColor,
-            letterSpacing: 0.2,
+          Flexible(
+            child: AppText(
+              text: label,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: isNeutral ? colors.inkSecondary : themeColor,
+              letterSpacing: 0.2,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

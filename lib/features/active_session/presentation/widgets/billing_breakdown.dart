@@ -38,9 +38,7 @@ class BillingBreakdownWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.surface,
               borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(
-                color: colors.accent.withValues(alpha: 0.35),
-              ),
+              border: Border.all(color: colors.accent.withValues(alpha: 0.35)),
               boxShadow: colors.cardShadow,
             ),
             child: Column(

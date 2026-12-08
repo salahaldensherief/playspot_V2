@@ -14,9 +14,7 @@ class ProfileRewardLabels {
     };
     if (key != null) return 'profile_rewards.$key'.tr();
     final trimmed = description?.trim() ?? '';
-    return trimmed.isNotEmpty
-        ? trimmed
-        : 'profile_rewards.transaction'.tr();
+    return trimmed.isNotEmpty ? trimmed : 'profile_rewards.transaction'.tr();
   }
 
   static String level(String value) {

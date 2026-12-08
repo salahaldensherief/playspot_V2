@@ -134,10 +134,7 @@ class AppDialog extends StatelessWidget {
     return Container(
       width: 52.w,
       height: 52.w,
-      decoration: BoxDecoration(
-        color: softColor,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: softColor, shape: BoxShape.circle),
       child: Icon(displayIcon, color: color, size: 26.sp),
     );
   }
@@ -199,7 +196,9 @@ class AppDialog extends StatelessWidget {
     }
 
     return AppButton(
-      content: ButtonContent(label: (confirmText ?? AppStrings.continueText).tr()),
+      content: ButtonContent(
+        label: (confirmText ?? AppStrings.continueText).tr(),
+      ),
       behavior: ButtonBehavior.tap(
         onTap: () {
           Navigator.pop(context);

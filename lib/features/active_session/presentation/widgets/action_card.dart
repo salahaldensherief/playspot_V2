@@ -140,10 +140,7 @@ class ActionCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.surface,
               borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(
-                color: colors.border,
-                width: 1,
-              ),
+              border: Border.all(color: colors.border, width: 1),
               boxShadow: colors.cardShadow,
             ),
             child: Column(

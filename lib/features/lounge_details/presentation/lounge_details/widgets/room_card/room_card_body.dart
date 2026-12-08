@@ -59,10 +59,7 @@ class RoomCardBody extends StatelessWidget {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: borderColor,
-            width: isSelected ? 1.8 : 1.0,
-          ),
+          border: Border.all(color: borderColor, width: isSelected ? 1.8 : 1.0),
           boxShadow: colors.cardShadow,
         ),
         child: Column(
