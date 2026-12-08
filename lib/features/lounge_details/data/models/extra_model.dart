@@ -78,7 +78,7 @@ class ExtraModel extends Equatable {
         imageUrl: _imageUrl(json),
         isAvailable: json['is_available'] != false,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("Error parsing ExtraModel: $e");
       rethrow;
     }

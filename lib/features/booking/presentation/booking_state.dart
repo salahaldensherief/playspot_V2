@@ -93,7 +93,7 @@ class BookingState extends Equatable {
               "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}",
             ),
       );
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:dartz/dartz.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -119,7 +120,7 @@ class ActiveSessionRepositoryImpl
                   .toList();
             }
           }
-        } catch (parseErr) {
+        } on Object catch (parseErr) {
           AppLogger.debug(
             'ActiveSessionRepositoryImpl out-of-stock details parse failed: $parseErr',
           );
@@ -132,7 +133,7 @@ class ActiveSessionRepositoryImpl
         );
       }
       return Left(ServerFailure("${e.code}: ${e.message}"));
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(e.toString()));
     }
   }
@@ -183,14 +184,16 @@ class ActiveSessionRepositoryImpl
       final cached = _cacheLocalDataSource.getCachedLoungeMenu(loungeId);
       if (cached != null && cached.isNotEmpty) {
         // Background fetch to update cache
-        _remoteDataSource
-            .getLoungeMenu(loungeId)
-            .then((menu) {
-              if (menu.isNotEmpty) {
-                _cacheLocalDataSource.cacheLoungeMenu(loungeId, menu);
-              }
-            })
-            .catchError((_) {});
+        unawaited(
+          _remoteDataSource
+              .getLoungeMenu(loungeId)
+              .then((menu) {
+                if (menu.isNotEmpty) {
+                  _cacheLocalDataSource.cacheLoungeMenu(loungeId, menu);
+                }
+              })
+              .catchError((_) {}),
+        );
 
         return Right(cached);
       }

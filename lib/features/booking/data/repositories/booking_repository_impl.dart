@@ -118,10 +118,10 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
         transactionReference: transactionReference,
       );
       return Right(res);
-    } catch (e) {
+    } on Object catch (e) {
       if (_isPriceChangedError(e)) {
         final parsed = _extractPriceChangeAmounts(e);
-        var oldPrice = parsed.$1 ?? 0.0;
+        final oldPrice = parsed.$1 ?? 0.0;
         var newPrice = parsed.$2 ?? 0.0;
         if (newPrice <= 0) {
           try {
@@ -132,7 +132,7 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
               voucherCode: voucherCode,
             );
             newPrice = (freshQuote['final_total'] as num?)?.toDouble() ?? 0.0;
-          } catch (_) {
+          } on Object catch (_) {
             // Fall through so CheckoutCubit can still supply/resolve amounts.
           }
         }
@@ -199,7 +199,7 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
         if (decoded is Map) {
           return Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } on Object catch (_) {}
     }
     return null;
   }
@@ -216,7 +216,7 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
           if (decoded is Map) {
             payload = Map<String, dynamic>.from(decoded);
           }
-        } catch (_) {}
+        } on Object catch (_) {}
       }
     }
     if (payload == null) return (null, null);

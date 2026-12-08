@@ -140,7 +140,7 @@ class _ManualPaymentBottomSheetState extends State<ManualPaymentBottomSheet> {
             }
           });
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug(
           'ManualPaymentBottomSheet._fetchFallbackSettingsIfNeeded failed: $e',
         );
@@ -180,7 +180,7 @@ class _ManualPaymentBottomSheetState extends State<ManualPaymentBottomSheet> {
           _receiptFile = compressedFile;
         });
       }
-    } catch (e) {
+    } on Object {
       if (!mounted) return;
       GameHudToast.show(
         context,

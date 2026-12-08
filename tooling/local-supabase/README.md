@@ -34,8 +34,6 @@ Connect an authorized USB device, then `adb -s DEVICE reverse tcp:56621 tcp:5662
 
 The delivered APK is D:/PlaySpotIsolated20261030/delivery/PlaySpot-local-acceptance-20261030.apk. Synthetic role credentials are in LOCAL-TEST-ACCOUNTS.txt beside it, outside Git; no server key is in that file or Flutter. Select PlaySpot Mobile - Isolated USB Android (select Android device) for native IDE use after adb reverse. Existing IDE profiles were preserved.
 
-Mobile Web also serves http://127.0.0.1:51652 from its main build, with the same API. Its connected build predates the final key-format/automatic-location refinement; use the native APK as the current manually verified Mobile artifact or rebuild Web before claiming parity.
-
 ## Baseline and dependencies
 
 Immutable application-only snapshot SHA256 08d6c1d70278da715a5af80bc3a832358d098f9dd72eb1b6c2f56935ed5293ca (1,342,424 bytes), public/private only. Managed Auth/Storage/Realtime roles and schemas were retained. Required extensions installed locally: PostGIS public 3.3.7, btree_gist public 1.7, pg_net extensions 0.20.4, pg_cron 1.6.4; managed extensions retained. Two preserved spatial_ref_sys guards restored separately. No historical 3,607/3,607 match is claimed for this managed stack.

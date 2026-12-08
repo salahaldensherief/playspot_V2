@@ -237,9 +237,13 @@ void main() {
         ),
       ];
 
-      expectLater(cubit.stream, emitsInOrder(expectedStates));
+      final expectation = expectLater(
+        cubit.stream,
+        emitsInOrder(expectedStates),
+      );
 
       await cubit.loadNotifications('en');
+      await expectation;
     });
 
     test('loadNotifications emits [loading, error] on failure', () async {
@@ -263,9 +267,13 @@ void main() {
         ),
       ];
 
-      expectLater(cubit.stream, emitsInOrder(expectedStates));
+      final expectation = expectLater(
+        cubit.stream,
+        emitsInOrder(expectedStates),
+      );
 
       await cubit.loadNotifications('en');
+      await expectation;
     });
 
     test('markAsRead performs optimistic update', () async {

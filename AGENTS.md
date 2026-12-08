@@ -8,16 +8,19 @@ handover evidence, and continue bounded stages without waiting for another promp
 The owner's instructions and existing Production, deployment and push boundaries
 take precedence; this policy does not authorize expanding release scope.
 
-## Permanent agent continuity — mandatory for every task
+## Permanent agent continuity — keep the handover meaningful
 Before PlaySpot engineering work, read the current snapshot and relevant evidence
 in [the canonical agent handover](docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md), then inspect
 actual affected Git state and repository guidance. Reuse verified context instead
-of repeating broad audits. After EVERY task, update that same handover with
-proportional changes, commits, actual checks, decisions, blockers and the precise
-next action. Preserve history; separate IMPLEMENTED, TESTED, INTEGRATED, DEPLOYED
-and ACCEPTED. Local/CI success is not deployment or authenticated UI acceptance.
-Keep local-only evidence explicit when remote delivery is blocked; do not create
-competing handovers or documentation-only deployment-triggering pushes.
+of repeating broad audits. Update that same handover when a task changes
+architecture, backend/client contracts, financial/security behavior, or release
+gates (commits, actual checks, decisions, blockers, and precise next action).
+**Do not require a handover or doc update for cosmetic, formatting, lint, copy,
+or minor UI-only changes.** Preserve history; separate IMPLEMENTED, TESTED,
+INTEGRATED, DEPLOYED and ACCEPTED. Local/CI success is not deployment or
+authenticated UI acceptance. Keep local-only evidence explicit when remote
+delivery is blocked; do not create competing handovers or documentation-only
+deployment-triggering pushes.
 
 Current boundary (1 November 2026): no Production Supabase or Hosted Staging
 connections, including read-only; no hosted migrations/ledger repair, main/release
@@ -90,8 +93,8 @@ This is the single source of agent guidance for the Flutter mobile repository. U
 
 - For bugs: reproduce → identify root cause → fix in the owning layer → add a meaningful regression test → verify. For new behavior, test the important business rule and authorization or concurrency where relevant.
 - Use isolated fixtures or mocks for tests that could mutate live data. Network backed tests are allowed only when an isolated environment exists.
-- Run `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --no-fatal-infos`, and relevant `flutter test` suites when available. Report what ran and what could not run. Wait for CI before claiming CI verification.
-- After each scoped change, update the relevant handoff/evidence document with its current commit, verified checks, and remaining blockers. Keep this guide current when architecture or product direction changes; do not turn unverified plans into facts.
+- Run `dart format --output=none --set-exit-if-changed lib test`, `flutter analyze --fatal-infos`, and relevant `flutter test` suites when available. Report what ran and what could not run. Wait for CI before claiming CI verification.
+- After substantive contract, architecture, security/financial, or release-gate changes, update the canonical handover (`docs/ANTIGRAVITY_FINAL_CODEX_HANDOFF.md`) with its current commit, verified checks, and remaining blockers. Skip doc/handover updates for cosmetic, formatting, lint, or minor UI changes. Keep this guide current when architecture or product direction changes; do not turn unverified plans into facts.
 
 ## REQUIRED FIRST READ — CROSS-STACK SYSTEM ATLAS
 

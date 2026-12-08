@@ -132,7 +132,7 @@ class LocalNotificationService {
       }
 
       NotificationRouter.navigate({});
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error(
         'Error decoding local notification response payload',
         e,
@@ -219,7 +219,7 @@ class LocalNotificationService {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: jsonEncode({'type': 'active_session'}),
       );
-    } catch (e) {
+    } on Object {
       // Safely ignore or log when notification plugin is uninitialized in unit test environments
     }
   }
@@ -230,7 +230,7 @@ class LocalNotificationService {
     try {
       final lang = PreferenceManager().currentLang().trim().toLowerCase();
       return lang == 'en' ? 'en' : 'ar';
-    } catch (_) {
+    } on Object catch (_) {
       return 'ar';
     }
   }
@@ -294,7 +294,7 @@ class LocalNotificationService {
         notificationDetails: notificationDetails,
         payload: jsonEncode({'type': 'active_session'}),
       );
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error(
         'Error showing active session ongoing notification',
         e,
@@ -306,7 +306,7 @@ class LocalNotificationService {
   Future<void> cancelActiveSessionNotification() async {
     try {
       await _plugin.cancel(id: activeSessionNotificationId);
-    } catch (_) {
+    } on Object catch (_) {
       // Safely ignore when uninitialized in test environments
     }
   }

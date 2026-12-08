@@ -69,7 +69,7 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
         if (res != null) {
           raw = res['receipt_url']?.toString().trim();
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug(
           'BookingReceiptDialog fallback receipt fetch failed: $e',
         );
@@ -151,7 +151,7 @@ class _BookingReceiptDialogState extends State<BookingReceiptDialog> {
             }
             return;
           }
-        } catch (e) {
+        } on Object catch (e) {
           AppLogger.debug(
             'BookingReceiptDialog fallback receipt fetch failed: $e',
           );

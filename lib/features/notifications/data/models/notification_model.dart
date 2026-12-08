@@ -212,7 +212,7 @@ class NotificationModel extends Equatable {
         if (decoded is Map) {
           return Map<String, dynamic>.from(decoded);
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('NotificationModel._parseData JSON decode failed: $e');
       }
     }

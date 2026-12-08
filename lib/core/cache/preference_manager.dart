@@ -18,7 +18,7 @@ class PreferenceManager {
   static Future<void> init() async {
     try {
       _sharedPrefs = await SharedPreferences.getInstance();
-    } catch (_) {
+    } on Object catch (_) {
       _sharedPrefs = null;
     }
   }
@@ -112,7 +112,7 @@ class PreferenceManager {
           );
           if (parsed != null) return parsed;
         }
-      } catch (_) {}
+      } on Object catch (_) {}
     } else if (raw is Map) {
       final parsed = GeoCoordinates.fromPair(raw['lat'], raw['lng']);
       if (parsed != null) return parsed;
@@ -186,7 +186,7 @@ class PreferenceManager {
     if (kIsWeb) return 'en';
     try {
       return Platform.localeName.split('_').firstOrNull ?? 'en';
-    } catch (_) {
+    } on Object catch (_) {
       return 'en';
     }
   }
@@ -249,7 +249,7 @@ class PreferenceManager {
       } else if (raw is Map) {
         return UserModel.fromJson(Map<String, dynamic>.from(raw));
       }
-    } catch (_) {}
+    } on Object catch (_) {}
     return null;
   }
 
@@ -295,7 +295,7 @@ class PreferenceManager {
       await PlaySpotSecureStorage.instance.delete(
         key: CachingKey.myBookingsCache,
       );
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   // =========================
@@ -329,7 +329,7 @@ class PreferenceManager {
       } else if (raw is Map) {
         return Map<String, dynamic>.from(raw);
       }
-    } catch (_) {}
+    } on Object catch (_) {}
     return null;
   }
 

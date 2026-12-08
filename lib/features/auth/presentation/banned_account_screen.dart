@@ -40,7 +40,7 @@ class _BannedAccountScreenState extends State<BannedAccountScreen> {
           settings['whatsapp_phone']?.toString().trim() ??
           settings['support_phone']?.toString().trim() ??
           '';
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('BannedAccountScreen support settings lookup failed: $e');
     }
 

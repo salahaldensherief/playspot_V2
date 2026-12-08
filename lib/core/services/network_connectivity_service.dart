@@ -36,7 +36,7 @@ class NetworkConnectivityService {
       final isOffline =
           results.isEmpty || results.contains(ConnectivityResult.none);
       isConnectedNotifier.value = !isOffline;
-    } catch (_) {
+    } on Object catch (_) {
       if (revision != _revision) return;
       isConnectedNotifier.value = true;
     }

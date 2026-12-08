@@ -132,7 +132,7 @@ void main() {
         ];
 
         // Verify that component is in unavailable list
-        bool hasUnavailable = combo.items.any(
+        final bool hasUnavailable = combo.items.any(
           (c) => unavailableList.any((u) => u.id == c.extraId),
         );
         expect(hasUnavailable, isTrue);

@@ -31,7 +31,7 @@ class AppStatusRemoteDataSourceImpl implements AppStatusRemoteDataSource {
       }
 
       return AppStatusModel.fromJson(response);
-    } catch (e, stack) {
+    } on Object catch (e, stack) {
       dev.log(
         "[AppStatusRemoteDataSource] Error fetching app_status: $e",
         stackTrace: stack,

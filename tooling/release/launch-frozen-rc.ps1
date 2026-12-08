@@ -33,8 +33,7 @@ if($ValidateOnly){Write-Output 'Frozen RC validation passed; no applications lau
 $processes=@()
 if(Test-Path -LiteralPath $state){$processes=@(Get-Content -LiteralPath $state -Raw | ConvertFrom-Json)}
 foreach($item in @(
- @{name='Dashboard';archive='Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip';mode='dashboard';port=51751},
- @{name='Mobile';archive='Mobile-Web-fbd5b271-BUNDLED-LOCAL-ONLY.zip';mode='mobile';port=51752}
+ @{name='Dashboard';archive='Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip';mode='dashboard';port=51751}
 )){
  $webRoot=Join-Path $delivery ('serve/'+$item.mode+'/build/web')
  $archive=Join-Path $delivery $item.archive

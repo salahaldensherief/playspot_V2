@@ -163,9 +163,11 @@ void main() {
       final sheetRoute = ModalRoute.of(sheetContext);
       if (sheetRoute == null) fail('Expected sheet route');
       nav.currentState?.removeRoute(sheetRoute);
-      nav.currentState?.push(
-        MaterialPageRoute<void>(
-          builder: (_) => const Scaffold(body: Text('Next page')),
+      unawaited(
+        nav.currentState?.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('Next page')),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -182,9 +184,11 @@ void main() {
     final pending = Completer<Either<Failure, void>>();
     final nav = await mount(tester, (_, _) => pending.future);
     await tapSubmit(tester);
-    nav.currentState?.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(body: Text('Next page')),
+    unawaited(
+      nav.currentState?.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Next page')),
+        ),
       ),
     );
     await tester.pumpAndSettle();

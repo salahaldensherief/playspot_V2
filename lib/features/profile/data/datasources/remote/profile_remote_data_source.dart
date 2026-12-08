@@ -84,14 +84,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         'consume_voucher_by_code',
         params: {'p_code': cleanCode, 'p_booking_id': bookingId},
       );
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[ProfileDS] consume_voucher_by_code error: $e');
       try {
         await _supabase.rpc(
           'consume_voucher',
           params: {'p_voucher_id': code, 'p_booking_id': bookingId},
         );
-      } catch (fallbackError) {
+      } on Object catch (fallbackError) {
         AppLogger.debug(
           '[ProfileDS] consume_voucher fallback error: $fallbackError',
         );
@@ -104,7 +104,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final response = await _supabase.rpc('get_my_vouchers');
       return List<Map<String, dynamic>>.from(response);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[ProfileDS] get_my_vouchers error: $e');
       rethrow;
     }
@@ -118,7 +118,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         params: {'p_voucher_id': voucherId},
       );
       return Map<String, dynamic>.from(response);
-    } catch (e) {
+    } on Object catch (e) {
       return {'valid': false, 'error': e.toString()};
     }
   }
@@ -132,7 +132,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         params: {'p_code': cleanCode},
       );
       return Map<String, dynamic>.from(response);
-    } catch (e) {
+    } on Object catch (e) {
       return {'valid': false, 'error': e.toString()};
     }
   }
@@ -147,7 +147,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         params: {'p_user_id': user.id},
       );
       return (response as num?)?.toInt() ?? 0;
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] get_user_points_balance RPC error: $e');
       return 0;
     }
@@ -178,7 +178,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (_) {
+    } on Object catch (_) {
       rethrow;
     }
   }
@@ -193,7 +193,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       return (response as List)
           .map((e) => RedemptionOptionModel.fromJson(e))
           .toList();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[ProfileDS] getRedemptionOptions error: $e');
       rethrow;
     }
@@ -209,7 +209,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         params: {'p_user_id': user.id, 'p_redemption_option_id': optionId},
       );
       return Map<String, dynamic>.from(response);
-    } catch (e) {
+    } on Object catch (e) {
       return {'success': false, 'error': e.toString()};
     }
   }
@@ -261,7 +261,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       ).copyWith(name: params.name, phone: params.phone, avatarUrl: avatarUrl);
     } on AppException {
       rethrow;
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Profile] Update profile error: $e');
       throw AppException(e.toString());
     }
@@ -313,7 +313,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           })
           .eq('id', user.id);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] Direct profiles location update error: $e');
     }
 
@@ -329,7 +329,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       } else if (e.status == 401 || e.status == 403) {
         throw AppException(AppStrings.sessionExpired.tr());
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] Edge function invoke exception: $e');
     }
   }
@@ -363,14 +363,14 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
               .update({'referral_code': fallbackCode})
               .eq('id', user.id);
           userModel = userModel.copyWith(referralCode: fallbackCode);
-        } catch (e) {
+        } on Object catch (e) {
           AppLogger.debug(
             'ProfileRemoteDataSource backfill referral_code failed: $e',
           );
         }
       }
       return userModel;
-    } catch (e) {
+    } on Object {
       final userModel = UserModel.fromSupabaseUser(user.toJson());
       if (userModel.referralCode == null ||
           userModel.referralCode!.trim().isEmpty) {
@@ -459,7 +459,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           Map<String, dynamic>.from(response),
         );
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Profile] Error getting notification settings: $e');
     }
     return const NotificationSettingsModel();
@@ -478,7 +478,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       await _supabase
           .from('notification_settings')
           .upsert(data, onConflict: 'user_id');
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Profile] Error updating notification settings: $e');
     }
   }
@@ -514,7 +514,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           );
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] get_loyalty_status RPC error: $e');
     }
 
@@ -563,7 +563,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           progressJson: progressMap[mId],
         );
       }).toList();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] Error fetching loyalty missions: $e');
       rethrow;
     }
@@ -590,7 +590,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       refCode =
           profile?['referral_code']?.toString() ??
           'PLAY-${user.id.substring(0, 6).toUpperCase()}';
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[ProfileDS] referral_code lookup error: $e');
       refCode = 'PLAY-${user.id.substring(0, 6).toUpperCase()}';
     }
@@ -618,7 +618,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
               0;
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] Error fetching referrals: $e');
     }
 
@@ -636,7 +636,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
             points += ((tx['points']) as num?)?.toInt() ?? 0;
           }
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug(
           'ProfileRemoteDataSource getReferralStats points lookup failed: $e',
         );
@@ -754,7 +754,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         status: ClaimReferralStatus.error,
         messageKey: AppStrings.somethingWentWrong,
       );
-    } catch (e) {
+    } on Object catch (e) {
       final msg = e.toString();
       AppLogger.debug('[Profile] claim_referral_code error: $msg');
       if (msg.contains('أكد الإيميل') ||
@@ -787,7 +787,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           .select('id')
           .eq('user_id', user.id);
       return (res as List).length;
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] Error fetching total bookings count: $e');
       return 0;
     }

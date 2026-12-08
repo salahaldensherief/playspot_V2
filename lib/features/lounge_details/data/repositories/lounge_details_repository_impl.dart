@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import '../../../../core/datasources/local/app_cache_local_data_source.dart';
 import '../../../../core/error/failures.dart';
@@ -37,14 +38,16 @@ class LoungeDetailsRepositoryImpl
       final cached = _cacheLocalDataSource.getCachedLoungeRooms(loungeId);
       if (cached != null && cached.isNotEmpty) {
         // Background fetch to refresh local cache
-        _remoteDataSource
-            .getRoomsByLoungeId(loungeId, categoryId: categoryId)
-            .then((rooms) {
-              if (rooms.isNotEmpty) {
-                _cacheLocalDataSource.cacheLoungeRooms(loungeId, rooms);
-              }
-            })
-            .catchError((_) {});
+        unawaited(
+          _remoteDataSource
+              .getRoomsByLoungeId(loungeId, categoryId: categoryId)
+              .then((rooms) {
+                if (rooms.isNotEmpty) {
+                  _cacheLocalDataSource.cacheLoungeRooms(loungeId, rooms);
+                }
+              })
+              .catchError((_) {}),
+        );
 
         return Right(cached);
       }
@@ -85,14 +88,16 @@ class LoungeDetailsRepositoryImpl
       final cached = _cacheLocalDataSource.getCachedLoungeMenu(loungeId);
       if (cached != null && cached.isNotEmpty) {
         // Background fetch to keep local cache updated
-        _remoteDataSource
-            .getExtras(loungeId)
-            .then((extras) {
-              if (extras.isNotEmpty) {
-                _cacheLocalDataSource.cacheLoungeMenu(loungeId, extras);
-              }
-            })
-            .catchError((_) {});
+        unawaited(
+          _remoteDataSource
+              .getExtras(loungeId)
+              .then((extras) {
+                if (extras.isNotEmpty) {
+                  _cacheLocalDataSource.cacheLoungeMenu(loungeId, extras);
+                }
+              })
+              .catchError((_) {}),
+        );
 
         return Right(cached);
       }

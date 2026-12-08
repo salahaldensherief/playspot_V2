@@ -159,7 +159,7 @@ class SupabaseErrorMapper {
     try {
       final translated = key.tr();
       return translated == key ? fallback : translated;
-    } catch (_) {
+    } on Object catch (_) {
       return fallback;
     }
   }

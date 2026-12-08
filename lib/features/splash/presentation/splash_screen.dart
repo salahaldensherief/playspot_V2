@@ -137,7 +137,7 @@ class _SplashScreenState extends State<SplashScreen>
           }
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("SPLASH_LOCATION_FETCH_ERROR: $e");
     }
   }

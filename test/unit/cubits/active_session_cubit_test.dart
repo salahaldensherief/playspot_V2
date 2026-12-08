@@ -137,9 +137,13 @@ void main() {
           ),
         ];
 
-        expectLater(cubit.stream, emitsInOrder(expectedStates));
+        final expectation = expectLater(
+          cubit.stream,
+          emitsInOrder(expectedStates),
+        );
 
         await cubit.loadActiveSession(bookingId: 'b_100');
+        await expectation;
       },
     );
 

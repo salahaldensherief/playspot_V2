@@ -100,8 +100,8 @@ void main() {
         cubit.nameController.text = 'New Name';
         cubit.phoneController.text = '01000000000';
 
-        cubit.updateProfile();
-        cubit.updateProfile(); // duplicate invocation
+        unawaited(cubit.updateProfile());
+        unawaited(cubit.updateProfile()); // duplicate invocation
 
         await Future<void>.delayed(const Duration(milliseconds: 150));
         verify(() => mockProfileRepository.updateProfile(any())).called(1);

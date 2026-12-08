@@ -33,7 +33,7 @@ class PushNotificationService {
     try {
       if (Firebase.apps.isEmpty) return null;
       return FirebaseMessaging.instance;
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -53,7 +53,7 @@ class PushNotificationService {
       final settings = await messaging.getNotificationSettings();
       _authorizationStatus = settings.authorizationStatus;
       return _authorizationStatus;
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error reading notification authorization status', e, st);
       return _authorizationStatus;
     }
@@ -114,7 +114,7 @@ class PushNotificationService {
       if (token != null) {
         await _syncToken(token);
       }
-    } catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       AppLogger.error('FCM initialization error', error, stackTrace);
     }
   }
@@ -151,7 +151,7 @@ class PushNotificationService {
       if (repo == null) return;
       await repo.updateFcmToken(token);
       _lastSyncedToken = token;
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error syncing FCM token with repository', e, st);
     }
   }
@@ -172,7 +172,7 @@ class PushNotificationService {
       await messaging.deleteToken();
       _lastSyncedToken = null;
       AppLogger.debug('[FCM] Token deleted successfully');
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error deleting FCM token', e, st);
     }
   }
@@ -191,7 +191,7 @@ class PushNotificationService {
         AppLogger.debug('FCM token fetched successfully');
       }
       return token;
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('FCM Token Error', e, st);
       return null;
     }

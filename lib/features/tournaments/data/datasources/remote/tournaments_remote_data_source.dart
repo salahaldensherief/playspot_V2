@@ -190,7 +190,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
               .map((m) => m.withTotalPrizePool(poolByTournament[m.id]))
               .toList();
         }
-      } catch (e) {
+      } on Object catch (e) {
         dev.log('[TOURNAMENTS_REMOTE] Batch prize pool fetch skipped: $e');
       }
     }
@@ -207,7 +207,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           .eq('id', tournamentId)
           .single();
       return TournamentModel.fromJson(response);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getTournamentById: $e');
       rethrow;
     }
@@ -226,7 +226,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
 
       final list = (response as List).cast<Map<String, dynamic>>();
       return list.map((json) => TournamentPrizeModel.fromJson(json)).toList();
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error fetching prizes: $e');
       return [];
     }
@@ -246,7 +246,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
 
       final list = (response as List).cast<Map<String, dynamic>>();
       return await mapTournamentMatchesWithNames(_client, tournamentId, list);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getTournamentMatches: $e');
       rethrow;
     }
@@ -271,7 +271,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         ])).single;
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getMatchById: $e');
       rethrow;
     }
@@ -294,7 +294,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(response);
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error fetching user participant: $e');
       return null;
     }
@@ -316,7 +316,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
 
       if (response == null) return null;
       return UserTournamentParticipationModel.fromJson(response);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getMyActiveTournament: $e');
       return null;
     }
@@ -341,7 +341,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(res);
       }
       return await getUserParticipant(tournamentId, currentUser.id);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC register_for_tournament error: $e');
       rethrow;
     }
@@ -390,7 +390,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(res);
       }
       return await getUserParticipant(tournamentId, userId);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC submit_tournament_payment error: $e');
       rethrow;
     }
@@ -410,7 +410,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(res);
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         '[TOURNAMENTS_REMOTE] RPC check_in_tournament_participant error: $e',
       );
@@ -464,7 +464,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           'p_proof_image_url': proofUrl,
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC submit_match_result error: $e');
       rethrow;
     }
@@ -477,7 +477,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         'confirm_match_result',
         params: {'p_match_id': matchId},
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC confirm_match_result error: $e');
       rethrow;
     }
@@ -493,7 +493,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         'dispute_match_result',
         params: {'p_match_id': matchId, 'p_reason': disputeReason},
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC dispute_match_result error: $e');
       rethrow;
     }
@@ -536,7 +536,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] get_tournament_audit_logs_page error: $e');
       return PaginatedResponse(
         items: const [],
@@ -560,7 +560,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           })
           .eq('id', currentUser.id);
-    } catch (e) {
+    } on Object {
       // Silent error for FCM token update
     }
   }
@@ -604,7 +604,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           .range(0, 99);
 
       return (response as List).cast<Map<String, dynamic>>();
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         '[TOURNAMENTS_REMOTE] Error fetching user tournament history: $e',
       );
@@ -627,7 +627,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentModel.fromJson(response.cast<String, dynamic>());
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC get_home_tournament error: $e');
       return null;
     }

@@ -35,7 +35,7 @@ class HomeMetadataLoader {
     try {
       final list = jsonDecode(raw) as List;
       return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    } catch (_) {
+    } on Object catch (_) {
       return [];
     }
   }
@@ -50,7 +50,7 @@ class HomeMetadataLoader {
             (e) => CategoryModel.fromJson(Map<String, dynamic>.from(e as Map)),
           )
           .toList();
-    } catch (_) {
+    } on Object catch (_) {
       return [];
     }
   }
@@ -156,7 +156,7 @@ class HomeMetadataLoader {
               ..sort((a, b) => b.rating.compareTo(a.rating)),
           ),
         );
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug("CACHE_LOAD_ERROR: $e");
       }
     }

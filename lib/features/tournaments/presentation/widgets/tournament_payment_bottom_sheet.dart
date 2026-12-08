@@ -124,7 +124,7 @@ class _TournamentPaymentBottomSheetState
           _receiptFile = picked;
         });
       }
-    } catch (e) {
+    } on Object catch (e) {
       if (mounted) {
         GameHudToast.show(
           context,

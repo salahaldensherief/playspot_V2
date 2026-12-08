@@ -20,7 +20,7 @@ class PlaySpotLiveActivityService {
     try {
       _isSupported = true;
       dev.log("[LiveActivity] Initialized");
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LiveActivity] Init error: $e");
     }
   }
@@ -40,7 +40,7 @@ class PlaySpotLiveActivityService {
         'endTime': endTimeTimestamp,
       });
       dev.log("[LiveActivity] Created activity with id: $activityId");
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LiveActivity] Error starting activity: $e");
     }
   }
@@ -63,7 +63,7 @@ class PlaySpotLiveActivityService {
         'endTime': endTimeTimestamp,
       });
       dev.log("[LiveActivity] Updated activity");
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LiveActivity] Error updating activity: $e");
     }
   }
@@ -79,7 +79,7 @@ class PlaySpotLiveActivityService {
       await _liveActivitiesPlugin.endActivity(_currentActivityId!);
       _currentActivityId = null;
       dev.log("[LiveActivity] Ended activity");
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LiveActivity] Error ending activity: $e");
     }
   }

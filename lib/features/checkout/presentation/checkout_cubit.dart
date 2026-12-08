@@ -398,7 +398,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     final cleanCode = code.trim().toUpperCase();
     if (cleanCode.isEmpty) return;
 
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
     await _refreshServerQuote(voucherCode: cleanCode);
   }
 
@@ -414,7 +414,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
 
   Future<void> removeVoucher() async {
     if (_inactive || _paymentInFlight || state.createdBookingId != null) return;
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     emit(state.copyWith(clearVoucher: true, status: CheckoutStatus.loading));
     await _refreshServerQuote();
   }

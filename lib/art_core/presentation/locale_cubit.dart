@@ -42,7 +42,7 @@ class LocaleCubit extends Cubit<Locale> {
       if (remoteLang == null || _normalizeLanguage(remoteLang) != currentLang) {
         await repo.updateLanguage(currentLang);
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(
         '[LocaleCubit] Failed to sync profile language after auth: $e',
       );
@@ -62,7 +62,7 @@ class LocaleCubit extends Cubit<Locale> {
         if (userId != null && userId.isNotEmpty) {
           _syncedUserIds.add(userId);
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('[LocaleCubit] Failed to sync profile language: $e');
       }
     }

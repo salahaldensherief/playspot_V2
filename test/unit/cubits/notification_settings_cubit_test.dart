@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:dartz/dartz.dart';
@@ -110,9 +111,9 @@ void main() {
     test(
       '4 & 5. rapid repeated toggles update state synchronously without race condition corruption',
       () async {
-        cubit.togglePreference('offers', false);
-        cubit.togglePreference('offers', true);
-        cubit.togglePreference('offers', false);
+        unawaited(cubit.togglePreference('offers', false));
+        unawaited(cubit.togglePreference('offers', true));
+        unawaited(cubit.togglePreference('offers', false));
 
         await Future<void>.delayed(const Duration(milliseconds: 50));
         expect(cubit.state.offersPromotions, isFalse);

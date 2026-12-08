@@ -40,7 +40,7 @@ class BookingTimelineItemModel extends BookingTimelineItem {
         if (decoded is Map) {
           parsedPayload = Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {
+      } on Object catch (_) {
         parsedPayload = null;
       }
     }

@@ -342,7 +342,7 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
       }
 
       if (extractedItems.isNotEmpty) return extractedItems;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         "Error querying canteen_orders: $e, falling back to booking_items",
       );
@@ -371,7 +371,7 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
           'p_additional_cost': additionalCost,
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       final errorStr = e.toString();
       if (errorStr.contains('BOOKING_EXTENSION_CONFLICT') ||
           errorStr.contains('conflict') ||

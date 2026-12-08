@@ -32,7 +32,7 @@ class DirectionsButtonState extends State<DirectionsButton> {
         lng: point.longitude,
       );
       if (!success) _error('directions_open_failed');
-    } catch (_) {
+    } on Object catch (_) {
       _error('directions_open_failed');
     } finally {
       if (mounted) setState(() => _launching = false);

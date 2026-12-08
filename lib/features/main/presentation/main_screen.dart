@@ -161,7 +161,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       }
       // Always refresh active session check
       context.read<ActiveSessionCubit>().loadActiveSession();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug("AUTO_REFRESH_ERROR: $e");
     }
   }
@@ -205,7 +205,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           listener: (context, state) {
             try {
               context.pushNamed(RouterKeys.activeSession);
-            } catch (e) {
+            } on Object catch (e) {
               AppLogger.debug('Active session navigation skipped: $e');
             }
           },

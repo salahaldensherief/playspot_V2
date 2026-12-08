@@ -161,7 +161,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
         return cost;
       });
       return quotedCost;
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -179,7 +179,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     _confirmedReviews.add(bookingId);
     try {
       await _preferences.addConfirmedReviewedBooking(bookingId);
-    } catch (_) {
+    } on Object catch (_) {
       // The backend review has already succeeded; local cache is best effort.
       dev.log('[LIVESESSION_CUBIT] Review persisted; local cache write failed');
     }
@@ -299,7 +299,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
           expiryTime: deviceAdjustedEndTime,
         );
       }
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[LIVESESSION_CUBIT] Live activity sync skipped: $e');
     }
   }

@@ -79,7 +79,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         if (map.containsKey('message')) {
           return map['message'].toString();
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('AuthRemoteDataSource JSON message parse failed: $e');
       }
     }
@@ -145,7 +145,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         throw const EmailAlreadyInUseException();
       }
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -188,7 +188,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       ).copyWith(name: params.name, phone: params.phone, avatarUrl: avatarUrl);
     } on AuthException catch (e) {
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -199,7 +199,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       await _supabase.auth.resend(type: OtpType.signup, email: email);
     } on AuthException catch (e) {
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -255,7 +255,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
             data: {'phone': params.phone, 'avatar_url': ?finalAvatarUrl},
           ),
         );
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('[Auth] Error updating Auth user metadata: $e');
       }
 
@@ -269,7 +269,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       return updatedUser;
     } on AppException {
       rethrow;
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -345,7 +345,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
             'Failed to send recovery email. Please check your Supabase SMTP configuration or rate limit.';
       }
       throw AppException(msg, code: e.statusCode);
-    } catch (e, stackTrace) {
+    } on Object catch (e, stackTrace) {
       AppLogger.debug(' [Auth] Unexpected error sending reset email: $e');
       AppLogger.debug('stack: $stackTrace');
       throw AppException(
@@ -369,7 +369,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
     } on AuthException catch (e) {
       AppLogger.debug(' [Auth] AuthException verifying OTP: ${e.message}');
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Auth] Unexpected error verifying OTP: $e');
       throw AppException('Invalid or expired code.');
     }
@@ -381,7 +381,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       await _supabase.auth.updateUser(UserAttributes(password: newPassword));
     } on AuthException catch (e) {
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -405,7 +405,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
     } on AuthException catch (e) {
       AppLogger.debug(' [Auth] AuthException during deletion: ${e.message}');
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Auth] Unexpected error during deletion: $e');
       throw AppException(e.toString());
     }

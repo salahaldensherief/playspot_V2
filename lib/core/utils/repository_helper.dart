@@ -26,7 +26,7 @@ mixin RepositoryHelper {
       return Left(ServerFailure(e.message));
     } on AppException catch (e) {
       return Left(ServerFailure(e.message));
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(e.toString()));
     }
   }

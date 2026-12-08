@@ -34,7 +34,7 @@ class GameHudToast extends StatefulWidget {
       if (overlayState == null && context != null && context.mounted) {
         try {
           overlayState = Overlay.maybeOf(context);
-        } catch (_) {
+        } on Object catch (_) {
           overlayState = null;
         }
       }

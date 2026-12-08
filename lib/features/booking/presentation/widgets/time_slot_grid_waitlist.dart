@@ -19,14 +19,16 @@ extension _TimeSlotWaitlist on _TimeSlotGridState {
           ? AppStrings.waitlistExplain
           : AppStrings.waitlistCancelExplain;
 
-      AppDialog.show(
-        context,
-        type: AppDialogType.confirm,
-        title: titleKey,
-        description: descKey,
-        confirmText: titleKey,
-        cancelText: AppStrings.cancel,
-        onConfirm: () => _executeWaitlistAction(cubit, slot, activeId),
+      unawaited(
+        AppDialog.show(
+          context,
+          type: AppDialogType.confirm,
+          title: titleKey,
+          description: descKey,
+          confirmText: titleKey,
+          cancelText: AppStrings.cancel,
+          onConfirm: () => _executeWaitlistAction(cubit, slot, activeId),
+        ),
       );
     } finally {
       _waitlistBusy = false;

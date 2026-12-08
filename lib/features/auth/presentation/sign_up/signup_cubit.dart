@@ -39,7 +39,7 @@ class SignupCubit extends Cubit<SignupState> {
       if (pendingCode.isNotEmpty) {
         referralCodeController.text = pendingCode;
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('SignupCubit pending referral code read failed: $e');
     }
   }
@@ -144,8 +144,8 @@ class SignupCubit extends Cubit<SignupState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         AppLogger.error("SIGNUP_CUBIT_ERROR: ${failure.message}");
         if (!isClosed) {
           emit(
@@ -204,8 +204,8 @@ class SignupCubit extends Cubit<SignupState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         AppLogger.error("SIGNUP_CUBIT_ERROR (OTP): ${failure.message}");
         if (!isClosed) {
           emit(
@@ -261,8 +261,8 @@ class SignupCubit extends Cubit<SignupState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (isClosed) return;
         if (failure.message.contains('cancelled') ||
             failure.message.contains('GoogleSignInCancelledException')) {
@@ -305,8 +305,8 @@ class SignupCubit extends Cubit<SignupState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (isClosed) return;
         AppLogger.error("SIGNUP_CUBIT_ERROR (Facebook): ${failure.message}");
         emit(
@@ -352,8 +352,8 @@ class SignupCubit extends Cubit<SignupState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (isClosed) return;
         AppLogger.error("SIGNUP_CUBIT_ERROR (Complete): ${failure.message}");
         emit(

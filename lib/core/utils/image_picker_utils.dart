@@ -23,7 +23,7 @@ class ImagePickerUtils {
       if (picked != null) {
         return picked;
       }
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('ImagePickerUtils.pickAndCompressXFile failed: $e');
     }
     return null;

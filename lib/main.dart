@@ -161,13 +161,13 @@ void _initPostAppServices() {
         .catchError((Object e, StackTrace st) {
           AppLogger.error('NOTIFICATION INIT ERROR', e, st);
         });
-  } catch (e, st) {
+  } on Object catch (e, st) {
     AppLogger.error('POST APP NOTIFICATION INIT EXCEPTION', e, st);
   }
 
   try {
     unawaited(sl<AppCacheLocalDataSource>().hydratePersonalCache());
-  } catch (e, st) {
+  } on Object catch (e, st) {
     AppLogger.error('PERSONAL CACHE HYDRATION EXCEPTION', e, st);
   }
 
@@ -176,7 +176,7 @@ void _initPostAppServices() {
     sl<DeepLinkService>().attachToRouteInformationProvider(
       _appRouter.router.routeInformationProvider,
     );
-  } catch (e, st) {
+  } on Object catch (e, st) {
     AppLogger.error('DEEP LINK LISTENER INIT EXCEPTION', e, st);
   }
 
@@ -187,7 +187,7 @@ void _initPostAppServices() {
     ) {
       AppLogger.error('LIVE ACTIVITY INIT ERROR', e, st);
     });
-  } catch (e, st) {
+  } on Object catch (e, st) {
     AppLogger.error('LIVE ACTIVITY INIT EXCEPTION', e, st);
   }
 }

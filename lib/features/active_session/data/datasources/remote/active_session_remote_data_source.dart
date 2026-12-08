@@ -139,7 +139,7 @@ class ActiveSessionRemoteDataSourceImpl
           }
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         "[LIVESESSION_DS] RPC get_active_session_details failed: $e, falling back to selectQuery",
       );
@@ -163,7 +163,7 @@ class ActiveSessionRemoteDataSourceImpl
           "[LIVESESSION_DS] GET_ACTIVE_SESSION SUCCESS: bookingId=${model.bookingId}, status=${model.status}",
         );
         return model;
-      } catch (e) {
+      } on Object catch (e) {
         dev.log(
           "[LIVESESSION_DS] Fetching specific booking $bookingId error: $e",
         );
@@ -194,7 +194,7 @@ class ActiveSessionRemoteDataSourceImpl
         );
         return activeModel;
       }
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] Fetching active in_progress session error: $e");
       rethrow;
     }
@@ -215,7 +215,7 @@ class ActiveSessionRemoteDataSourceImpl
         if (fullSession != null && !controller.isClosed) {
           controller.add(fullSession);
         }
-      } catch (e) {
+      } on Object catch (e) {
         dev.log(
           "[LIVESESSION_DS] Error fetching active session in stream for $bookingId: $e",
         );
@@ -266,7 +266,7 @@ class ActiveSessionRemoteDataSourceImpl
               "[LIVESESSION_DS] Realtime channel booking_$bookingId status: $status ${error ?? ''}",
             );
           });
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         "[LIVESESSION_DS] Error initializing channel booking_$bookingId: $e",
       );
@@ -319,7 +319,7 @@ class ActiveSessionRemoteDataSourceImpl
           'p_requested_minutes': requestedMinutes,
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] REQUEST_BOOKING_EXTENSION RPC error: $e");
       final errorStr = e.toString();
       if (errorStr.contains('BOOKING_EXTENSION_CONFLICT') ||
@@ -356,7 +356,7 @@ class ActiveSessionRemoteDataSourceImpl
         return (res['extension_cost'] as num?)?.toDouble();
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] QUOTE_BOOKING_EXTENSION RPC error: $e");
       return null;
     }
@@ -403,7 +403,7 @@ class ActiveSessionRemoteDataSourceImpl
         return CanteenMenuData.fromJson(Map<String, dynamic>.from(response));
       }
       return const CanteenMenuData();
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] GET_CANTEEN_MENU ERROR: $e");
       final legacy = await getLoungeMenu(loungeId);
       return CanteenMenuData(extras: legacy);
@@ -431,7 +431,7 @@ class ActiveSessionRemoteDataSourceImpl
             .toList();
       }
       return const [];
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] GET_UPSELL_SUGGESTIONS ERROR: $e");
       return const [];
     }
@@ -459,7 +459,7 @@ class ActiveSessionRemoteDataSourceImpl
           'p_amount': amount,
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] RECORD_UPSELL_EVENT ERROR: $e");
     }
   }
@@ -478,7 +478,7 @@ class ActiveSessionRemoteDataSourceImpl
           .toList();
       dev.log("[LIVESESSION_DS] GET_LOUNGE_MENU SUCCESS: ${menu.length} items");
       return menu;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] GET_LOUNGE_MENU ERROR: $e");
       return [];
     }
@@ -540,7 +540,7 @@ class ActiveSessionRemoteDataSourceImpl
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] get_active_lounge_requests_page error: $e");
       return PaginatedResponse(
         items: const [],

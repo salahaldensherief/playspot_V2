@@ -81,10 +81,10 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
     bool isArabic = false;
     try {
       isArabic = context.locale.languageCode == 'ar';
-    } catch (_) {
+    } on Object catch (_) {
       try {
         isArabic = Localizations.localeOf(context).languageCode == 'ar';
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('OrderSummaryCard locale lookup skipped: $e');
       }
     }
@@ -92,7 +92,7 @@ class _OrderSummaryCardState extends State<OrderSummaryCard> {
     String currency = widget.currencySymbol ?? 'EGP';
     try {
       currency = widget.currencySymbol ?? AppStrings.egp.tr();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('OrderSummaryCard currency fallback to EGP: $e');
     }
 

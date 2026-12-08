@@ -45,7 +45,7 @@ class NotificationsRemoteDataSourceImpl
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("FETCH_NOTIFICATIONS_ERROR: $e");
       rethrow;
     }
@@ -108,12 +108,15 @@ class NotificationsRemoteDataSourceImpl
               );
             }
           });
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("Realtime subscription exception: $e");
     }
 
     controller.onCancel = () {
       _cleanupRealtime();
+      if (!controller.isClosed) {
+        controller.close();
+      }
     };
 
     return controller.stream;
@@ -124,7 +127,7 @@ class NotificationsRemoteDataSourceImpl
     if (channel != null) {
       try {
         _client.removeChannel(channel);
-      } catch (e) {
+      } on Object catch (e) {
         dev.log('NotificationsRemoteDataSource removeChannel failed: $e');
       }
       _channel = null;

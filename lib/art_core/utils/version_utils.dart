@@ -15,7 +15,7 @@ class VersionUtils {
         if (v1[i] > v2[i]) return 1;
       }
       return 0;
-    } catch (_) {
+    } on Object catch (_) {
       return 0;
     }
   }

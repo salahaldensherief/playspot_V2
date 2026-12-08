@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import '../../../../core/datasources/local/app_cache_local_data_source.dart';
 import '../../../../core/error/failures.dart';
@@ -42,14 +43,16 @@ class HomeRepositoryImpl with RepositoryHelper implements HomeRepository {
       final cached = _cacheLocalDataSource.getCachedPromotions();
       if (cached != null && cached.isNotEmpty) {
         // Background fetch to keep cache fresh
-        _remoteDataSource
-            .getPromotions(loungeId: loungeId)
-            .then((promos) {
-              if (promos.isNotEmpty) {
-                _cacheLocalDataSource.cachePromotions(promos);
-              }
-            })
-            .catchError((_) {});
+        unawaited(
+          _remoteDataSource
+              .getPromotions(loungeId: loungeId)
+              .then((promos) {
+                if (promos.isNotEmpty) {
+                  _cacheLocalDataSource.cachePromotions(promos);
+                }
+              })
+              .catchError((_) {}),
+        );
 
         return Right(cached);
       }
@@ -85,14 +88,16 @@ class HomeRepositoryImpl with RepositoryHelper implements HomeRepository {
       final cached = _cacheLocalDataSource.getCachedCategories();
       if (cached != null && cached.isNotEmpty) {
         // Background fetch to keep cache fresh
-        _remoteDataSource
-            .getCategories()
-            .then((categories) {
-              if (categories.isNotEmpty) {
-                _cacheLocalDataSource.cacheCategories(categories);
-              }
-            })
-            .catchError((_) {});
+        unawaited(
+          _remoteDataSource
+              .getCategories()
+              .then((categories) {
+                if (categories.isNotEmpty) {
+                  _cacheLocalDataSource.cacheCategories(categories);
+                }
+              })
+              .catchError((_) {}),
+        );
 
         return Right(cached);
       }
@@ -126,14 +131,16 @@ class HomeRepositoryImpl with RepositoryHelper implements HomeRepository {
       final cached = _cacheLocalDataSource.getCachedLoungeProfile(id);
       if (cached != null) {
         // Background fetch to keep cache fresh
-        _remoteDataSource
-            .getLoungeById(id)
-            .then((lounge) {
-              if (lounge != null) {
-                _cacheLocalDataSource.cacheLoungeProfile(id, lounge);
-              }
-            })
-            .catchError((_) {});
+        unawaited(
+          _remoteDataSource
+              .getLoungeById(id)
+              .then((lounge) {
+                if (lounge != null) {
+                  _cacheLocalDataSource.cacheLoungeProfile(id, lounge);
+                }
+              })
+              .catchError((_) {}),
+        );
 
         return Right(cached);
       }

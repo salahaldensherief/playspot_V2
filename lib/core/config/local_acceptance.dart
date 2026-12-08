@@ -45,7 +45,7 @@ void validateLocalAcceptancePublicKey({
         return;
       }
     }
-  } catch (_) {
+  } on Object catch (_) {
     /* Invalid public configuration fails closed below. */
   }
   throw StateError(

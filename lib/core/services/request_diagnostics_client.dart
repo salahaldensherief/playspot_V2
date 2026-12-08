@@ -22,7 +22,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
     // Diagnostics must never make a successful operation fail.
     try {
       _sink('[NET] ${jsonEncode(event)}');
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   String _operation(Uri uri) {
@@ -54,7 +54,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
           return code;
         }
       }
-    } catch (_) {}
+    } on Object catch (_) {}
     return null;
   }
 
@@ -106,7 +106,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
         persistentConnection: response.persistentConnection,
         reasonPhrase: response.reasonPhrase,
       );
-    } catch (error) {
+    } on Object catch (error) {
       _emit({
         ...context,
         'phase': 'transport_error',
@@ -137,7 +137,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
         yield chunk;
       }
       complete = true;
-    } catch (error) {
+    } on Object catch (error) {
       failed = true;
       _emit({
         ...context,

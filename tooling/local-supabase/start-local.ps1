@@ -35,8 +35,8 @@ if(@($running|Where-Object {$_ -like 'supabase_*_playspot-acceptance-20261030'})
 & (Join-Path $PSScriptRoot 'stack.ps1') verify
 $server=Join-Path $PSScriptRoot 'local-web-server.mjs'
 $node=(Get-Command node.exe -ErrorAction Stop).Source
-foreach($app in @(@{root=$DashboardRoot;mode='dashboard';port=51651},@{root=$mobileRoot;mode='mobile';port=51652})){
-  if(-not(Test-Path (Join-Path $app.root 'build/web/index.html'))){throw 'Prepared main application build missing; do not serve a fixture instead'}
+foreach($app in @(@{root=$DashboardRoot;mode='dashboard';port=51651})){
+  if(-not(Test-Path (Join-Path $app.root 'build/web/index.html'))){throw 'Prepared dashboard web build missing; do not serve a fixture instead'}
   if(-not(Test-LocalPort $app.port)){
     $arguments='"'+$server+'" "'+(Join-Path $app.root 'build/web')+'" '+$app.mode
     Start-OwnedProcess $node $arguments $app.mode

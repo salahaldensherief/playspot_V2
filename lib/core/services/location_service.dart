@@ -176,7 +176,7 @@ class LocationServiceImpl implements LocationService {
         return const LocationFixResult(
           status: LocationFixStatus.staleOrInaccurate,
         );
-      } catch (e) {
+      } on Object catch (e) {
         log(
           "LOCATION_SERVICE: getCurrentPosition failed ($e), trying last known position",
         );
@@ -191,7 +191,7 @@ class LocationServiceImpl implements LocationService {
           status: LocationFixStatus.staleOrInaccurate,
         );
       }
-    } catch (e) {
+    } on Object catch (e) {
       log("LOCATION_SERVICE_ERROR: $e");
       return const LocationFixResult(status: LocationFixStatus.unavailable);
     }
@@ -208,11 +208,11 @@ class LocationServiceImpl implements LocationService {
     try {
       // Timeout to prevent long waiting on bad networks
       final Geocoding geocoding = Geocoding();
-      List<Placemark> placemarks = await geocoding
+      final List<Placemark> placemarks = await geocoding
           .placemarkFromCoordinates(lat, lng)
           .timeout(const Duration(seconds: 3));
       if (placemarks.isNotEmpty) {
-        Placemark place = placemarks[0];
+        final Placemark place = placemarks[0];
         // Smart formatting: Priority to neighborhood then city
         final area =
             place.subLocality ?? place.locality ?? place.administrativeArea;
@@ -223,7 +223,7 @@ class LocationServiceImpl implements LocationService {
         return area ?? city ?? "Unknown Location";
       }
       return null;
-    } catch (e) {
+    } on Object {
       // Don't log full error for network-related geocoding issues
       log(
         "GEOCODING_INFO: Could not resolve address (Check network/Simulator)",

@@ -37,7 +37,7 @@ class TournamentsFeedCubit extends Cubit<TournamentsFeedState> {
     Position? position;
     try {
       position = await _locationService.getCurrentLocation();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('TournamentsFeedCubit location lookup skipped: $e');
     }
     if (isClosed || requestGeneration != _requestGeneration) return;

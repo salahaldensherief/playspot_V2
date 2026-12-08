@@ -29,7 +29,7 @@ class DirectionsServiceImpl implements DirectionsService {
     ]) {
       try {
         if (await launcher.launch(uri, mode)) return true;
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('DirectionsServiceImpl launch($mode) failed: $e');
       }
     }

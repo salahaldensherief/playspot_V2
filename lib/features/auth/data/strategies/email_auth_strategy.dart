@@ -43,7 +43,7 @@ class EmailAuthStrategy implements AuthStrategy {
         throw const InvalidCredentialsException();
       }
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       if (e is AppException) rethrow;
       throw AppException(e.toString());
     }
@@ -64,7 +64,7 @@ class EmailAuthStrategy implements AuthStrategy {
         if (map.containsKey('message')) {
           return map['message'].toString();
         }
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('EmailAuthStrategy JSON message parse failed: $e');
       }
     }

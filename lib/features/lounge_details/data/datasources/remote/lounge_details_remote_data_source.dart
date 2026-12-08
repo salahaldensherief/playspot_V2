@@ -50,7 +50,7 @@ class LoungeDetailsRemoteDataSourceImpl
 
       if (response != null) return RoomModel.fromJson(response);
       return null;
-    } catch (e) {
+    } on Object {
       try {
         final fallback = await _client
             .from('rooms')
@@ -60,7 +60,7 @@ class LoungeDetailsRemoteDataSourceImpl
             .maybeSingle();
         if (fallback != null) return RoomModel.fromJson(fallback);
         return null;
-      } catch (_) {
+      } on Object catch (_) {
         rethrow;
       }
     }
@@ -110,7 +110,7 @@ class LoungeDetailsRemoteDataSourceImpl
           }
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[ROOMS_DS] ROOM_PROMO_HYDRATION_ERROR: $e");
     }
 
@@ -141,7 +141,7 @@ class LoungeDetailsRemoteDataSourceImpl
       return response
           .map((item) => RoomModel.fromJson(Map<String, dynamic>.from(item)))
           .toList();
-    } catch (e) {
+    } on Object catch (e) {
       // An unfiltered fallback cannot prove that a room supports the requested
       // activity/game. Keep the selection and expose its failed server lookup.
       if (hasFilter) rethrow;
@@ -149,7 +149,7 @@ class LoungeDetailsRemoteDataSourceImpl
         "[ROOMS_DS] Booking room catalog RPC failed: $e, trying direct fallback query",
       );
       try {
-        var fallbackQuery = _client
+        final fallbackQuery = _client
             .from('rooms')
             .select('*, space_types(name, label), promotions(*)')
             .eq('lounge_id', loungeId)
@@ -157,12 +157,12 @@ class LoungeDetailsRemoteDataSourceImpl
             .neq('status', 'deleted');
         final response = await fallbackQuery;
         return await _hydrateRoomsWithPromotions(loungeId, response as List);
-      } catch (fallbackError) {
+      } on Object catch (fallbackError) {
         dev.log(
           "[ROOMS_DS] Error on secondary query: $fallbackError, trying plain select",
         );
         try {
-          var plainQuery = _client
+          final plainQuery = _client
               .from('rooms')
               .select('*, space_types(name, label)')
               .eq('lounge_id', loungeId)
@@ -170,7 +170,7 @@ class LoungeDetailsRemoteDataSourceImpl
               .neq('status', 'deleted');
           final response = await plainQuery;
           return await _hydrateRoomsWithPromotions(loungeId, response as List);
-        } catch (finalError) {
+        } on Object catch (finalError) {
           dev.log("[ROOMS_DS] Final rooms query error: $finalError");
           return [];
         }
@@ -245,7 +245,7 @@ class LoungeDetailsRemoteDataSourceImpl
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         "[REVIEWS_DS] get_lounge_reviews_page error: $e, fallback to getLoungeReviews",
       );
@@ -290,7 +290,7 @@ class LoungeDetailsRemoteDataSourceImpl
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LOUNGE_DS] get_lounge_role_permissions_page error: $e");
       return PaginatedResponse(
         items: const [],
@@ -310,7 +310,7 @@ class LoungeDetailsRemoteDataSourceImpl
           .map((e) {
             try {
               return ReviewModel.fromJson(Map<String, dynamic>.from(e));
-            } catch (err) {
+            } on Object catch (err) {
               dev.log("[REVIEWS_DS] Review parse error: $err for item $e");
               return null;
             }
@@ -368,7 +368,7 @@ class LoungeDetailsRemoteDataSourceImpl
             }
             return r;
           }).toList();
-        } catch (e) {
+        } on Object catch (e) {
           dev.log("[REVIEWS_DS] Profiles hydration error: $e");
         }
       }
@@ -387,7 +387,7 @@ class LoungeDetailsRemoteDataSourceImpl
           .order('created_at', ascending: false);
       final result = await processAndHydrate(res as List);
       combinedReviews.addAll(result);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[REVIEWS_DS] lounge_reviews flat select error: $e");
       rethrow;
     }

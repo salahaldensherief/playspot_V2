@@ -20,7 +20,7 @@ class HomeLocationTracker {
     try {
       final saved = pref.savedCoordinates();
       if (saved != null) return saved;
-    } catch (_) {}
+    } on Object catch (_) {}
     return GeoCoordinates.fromPair(pref.latitude(), pref.longitude());
   }
 
@@ -44,7 +44,7 @@ class HomeLocationTracker {
     _writes = write.catchError((Object error) {});
     try {
       await write;
-    } catch (_) {
+    } on Object catch (_) {
       return false;
     }
     if (token != _saveToken) return false;

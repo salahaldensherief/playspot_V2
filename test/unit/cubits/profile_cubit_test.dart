@@ -163,8 +163,8 @@ void main() {
         });
 
         // Rapid double tap
-        cubit.redeemPoints('opt_1');
-        cubit.redeemPoints('opt_1');
+        unawaited(cubit.redeemPoints('opt_1'));
+        unawaited(cubit.redeemPoints('opt_1'));
 
         await Future<void>.delayed(const Duration(milliseconds: 150));
         verify(() => mockProfileRepository.redeemPoints('opt_1')).called(1);
@@ -180,8 +180,8 @@ void main() {
         });
 
         // Rapid double tap
-        cubit.logout();
-        cubit.logout();
+        unawaited(cubit.logout());
+        unawaited(cubit.logout());
 
         await Future<void>.delayed(const Duration(milliseconds: 150));
         verify(() => mockAuthRepository.signOut()).called(1);

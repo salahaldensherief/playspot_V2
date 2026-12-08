@@ -278,7 +278,7 @@ class ReferralCard extends StatelessWidget {
     final message = AppStrings.shareMessage.tr(args: [code]);
     try {
       await SharePlus.instance.share(ShareParams(text: message));
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Referral] Share error: $e');
       if (context.mounted) {
         _copyCode(context, code);
