@@ -232,6 +232,23 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
   }
 
   @override
+  Future<Either<Failure, String?>> findRecentUserBookingId({
+    required String userId,
+    required String roomId,
+    required DateTime date,
+    Duration window = const Duration(minutes: 10),
+  }) {
+    return callRepository(
+      () => _remoteDataSource.findRecentUserBookingId(
+        userId: userId,
+        roomId: roomId,
+        date: date,
+        window: window,
+      ),
+    );
+  }
+
+  @override
   Future<Either<Failure, BookingPriceQuote>> quoteBookingPrice({
     required String roomId,
     required String date,

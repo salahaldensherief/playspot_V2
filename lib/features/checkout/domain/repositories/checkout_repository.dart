@@ -23,6 +23,12 @@ abstract class CheckoutRepository {
     String? transactionReference,
   });
 
+  Future<Either<Failure, String?>> findRecentUserBookingId({
+    required String roomId,
+    required DateTime date,
+    Duration window = const Duration(minutes: 10),
+  });
+
   Future<Either<Failure, Map<String, dynamic>>> acquireBookingHold({
     required List<String> roomIds,
     required DateTime startTime,
