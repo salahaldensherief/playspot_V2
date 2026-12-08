@@ -39,8 +39,15 @@ jobs:
         with:
           version: v3.5.0
 
-      - name: Install age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Install age v1.4.0
+        run: |
+          curl -fsSL -o /tmp/age-v1.4.0-linux-amd64.tar.gz \
+            https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  /tmp/age-v1.4.0-linux-amd64.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/age-v1.4.0-linux-amd64.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/age/age /tmp/age/age-keygen /usr/local/bin/
+          rm -rf /tmp/age /tmp/age-v1.4.0-linux-amd64.tar.gz
+          age --version
 
       - name: Capture the backup
         run: bash supabase/backup/backup.sh "$RUNNER_TEMP/archive"
