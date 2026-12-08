@@ -43,11 +43,15 @@ void main() {
         secureMap[key] = value;
       }
     });
-    when(() => secureStorage.read(key: any(named: 'key'))).thenAnswer((inv) async {
+    when(() => secureStorage.read(key: any(named: 'key'))).thenAnswer((
+      inv,
+    ) async {
       final key = inv.namedArguments[#key] as String;
       return secureMap[key];
     });
-    when(() => secureStorage.delete(key: any(named: 'key'))).thenAnswer((inv) async {
+    when(() => secureStorage.delete(key: any(named: 'key'))).thenAnswer((
+      inv,
+    ) async {
       final key = inv.namedArguments[#key] as String;
       secureMap.remove(key);
     });
@@ -127,33 +131,39 @@ void main() {
       expect(localDataSource.getCachedLoungeMenu('lounge_123'), isNull);
     });
 
-    test('Q-09: personal bookings are stored in secure storage (never plaintext SharedPreferences) and expire after TTL', () async {
-      await localDataSource.cacheMyBookings([testBooking]);
+    test(
+      'Q-09: personal bookings are stored in secure storage (never plaintext SharedPreferences) and expire after TTL',
+      () async {
+        await localDataSource.cacheMyBookings([testBooking]);
 
-      // Plaintext SharedPreferences must NOT contain personal booking cache
-      expect(prefs.getString(CachingKey.myBookingsCache), isNull);
-      expect(secureMap[CachingKey.myBookingsCache], isNotNull);
-      expect(localDataSource.getCachedMyBookings()?.length, 1);
+        // Plaintext SharedPreferences must NOT contain personal booking cache
+        expect(prefs.getString(CachingKey.myBookingsCache), isNull);
+        expect(secureMap[CachingKey.myBookingsCache], isNotNull);
+        expect(localDataSource.getCachedMyBookings()?.length, 1);
 
-      // Expired personal booking cache is not served
-      currentTime = currentTime.add(const Duration(minutes: 6));
-      expect(localDataSource.getCachedMyBookings(), isNull);
-    });
+        // Expired personal booking cache is not served
+        currentTime = currentTime.add(const Duration(minutes: 6));
+        expect(localDataSource.getCachedMyBookings(), isNull);
+      },
+    );
 
-    test('Q-09: hydratePersonalCache restores non-expired encrypted bookings on cold start', () async {
-      await localDataSource.cacheMyBookings([testBooking]);
+    test(
+      'Q-09: hydratePersonalCache restores non-expired encrypted bookings on cold start',
+      () async {
+        await localDataSource.cacheMyBookings([testBooking]);
 
-      // Simulate cold start with a fresh instance reading the same secure storage
-      final coldStartCache = AppCacheLocalDataSourceImpl(
-        prefs: prefs,
-        secureStorage: secureStorage,
-        now: () => currentTime,
-      );
-      expect(coldStartCache.getCachedMyBookings(), isNull);
-      await coldStartCache.hydratePersonalCache();
-      expect(coldStartCache.getCachedMyBookings()?.length, 1);
-      expect(coldStartCache.getCachedMyBookings()?.first.id, 'bk_1');
-    });
+        // Simulate cold start with a fresh instance reading the same secure storage
+        final coldStartCache = AppCacheLocalDataSourceImpl(
+          prefs: prefs,
+          secureStorage: secureStorage,
+          now: () => currentTime,
+        );
+        expect(coldStartCache.getCachedMyBookings(), isNull);
+        await coldStartCache.hydratePersonalCache();
+        expect(coldStartCache.getCachedMyBookings()?.length, 1);
+        expect(coldStartCache.getCachedMyBookings()?.first.id, 'bk_1');
+      },
+    );
 
     test('invalidates Lounge Profile on mutation', () async {
       await localDataSource.cacheLoungeProfile('lounge_123', testLounge);
@@ -172,20 +182,23 @@ void main() {
       expect(cachedCats?.first.nameEn, 'PlayStation');
     });
 
-    test('Q-09: clearAllCache removes catalog, secure personal bookings, and media caches on logout', () async {
-      await localDataSource.cacheLoungeProfile('lounge_123', testLounge);
-      await localDataSource.cacheLoungeMenu('lounge_123', [testExtra]);
-      await localDataSource.cacheCategories([testCategory]);
-      await localDataSource.cacheMyBookings([testBooking]);
+    test(
+      'Q-09: clearAllCache removes catalog, secure personal bookings, and media caches on logout',
+      () async {
+        await localDataSource.cacheLoungeProfile('lounge_123', testLounge);
+        await localDataSource.cacheLoungeMenu('lounge_123', [testExtra]);
+        await localDataSource.cacheCategories([testCategory]);
+        await localDataSource.cacheMyBookings([testBooking]);
 
-      await localDataSource.clearAllCache();
+        await localDataSource.clearAllCache();
 
-      expect(localDataSource.getCachedLoungeProfile('lounge_123'), null);
-      expect(localDataSource.getCachedLoungeMenu('lounge_123'), null);
-      expect(localDataSource.getCachedCategories(), null);
-      expect(localDataSource.getCachedMyBookings(), null);
-      expect(secureMap[CachingKey.myBookingsCache], isNull);
-      expect(mediaCleared, isTrue);
-    });
+        expect(localDataSource.getCachedLoungeProfile('lounge_123'), null);
+        expect(localDataSource.getCachedLoungeMenu('lounge_123'), null);
+        expect(localDataSource.getCachedCategories(), null);
+        expect(localDataSource.getCachedMyBookings(), null);
+        expect(secureMap[CachingKey.myBookingsCache], isNull);
+        expect(mediaCleared, isTrue);
+      },
+    );
   });
 }

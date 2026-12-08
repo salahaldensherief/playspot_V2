@@ -101,9 +101,8 @@ class TournamentMatchCubit extends Cubit<TournamentMatchState> {
             proofFile: state.proofFile,
           ).timeout(
             const Duration(seconds: 30),
-            onTimeout: () => Left(
-              ServerFailure(AppStrings.somethingWentWrong.tr()),
-            ),
+            onTimeout: () =>
+                Left(ServerFailure(AppStrings.somethingWentWrong.tr())),
           );
 
       result.fold(

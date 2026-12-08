@@ -179,11 +179,7 @@ class ReferralCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      TablerIcons.ticket,
-                      color: colors.accent,
-                      size: 18.sp,
-                    ),
+                    Icon(TablerIcons.ticket, color: colors.accent, size: 18.sp),
                     SizedBox(width: 10.w),
                     Expanded(
                       child: AppText(

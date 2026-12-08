@@ -261,11 +261,7 @@ class RedeemPointsScreen extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.stars_rounded,
-                    color: colors.warning,
-                    size: 14.sp,
-                  ),
+                  Icon(Icons.stars_rounded, color: colors.warning, size: 14.sp),
                   SizedBox(width: 4.w),
                   AppText(
                     text: '${option.pointsCost}',
@@ -294,10 +290,7 @@ class RedeemPointsScreen extends StatelessWidget {
                           color: colors.accent.withValues(alpha: 0.25),
                         ),
                       ),
-                      child: PlaySpotSvgIcon(
-                        rewardSvg,
-                        size: 28.sp,
-                      ),
+                      child: PlaySpotSvgIcon(rewardSvg, size: 28.sp),
                     ),
                     SizedBox(width: 14.w),
                     Expanded(

@@ -236,10 +236,8 @@ class _BookingCardState extends State<BookingCard> {
     final paymentStatus = widget.booking.paymentStatus.toLowerCase();
     final (Color payColor, String payText) = switch (paymentStatus) {
       'paid' => (colors.success, AppStrings.paid.tr()),
-      'partial' || 'partially_paid' => (
-        colors.accent,
-        AppStrings.partiallyPaid.tr(),
-      ),
+      'partial' ||
+      'partially_paid' => (colors.accent, AppStrings.partiallyPaid.tr()),
       'refunded' => (colors.secondaryAccent, AppStrings.refunded.tr()),
       'pending' => (colors.warning, AppStrings.verificationPending.tr()),
       _ => (colors.warning, AppStrings.unpaid.tr()),
@@ -310,8 +308,7 @@ class _BookingCardState extends State<BookingCard> {
     if (reason == null || reason.isEmpty) {
       return const SizedBox.shrink();
     }
-    final isRejection =
-        rejectionReason != null && rejectionReason.isNotEmpty;
+    final isRejection = rejectionReason != null && rejectionReason.isNotEmpty;
 
     return Container(
       width: double.infinity,

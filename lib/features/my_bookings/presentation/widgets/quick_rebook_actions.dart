@@ -32,9 +32,7 @@ class QuickRebookActions extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.accentSoft,
             borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(
-              color: colors.accent.withValues(alpha: 0.3),
-            ),
+            border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [

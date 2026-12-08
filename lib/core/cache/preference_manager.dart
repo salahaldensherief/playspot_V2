@@ -170,9 +170,7 @@ class PreferenceManager {
       _writeString(CachingKey.phoneNumber, phone ?? '');
 
   String? phoneNumber() =>
-      _readRaw(CachingKey.phoneNumber) as String? ??
-      getUserData()?.phone ??
-      '';
+      _readRaw(CachingKey.phoneNumber) as String? ?? getUserData()?.phone ?? '';
 
   Future<void> saveValue(String cachingKey, String value) =>
       _writeString(cachingKey, value);
@@ -225,10 +223,10 @@ class PreferenceManager {
   Future<void> addConfirmedReviewedBooking(String bookingId) async {
     final current = getConfirmedReviewedBookings();
     if (!current.contains(bookingId)) {
-      await _writeStringList(
-        CachingKey.confirmedReviewedBookings,
-        [...current, bookingId],
-      );
+      await _writeStringList(CachingKey.confirmedReviewedBookings, [
+        ...current,
+        bookingId,
+      ]);
     }
   }
 
@@ -348,8 +346,7 @@ class PreferenceManager {
   // --- Notification Settings ---
   Future<void> savePushEnabled(bool val) =>
       _writeBool(CachingKey.pushNotifEnabled, val);
-  bool pushEnabled() =>
-      _readRaw(CachingKey.pushNotifEnabled) as bool? ?? true;
+  bool pushEnabled() => _readRaw(CachingKey.pushNotifEnabled) as bool? ?? true;
 
   Future<void> saveBookingUpdatesEnabled(bool val) =>
       _writeBool(CachingKey.bookingUpdatesEnabled, val);

@@ -57,11 +57,7 @@ class PlaySpotSurfaceCard extends StatelessWidget {
       content = PlaySpotPressable(
         child: Material(
           color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: radius,
-            child: content,
-          ),
+          child: InkWell(onTap: onTap, borderRadius: radius, child: content),
         ),
       );
     }

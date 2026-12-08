@@ -113,7 +113,9 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      content: ButtonContent(label: AppStrings.keepBooking.tr()),
+                      content: ButtonContent(
+                        label: AppStrings.keepBooking.tr(),
+                      ),
                       buttonConfig: ButtonConfig(
                         height: 46,
                         borderRadius: 12,
@@ -179,9 +181,7 @@ class _CancelBookingReasonDialogState extends State<CancelBookingReasonDialog> {
                 ? colors.danger.withValues(alpha: 0.12)
                 : colors.surfaceSunken,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: selected ? colors.danger : colors.border,
-            ),
+            border: Border.all(color: selected ? colors.danger : colors.border),
           ),
           child: Row(
             children: [

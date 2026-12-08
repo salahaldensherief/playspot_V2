@@ -26,11 +26,7 @@ class LogoutButton extends StatelessWidget {
         return AppButton(
           content: ButtonContent(
             label: AppStrings.logOut.tr(),
-            icon: Icon(
-              TablerIcons.logout,
-              color: colors.danger,
-              size: 19.sp,
-            ),
+            icon: Icon(TablerIcons.logout, color: colors.danger, size: 19.sp),
           ),
           behavior: ButtonBehavior.tap(
             isEnabled: !isLoggingOut,

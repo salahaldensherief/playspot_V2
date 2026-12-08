@@ -67,38 +67,47 @@ void main() {
       });
     }
 
-    test('M-14: 23505 mentioning booking is NOT misclassified as a review error', () {
-      final failure = SupabaseErrorMapper.mapPostgrestException(
-        const PostgrestException(
-          message: 'duplicate key value violates unique constraint "bookings_pkey"',
-          code: '23505',
-        ),
-      );
-      expect(failure, isA<DuplicateRecordFailure>());
-      expect(failure.message.toLowerCase(), isNot(contains('review')));
-    });
+    test(
+      'M-14: 23505 mentioning booking is NOT misclassified as a review error',
+      () {
+        final failure = SupabaseErrorMapper.mapPostgrestException(
+          const PostgrestException(
+            message:
+                'duplicate key value violates unique constraint "bookings_pkey"',
+            code: '23505',
+          ),
+        );
+        expect(failure, isA<DuplicateRecordFailure>());
+        expect(failure.message.toLowerCase(), isNot(contains('review')));
+      },
+    );
 
-    test('Q-02: 23505 unique_user_lounge_favorite returns favorite message and FavoritesRepositoryImpl treats it as silent success', () async {
-      final failure = SupabaseErrorMapper.mapPostgrestException(
-        const PostgrestException(
-          message: 'duplicate key value violates unique constraint "unique_user_lounge_favorite"',
-          code: '23505',
-        ),
-      );
-      expect(failure, isA<DuplicateRecordFailure>());
-      expect(failure.message, 'This lounge is already in your favorites.');
+    test(
+      'Q-02: 23505 unique_user_lounge_favorite returns favorite message and FavoritesRepositoryImpl treats it as silent success',
+      () async {
+        final failure = SupabaseErrorMapper.mapPostgrestException(
+          const PostgrestException(
+            message:
+                'duplicate key value violates unique constraint "unique_user_lounge_favorite"',
+            code: '23505',
+          ),
+        );
+        expect(failure, isA<DuplicateRecordFailure>());
+        expect(failure.message, 'This lounge is already in your favorites.');
 
-      final remote = _MockFavoritesRemoteDataSource();
-      when(() => remote.addFavorite('lounge-1')).thenThrow(
-        const PostgrestException(
-          message: 'duplicate key value violates unique constraint "unique_user_lounge_favorite"',
-          code: '23505',
-        ),
-      );
-      final repo = FavoritesRepositoryImpl(remote);
-      final res = await repo.addFavorite('lounge-1');
-      expect(res.isRight(), isTrue);
-    });
+        final remote = _MockFavoritesRemoteDataSource();
+        when(() => remote.addFavorite('lounge-1')).thenThrow(
+          const PostgrestException(
+            message:
+                'duplicate key value violates unique constraint "unique_user_lounge_favorite"',
+            code: '23505',
+          ),
+        );
+        final repo = FavoritesRepositoryImpl(remote);
+        final res = await repo.addFavorite('lounge-1');
+        expect(res.isRight(), isTrue);
+      },
+    );
 
     test('unknown code logs raw code and returns UnknownSupabaseFailure', () {
       String? loggedCode;
@@ -117,7 +126,9 @@ void main() {
   });
 
   group('Q-07: Icon-only controls expose Semantics labels', () {
-    testWidgets('BackButtonWidget exposes button semantics with label', (tester) async {
+    testWidgets('BackButtonWidget exposes button semantics with label', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         ScreenUtilInit(
@@ -126,9 +137,7 @@ void main() {
             theme: ThemeData.light().copyWith(
               extensions: const [PlaySpotColors.light],
             ),
-            home: const Scaffold(
-              body: BackButtonWidget(semanticLabel: 'Back'),
-            ),
+            home: const Scaffold(body: BackButtonWidget(semanticLabel: 'Back')),
           ),
         ),
       );
@@ -159,7 +168,9 @@ void main() {
 
       final router = AppRouter(authStateStream: const Stream.empty());
       final state = _MockGoRouterState();
-      when(() => state.uri).thenReturn(Uri.parse('https://playspot.app/?ref=PLAY123'));
+      when(
+        () => state.uri,
+      ).thenReturn(Uri.parse('https://playspot.app/?ref=PLAY123'));
       when(() => state.name).thenReturn(null);
 
       router.evaluateRedirect(_MockBuildContext(), state);
@@ -169,52 +180,66 @@ void main() {
       router.dispose();
     });
 
-    test('DeepLinkService processes a referral URI once and ignores OAuth callbacks', () {
-      final prefs = PreferenceManager();
-      final service = DeepLinkService(prefs);
+    test(
+      'DeepLinkService processes a referral URI once and ignores OAuth callbacks',
+      () {
+        final prefs = PreferenceManager();
+        final service = DeepLinkService(prefs);
 
-      final refUri = Uri.parse('https://playspot.app/?ref=PLAY2026');
-      expect(service.handleIncomingUri(refUri), isTrue);
-      expect(prefs.getPendingReferralCode(), 'PLAY2026');
-      // Duplicate evaluation is a no-op
-      expect(service.handleIncomingUri(refUri), isFalse);
+        final refUri = Uri.parse('https://playspot.app/?ref=PLAY2026');
+        expect(service.handleIncomingUri(refUri), isTrue);
+        expect(prefs.getPendingReferralCode(), 'PLAY2026');
+        // Duplicate evaluation is a no-op
+        expect(service.handleIncomingUri(refUri), isFalse);
 
-      // OAuth PKCE callback must never overwrite referral code
-      final oauthUri = Uri.parse('com.playspot.client://login-callback?code=AUTH1234');
-      expect(service.handleIncomingUri(oauthUri), isFalse);
-      expect(prefs.getPendingReferralCode(), 'PLAY2026');
-    });
+        // OAuth PKCE callback must never overwrite referral code
+        final oauthUri = Uri.parse(
+          'com.playspot.client://login-callback?code=AUTH1234',
+        );
+        expect(service.handleIncomingUri(oauthUri), isFalse);
+        expect(prefs.getPendingReferralCode(), 'PLAY2026');
+      },
+    );
   });
 
   group('Q-09: Logout clears all personal data from PreferenceManager', () {
-    test('clearUserData wipes tokens, profile, coordinates, reviews, and Apple profile', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final manager = PreferenceManager(prefs: prefs);
+    test(
+      'clearUserData wipes tokens, profile, coordinates, reviews, and Apple profile',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final manager = PreferenceManager(prefs: prefs);
 
-      await manager.saveUserData(const UserModel(id: 'u-1', name: 'Salah', phone: '01000000000'));
-      await manager.saveUserId('u-1');
-      await manager.saveFullName('Salah');
-      await manager.savePhoneNumber('01000000000');
-      await manager.saveAuthToken('jwt-token');
-      await manager.saveFCMToken('fcm-123');
-      await manager.saveCoordinates(30.0444, 31.2357);
-      await manager.addConfirmedReviewedBooking('bk-1');
-      await manager.saveAppleProfile(appleUserId: 'apple-1', email: 'a@b.com', name: 'Salah');
-      await manager.saveIsLoggedIn(true);
+        await manager.saveUserData(
+          const UserModel(id: 'u-1', name: 'Salah', phone: '01000000000'),
+        );
+        await manager.saveUserId('u-1');
+        await manager.saveFullName('Salah');
+        await manager.savePhoneNumber('01000000000');
+        await manager.saveAuthToken('jwt-token');
+        await manager.saveFCMToken('fcm-123');
+        await manager.saveCoordinates(30.0444, 31.2357);
+        await manager.addConfirmedReviewedBooking('bk-1');
+        await manager.saveAppleProfile(
+          appleUserId: 'apple-1',
+          email: 'a@b.com',
+          name: 'Salah',
+        );
+        await manager.saveIsLoggedIn(true);
 
-      await manager.clearUserData();
+        await manager.clearUserData();
 
-      expect(manager.isLoggedIn, isFalse);
-      expect(manager.getUserData(), isNull);
-      expect(manager.userId(), isEmpty);
-      expect(manager.fullName(), isEmpty);
-      expect(manager.phoneNumber(), isEmpty);
-      expect(manager.authToken(), isEmpty);
-      expect(manager.fcmToken(), isEmpty);
-      expect(manager.savedCoordinates(), isNull);
-      expect(manager.getConfirmedReviewedBookings(), isEmpty);
-      expect(manager.getAppleProfile('apple-1'), isNull);
-    });
+        expect(manager.isLoggedIn, isFalse);
+        expect(manager.getUserData(), isNull);
+        expect(manager.userId(), isEmpty);
+        expect(manager.fullName(), isEmpty);
+        expect(manager.phoneNumber(), isEmpty);
+        expect(manager.authToken(), isEmpty);
+        expect(manager.fcmToken(), isEmpty);
+        expect(manager.savedCoordinates(), isNull);
+        expect(manager.getConfirmedReviewedBookings(), isEmpty);
+        expect(manager.getAppleProfile('apple-1'), isNull);
+      },
+    );
   });
 }

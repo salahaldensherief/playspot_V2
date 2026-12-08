@@ -24,7 +24,7 @@ class TournamentParticipantsCard extends StatelessWidget {
             .clamp(0, tournament.maxParticipants);
     final double fillPercentage = tournament.bracketSize > 0
         ? (tournament.registeredParticipantsCount / tournament.bracketSize)
-            .clamp(0.0, 1.0)
+              .clamp(0.0, 1.0)
         : 0.0;
 
     return PlaySpotSurfaceCard(

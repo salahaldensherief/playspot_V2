@@ -60,7 +60,10 @@ class BookingActivitySelection extends StatelessWidget {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: colors.accent, width: 1.4),
+                        borderSide: BorderSide(
+                          color: colors.accent,
+                          width: 1.4,
+                        ),
                       ),
                     ),
                     items: [

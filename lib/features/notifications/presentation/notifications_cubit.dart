@@ -167,10 +167,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       if (_inactive) return;
       final lang = _lastLang;
       if (lang != null) {
-        final newNotification = NotificationModel.fromRawRecord(
-          record,
-          lang,
-        );
+        final newNotification = NotificationModel.fromRawRecord(record, lang);
 
         // Add to list locally and increment server unread count (N-07)
         final updatedList = [newNotification, ...state.notifications];

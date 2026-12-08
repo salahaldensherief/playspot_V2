@@ -31,7 +31,10 @@ class LoungeRoomComparison extends StatelessWidget {
               Divider(height: 24, color: colors.border),
               AppText(
                 text: AppStrings.loungeComparisonTitle.tr(),
-                style: TextStyle(fontWeight: FontWeight.bold, color: colors.ink),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: colors.ink,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(

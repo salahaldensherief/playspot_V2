@@ -77,10 +77,12 @@ class _AppButtonState extends State<AppButton>
                       borderRadius: BorderRadius.circular(
                         widget.buttonConfig.borderRadius,
                       ),
-                      splashColor: _resolveBackgroundColor(context)
-                          .withAlpha((255 * 0.3).round()),
-                      highlightColor: _resolveBackgroundColor(context)
-                          .withAlpha((255 * 0.1).round()),
+                      splashColor: _resolveBackgroundColor(
+                        context,
+                      ).withAlpha((255 * 0.3).round()),
+                      highlightColor: _resolveBackgroundColor(
+                        context,
+                      ).withAlpha((255 * 0.1).round()),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         child: Center(

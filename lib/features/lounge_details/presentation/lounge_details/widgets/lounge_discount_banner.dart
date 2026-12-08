@@ -27,7 +27,9 @@ class LoungeDiscountBanner extends StatelessWidget {
           Expanded(
             child: AppText(
               text:
-                  lounge.getDiscountTitle(context.locale.languageCode == 'ar') ??
+                  lounge.getDiscountTitle(
+                    context.locale.languageCode == 'ar',
+                  ) ??
                   AppStrings.activeOffer.tr(),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

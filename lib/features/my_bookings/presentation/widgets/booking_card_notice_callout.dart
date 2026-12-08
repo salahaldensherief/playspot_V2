@@ -57,10 +57,7 @@ class BookingCardNoticeCallout extends StatelessWidget {
                 ),
               ],
             ),
-            Divider(
-              color: colors.warning.withValues(alpha: 0.2),
-              height: 14.h,
-            ),
+            Divider(color: colors.warning.withValues(alpha: 0.2), height: 14.h),
           ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,

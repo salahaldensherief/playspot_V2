@@ -39,11 +39,7 @@ class CanteenExtrasSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(
-              Icons.fastfood_rounded,
-              color: colors.accent,
-              size: 19.sp,
-            ),
+            Icon(Icons.fastfood_rounded, color: colors.accent, size: 19.sp),
             SizedBox(width: 6.w),
             Expanded(
               child: AppText(

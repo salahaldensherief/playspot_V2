@@ -336,8 +336,9 @@ class _TournamentPaymentBottomSheetState
                   top: 8,
                   end: 8,
                   child: CircleAvatar(
-                    backgroundColor:
-                        const Color(0xFF0F172A).withValues(alpha: 0.75),
+                    backgroundColor: const Color(
+                      0xFF0F172A,
+                    ).withValues(alpha: 0.75),
                     radius: 16,
                     child: IconButton(
                       padding: EdgeInsets.zero,

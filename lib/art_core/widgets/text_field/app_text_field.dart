@@ -109,9 +109,7 @@ class _AppTextFieldState extends State<AppTextField> {
                         widget.labelStyle ??
                         TextStyle(
                           fontSize: 11.5.sp,
-                          color: hasError
-                              ? colors.danger
-                              : colors.inkSecondary,
+                          color: hasError ? colors.danger : colors.inkSecondary,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
                         ),
@@ -226,17 +224,11 @@ class _AppTextFieldState extends State<AppTextField> {
                 width: 1.4,
               ),
               errorBorder: _outlineBorder(colors.danger),
-              focusedErrorBorder: _outlineBorder(
-                colors.danger,
-                width: 1.4,
-              ),
+              focusedErrorBorder: _outlineBorder(colors.danger, width: 1.4),
               disabledBorder: _outlineBorder(colors.border),
               contentPadding:
                   widget.contentPadding ??
-                  EdgeInsets.symmetric(
-                    vertical: 12.h,
-                    horizontal: 14.w,
-                  ),
+                  EdgeInsets.symmetric(vertical: 12.h, horizontal: 14.w),
               helperText: widget.validator == null ? null : ' ',
               helperStyle: TextStyle(
                 fontSize: 11.sp,

@@ -110,9 +110,7 @@ class QrLocationDialog extends StatelessWidget {
               content: ButtonContent(
                 label: AppStrings.close.tr().toUpperCase(),
               ),
-              behavior: ButtonBehavior.tap(
-                onTap: () => Navigator.pop(context),
-              ),
+              behavior: ButtonBehavior.tap(onTap: () => Navigator.pop(context)),
               buttonConfig: ButtonConfig(
                 height: 46.h,
                 backgroundColor: colors.surfaceSubtle,

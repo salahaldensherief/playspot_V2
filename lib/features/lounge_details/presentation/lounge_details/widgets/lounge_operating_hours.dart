@@ -35,11 +35,7 @@ class LoungeOperatingHours extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.schedule_outlined,
-          size: 20,
-          color: colors.inkSecondary,
-        ),
+        Icon(Icons.schedule_outlined, size: 20, color: colors.inkSecondary),
         const SizedBox(width: 12),
         Expanded(
           child: AppText(

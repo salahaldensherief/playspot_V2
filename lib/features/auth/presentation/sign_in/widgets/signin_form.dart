@@ -51,9 +51,7 @@ class SignInForm extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
                 child: AppText(
                   text: AppStrings.forgotPassword.tr(),
-                  color: colors.isDark
-                      ? colors.secondaryAccent
-                      : colors.accent,
+                  color: colors.isDark ? colors.secondaryAccent : colors.accent,
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
                 ),

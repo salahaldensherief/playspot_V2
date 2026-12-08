@@ -115,10 +115,7 @@ class BookingCardActions extends StatelessWidget {
     );
   }
 
-  Widget _buildReceiptButton(
-    BuildContext context, {
-    required bool isPrimary,
-  }) {
+  Widget _buildReceiptButton(BuildContext context, {required bool isPrimary}) {
     final colors = PlaySpotColors.of(context);
     final proofUrl = booking.proofImageUrl;
     final hasProofImage = proofUrl != null && proofUrl.trim().isNotEmpty;

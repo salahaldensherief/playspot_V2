@@ -203,9 +203,7 @@ void main() {
         expect(find.text(AppStrings.supportCall.tr()), findsNothing);
         expect(find.textContaining('01012345678'), findsNothing);
         fixture.fail = false;
-        await tester.tap(
-          find.widgetWithText(AppButton, AppStrings.retry.tr()),
-        );
+        await tester.tap(find.widgetWithText(AppButton, AppStrings.retry.tr()));
         await tester.pumpAndSettle();
         expect(fixture.loads, 2);
         expect(find.byKey(const ValueKey('support-load-error')), findsNothing);
@@ -239,9 +237,7 @@ void main() {
         await mount(tester, locale, const TermsAndConditionsScreen(), fixture);
         expect(find.text('supportDataLoadFailed'.tr()), findsOneWidget);
         fixture.fail = false;
-        await tester.tap(
-          find.widgetWithText(AppButton, AppStrings.retry.tr()),
-        );
+        await tester.tap(find.widgetWithText(AppButton, AppStrings.retry.tr()));
         await tester.pumpAndSettle();
         expect(fixture.loads, 2);
         expect(find.text('Fixture reviewed policy'), findsOneWidget);

@@ -130,7 +130,9 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
         }
       },
       onError: (Object error) {
-        dev.log('[TOURNAMENTS] Match realtime stream degraded silently: $error');
+        dev.log(
+          '[TOURNAMENTS] Match realtime stream degraded silently: $error',
+        );
       },
     );
   }
@@ -205,9 +207,7 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
         }
       }
     } catch (e) {
-      dev.log(
-        'TournamentDetailsCubit pre-check participant lookup failed: $e',
-      );
+      dev.log('TournamentDetailsCubit pre-check participant lookup failed: $e');
     }
 
     emit(state.copyWith(isSubmittingPayment: true));
@@ -223,9 +223,8 @@ class TournamentDetailsCubit extends Cubit<TournamentDetailsState> {
             receiptFile: receiptFile,
           ).timeout(
             const Duration(seconds: 30),
-            onTimeout: () => Left(
-              ServerFailure(AppStrings.somethingWentWrong.tr()),
-            ),
+            onTimeout: () =>
+                Left(ServerFailure(AppStrings.somethingWentWrong.tr())),
           );
 
       result.fold(

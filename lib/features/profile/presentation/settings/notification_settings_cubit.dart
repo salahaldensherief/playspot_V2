@@ -8,7 +8,8 @@ import '../../../../core/notifications/push_notification_service.dart';
 import '../../data/models/notification_settings_model.dart';
 import 'notification_settings_state.dart';
 
-typedef NotificationAuthorizationChecker = Future<AuthorizationStatus> Function();
+typedef NotificationAuthorizationChecker =
+    Future<AuthorizationStatus> Function();
 typedef OpenSystemSettingsCallback = Future<bool> Function();
 
 class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {

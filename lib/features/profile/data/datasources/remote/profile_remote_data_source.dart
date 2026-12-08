@@ -390,18 +390,19 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       'register_my_device_token',
       params: {'p_token': token, 'p_platform': _devicePlatform()},
     );
-    AppLogger.debug('[ProfileDS] FCM device token registered for user: ${user.id}');
+    AppLogger.debug(
+      '[ProfileDS] FCM device token registered for user: ${user.id}',
+    );
   }
 
   @override
   Future<void> clearFcmToken({String? token}) async {
     final user = _supabase.auth.currentUser;
     if (user == null) return;
-    await _supabase.rpc(
-      'clear_my_fcm_token',
-      params: {'p_token': token},
+    await _supabase.rpc('clear_my_fcm_token', params: {'p_token': token});
+    AppLogger.debug(
+      '[ProfileDS] FCM device token cleared for user: ${user.id}',
     );
-    AppLogger.debug('[ProfileDS] FCM device token cleared for user: ${user.id}');
   }
 
   @override
@@ -424,7 +425,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       'set_my_language',
       params: {'p_language': languageCode},
     );
-    AppLogger.debug('[ProfileDS] Language synced ($languageCode) for user: ${user.id}');
+    AppLogger.debug(
+      '[ProfileDS] Language synced ($languageCode) for user: ${user.id}',
+    );
   }
 
   String _devicePlatform() {

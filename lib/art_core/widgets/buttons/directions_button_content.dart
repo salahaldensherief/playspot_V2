@@ -35,26 +35,23 @@ class DirectionsButtonContent extends StatelessWidget {
     );
   }
 
-  ButtonConfig _config(
-    BuildContext context,
-    PlaySpotColors colors,
-    Color fg,
-  ) => ButtonConfig(
-    height:
-        (button.height ?? 46).clamp(44.0, double.infinity) *
-        MediaQuery.textScalerOf(context).scale(1),
-    width: button.isFullWidth ? double.infinity : button.width,
-    padding: const EdgeInsets.symmetric(horizontal: 12),
-    backgroundColor: button.isPrimary ? colors.accent : colors.accentSoft,
-    borderColor: button.isPrimary
-        ? null
-        : colors.accent.withValues(alpha: 0.35),
-    isOutlined: !button.isPrimary,
-    borderRadius: 999,
-    textStyle: TextStyle(
-      color: fg,
-      fontWeight: FontWeight.w700,
-      fontSize: 13,
-    ),
-  );
+  ButtonConfig _config(BuildContext context, PlaySpotColors colors, Color fg) =>
+      ButtonConfig(
+        height:
+            (button.height ?? 46).clamp(44.0, double.infinity) *
+            MediaQuery.textScalerOf(context).scale(1),
+        width: button.isFullWidth ? double.infinity : button.width,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        backgroundColor: button.isPrimary ? colors.accent : colors.accentSoft,
+        borderColor: button.isPrimary
+            ? null
+            : colors.accent.withValues(alpha: 0.35),
+        isOutlined: !button.isPrimary,
+        borderRadius: 999,
+        textStyle: TextStyle(
+          color: fg,
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+        ),
+      );
 }

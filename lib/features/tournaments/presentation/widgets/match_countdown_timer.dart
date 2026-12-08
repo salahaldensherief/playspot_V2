@@ -49,11 +49,7 @@ class MatchCountdownTimer extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            TablerIcons.clock_hour_4,
-            color: colors.warning,
-            size: 20.sp,
-          ),
+          Icon(TablerIcons.clock_hour_4, color: colors.warning, size: 20.sp),
           SizedBox(width: 8.w),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -22,7 +22,8 @@ class LoungeFavoriteButton extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               customBorder: const CircleBorder(),
-              onTap: () => context.read<FavoritesCubit>().toggleFavorite(loungeId),
+              onTap: () =>
+                  context.read<FavoritesCubit>().toggleFavorite(loungeId),
               child: Center(
                 child: Container(
                   width: 32.w,
@@ -42,7 +43,9 @@ class LoungeFavoriteButton extends StatelessWidget {
                     isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: isFavorite
                         ? colors.danger
-                        : (colors.isDark ? colors.onDarkSurface : colors.inkSecondary),
+                        : (colors.isDark
+                              ? colors.onDarkSurface
+                              : colors.inkSecondary),
                     size: 17.sp,
                   ),
                 ),

@@ -42,7 +42,9 @@ class TournamentBracketView extends StatelessWidget {
     final sortedRoundNumbers = roundsMap.keys.toList()..sort();
     final rounds = sortedRoundNumbers
         .map((rn) {
-          final list = List<TournamentMatchEntity>.from(roundsMap[rn] ?? const []);
+          final list = List<TournamentMatchEntity>.from(
+            roundsMap[rn] ?? const [],
+          );
           list.sort((a, b) => a.matchOrder.compareTo(b.matchOrder));
           return list;
         })
@@ -71,7 +73,10 @@ class TournamentBracketView extends StatelessWidget {
               ),
               if (hasLiveMatch)
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.accentSoft,
                     borderRadius: BorderRadius.circular(999),

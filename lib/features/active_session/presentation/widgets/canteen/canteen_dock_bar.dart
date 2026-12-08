@@ -36,9 +36,7 @@ class CanteenDockBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
-        border: Border(
-          top: BorderSide(color: colors.border, width: 1),
-        ),
+        border: Border(top: BorderSide(color: colors.border, width: 1)),
         boxShadow: colors.cardShadow,
       ),
       child: Row(

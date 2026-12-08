@@ -49,11 +49,7 @@ class TournamentInfoTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppText(
-                  text: label,
-                  color: colors.inkMuted,
-                  fontSize: 11.sp,
-                ),
+                AppText(text: label, color: colors.inkMuted, fontSize: 11.sp),
                 SizedBox(height: 2.h),
                 customValueWidget ??
                     AppText(

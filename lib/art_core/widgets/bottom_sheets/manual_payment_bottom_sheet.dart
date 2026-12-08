@@ -220,7 +220,9 @@ class _ManualPaymentBottomSheetState extends State<ManualPaymentBottomSheet> {
       return;
     }
 
-    final refError = PaymentFormValidators.validateTransactionReference(transRef);
+    final refError = PaymentFormValidators.validateTransactionReference(
+      transRef,
+    );
     if (refError != null) {
       GameHudToast.show(context, refError, type: ToastType.error);
       return;

@@ -69,9 +69,7 @@ class ActiveSessionActionBar extends StatelessWidget {
                       boxShadow: colors.isDark
                           ? [
                               BoxShadow(
-                                color: colors.warning.withValues(
-                                  alpha: 0.08,
-                                ),
+                                color: colors.warning.withValues(alpha: 0.08),
                                 blurRadius: 10,
                                 offset: const Offset(0, 3),
                               ),

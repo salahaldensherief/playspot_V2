@@ -115,9 +115,7 @@ class BookingQrDialog extends StatelessWidget {
                   fontSize: 13.sp,
                 ),
               ),
-              behavior: ButtonBehavior.tap(
-                onTap: () => Navigator.pop(context),
-              ),
+              behavior: ButtonBehavior.tap(onTap: () => Navigator.pop(context)),
             ),
           ],
         ),

@@ -94,7 +94,11 @@ class _BilliardsTablePainter extends CustomPainter {
       ..color = const Color(0xFFFDE68A)
       ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(rx - 72, cy + 11), Offset(rx - 32, cy + 2), cuePaint);
+    canvas.drawLine(
+      Offset(rx - 72, cy + 11),
+      Offset(rx - 32, cy + 2),
+      cuePaint,
+    );
 
     // Cue ball (white)
     canvas.drawCircle(Offset(rx - 24, cy), 5.2, Paint()..color = Colors.white);

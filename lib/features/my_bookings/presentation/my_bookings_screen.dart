@@ -50,7 +50,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
   void initState() {
     super.initState();
     final requestedTab = widget.initialTabIndex;
-    final initIdx = (requestedTab != null && requestedTab >= 0 && requestedTab <= 2)
+    final initIdx =
+        (requestedTab != null && requestedTab >= 0 && requestedTab <= 2)
         ? requestedTab
         : 0;
     _tabController = TabController(

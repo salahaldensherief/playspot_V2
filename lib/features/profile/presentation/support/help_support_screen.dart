@@ -378,10 +378,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                   value: _selectedCategory,
                   isExpanded: true,
                   dropdownColor: colors.surface,
-                  icon: Icon(
-                    Icons.arrow_drop_down,
-                    color: colors.accent,
-                  ),
+                  icon: Icon(Icons.arrow_drop_down, color: colors.accent),
                   items: categories.map((catKey) {
                     return DropdownMenuItem<String>(
                       value: catKey,

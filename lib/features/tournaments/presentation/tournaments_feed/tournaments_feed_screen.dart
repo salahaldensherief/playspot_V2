@@ -75,73 +75,76 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
           Padding(
             padding: EdgeInsetsDirectional.only(end: 8.w),
             child: Center(
-              child: BlocSelector<
-                  TournamentsFeedCubit,
-                  TournamentsFeedState,
-                  bool>(
-                selector: (state) =>
-                    state.selectedStatus != null || state.selectedGame != null,
-                builder: (context, hasActiveFilter) => Tooltip(
-                  message: AppStrings.filterTournaments.tr(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => _showFilterSheet(context),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          width: 38.w,
-                          height: 38.w,
-                          decoration: BoxDecoration(
-                            color: hasActiveFilter
-                                ? colors.accentSoft
-                                : colors.surface,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: hasActiveFilter
-                                  ? (colors.isDark
-                                        ? colors.secondaryAccent
-                                        : colors.accent)
-                                  : colors.border,
-                            ),
-                            boxShadow: colors.isDark
-                                ? const []
-                                : colors.cardShadow,
-                          ),
-                          child: Center(
-                            child: Icon(
-                              TablerIcons.adjustments_horizontal,
-                              color: hasActiveFilter
-                                  ? (colors.isDark
-                                        ? colors.secondaryAccent
-                                        : colors.accent)
-                                  : colors.ink,
-                              size: 19.sp,
-                            ),
-                          ),
-                        ),
-                        if (hasActiveFilter)
-                          PositionedDirectional(
-                            top: -1,
-                            end: -1,
-                            child: Container(
-                              width: 9.w,
-                              height: 9.w,
+              child:
+                  BlocSelector<
+                    TournamentsFeedCubit,
+                    TournamentsFeedState,
+                    bool
+                  >(
+                    selector: (state) =>
+                        state.selectedStatus != null ||
+                        state.selectedGame != null,
+                    builder: (context, hasActiveFilter) => Tooltip(
+                      message: AppStrings.filterTournaments.tr(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => _showFilterSheet(context),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              width: 38.w,
+                              height: 38.w,
                               decoration: BoxDecoration(
-                                color: colors.accent,
+                                color: hasActiveFilter
+                                    ? colors.accentSoft
+                                    : colors.surface,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: colors.canvas,
-                                  width: 1.5,
+                                  color: hasActiveFilter
+                                      ? (colors.isDark
+                                            ? colors.secondaryAccent
+                                            : colors.accent)
+                                      : colors.border,
+                                ),
+                                boxShadow: colors.isDark
+                                    ? const []
+                                    : colors.cardShadow,
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  TablerIcons.adjustments_horizontal,
+                                  color: hasActiveFilter
+                                      ? (colors.isDark
+                                            ? colors.secondaryAccent
+                                            : colors.accent)
+                                      : colors.ink,
+                                  size: 19.sp,
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                            if (hasActiveFilter)
+                              PositionedDirectional(
+                                top: -1,
+                                end: -1,
+                                child: Container(
+                                  width: 9.w,
+                                  height: 9.w,
+                                  decoration: BoxDecoration(
+                                    color: colors.accent,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: colors.canvas,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
             ),
           ),
           Padding(
@@ -592,8 +595,7 @@ class _TournamentsFeedScreenState extends State<TournamentsFeedScreen> {
                         for (final status in _statusFilters)
                           PlaySpotFilterPill(
                             label: _getLocalizedStatus(status),
-                            selected:
-                                (state.selectedStatus ?? 'All') == status,
+                            selected: (state.selectedStatus ?? 'All') == status,
                             onTap: () {
                               cubit.filterByStatus(
                                 status == 'All' ? null : status,

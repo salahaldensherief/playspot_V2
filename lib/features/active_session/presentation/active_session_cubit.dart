@@ -166,8 +166,7 @@ class ActiveSessionCubit extends Cubit<ActiveSessionState>
     }
   }
 
-  PreferenceManager get _preferences =>
-      sl.isRegistered<PreferenceManager>()
+  PreferenceManager get _preferences => sl.isRegistered<PreferenceManager>()
       ? sl<PreferenceManager>()
       : PreferenceManager();
 

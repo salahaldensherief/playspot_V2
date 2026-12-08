@@ -119,9 +119,9 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
             ),
             body: AppStateView.error(
               title: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
-              onRetry: () => context
-                  .read<TournamentDetailsCubit>()
-                  .init(widget.tournamentId),
+              onRetry: () => context.read<TournamentDetailsCubit>().init(
+                widget.tournamentId,
+              ),
             ),
           );
         }
@@ -154,7 +154,9 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
         }
         if (tournament.startDate case final startDate?) {
           metaParts.add(
-            DateFormat.MMMd(context.locale.toString()).add_jm().format(startDate),
+            DateFormat.MMMd(
+              context.locale.toString(),
+            ).add_jm().format(startDate),
           );
         }
 
@@ -442,11 +444,8 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
               // 4. Sticky Bottom Action Bar (1:1 with Screen 02 of Design Board 51885)
               TournamentDetailsActionPanel(
                 state: state,
-                onOpenPaymentModal: (isRetry) => _openPaymentModal(
-                  context,
-                  tournament,
-                  isRetry: isRetry,
-                ),
+                onOpenPaymentModal: (isRetry) =>
+                    _openPaymentModal(context, tournament, isRetry: isRetry),
                 onConfirmWithdrawal: () => _confirmWithdrawal(context),
               ),
             ],
@@ -461,10 +460,10 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
     final Uri? uri = (link != null && link.isNotEmpty)
         ? Uri.tryParse(link)
         : (tournament.latitude != null && tournament.longitude != null)
-            ? Uri.parse(
-                'https://www.google.com/maps/search/?api=1&query=${tournament.latitude},${tournament.longitude}',
-              )
-            : null;
+        ? Uri.parse(
+            'https://www.google.com/maps/search/?api=1&query=${tournament.latitude},${tournament.longitude}',
+          )
+        : null;
     if (uri != null && await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }

@@ -47,10 +47,7 @@ class SessionSummaryCard extends StatelessWidget {
                 width: 2,
               ),
             ),
-            child: PlaySpotSvgIcon(
-              PlaySpotIcons.gamepad,
-              size: 56.sp,
-            ),
+            child: PlaySpotSvgIcon(PlaySpotIcons.gamepad, size: 56.sp),
           ),
           SizedBox(height: 16.h),
           AppText(

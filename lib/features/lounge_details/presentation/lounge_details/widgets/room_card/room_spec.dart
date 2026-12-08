@@ -17,11 +17,7 @@ class RoomSpec extends StatelessWidget {
         Icon(icon, size: 16, color: colors.inkSecondary),
         const SizedBox(width: 4),
         Flexible(
-          child: AppText(
-            text: value,
-            fontSize: 12,
-            color: colors.inkSecondary,
-          ),
+          child: AppText(text: value, fontSize: 12, color: colors.inkSecondary),
         ),
       ],
     );

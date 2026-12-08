@@ -19,11 +19,7 @@ class RoomFeatureItem extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.star,
-            size: 14,
-            color: colors.success,
-          ),
+          Icon(Icons.star, size: 14, color: colors.success),
           6.horizontalSpace,
           Flexible(
             child: AppText(

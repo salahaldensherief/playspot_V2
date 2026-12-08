@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 
 class HomeBackground extends StatelessWidget {
@@ -15,10 +15,7 @@ class HomeBackground extends StatelessWidget {
         gradient: RadialGradient(
           center: const Alignment(-0.8, -0.8),
           radius: 1.5,
-          colors: [
-            colors.accent.withValues(alpha: 0.04),
-            colors.canvas,
-          ],
+          colors: [colors.accent.withValues(alpha: 0.04), colors.canvas],
         ),
       ),
     );

@@ -86,8 +86,7 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.animationDuration = const Duration(milliseconds: 200),
     this.isOutlined = false,
   }) : textStyle =
-           textStyle ??
-           TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
+           textStyle ?? TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
 
   ButtonConfig.outlined({
     this.backgroundColor = Colors.transparent,
@@ -105,8 +104,7 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
     this.animationDuration = const Duration(milliseconds: 200),
     this.isOutlined = true,
   }) : textStyle =
-           textStyle ??
-           TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
+           textStyle ?? TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
 
   ButtonConfig.gradient({
     required Gradient this.gradient,
@@ -124,6 +122,5 @@ class ButtonConfig implements ButtonStyleConfig, ButtonAnimationConfig {
   }) : backgroundColor = Colors.transparent,
        isOutlined = false,
        textStyle =
-           textStyle ??
-           TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
+           textStyle ?? TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700);
 }

@@ -20,7 +20,10 @@ class TicketTearDivider extends StatelessWidget {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final dashCount = (constraints.maxWidth / 10).floor().clamp(8, 60);
+              final dashCount = (constraints.maxWidth / 10).floor().clamp(
+                8,
+                60,
+              );
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(
