@@ -67,7 +67,7 @@ void main() {
         greaterThanOrEqualTo(4.5),
       );
 
-      expect(d.accent, const Color(0xFF6063F0));
+      expect(d.accent, const Color(0xFF6265F1));
       expect(_contrastRatio(d.onAccent, d.accent), greaterThanOrEqualTo(4.5));
       expect(d.accentText, const Color(0xFF818CF8));
       expect(_contrastRatio(d.accentText, d.canvas), greaterThanOrEqualTo(4.5));
