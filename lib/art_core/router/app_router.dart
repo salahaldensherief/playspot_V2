@@ -1,12 +1,17 @@
+import 'package:playspot/art_core/widgets/text/app_text.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/foundation.dart';import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../di/provider_scope.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/features/auth/data/datasources/local/auth_local_data_source.dart';
 import 'package:playspot/features/auth/domain/repositories/auth_repository.dart';
 import 'package:playspot/features/auth/presentation/banned_account_screen.dart';
 import 'package:playspot/features/auth/presentation/sign_in/signin_screen.dart';
@@ -20,7 +25,6 @@ import 'package:playspot/features/search/presentation/search_cubit.dart';
 import 'package:playspot/features/splash/presentation/splash_screen.dart';
 import 'package:playspot/art_core/widgets/layout/swipe_back_wrapper.dart';
 import '../../core/di.dart';
-import '../../core/services/deep_link_service.dart';
 import '../../features/auth/data/models/user_model.dart';
 import '../../features/auth/presentation/forgot_password/otp_verification_screen.dart';
 import '../../features/auth/presentation/sign_in/signin_cubit.dart';
@@ -64,31 +68,107 @@ import '../../features/tournaments/presentation/live_match/tournament_match_scre
 import '../../features/tournaments/presentation/history/tournament_history_cubit.dart';
 import '../../features/tournaments/presentation/history/tournament_history_screen.dart';
 import '../../features/app_status/presentation/widgets/maintenance_runtime_gate.dart';
-import '../../features/app_status/presentation/widgets/app_status_runtime_guard.dart';
 import '../../features/app_status/presentation/screens/force_update_screen.dart';
 import '../../features/app_status/domain/entities/app_status_entity.dart';
 import '../../features/app_status/presentation/cubit/app_status_cubit.dart';
 import '../../core/notifications/notification_router.dart';
+import '../../core/notifications/strategies/notification_action_strategy.dart';
 import '../presentation/locale_cubit.dart';
-import '../theme/app_colors.dart';
+import '../theme/play_spot_theme.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> navigatorKey =
       GlobalKey<NavigatorState>();
 
-  AppRouter() {
+  StreamSubscription<AuthState>? _authStateSubscription;
+  final Future<void> Function()? _onSessionEnded;
+  GoRouter? _activeRouterOverride;
+
+  AppRouter({
+    Stream<AuthState>? authStateStream,
+    Future<void> Function()? onSessionEnded,
+  }) : _onSessionEnded = onSessionEnded {
     _setupNotificationHandler();
+    _setupAuthStateListener(authStateStream: authStateStream);
+  }
+
+  @visibleForTesting
+  void attachTestRouter(GoRouter testRouter) {
+    _activeRouterOverride = testRouter;
   }
 
   void _setupNotificationHandler() {
     NotificationRouter.configure((data) {
       final user = sl<AuthRepository>().getCurrentUser();
       if (user == null) {
-        // Unauthenticated users cannot trigger private notification actions
-        return false;
+        final context = AppRouter.navigatorKey.currentContext;
+        if (context != null) {
+          context.goNamed(RouterKeys.signIn);
+        }
+        // N-16: Retain pending payload so MainScreen replays it after sign-in
+        return NotificationHandleOutcome.deferredForAuth;
       }
       return NotificationRouter.registry.handleNotification(data);
     });
+  }
+
+  void _setupAuthStateListener({Stream<AuthState>? authStateStream}) {
+    Stream<AuthState>? stream = authStateStream;
+    if (stream == null) {
+      try {
+        stream = Supabase.instance.client.auth.onAuthStateChange;
+      } on Object catch (e) {
+        AppLogger.debug('[AppRouter] Auth state stream unavailable: $e');
+        return;
+      }
+    }
+
+    _authStateSubscription?.cancel();
+    _authStateSubscription = stream.listen(
+      (data) {
+        if (data.event == AuthChangeEvent.signedOut) {
+          unawaited(_handleSessionEnded());
+        }
+      },
+      onError: (Object error, StackTrace stack) {
+        AppLogger.warning('[AppRouter] Auth state stream error: $error');
+        if (error is AuthException &&
+            (error.statusCode == '401' || error.statusCode == '403')) {
+          unawaited(_handleSessionEnded());
+        }
+      },
+    );
+  }
+
+  Future<void> _handleSessionEnded() async {
+    try {
+      if (_onSessionEnded != null) {
+        await _onSessionEnded();
+      } else if (sl.isRegistered<AuthLocalDataSource>()) {
+        await sl<AuthLocalDataSource>().clearUserData();
+      }
+    } on Object catch (e) {
+      AppLogger.warning(
+        '[AppRouter] Failed to clear cached user on session end: $e',
+      );
+    }
+
+    final activeRouter = _activeRouterOverride ?? router;
+    final currentLocation =
+        activeRouter.routerDelegate.currentConfiguration.uri.path;
+    final isAlreadyOnAuth =
+        currentLocation == RouterKeys.signIn ||
+        currentLocation == RouterKeys.signUp ||
+        currentLocation == RouterKeys.onboarding ||
+        currentLocation == RouterKeys.splash;
+    if (!isAlreadyOnAuth) {
+      activeRouter.go(RouterKeys.signIn);
+    }
+  }
+
+  void dispose() {
+    _authStateSubscription?.cancel();
+    _authStateSubscription = null;
   }
 
   static const Set<String> _protectedRoutes = {
@@ -116,9 +196,92 @@ class AppRouter {
     required Widget child,
   }) {
     return MaterialPage<T>(
-      key: state.pageKey,
+      key: ValueKey('${state.pageKey.value}_${state.uri}'),
       child: SwipeBackWrapper(child: child),
     );
+  }
+
+  @visibleForTesting
+  String? evaluateRedirect(BuildContext context, GoRouterState state) {
+    // Q-08: Redirect is a pure synchronous check on already-loaded state.
+    // Deep links are handled once by DeepLinkService.startListening() at startup.
+    final user = sl<AuthRepository>().getCurrentUser();
+    final currentPath = state.uri.path;
+    final currentName = state.name;
+
+    final isAuthPath =
+        currentPath == RouterKeys.splash ||
+        currentPath == RouterKeys.onboarding ||
+        currentPath == RouterKeys.signIn ||
+        currentPath == RouterKeys.signUp ||
+        currentPath == RouterKeys.verifySignupOTP ||
+        currentPath == RouterKeys.completeProfile;
+
+    if (user == null) {
+      final isProtected =
+          _protectedRoutes.contains(currentPath) ||
+          (currentName != null && _protectedRoutes.contains(currentName)) ||
+          currentPath.startsWith('/booking-details') ||
+          currentPath.startsWith('/tournaments/');
+      if (isProtected) {
+        return RouterKeys.signIn;
+      }
+      return null;
+    }
+
+    final isPhoneMissing = (user.phone?.trim().isEmpty ?? true);
+    if (isPhoneMissing &&
+        !isAuthPath &&
+        currentPath != RouterKeys.bannedAccount) {
+      return RouterKeys.completeProfile;
+    }
+
+    if (user.isBanned) {
+      if (currentPath != RouterKeys.bannedAccount) {
+        return RouterKeys.bannedAccount;
+      }
+      return null;
+    }
+
+    // Live System Maintenance Guard with fresh active session check
+    try {
+      final appStatusCubit = sl<AppStatusCubit>();
+      final statusEntity = appStatusCubit.state.statusEntity;
+
+      if (statusEntity != null && statusEntity.maintenanceMode) {
+        // Direct live session check at redirect time
+        final activeSession = sl<ActiveSessionCubit>().state.session;
+        final hasLiveActiveSession =
+            activeSession != null && activeSession.status == 'in_progress';
+
+        if (!hasLiveActiveSession) {
+          // User has NO live active session -> send to Maintenance Screen
+          if (currentPath != RouterKeys.maintenance) {
+            return RouterKeys.maintenance;
+          }
+          return null;
+        } else {
+          // User HAS a live active session -> allow active session controls, block NEW booking creation
+          final isNewBookingAttempt =
+              currentName == RouterKeys.booking ||
+              currentName == RouterKeys.checkout ||
+              currentPath.startsWith('/booking') ||
+              currentPath.startsWith('/checkout');
+
+          if (isNewBookingAttempt) {
+            return RouterKeys.home;
+          }
+        }
+      }
+    } on Object catch (e, stack) {
+      AppLogger.error(
+        'Maintenance guard check failed in router redirect',
+        e,
+        stack,
+      );
+    }
+
+    return null;
   }
 
   late final GoRouter router = GoRouter(
@@ -126,85 +289,7 @@ class AppRouter {
     initialLocation: RouterKeys.splash,
     debugLogDiagnostics: kDebugMode,
     extraCodec: const MyExtraCodec(),
-    redirect: (context, state) {
-      if (state.uri.queryParameters.containsKey('ref') ||
-          state.uri.queryParameters.containsKey('referral') ||
-          state.uri.queryParameters.containsKey('code') ||
-          state.uri.queryParameters.containsKey('p_referral_code')) {
-        try {
-          sl<DeepLinkService>().handleIncomingUri(state.uri);
-        } catch (e, stack) {
-          AppLogger.error('DeepLink handling failed for URI: ${state.uri}', e, stack);
-        }
-      }
-
-      final user = sl<AuthRepository>().getCurrentUser();
-      final currentPath = state.uri.path;
-      final currentName = state.name;
-
-      final isAuthPath = currentPath == RouterKeys.splash ||
-          currentPath == RouterKeys.onboarding ||
-          currentPath == RouterKeys.signIn ||
-          currentPath == RouterKeys.signUp ||
-          currentPath == RouterKeys.verifySignupOTP ||
-          currentPath == RouterKeys.completeProfile;
-
-      if (user == null) {
-        final isProtected = (currentName != null && _protectedRoutes.contains(currentName)) ||
-            currentPath.startsWith('/booking-details') ||
-            currentPath.startsWith('/tournaments/');
-        if (isProtected) {
-          return RouterKeys.signIn;
-        }
-        return null;
-      }
-
-      final isPhoneMissing = user.phone == null || user.phone!.trim().isEmpty;
-      if (isPhoneMissing && !isAuthPath && currentPath != RouterKeys.bannedAccount) {
-        return RouterKeys.completeProfile;
-      }
-
-      if (user.isBanned) {
-        if (currentPath != RouterKeys.bannedAccount) {
-          return RouterKeys.bannedAccount;
-        }
-        return null;
-      }
-
-      // Live System Maintenance Guard with fresh active session check
-      try {
-        final appStatusCubit = sl<AppStatusCubit>();
-        final statusEntity = appStatusCubit.state.statusEntity;
-
-        if (statusEntity != null && statusEntity.maintenanceMode) {
-          // Direct live session check at redirect time
-          final activeSession = sl<ActiveSessionCubit>().state.session;
-          final hasLiveActiveSession = activeSession != null && activeSession.status == 'in_progress';
-
-          if (!hasLiveActiveSession) {
-            // User has NO live active session -> send to Maintenance Screen
-            if (currentPath != RouterKeys.maintenance) {
-              return RouterKeys.maintenance;
-            }
-            return null;
-          } else {
-            // User HAS a live active session -> allow active session controls, block NEW booking creation
-            final isNewBookingAttempt = currentName == RouterKeys.booking ||
-                currentName == RouterKeys.checkout ||
-                currentPath.startsWith('/booking') ||
-                currentPath.startsWith('/checkout');
-
-            if (isNewBookingAttempt) {
-              return RouterKeys.home;
-            }
-          }
-        }
-      } catch (e, stack) {
-        AppLogger.error('Maintenance guard check failed in router redirect', e, stack);
-      }
-
-      return null;
-    },
+    redirect: evaluateRedirect,
     routes: [
       ShellRoute(
         builder: (context, state, child) {
@@ -262,7 +347,10 @@ class AppRouter {
               return _buildPage(
                 context: context,
                 state: state,
-                child: ForceUpdateScreen(statusEntity: entity, currentVersion: version),
+                child: ForceUpdateScreen(
+                  statusEntity: entity,
+                  currentVersion: version,
+                ),
               );
             },
           ),
@@ -279,7 +367,7 @@ class AppRouter {
             builder: (context, state, child) {
               return BlocProvider(
                 create: (context) => sl<SignupCubit>(),
-                child: AppStatusRuntimeGuard(child: child),
+                child: child,
               );
             },
             routes: [
@@ -298,7 +386,7 @@ class AppRouter {
                 pageBuilder: (context, state) => _buildPage(
                   context: context,
                   state: state,
-                  child: const OTPVerificationScreen(isSignUp: true),
+                  child: const OTPVerificationScreen(),
                 ),
               ),
             ],
@@ -339,7 +427,10 @@ class AppRouter {
                 state: state,
                 child: BlocProvider(
                   create: (context) => sl<SignupCubit>(),
-                  child: CompleteProfileScreen(userId: userId, initialUser: userToUse),
+                  child: CompleteProfileScreen(
+                    userId: userId,
+                    initialUser: userToUse,
+                  ),
                 ),
               );
             },
@@ -401,10 +492,16 @@ class AppRouter {
                     path: RouterKeys.myBookings,
                     name: RouterKeys.myBookings,
                     pageBuilder: (context, state) {
-                      final extraMap = state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null;
-                      final initialTab = extraMap?['initialTab'] as int? ??
-                          (state.uri.queryParameters['tab'] != null ? int.tryParse(state.uri.queryParameters['tab']!) : null);
-                      final highlightedId = extraMap?['highlightedBookingId'] as String? ?? state.uri.queryParameters['id'];
+                      final extraMap = state.extra is Map<String, dynamic>
+                          ? state.extra as Map<String, dynamic>
+                          : null;
+                      final tabParam = state.uri.queryParameters['tab'];
+                      final initialTab =
+                          extraMap?['initialTab'] as int? ??
+                          (tabParam != null ? int.tryParse(tabParam) : null);
+                      final highlightedId =
+                          extraMap?['highlightedBookingId'] as String? ??
+                          state.uri.queryParameters['id'];
                       return _buildPage(
                         context: context,
                         state: state,
@@ -469,7 +566,8 @@ class AppRouter {
                 name: RouterKeys.booking,
                 redirect: (context, state) {
                   if (state.extra == null) return RouterKeys.home;
-                  if (state.extra is! BookingDetailsParams && state.extra is! Map<String, dynamic>) {
+                  if (state.extra is! BookingDetailsParams &&
+                      state.extra is! Map<String, dynamic>) {
                     return RouterKeys.home;
                   }
                   return null;
@@ -480,9 +578,15 @@ class AppRouter {
                     params = state.extra as BookingDetailsParams;
                   } else if (state.extra is Map<String, dynamic>) {
                     try {
-                      params = BookingDetailsParams.fromMap(state.extra as Map<String, dynamic>);
-                    } catch (e, stack) {
-                      AppLogger.error('Failed to parse BookingDetailsParams from extra map', e, stack);
+                      params = BookingDetailsParams.fromMap(
+                        state.extra as Map<String, dynamic>,
+                      );
+                    } on Object catch (e, stack) {
+                      AppLogger.error(
+                        'Failed to parse BookingDetailsParams from extra map',
+                        e,
+                        stack,
+                      );
                     }
                   }
 
@@ -491,9 +595,9 @@ class AppRouter {
                     return _buildPage(
                       context: context,
                       state: state,
-                      child: const Scaffold(
-                        backgroundColor: AppColors.scaffoldBackground,
-                        body: SizedBox.shrink(),
+                      child: Scaffold(
+                        backgroundColor: PlaySpotColors.of(context).canvas,
+                        body: const SizedBox.shrink(),
                       ),
                     );
                   }
@@ -502,7 +606,8 @@ class AppRouter {
                     context: context,
                     state: state,
                     child: BlocProvider(
-                      create: (context) => sl<BookingCubit>(param1: bookingParams),
+                      create: (context) =>
+                          sl<BookingCubit>(param1: bookingParams),
                       child: BookingScreen(params: bookingParams),
                     ),
                   );
@@ -513,7 +618,8 @@ class AppRouter {
                 name: RouterKeys.checkout,
                 redirect: (context, state) {
                   if (state.extra == null) return RouterKeys.home;
-                  if (state.extra is! CheckoutParams && state.extra is! Map<String, dynamic>) {
+                  if (state.extra is! CheckoutParams &&
+                      state.extra is! Map<String, dynamic>) {
                     return RouterKeys.home;
                   }
                   return null;
@@ -524,9 +630,15 @@ class AppRouter {
                     params = state.extra as CheckoutParams;
                   } else if (state.extra is Map<String, dynamic>) {
                     try {
-                      params = CheckoutParams.fromMap(state.extra as Map<String, dynamic>);
-                    } catch (e, stack) {
-                      AppLogger.error('Failed to parse CheckoutParams from extra map', e, stack);
+                      params = CheckoutParams.fromMap(
+                        state.extra as Map<String, dynamic>,
+                      );
+                    } on Object catch (e, stack) {
+                      AppLogger.error(
+                        'Failed to parse CheckoutParams from extra map',
+                        e,
+                        stack,
+                      );
                     }
                   }
 
@@ -535,9 +647,9 @@ class AppRouter {
                     return _buildPage(
                       context: context,
                       state: state,
-                      child: const Scaffold(
-                        backgroundColor: AppColors.scaffoldBackground,
-                        body: SizedBox.shrink(),
+                      child: Scaffold(
+                        backgroundColor: PlaySpotColors.of(context).canvas,
+                        body: const SizedBox.shrink(),
                       ),
                     );
                   }
@@ -625,15 +737,26 @@ class AppRouter {
                 path: RouterKeys.allReviews,
                 name: RouterKeys.allReviews,
                 pageBuilder: (context, state) {
-                  final extra = state.extra is Map ? (state.extra as Map) : const {};
+                  final extra = state.extra is Map
+                      ? (state.extra as Map)
+                      : const {};
                   final rawReviews = extra['reviews'];
                   final List<ReviewModel> reviews = rawReviews is List
-                      ? rawReviews.map((e) {
-                          if (e is ReviewModel) return e;
-                          if (e is Map<String, dynamic>) return ReviewModel.fromJson(e);
-                          if (e is Map) return ReviewModel.fromJson(Map<String, dynamic>.from(e));
-                          return null;
-                        }).whereType<ReviewModel>().toList()
+                      ? rawReviews
+                            .map((e) {
+                              if (e is ReviewModel) return e;
+                              if (e is Map<String, dynamic>) {
+                                return ReviewModel.fromJson(e);
+                              }
+                              if (e is Map) {
+                                return ReviewModel.fromJson(
+                                  Map<String, dynamic>.from(e),
+                                );
+                              }
+                              return null;
+                            })
+                            .whereType<ReviewModel>()
+                            .toList()
                       : <ReviewModel>[];
                   final loungeName = extra['loungeName']?.toString() ?? '';
 
@@ -675,13 +798,22 @@ class AppRouter {
                     bookingId = state.extra as String;
                   } else if (state.extra is Map<String, dynamic>) {
                     final map = state.extra as Map<String, dynamic>;
-                    bookingId = map['booking_id']?.toString() ?? map['bookingId']?.toString();
-                    extensionMinutes = int.tryParse(map['extension_minutes']?.toString() ?? map['extensionMinutes']?.toString() ?? '');
+                    bookingId =
+                        map['booking_id']?.toString() ??
+                        map['bookingId']?.toString();
+                    extensionMinutes = int.tryParse(
+                      map['extension_minutes']?.toString() ??
+                          map['extensionMinutes']?.toString() ??
+                          '',
+                    );
                   }
                   return _buildPage(
                     context: context,
                     state: state,
-                    child: ActiveSessionScreen(bookingId: bookingId, extensionMinutes: extensionMinutes),
+                    child: ActiveSessionScreen(
+                      bookingId: bookingId,
+                      extensionMinutes: extensionMinutes,
+                    ),
                   );
                 },
               ),
@@ -690,9 +822,13 @@ class AppRouter {
                 name: RouterKeys.bookingDetails,
                 pageBuilder: (context, state) {
                   final bookingId = state.pathParameters['id'];
-                  final extraMap = state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null;
-                  final initialTab = extraMap?['initialTab'] as int? ??
-                      (state.uri.queryParameters['tab'] != null ? int.tryParse(state.uri.queryParameters['tab']!) : null);
+                  final extraMap = state.extra is Map<String, dynamic>
+                      ? state.extra as Map<String, dynamic>
+                      : null;
+                  final tabParam = state.uri.queryParameters['tab'];
+                  final initialTab =
+                      extraMap?['initialTab'] as int? ??
+                      (tabParam != null ? int.tryParse(tabParam) : null);
                   return _buildPage(
                     context: context,
                     state: state,
@@ -760,14 +896,14 @@ class AppRouter {
                     child: const TournamentHistoryScreen(),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         ],
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
-      body: Center(child: Text(AppStrings.pageNotFound.tr())),
+      body: Center(child: AppText(text: AppStrings.pageNotFound.tr())),
     ),
   );
 }
@@ -806,7 +942,11 @@ class _MyExtraEncoder extends Converter<Object?, Object?> {
       return {'__type': 'DateTime', 'value': input.toIso8601String()};
     }
     if (input is TimeOfDay) {
-      return {'__type': 'TimeOfDay', 'hour': input.hour, 'minute': input.minute};
+      return {
+        '__type': 'TimeOfDay',
+        'hour': input.hour,
+        'minute': input.minute,
+      };
     }
     if (input is Map<String, dynamic>) {
       return input.map((key, value) => MapEntry(key, convert(value)));

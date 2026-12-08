@@ -3,7 +3,7 @@ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import '../../art_core/utils/app_logger.dart';
 
 abstract class SocialAuthService {
-  Future<String?> getGoogleIdToken();
+  Future<String?> getGoogleIdToken({String? nonce});
   Future<void> facebookSignOut();
   Future<void> googleSignOut();
 }
@@ -12,31 +12,40 @@ class SocialAuthServiceImpl implements SocialAuthService {
   static const String _serverClientId =
       '1070210806389-2a4mcuu9f2hdrvj82oemg06ftd2fbacd.apps.googleusercontent.com';
 
+  String? _initializedNonce;
   bool _isInitialized = false;
 
-  Future<void> _ensureInitialized() async {
-    if (!_isInitialized) {
+  Future<void> _ensureInitialized({String? nonce}) async {
+    if (!_isInitialized || _initializedNonce != nonce) {
       try {
-        AppLogger.debug('[SocialAuth] Initializing GoogleSignIn.instance with serverClientId...');
+        AppLogger.debug(
+          '[SocialAuth] Initializing GoogleSignIn.instance with serverClientId...',
+        );
         await GoogleSignIn.instance.initialize(
           serverClientId: _serverClientId,
+          nonce: nonce,
         );
         _isInitialized = true;
-      } catch (e, st) {
-        AppLogger.error('[SocialAuth] GoogleSignIn initialize exception', e, st);
+        _initializedNonce = nonce;
+      } on Object catch (e, st) {
+        AppLogger.error(
+          '[SocialAuth] GoogleSignIn initialize exception',
+          e,
+          st,
+        );
       }
     }
   }
 
   @override
-  Future<String?> getGoogleIdToken() async {
+  Future<String?> getGoogleIdToken({String? nonce}) async {
     try {
       AppLogger.debug('[SocialAuth] Starting Google Sign-In...');
 
-      await _ensureInitialized();
+      await _ensureInitialized(nonce: nonce);
 
-      final GoogleSignInAccount googleUser =
-          await GoogleSignIn.instance.authenticate();
+      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
+          .authenticate();
 
       AppLogger.debug('[SocialAuth] User signed in: ${googleUser.email}');
 
@@ -44,12 +53,13 @@ class SocialAuthServiceImpl implements SocialAuthService {
 
       if (googleAuth.idToken == null) {
         AppLogger.warning(
-            '[SocialAuth] FAILED: ID Token is null. Check Web Client ID (_serverClientId) and SHA-1 fingerprint in Google Cloud Console.');
+          '[SocialAuth] FAILED: ID Token is null. Check Web Client ID (_serverClientId) and SHA-1 fingerprint in Google Cloud Console.',
+        );
         throw Exception('Could not get ID Token from Google');
       }
 
       return googleAuth.idToken;
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('[SocialAuth] Google Sign-in Error', e, st);
       final errStr = e.toString().toLowerCase();
       if (errStr.contains('user_canceled') ||
@@ -67,13 +77,17 @@ class SocialAuthServiceImpl implements SocialAuthService {
   Future<void> googleSignOut() async {
     try {
       await GoogleSignIn.instance.signOut();
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.debug('SocialAuthService.googleSignOut failed: $e');
+    }
   }
 
   @override
   Future<void> facebookSignOut() async {
     try {
       await FacebookAuth.instance.logOut();
-    } catch (_) {}
+    } on Object catch (e) {
+      AppLogger.debug('SocialAuthService.facebookSignOut failed: $e');
+    }
   }
 }

@@ -1,0 +1,27 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "migration": "20261101135552_live_booking_consumer_fields.sql",
+  "postgres": "17.11",
+  "addedFields": [
+    "date",
+    "scheduled_start_utc",
+    "scheduled_end_utc",
+    "payment_status",
+    "payment_method",
+    "is_open_time",
+    "checked_in_at",
+    "open_time_started_at",
+    "open_time_closed_at",
+    "open_time_pricing_snapshot"
+  ],
+  "existingFieldsPreserved": true,
+  "canteenNote": true,
+  "securityPrefixAndAclUnchanged": true,
+  "disabledOwnerDenied": true,
+  "customerDenied": true,
+  "idempotent": true,
+  "fixtureRolledBack": true,
+  "applied": true,
+  "releaseGate": "HOLD",
+  "evidence": "Local SQL role/claims contract, not browser acceptance"
+}

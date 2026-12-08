@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:playspot/art_core/app_strings.dart';
@@ -20,6 +21,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   final AuthRepository _authRepository;
   final ProfileRepository _profileRepository;
   final PreferenceManager _preferenceManager;
+  int _pointsHistoryGeneration = 0;
 
   ProfileCubit(
     this._authRepository,
@@ -33,16 +35,65 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
+  Future<void> loadPointsHistory({bool refresh = false}) async {
+    if (isClosed ||
+        (!refresh &&
+            (state.isLoadingMorePointsHistory ||
+                !state.hasMorePointsHistory))) {
+      return;
+    }
+    final generation = ++_pointsHistoryGeneration;
+    final page = refresh || state.pointsHistory.isEmpty
+        ? 1
+        : state.pointsPage + 1;
+    emit(
+      state.copyWith(
+        isLoadingMorePointsHistory: true,
+        pointsHistoryFailed: false,
+      ),
+    );
+    final result = await _profileRepository.getPointsHistory(page: page);
+    if (isClosed || generation != _pointsHistoryGeneration) return;
+    result.fold<void>(
+      (_) {
+        emit(
+          state.copyWith(
+            isLoadingMorePointsHistory: false,
+            pointsHistoryFailed: true,
+          ),
+        );
+      },
+      (response) {
+        final items = <Map<String, dynamic>>[
+          if (!refresh) ...state.pointsHistory,
+          ...response.items,
+        ];
+        final seen = <String>{};
+        final unique = items.where((item) {
+          final id = item['id']?.toString();
+          return id == null || seen.add(id);
+        }).toList();
+        emit(
+          state.copyWith(
+            pointsHistory: unique,
+            pointsPage: response.page,
+            pointsTotalCount: response.totalCount,
+            hasMorePointsHistory: response.hasMore,
+            isLoadingMorePointsHistory: false,
+            pointsHistoryFailed: false,
+          ),
+        );
+      },
+    );
+  }
+
   void getUserData() async {
     if (isClosed) return;
 
     // Cache-First Strategy: Instantly render cached user data for 0ms loading
     final cachedUser = _profileRepository.getCurrentUser();
     if (cachedUser != null && state.user == null) {
-      emit(state.copyWith(
-        status: ProfileStatus.success,
-        user: cachedUser,
-      ));
+      emit(state.copyWith(status: ProfileStatus.success, user: cachedUser));
     } else if (state.user == null) {
       emit(state.copyWith(status: ProfileStatus.loading));
     }
@@ -57,6 +108,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     if (user != null) {
       try {
+        final historyGeneration = _pointsHistoryGeneration;
         final results = await Future.wait([
           _profileRepository.getPointsBalance(),
           _profileRepository.getRedemptionOptions(),
@@ -103,19 +155,46 @@ class ProfileCubit extends Cubit<ProfileState> {
               user: user,
               pointsBalance: points,
               totalBookingsCount: totalBookings,
-              redemptionOptions: optionsRes.fold((l) => [], (r) => r),
-              myVouchers: vouchersRes.fold((l) => [], (r) => r),
-              pointsHistory: historyRes.fold((l) => [], (r) => r.items),
+              redemptionOptions: optionsRes.fold(
+                (l) => state.redemptionOptions,
+                (r) => r,
+              ),
+              myVouchers: vouchersRes.fold((l) => state.myVouchers, (r) => r),
+              pointsHistory: historyGeneration == _pointsHistoryGeneration
+                  ? historyRes.fold((l) => state.pointsHistory, (r) => r.items)
+                  : state.pointsHistory,
+              pointsPage: historyGeneration == _pointsHistoryGeneration
+                  ? historyRes.fold((l) => state.pointsPage, (r) => r.page)
+                  : state.pointsPage,
+              pointsTotalCount: historyGeneration == _pointsHistoryGeneration
+                  ? historyRes.fold(
+                      (l) => state.pointsTotalCount,
+                      (r) => r.totalCount,
+                    )
+                  : state.pointsTotalCount,
+              hasMorePointsHistory:
+                  historyGeneration == _pointsHistoryGeneration
+                  ? historyRes.fold((l) => true, (r) => r.hasMore)
+                  : state.hasMorePointsHistory,
+              pointsHistoryFailed: historyGeneration == _pointsHistoryGeneration
+                  ? historyRes.isLeft()
+                  : state.pointsHistoryFailed,
               loyaltyStatus: loyaltyStatus,
-              loyaltyMissions: missionsRes.fold((l) => [], (r) => r),
-              referralStats: statsRes.fold((l) => null, (r) => r),
+              loyaltyMissions: missionsRes.fold(
+                (l) => state.loyaltyMissions,
+                (r) => r,
+              ),
+              referralStats: statsRes.fold(
+                (l) => state.referralStats,
+                (r) => r,
+              ),
             ),
           );
         }
 
         // Check if there is a pending referral code to claim after successful auth & email confirmation
-        claimPendingReferralCode();
-      } catch (e) {
+        unawaited(claimPendingReferralCode());
+      } on Object catch (e) {
         if (!isClosed) {
           emit(
             state.copyWith(
@@ -150,10 +229,11 @@ class ProfileCubit extends Cubit<ProfileState> {
     final isOAuth =
         supabaseUser.appMetadata['provider'] != 'email' &&
         supabaseUser.appMetadata['provider'] != null;
+    final email = supabaseUser.email;
     final isEmailConfirmed =
         supabaseUser.emailConfirmedAt != null ||
         isOAuth ||
-        (supabaseUser.email == null || supabaseUser.email!.isEmpty);
+        (email == null || email.isEmpty);
 
     if (!isEmailConfirmed) {
       // Do not call claim_referral_code before email confirmation!
@@ -188,8 +268,8 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(state.copyWith(status: ProfileStatus.loading));
     final result = await _profileRepository.redeemPoints(optionId);
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (!isClosed) {
           emit(
             state.copyWith(
@@ -229,6 +309,16 @@ class ProfileCubit extends Cubit<ProfileState> {
         }
       },
     );
+  }
+
+  Future<Either<Failure, void>> resendVerificationEmail() async {
+    final email =
+        (state.user?.email ?? _authRepository.getCurrentUser()?.email ?? '')
+            .trim();
+    if (email.isEmpty) {
+      return const Left(AuthFailure(AppStrings.somethingWentWrong));
+    }
+    return _authRepository.resendSignupOTP(email);
   }
 
   Future<void> logout() async {

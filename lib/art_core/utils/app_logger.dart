@@ -38,7 +38,7 @@ class AppLogger {
       if (!kIsWeb && Firebase.apps.isNotEmpty) {
         FirebaseCrashlytics.instance.log("WARNING: $message");
       }
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   static void error(String message, [Object? error, StackTrace? stackTrace]) {
@@ -54,7 +54,7 @@ class AppLogger {
           fatal: false,
         );
       }
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   static void json(dynamic jsonObject) {

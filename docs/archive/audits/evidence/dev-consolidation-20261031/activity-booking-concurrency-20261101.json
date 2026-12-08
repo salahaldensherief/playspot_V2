@@ -1,0 +1,20 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "evidence": "Real local GoTrue JWT + simultaneous PostgREST requests and independent PostgreSQL assertions; not interactive UI E2E",
+  "tests": [
+    "actual GoTrue authentication owner/cashier/customer",
+    "simultaneous identical confirms return one booking",
+    "duplicate confirmation persists one agreed amount",
+    "simultaneous different activities cannot double-book room",
+    "configuration/confirmation race never silently accepts changed tariff",
+    "concurrent reservations create no collection/payment entries"
+  ],
+  "passed": 6,
+  "syntheticRooms": [
+    "ccdc1914-08ca-4b40-a2e6-ea22a9f4f192",
+    "5040b92e-2533-4156-ae6c-7880fbd25c0b",
+    "92ebd381-f4a8-42c8-9834-1715d821c583"
+  ],
+  "priceRace": "rejected",
+  "hostedAccess": false
+}

@@ -12,7 +12,8 @@ import 'strategies/notification_strategy_registry.dart';
 import 'strategies/offer_notification_strategy.dart';
 import 'strategies/tournament_notification_strategy.dart';
 
-typedef NotificationNavigationHandler = bool Function(Map<String, dynamic> data);
+typedef NotificationNavigationHandler =
+    NotificationHandleOutcome Function(Map<String, dynamic> data);
 
 class NotificationRouter {
   NotificationRouter._();
@@ -23,20 +24,33 @@ class NotificationRouter {
   /// Order matters: announcement payloads carry generic `title`/`body` keys,
   /// and session payloads carry a `booking_id` — both must be matched before
   /// the strategies with looser conditions below them.
-  static final NotificationStrategyRegistry registry = NotificationStrategyRegistry(
-    strategies: [
-      const AnnouncementNotificationStrategy(),
-      const ActiveSessionNotificationStrategy(),
-      const BookingNotificationStrategy(),
-      const RoomNotificationStrategy(),
-      const OfferNotificationStrategy(),
-      const LoyaltyNotificationStrategy(),
-      const TournamentNotificationStrategy(),
-    ],
-    fallbackStrategy: const DefaultNotificationStrategy(),
-  );
+  static final NotificationStrategyRegistry registry =
+      NotificationStrategyRegistry(
+        strategies: [
+          const AnnouncementNotificationStrategy(),
+          const ActiveSessionNotificationStrategy(),
+          const BookingNotificationStrategy(),
+          const RoomNotificationStrategy(),
+          const OfferNotificationStrategy(),
+          const LoyaltyNotificationStrategy(),
+          const TournamentNotificationStrategy(),
+        ],
+        fallbackStrategy: const DefaultNotificationStrategy(),
+      );
 
-  static void configure(NotificationNavigationHandler handler) {
+  static bool get hasPending => _pendingData != null;
+
+  @visibleForTesting
+  static Map<String, dynamic>? get pendingData =>
+      _pendingData == null ? null : Map<String, dynamic>.from(_pendingData!);
+
+  @visibleForTesting
+  static void resetForTest() {
+    _handler = null;
+    _pendingData = null;
+  }
+
+  static void configure(NotificationNavigationHandler? handler) {
     _handler = handler;
     handlePending();
   }
@@ -45,24 +59,44 @@ class NotificationRouter {
     try {
       final customHandler = _handler;
 
-      if (customHandler != null && customHandler(data)) {
-        _pendingData = null;
+      // N-16: When an app handler is configured, respect its outcome instead
+      // of falling through to the registry when it declines a payload.
+      if (customHandler != null) {
+        final outcome = customHandler(data);
+        switch (outcome) {
+          case NotificationHandleOutcome.handled:
+          case NotificationHandleOutcome.declined:
+            _pendingData = null;
+            break;
+          case NotificationHandleOutcome.deferredForAuth:
+          case NotificationHandleOutcome.unhandled:
+            _pendingData = Map<String, dynamic>.from(data);
+            break;
+        }
         return;
       }
 
-      final handledByRegistry = registry.handleNotification(data);
-      if (!handledByRegistry) {
-        _pendingData = Map<String, dynamic>.from(data);
-      } else {
-        _pendingData = null;
+      final outcome = registry.handleNotification(data);
+      switch (outcome) {
+        case NotificationHandleOutcome.handled:
+        case NotificationHandleOutcome.declined:
+          _pendingData = null;
+          break;
+        case NotificationHandleOutcome.deferredForAuth:
+        case NotificationHandleOutcome.unhandled:
+          _pendingData = Map<String, dynamic>.from(data);
+          break;
       }
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error during notification routing navigation', e, st);
     }
   }
 
   /// Converts a [NotificationModel] into a normalized payload map and delegates routing to Strategy Registry.
-  static void navigateFromModel(NotificationModel notification, [BuildContext? context]) {
+  static void navigateFromModel(
+    NotificationModel notification, [
+    BuildContext? context,
+  ]) {
     try {
       final Map<String, dynamic> payload = {
         'type': notification.type.name,
@@ -78,7 +112,7 @@ class NotificationRouter {
       }
 
       navigate(payload);
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error creating payload from NotificationModel', e, st);
     }
   }
@@ -89,15 +123,20 @@ class NotificationRouter {
 
     try {
       final customHandler = _handler;
-      if (customHandler != null && customHandler(pendingData)) {
-        _pendingData = null;
+      if (customHandler != null) {
+        final outcome = customHandler(pendingData);
+        if (outcome == NotificationHandleOutcome.handled ||
+            outcome == NotificationHandleOutcome.declined) {
+          _pendingData = null;
+        }
         return;
       }
 
-      if (registry.handleNotification(pendingData)) {
+      final outcome = registry.handleNotification(pendingData);
+      if (outcome == NotificationHandleOutcome.handled) {
         _pendingData = null;
       }
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error executing pending notification routing', e, st);
     }
   }

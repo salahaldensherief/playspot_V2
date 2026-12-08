@@ -4,29 +4,33 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
+import 'package:playspot/art_core/widgets/animations/play_spot_entrance.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
-import 'signin_cubit.dart';
-import 'signin_state.dart';
-import 'widgets/signin_form.dart';
-import 'widgets/social_section.dart';
-import 'widgets/signin_button.dart';
-
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../widgets/auth_app_bar.dart';
+import 'signin_cubit.dart';
+import 'signin_state.dart';
+import 'widgets/signin_button.dart';
+import 'widgets/signin_form.dart';
+import 'widgets/social_section.dart';
 
 class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return BlocListener<SignInCubit, LoginState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _handleStateChange,
       child: Scaffold(
+        backgroundColor: colors.canvas,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -34,24 +38,49 @@ class SignInScreen extends StatelessWidget {
                 title: AppStrings.signIn.tr(),
                 subTitle: AppStrings.signInSubtitle.tr(),
               ),
-              180.verticalSpace,
-              const SocialSection(),
-              20.verticalSpace,
+              SizedBox(height: 18.h),
               Padding(
-                padding: 16.horizontalPadding,
-                child: const SignInForm(),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: PlaySpotEntrance(
+                  index: 1,
+                  child: PlaySpotSurfaceCard(
+                    borderRadius: 22,
+                    padding: EdgeInsets.all(18.w),
+                    child: Column(
+                      children: [
+                        const SocialSection(),
+                        SizedBox(height: 16.h),
+                        const SignInForm(),
+                        SizedBox(height: 18.h),
+                        const SignInButton(),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              20.verticalSpace,
-              Padding(
-                padding: 16.horizontalPadding,
-                child: const SignInButton(),
+              SizedBox(height: 16.h),
+              PlaySpotEntrance(
+                index: 2,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => context.goNamed(RouterKeys.signUp),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
+                    child: AppText(
+                      color: colors.isDark
+                          ? colors.secondaryAccent
+                          : colors.accent,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                      text: AppStrings.dontHaveAccount.tr(),
+                    ),
+                  ),
+                ),
               ),
-              20.verticalSpace,
-              AppText(
-                color: AppColors.white,
-                onTap: () => context.goNamed(RouterKeys.signUp),
-                text: AppStrings.dontHaveAccount.tr(),
-              ),
+              SizedBox(height: 16.h),
               const SafeBottomSpacer(),
             ],
           ),
@@ -61,7 +90,7 @@ class SignInScreen extends StatelessWidget {
   }
 
   void _handleStateChange(BuildContext context, LoginState state) {
-    if (state.status.isSuccessSocial || state.params.isNewUser) {
+    if (state.status.isSuccessSocial) {
       context.goNamed(RouterKeys.completeProfile, extra: state.params);
       return;
     }

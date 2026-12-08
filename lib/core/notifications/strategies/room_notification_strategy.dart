@@ -12,13 +12,13 @@ class RoomNotificationStrategy implements NotificationActionStrategy {
   }
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     final roomId = NotificationStrategyHelper.getRoomId(data);
@@ -27,8 +27,8 @@ class RoomNotificationStrategy implements NotificationActionStrategy {
         RouterKeys.roomDetails,
         pathParameters: {'roomId': roomId},
       );
-      return true;
+      return NotificationHandleOutcome.handled;
     }
-    return false;
+    return NotificationHandleOutcome.unhandled;
   }
 }

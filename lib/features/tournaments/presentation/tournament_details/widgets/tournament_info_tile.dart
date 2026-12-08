@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../art_core/theme/app_colors.dart';
-import '../../../../../art_core/widgets/layout/glass_container.dart';
+
+import '../../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../../art_core/widgets/cards/play_spot_surface_card.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 
 class TournamentInfoTile extends StatelessWidget {
@@ -22,22 +23,25 @@ class TournamentInfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveIconColor = iconColor ?? AppColors.neonBlue;
+    final colors = PlaySpotColors.of(context);
+    final effectiveIconColor = iconColor ?? colors.accent;
 
-    return GlassContainer(
+    return PlaySpotSurfaceCard(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      borderRadius: 12.r,
-      blur: 8,
-      borderColor: AppColors.borderSubtle,
-      color: AppColors.mutedBackground.withValues(alpha: 0.35),
+      borderRadius: 13,
+      backgroundColor: colors.surfaceSubtle,
+      elevated: false,
       child: Row(
         children: [
-          GlassContainer(
+          Container(
             padding: EdgeInsets.all(8.w),
-            borderRadius: 10.r,
-            blur: 6,
-            borderColor: effectiveIconColor.withValues(alpha: 0.3),
-            color: effectiveIconColor.withValues(alpha: 0.12),
+            decoration: BoxDecoration(
+              color: effectiveIconColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10.r),
+              border: Border.all(
+                color: effectiveIconColor.withValues(alpha: 0.25),
+              ),
+            ),
             child: Icon(icon, color: effectiveIconColor, size: 18.sp),
           ),
           SizedBox(width: 12.w),
@@ -45,16 +49,12 @@ class TournamentInfoTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppText(
-                  text: label,
-                  color: AppColors.textSecondary,
-                  fontSize: 11.sp,
-                ),
+                AppText(text: label, color: colors.inkMuted, fontSize: 11.sp),
                 SizedBox(height: 2.h),
                 customValueWidget ??
                     AppText(
                       text: value,
-                      color: AppColors.textPrimary,
+                      color: colors.ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 13.sp,
                       maxLines: 1,

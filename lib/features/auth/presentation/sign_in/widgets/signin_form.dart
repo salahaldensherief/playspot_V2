@@ -6,7 +6,7 @@ import 'package:playspot/features/auth/presentation/forgot_password/forgot_passw
 import 'package:playspot/core/utils/app_validators.dart';
 
 import '../../../../../art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import '../../../../../art_core/widgets/text_field/app_text_field.dart';
 import '../signin_cubit.dart';
@@ -16,7 +16,9 @@ class SignInForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
     final cubit = context.read<SignInCubit>();
+    final colors = PlaySpotColors.of(context);
     return Form(
       key: cubit.formKey,
       child: Column(
@@ -29,7 +31,7 @@ class SignInForm extends StatelessWidget {
             hint: AppStrings.pleaseEnterEmail.tr(),
             validator: AppValidators.validateEmail,
           ),
-          10.verticalSpace,
+          12.verticalSpace,
           AppTextField(
             controller: cubit.passwordController,
             label: AppStrings.password.tr(),
@@ -39,16 +41,23 @@ class SignInForm extends StatelessWidget {
             textInputType: TextInputType.visiblePassword,
             validator: AppValidators.validatePassword,
           ),
-          10.verticalSpace,
+          6.verticalSpace,
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: AppText(
-              text: AppStrings.forgotPassword.tr(),
-              color: AppColors.white,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
               onTap: () => showForgotPasswordBottomSheet(context),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+                child: AppText(
+                  text: AppStrings.forgotPassword.tr(),
+                  color: colors.isDark ? colors.secondaryAccent : colors.accent,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
-          10.verticalSpace,
         ],
       ),
     );

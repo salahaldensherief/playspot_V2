@@ -4,30 +4,34 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
-import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
+import 'package:playspot/art_core/widgets/animations/play_spot_entrance.dart';
 import 'package:playspot/art_core/widgets/avatar_picker/avatar_picker_widget.dart';
-import 'signup_cubit.dart';
-import 'signup_state.dart';
-import 'widgets/signup_form.dart';
-import 'widgets/signup_social_section.dart';
-import 'widgets/signup_button.dart';
-
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
+
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
 import '../widgets/auth_app_bar.dart';
+import 'signup_cubit.dart';
+import 'signup_state.dart';
+import 'widgets/signup_button.dart';
+import 'widgets/signup_form.dart';
+import 'widgets/signup_social_section.dart';
 
 class SignUpScreen extends StatelessWidget {
   const SignUpScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    EasyLocalization.of(context);
+    final colors = PlaySpotColors.of(context);
     return BlocListener<SignupCubit, SignupState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _handleStateChange,
       child: Scaffold(
+        backgroundColor: colors.canvas,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -35,35 +39,60 @@ class SignUpScreen extends StatelessWidget {
                 title: AppStrings.createAnAcc.tr(),
                 subTitle: AppStrings.signUpSubtitle.tr(),
               ),
-              180.verticalSpace,
-              const SignupSocialSection(),
-              20.verticalSpace,
-              BlocSelector<SignupCubit, SignupState, String?>(
-                selector: (state) => state.params.avatarUrl,
-                builder: (context, _) {
-                  final cubit = context.read<SignupCubit>();
-                  return AvatarPickerWidget(
-                    avatarFile: cubit.avatarFile,
-                    onTap: cubit.pickAvatar,
-                  );
-                },
-              ),
-              20.verticalSpace,
+              SizedBox(height: 16.h),
               Padding(
-                padding: 16.horizontalPadding,
-                child: SignUpForm(cubit: context.read<SignupCubit>()),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: PlaySpotEntrance(
+                  index: 1,
+                  child: PlaySpotSurfaceCard(
+                    borderRadius: 22,
+                    padding: EdgeInsets.all(16.w),
+                    child: Column(
+                      children: [
+                        const SignupSocialSection(),
+                        SizedBox(height: 14.h),
+                        BlocSelector<SignupCubit, SignupState, String?>(
+                          selector: (state) => state.params.avatarUrl,
+                          builder: (context, _) {
+                            final cubit = context.read<SignupCubit>();
+                            return AvatarPickerWidget(
+                              avatarFile: cubit.avatarFile,
+                              onTap: cubit.pickAvatar,
+                            );
+                          },
+                        ),
+                        SizedBox(height: 14.h),
+                        SignUpForm(cubit: context.read<SignupCubit>()),
+                        SizedBox(height: 16.h),
+                        const SignupButton(),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              20.verticalSpace,
-              Padding(
-                padding: 16.horizontalPadding,
-                child: const SignupButton(),
+              SizedBox(height: 16.h),
+              PlaySpotEntrance(
+                index: 2,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(999),
+                  onTap: () => context.goNamed(RouterKeys.signIn),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
+                    child: AppText(
+                      color: colors.isDark
+                          ? colors.secondaryAccent
+                          : colors.accent,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                      text: AppStrings.alreadyHaveAccount.tr(),
+                    ),
+                  ),
+                ),
               ),
-              20.verticalSpace,
-              AppText(
-                color: AppColors.white,
-                onTap: () => context.goNamed(RouterKeys.signIn),
-                text: AppStrings.alreadyHaveAccount.tr(),
-              ),
+              SizedBox(height: 16.h),
               const SafeBottomSpacer(),
             ],
           ),
@@ -84,10 +113,7 @@ class SignUpScreen extends StatelessWidget {
     }
 
     if (state.status == SignupStatus.successSocial || state.params.isNewUser) {
-      context.goNamed(
-        RouterKeys.completeProfile,
-        extra: state.params,
-      );
+      context.goNamed(RouterKeys.completeProfile, extra: state.params);
       return;
     }
 

@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-01",
+  "dashboardSource": "11d0c740341c6aad529e2b9ddb5da86be4f70d8e",
+  "previousRemoteDev": "6113da82da43b8630f042b3be30e3cfeaf2560fd",
+  "remoteDevIndependentlyVerified": true,
+  "runtimeIdenticalToTestedImplementation": "413826ec7239ae46861db016b05a9a0b2cc5ab96",
+  "normalPushCount": 1,
+  "productionMainBeforeAndAfter": "7573b62b8dce7a556059dba09ab2d964b81562d2",
+  "ownerVerifiedVercel": {
+    "productionBranch": "main",
+    "previewBranches": "all unassigned branches including dev",
+    "repository": "salahaldensherief/Playspot_dashboard",
+    "visibleSupabaseAndPostgresVariableScopes": "Production only at project level",
+    "previewSupabaseUrlAnonNextPublicUrlVisible": false,
+    "buildCommand": "git clone https://github.com/flutter/flutter.git --depth 1 -b stable flutter && ./flutter/bin/flutter build web --release",
+    "outputDirectory": "build/web",
+    "configurationChanged": false
+  },
+  "focusedReadOnlySourceReview": {
+    "compileTimeSupabaseDefaultsEmpty": true,
+    "requiredConfigGuardBeforeHttpAndSupabaseInitialization": true,
+    "mainAwaitsSetupBeforeRunApp": true,
+    "dotenvProcessEnvOrJsFallbackFound": false,
+    "buildCommandPassesDartDefines": false,
+    "expectedStartup": "Missing required configuration, before Supabase initialization",
+    "browserStartupExecuted": false,
+    "runtimeNetworkSilenceClaim": false,
+    "repositoryWorkflowsDeployOrMigrateHostedBackend": false,
+    "vercelJsonOnlySpaRewrite": true,
+    "unchangedPriorLocalTestsReused": true
+  },
+  "preview": {
+    "deploymentId": 7465718043,
+    "environment": "Preview",
+    "productionEnvironment": false,
+    "state": "success",
+    "sourceSha": "11d0c740341c6aad529e2b9ddb5da86be4f70d8e",
+    "url": "https://playspot-dashboard-jf3in0771-salaheldindev11-6746s-projects.vercel.app",
+    "metadataUrl": "https://vercel.com/salaheldindev11-6746s-projects/playspot-dashboard/FuWZDtvpYhoRJKr9budMQVpCGebM",
+    "applicationUrlOpened": false,
+    "connectedAcceptance": false,
+    "completedWhileCiStillRunning": true
+  },
+  "ci": {
+    "flutterRunId": 41251334168,
+    "formattingRunId": 41251334164,
+    "formattingConclusion": "success",
+    "flutterConclusion": "success",
+    "completedAtUtc": "2026-10-31T23:16:44Z",
+    "equipmentVisualsWindowsPassed": 11,
+    "flutterTestsPassed": 1375,
+    "flutterTestsSkipped": 3,
+    "edgeNodeTestsPassed": 87,
+    "edgeNodeTestsFailed": 0,
+    "analysis": "No issues",
+    "mainWebBuild": "success, 66.9 seconds"
+  },
+  "prePushLatestProductionRecord": {
+    "id": 6206651654,
+    "sha": "fd46373158f41cef21b7e380045868c3b8afae59",
+    "createdAt": "2026-09-01T17:27:59Z",
+    "notCurrentAliasVerification": true
+  },
+  "postDeliveryLatestProductionRecordUnchanged": true,
+  "newProductionRecordObserved": false,
+  "hostedProductionOrStagingBackendAccess": false,
+  "hostedMigrationsOrLedgerRepair": false,
+  "releasePrMergeOrMainChange": false,
+  "refundWritesDefaultEnabled": false,
+  "mobileRemoteSourceUnchanged": "50cc1ce2829704a4fc96c4fb41709e029229f434",
+  "handoverCommitLocalOnly": true,
+  "nextGate": "Explicit isolated compatible Preview backend and reviewed public dart-defines, authorized separately; no connected Preview acceptance until then."
+}

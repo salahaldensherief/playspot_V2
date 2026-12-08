@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 
 /// Custom animated pull-to-refresh widget for PlaySpot.
@@ -152,28 +152,36 @@ class _AppRefreshIndicatorState extends State<AppRefreshIndicator> {
                       scale: _minScale + (1 - _minScale) * progress,
                       child: Opacity(
                         opacity: (progress * 2).clamp(0.0, 1.0),
-                        child: Container(
-                          padding: EdgeInsets.all(7.r),
-                          decoration: BoxDecoration(
-                            color: AppColors.cardBackground,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.neonBlue.withValues(
-                                alpha: ready ? 0.9 : 0.35 + 0.35 * progress,
-                              ),
-                              width: 1.2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.neonBlue.withValues(
-                                  alpha: ready ? 0.45 : 0.3 * progress,
+                        child: Builder(
+                          builder: (context) {
+                            final colors = PlaySpotColors.of(context);
+                            return Container(
+                              padding: EdgeInsets.all(7.r),
+                              decoration: BoxDecoration(
+                                color: colors.surface,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: colors.accent.withValues(
+                                    alpha: ready ? 0.9 : 0.35 + 0.35 * progress,
+                                  ),
+                                  width: 1.2,
                                 ),
-                                blurRadius: 10.r,
-                                spreadRadius: 1.5.r,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colors.accent.withValues(
+                                      alpha: ready ? 0.45 : 0.3 * progress,
+                                    ),
+                                    blurRadius: 10.r,
+                                    spreadRadius: 1.5.r,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          child: const AppLoader(size: 22, strokeWidth: 2.5),
+                              child: const AppLoader(
+                                size: 22,
+                                strokeWidth: 2.5,
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),

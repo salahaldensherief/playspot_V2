@@ -1,78 +1,48 @@
 import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../domain/strategies/auth_strategy.dart';
+import '../datasources/remote/auth_profile_initializer.dart';
 import '../models/user_model.dart';
-import '../../../../art_core/exceptions/app_exceptions.dart';
+import 'supabase_oauth_flow.dart';
 
 class FacebookAuthStrategy implements AuthStrategy {
   final SupabaseClient _supabase;
+  final AuthProfileInitializer? _profileInitializer;
+  final SupabaseOAuthFlow _oauthFlow;
+  final Stream<Uri>? _callbackUriStream;
+  final Duration _oauthTimeout;
+  final Future<bool> Function(OAuthProvider provider, String redirectTo)?
+  _oauthLauncher;
 
-  FacebookAuthStrategy(this._supabase);
+  FacebookAuthStrategy(
+    this._supabase, {
+    AuthProfileInitializer? profileInitializer,
+    SupabaseOAuthFlow oauthFlow = const SupabaseOAuthFlow(),
+    Stream<Uri>? callbackUriStream,
+    Duration oauthTimeout = SupabaseOAuthFlow.defaultTimeout,
+    Future<bool> Function(OAuthProvider provider, String redirectTo)?
+    oauthLauncher,
+  }) : _profileInitializer = profileInitializer,
+       _oauthFlow = oauthFlow,
+       _callbackUriStream = callbackUriStream,
+       _oauthTimeout = oauthTimeout,
+       _oauthLauncher = oauthLauncher;
 
   @override
   AuthProviderType get providerType => AuthProviderType.facebook;
 
   @override
-  Future<UserModel> authenticate(Map<String, dynamic> credentials) async {
-    try {
-      await _supabase.auth.signInWithOAuth(
-        OAuthProvider.facebook,
-        redirectTo: 'com.playspot.client://login-callback',
-        authScreenLaunchMode: LaunchMode.externalApplication,
-      );
-
-      final completer = Completer<UserModel>();
-      late final StreamSubscription subscription;
-      subscription = _supabase.auth.onAuthStateChange.listen((data) async {
-        if (data.event == AuthChangeEvent.signedIn && data.session != null) {
-          final user = data.session!.user;
-          final isNewUser = await _checkIsNewUser(user.id);
-          await _upsertUser(user);
-          subscription.cancel();
-          if (!completer.isCompleted) {
-            completer.complete(UserModel.fromSupabaseUser(
-              user.toJson(),
-              isNewUser: isNewUser,
-            ));
-          }
-        }
-      });
-
-      return await completer.future.timeout(
-        const Duration(minutes: 2),
-        onTimeout: () {
-          subscription.cancel();
-          throw const ServerException('Facebook sign in timeout');
-        },
-      );
-    } catch (e) {
-      if (e is AuthException) {
-        throw AppException(e.message, code: e.statusCode);
-      }
-      throw AppException(e.toString());
-    }
-  }
-
-  Future<bool> _checkIsNewUser(String userId) async {
-    try {
-      final response = await _supabase
-          .from('profiles')
-          .select('id')
-          .eq('id', userId)
-          .maybeSingle();
-      return response == null;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> _upsertUser(User user) async {
-    final meta = user.userMetadata ?? {};
-    await _supabase.from('profiles').upsert({
-      'id': user.id,
-      'email': user.email,
-      'full_name': meta['full_name'] ?? meta['name'] ?? user.email?.split('@').first ?? 'User',
-      'avatar_url': meta['avatar_url'] ?? meta['picture'],
-    });
+  Future<UserModel> authenticate(Map<String, dynamic> credentials) {
+    return _oauthFlow.run(
+      supabase: _supabase,
+      provider: OAuthProvider.facebook,
+      providerLabel: 'Facebook',
+      profileInitializer: _profileInitializer,
+      callbackUriStream: _callbackUriStream,
+      timeout: _oauthTimeout,
+      oauthLauncher: _oauthLauncher,
+    );
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../features/favorites/presentation/favorites_cubit.dart';
 import '../../../features/favorites/presentation/favorites_state.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 
 class LoungeFavoriteButton extends StatelessWidget {
   final String loungeId;
@@ -11,22 +11,45 @@ class LoungeFavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocSelector<FavoritesCubit, FavoritesState, bool>(
       selector: (state) => state.favoriteIds.contains(loungeId),
       builder: (context, isFavorite) {
-        return GestureDetector(
-          onTap: () => context.read<FavoritesCubit>().toggleFavorite(loungeId),
-          child: Container(
-            padding: EdgeInsets.all(6.w),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.4),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-            child: Icon(
-              isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: isFavorite ? AppColors.danger : AppColors.white,
-              size: 18.sp,
+        return SizedBox(
+          width: 48,
+          height: 48,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () =>
+                  context.read<FavoritesCubit>().toggleFavorite(loungeId),
+              child: Center(
+                child: Container(
+                  width: 32.w,
+                  height: 32.w,
+                  decoration: BoxDecoration(
+                    color: colors.isDark
+                        ? Colors.black.withValues(alpha: 0.45)
+                        : Colors.white.withValues(alpha: 0.92),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colors.isDark
+                          ? Colors.white.withValues(alpha: 0.12)
+                          : colors.border,
+                    ),
+                  ),
+                  child: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite
+                        ? colors.danger
+                        : (colors.isDark
+                              ? colors.onDarkSurface
+                              : colors.inkSecondary),
+                    size: 17.sp,
+                  ),
+                ),
+              ),
             ),
           ),
         );

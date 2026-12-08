@@ -1,43 +1,41 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../art_core/app_strings.dart';
 import '../../../../art_core/router/router_keys.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
+import '../../../../art_core/widgets/badges/play_spot_status_pill.dart';
 import '../../../../art_core/widgets/bottom_sheets/manual_payment_bottom_sheet.dart';
-import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/back_button_widget.dart';
-import '../../../../art_core/widgets/buttons/directions_button.dart';
-import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
-import '../../../../art_core/widgets/buttons/res/button_content.dart';
-import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
+import '../../../../art_core/widgets/layout/app_dialog.dart';
 import '../../../../art_core/widgets/layout/app_loader.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
+import '../../../../art_core/widgets/layout/app_state_view.dart';
 import '../../../../art_core/widgets/text/app_text.dart';
+import '../../../../art_core/widgets/text/font_manager.dart';
 import '../../domain/entities/tournament_entity.dart';
 import '../bracket/tournament_bracket_view.dart';
 import '../widgets/tournament_status_badge.dart';
 import 'tournament_details_cubit.dart';
 import 'tournament_details_state.dart';
+import 'widgets/tournament_details_action_panel.dart';
 import 'widgets/tournament_overview_card.dart';
 import 'widgets/tournament_participants_card.dart';
+import 'widgets/tournament_prize_podium_card.dart';
 import 'widgets/tournament_prizes_tab.dart';
 import 'widgets/tournament_rules_card.dart';
 
 class TournamentDetailsScreen extends StatefulWidget {
   final String tournamentId;
 
-  const TournamentDetailsScreen({
-    super.key,
-    required this.tournamentId,
-  });
+  const TournamentDetailsScreen({super.key, required this.tournamentId});
 
   @override
-  State<TournamentDetailsScreen> createState() => _TournamentDetailsScreenState();
+  State<TournamentDetailsScreen> createState() =>
+      _TournamentDetailsScreenState();
 }
 
 class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
@@ -59,552 +57,465 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return BlocConsumer<TournamentDetailsCubit, TournamentDetailsState>(
+      listenWhen: (previous, current) =>
+          previous.errorMessage != current.errorMessage ||
+          previous.successMessage != current.successMessage,
       listener: (context, state) {
         final errorMsg = state.errorMessage;
         if (errorMsg != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: AppText(text: errorMsg, color: Colors.white),
-              backgroundColor: AppColors.danger,
+              content: AppText(text: errorMsg, color: colors.onAccent),
+              backgroundColor: colors.danger,
             ),
           );
         }
         final successMsg = state.successMessage;
         if (successMsg != null) {
-          if (successMsg == 'registeredSuccessfully' && state.tournament != null) {
-            _showRegistrationSuccessDialog(context, state.tournament!);
+          if (successMsg == 'registeredSuccessfully') {
+            final tournament = state.tournament;
+            if (tournament != null) {
+              _showRegistrationSuccessDialog(context, tournament);
+            }
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: AppText(text: successMsg.tr(), color: Colors.white),
-                backgroundColor: AppColors.success,
+                content: AppText(text: successMsg.tr(), color: colors.onAccent),
+                backgroundColor: colors.success,
               ),
             );
           }
         }
       },
+      buildWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.tournament != current.tournament ||
+          previous.userParticipant != current.userParticipant ||
+          previous.prizes != current.prizes ||
+          previous.matches != current.matches ||
+          previous.isRegistering != current.isRegistering ||
+          previous.isSubmittingPayment != current.isSubmittingPayment ||
+          previous.isCheckingIn != current.isCheckingIn ||
+          previous.isWithdrawing != current.isWithdrawing,
       builder: (context, state) {
-        if (state.status == TournamentDetailsStatus.loading && state.tournament == null) {
-          return const Scaffold(
-            backgroundColor: AppColors.scaffoldBackground,
-            body: AppLoader(size: 40),
+        if (state.status == TournamentDetailsStatus.loading &&
+            state.tournament == null) {
+          return Scaffold(
+            backgroundColor: colors.canvas,
+            body: const Center(child: AppLoader(size: 40)),
           );
         }
 
-        if (state.status == TournamentDetailsStatus.failure && state.tournament == null) {
+        if (state.status == TournamentDetailsStatus.failure &&
+            state.tournament == null) {
           return Scaffold(
-            backgroundColor: AppColors.scaffoldBackground,
+            backgroundColor: colors.canvas,
             appBar: AppBar(
-              backgroundColor: AppColors.scaffoldBackground,
+              backgroundColor: colors.canvas,
+              elevation: 0,
               leading: const BackButtonWidget(),
             ),
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(TablerIcons.alert_circle, size: 48.sp, color: AppColors.danger),
-                  SizedBox(height: 12.h),
-                  AppText(
-                    text: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
-                    color: AppColors.textSecondary,
-                  ),
-                  SizedBox(height: 16.h),
-                  AppButton(
-                    buttonConfig: ButtonConfig(
-                      backgroundColor: Colors.transparent,
-                      borderColor: AppColors.neonBlue,
-                      isOutlined: true,
-                    ),
-                    content: ButtonContent(label: AppStrings.retry.tr()),
-                    behavior: TapBehavior(
-                      onTap: () => context.read<TournamentDetailsCubit>().init(widget.tournamentId),
-                    ),
-                  ),
-                ],
+            body: AppStateView.error(
+              title: state.errorMessage ?? AppStrings.somethingWentWrong.tr(),
+              onRetry: () => context.read<TournamentDetailsCubit>().init(
+                widget.tournamentId,
               ),
             ),
           );
         }
 
-        final tournament = state.tournament!;
+        final tournament = state.tournament;
+        if (tournament == null) {
+          return Scaffold(
+            backgroundColor: colors.canvas,
+            body: const SizedBox.shrink(),
+          );
+        }
+
+        final totalPrize = state.prizes.fold<double>(
+          0.0,
+          (sum, p) => sum + p.amount,
+        );
+        final prizeLabel = totalPrize > 0
+            ? '${totalPrize.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
+            : '—';
+        final feeLabel = tournament.entryFee > 0
+            ? '${tournament.entryFee.toStringAsFixed(0)} ${AppStrings.egp.tr()}'
+            : AppStrings.freeEntry.tr();
+        final slotsLabel =
+            '${tournament.registeredParticipantsCount} / ${tournament.bracketSize}';
+
+        final metaParts = <String>[];
+        final loungeName = tournament.loungeName?.trim();
+        if (loungeName != null && loungeName.isNotEmpty) {
+          metaParts.add(loungeName);
+        }
+        if (tournament.startDate case final startDate?) {
+          metaParts.add(
+            DateFormat.MMMd(
+              context.locale.toString(),
+            ).add_jm().format(startDate),
+          );
+        }
+
+        final hasDirections =
+            (tournament.mapsLink?.trim().isNotEmpty ?? false) ||
+            (tournament.latitude != null && tournament.longitude != null);
 
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
-          body: NestedScrollView(
-            headerSliverBuilder: (context, innerBoxIsScrolled) => [
-              // Hero Header with Cover Image
-              SliverAppBar(
-                expandedHeight: 220.h,
-                pinned: true,
-                backgroundColor: AppColors.scaffoldBackground,
-                leading: const BackButtonWidget(),
-                actions: [
-                  if (state.userParticipant != null &&
-                      state.userParticipant?.status != ParticipantStatus.withdrawn &&
-                      state.userParticipant?.status != ParticipantStatus.cancelled &&
-                      state.userParticipant?.status != ParticipantStatus.eliminated)
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                      child: GlassContainer(
-                        borderRadius: 8.r,
-                        blur: 8,
-                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                        borderColor: AppColors.successBorder,
-                        color: AppColors.success.withValues(alpha: 0.15),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+          backgroundColor: colors.canvas,
+          body: Column(
+            children: [
+              // 1. Metallic Hero Header (1:1 with Screen 02 of Design Board 51885)
+              Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: [
+                      Color(0xFF111827),
+                      Color(0xFF1E293B),
+                      Color(0xFF0F172A),
+                    ],
+                  ),
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 18.h),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(TablerIcons.circle_check, color: AppColors.success, size: 14.sp),
-                            SizedBox(width: 4.w),
-                            AppText(
-                              text: state.userParticipant?.checkedIn == true
-                                  ? AppStrings.checkedIn.tr()
-                                  : AppStrings.confirmed.tr(),
-                              color: AppColors.success,
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.bold,
+                            InkWell(
+                              onTap: () => context.pop(),
+                              borderRadius: BorderRadius.circular(999),
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: Center(
+                                  child: Container(
+                                    width: 38.w,
+                                    height: 38.w,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.16,
+                                        ),
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.arrow_back_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            TournamentStatusBadge(
+                              status: tournament.status,
+                              compact: true,
+                              onDarkMedia: true,
+                            ),
+                            if (hasDirections)
+                              InkWell(
+                                onTap: () => _openVenueMap(tournament),
+                                borderRadius: BorderRadius.circular(999),
+                                child: SizedBox(
+                                  width: 48,
+                                  height: 48,
+                                  child: Center(
+                                    child: Container(
+                                      width: 38.w,
+                                      height: 38.w,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.14,
+                                        ),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.16,
+                                          ),
+                                        ),
+                                      ),
+                                      child: const Icon(
+                                        Icons.location_on_rounded,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else if (state.userParticipant != null &&
+                                state.userParticipant?.status !=
+                                    ParticipantStatus.withdrawn &&
+                                state.userParticipant?.status !=
+                                    ParticipantStatus.cancelled &&
+                                state.userParticipant?.status !=
+                                    ParticipantStatus.eliminated)
+                              PlaySpotStatusPill(
+                                label: state.userParticipant?.checkedIn == true
+                                    ? AppStrings.checkedIn.tr()
+                                    : AppStrings.confirmed.tr(),
+                                foregroundColor: const Color(0xFF34D399),
+                                backgroundColor: const Color(
+                                  0xFF10B981,
+                                ).withValues(alpha: 0.2),
+                                fontSize: 10.5,
+                              )
+                            else
+                              const SizedBox(width: 48),
+                          ],
+                        ),
+                        SizedBox(height: 14.h),
+                        AppText(
+                          text:
+                              '${tournament.game.toUpperCase()} · ${AppStrings.singleElimination.tr().toUpperCase()}',
+                          color: colors.onDarkMuted,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        SizedBox(height: 4.h),
+                        AppText(
+                          text: tournament.title,
+                          color: colors.onDarkSurface,
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.w800,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (metaParts.isNotEmpty) ...[
+                          SizedBox(height: 4.h),
+                          AppText(
+                            text: metaParts.join(' · '),
+                            color: const Color(0xFFCBD5E1),
+                            fontSize: 12.sp,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                        SizedBox(height: 14.h),
+
+                        // 3-Column Translucent Stat Tiles
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildHeroStatTile(
+                                label: AppStrings.tournamentPrizes
+                                    .tr()
+                                    .toUpperCase(),
+                                value: prizeLabel,
+                                valueColor: const Color(0xFFFBBF24),
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: _buildHeroStatTile(
+                                label: AppStrings.entryFee.tr().toUpperCase(),
+                                value: feeLabel,
+                                valueColor: colors.onDarkSurface,
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Expanded(
+                              child: _buildHeroStatTile(
+                                label: AppStrings.tournamentSlots
+                                    .tr()
+                                    .toUpperCase(),
+                                value: slotsLabel,
+                                valueColor: colors.onDarkSurface,
+                              ),
                             ),
                           ],
                         ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // 2. Segmented Pill Tabs (1:1 with Screen 02 of Design Board 51885)
+              Container(
+                margin: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 8.h),
+                padding: EdgeInsets.all(4.w),
+                decoration: BoxDecoration(
+                  color: colors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  splashBorderRadius: BorderRadius.circular(999),
+                  indicator: BoxDecoration(
+                    color: colors.isDark ? colors.accent : colors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: colors.isDark ? const [] : colors.cardShadow,
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  labelColor: colors.isDark ? colors.onAccent : colors.ink,
+                  unselectedLabelColor: colors.inkSecondary,
+                  labelStyle: TextStyle(
+                    fontSize: 12.5.sp,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: FontsManager.getFontFamily(context),
+                  ),
+                  unselectedLabelStyle: TextStyle(
+                    fontSize: 12.5.sp,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: FontsManager.getFontFamily(context),
+                  ),
+                  tabs: [
+                    Tab(height: 34.h, text: AppStrings.tournamentOverview.tr()),
+                    Tab(height: 34.h, text: AppStrings.tournamentBracket.tr()),
+                    Tab(height: 34.h, text: AppStrings.tournamentPrizes.tr()),
+                  ],
+                ),
+              ),
+
+              // 3. Tab Contents
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TournamentOverviewCard(tournament: tournament),
+                          SizedBox(height: 14.h),
+                          TournamentParticipantsCard(tournament: tournament),
+                          SizedBox(height: 14.h),
+                          TournamentRulesCard(tournament: tournament),
+                        ],
                       ),
                     ),
-                ],
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (tournament.imageUrl?.isNotEmpty == true)
-                        CachedNetworkImage(
-                          imageUrl: tournament.imageUrl!,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 800,
-                          memCacheHeight: 500,
-                          placeholder: (context, url) => Container(color: AppColors.mutedBackground),
-                          errorWidget: (context, url, error) => Container(color: AppColors.mutedBackground),
-                        )
-                      else
-                        Container(color: AppColors.mutedBackground),
-                      Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.4),
-                              AppColors.scaffoldBackground,
-                            ],
+                    SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: EdgeInsets.only(top: 10.h, bottom: 24.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TournamentBracketView(
+                            matches: state.matches,
+                            onMatchTap: (match) {
+                              context.pushNamed(
+                                RouterKeys.tournamentMatch,
+                                pathParameters: {
+                                  'id': tournament.id,
+                                  'matchId': match.id,
+                                },
+                              );
+                            },
                           ),
-                        ),
-                      ),
-                      PositionedDirectional(
-                        bottom: 16.h,
-                        start: 16.w,
-                        end: 16.w,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TournamentStatusBadge(status: tournament.status),
-                            SizedBox(height: 8.h),
-                            AppText(
-                              text: tournament.title,
-                              color: AppColors.textPrimary,
-                              fontSize: 20.sp,
-                              fontWeight: FontWeight.bold,
+                          if (state.prizes.isNotEmpty) ...[
+                            SizedBox(height: 16.h),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16.w),
+                              child: TournamentPrizePodiumCard(
+                                prizes: state.prizes,
+                              ),
                             ),
                           ],
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    TournamentPrizesTab(prizes: state.prizes),
+                  ],
                 ),
               ),
 
-              // Sticky Tab Bar
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _SliverTabBarDelegate(
-                  TabBar(
-                    controller: _tabController,
-                    indicatorColor: AppColors.neonBlue,
-                    indicatorWeight: 3,
-                    labelColor: AppColors.neonBlue,
-                    unselectedLabelColor: AppColors.textSecondary,
-                    tabs: [
-                      Tab(text: AppStrings.tournamentRules.tr()),
-                      Tab(text: AppStrings.tournamentPrizes.tr()),
-                      Tab(text: AppStrings.tournamentBracket.tr()),
-                    ],
-                  ),
-                ),
+              // 4. Sticky Bottom Action Bar (1:1 with Screen 02 of Design Board 51885)
+              TournamentDetailsActionPanel(
+                state: state,
+                onOpenPaymentModal: (isRetry) =>
+                    _openPaymentModal(context, tournament, isRetry: isRetry),
+                onConfirmWithdrawal: () => _confirmWithdrawal(context),
               ),
             ],
-            body: TabBarView(
-              controller: _tabController,
-              children: [
-                // Tab 1: Rules & Details
-                SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.all(16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TournamentOverviewCard(tournament: tournament),
-                      SizedBox(height: 16.h),
-                      TournamentParticipantsCard(tournament: tournament),
-                      SizedBox(height: 16.h),
-                      TournamentRulesCard(tournament: tournament),
-                      if (_buildActionButtons(context, state) != null) ...[
-                        SizedBox(height: 20.h),
-                        _buildActionButtons(context, state)!,
-                      ],
-                    ],
-                  ),
-                ),
-
-                // Tab 2: Prizes
-                TournamentPrizesTab(prizes: state.prizes),
-
-                // Tab 3: Bracket
-                Padding(
-                  padding: EdgeInsets.only(top: 16.h),
-                  child: TournamentBracketView(
-                    matches: state.matches,
-                    onMatchTap: (match) {
-                      context.pushNamed(
-                        RouterKeys.tournamentMatch,
-                        pathParameters: {
-                          'id': tournament.id,
-                          'matchId': match.id,
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
           ),
         );
       },
     );
   }
 
-  Widget? _buildActionButtons(BuildContext context, TournamentDetailsState state) {
-    final tournament = state.tournament;
-    final participant = state.userParticipant;
-    if (tournament == null) return null;
-
-    final isRegistrationClosed = (tournament.registrationClosesAt != null &&
-            DateTime.now().isAfter(tournament.registrationClosesAt!)) ||
-        tournament.status == TournamentStatus.registrationClosed ||
-        tournament.status == TournamentStatus.completed ||
-        tournament.status == TournamentStatus.cancelled;
-
-    if (participant != null &&
-        (participant.status == ParticipantStatus.expired ||
-            participant.status == ParticipantStatus.withdrawn ||
-            participant.status == ParticipantStatus.cancelled ||
-            participant.status == ParticipantStatus.eliminated ||
-            participant.status == ParticipantStatus.noShow)) {
-      if (tournament.status == TournamentStatus.registrationOpen && !isRegistrationClosed) {
-        return GlassContainer(
-          padding: EdgeInsets.all(16.w),
-          borderRadius: 16.r,
-          borderColor: AppColors.borderDefault,
-          color: AppColors.cardBackground.withValues(alpha: 0.5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GlassContainer(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
-                borderRadius: 8.r,
-                borderColor: AppColors.danger.withValues(alpha: 0.3),
-                color: AppColors.danger.withValues(alpha: 0.12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(TablerIcons.info_circle, color: AppColors.danger, size: 16.sp),
-                    SizedBox(width: 8.w),
-                    AppText(
-                      text: participant.status == ParticipantStatus.withdrawn
-                          ? AppStrings.withdrawSuccess.tr()
-                          : participant.status.name.tr(),
-                      color: AppColors.danger,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13.sp,
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 12.h),
-              AppButton(
-                buttonConfig: ButtonConfig.gradient(
-                  gradient: AppColors.primaryGradient,
-                  glowColor: AppColors.neonBlueAlt,
-                  width: double.infinity,
-                ),
-                content: ButtonContent(label: AppStrings.registerForTournament.tr()),
-                behavior: TapBehavior(
-                  isLoading: state.isRegistering,
-                  onTap: () => context.read<TournamentDetailsCubit>().registerForTournament(),
-                ),
-              ),
-            ],
-          ),
-        );
-      } else {
-        return GlassContainer(
-          padding: EdgeInsets.all(16.w),
-          borderRadius: 16.r,
-          borderColor: AppColors.borderDefault,
-          color: AppColors.cardBackground.withValues(alpha: 0.5),
-          child: Center(
-            child: AppText(
-              text: participant.status == ParticipantStatus.withdrawn
-                  ? AppStrings.withdrawSuccess.tr()
-                  : participant.status.name.tr(),
-              color: AppColors.danger,
-              fontWeight: FontWeight.bold,
-              fontSize: 14.sp,
-            ),
-          ),
-        );
-      }
+  Future<void> _openVenueMap(TournamentEntity tournament) async {
+    final link = tournament.mapsLink?.trim();
+    final Uri? uri = (link != null && link.isNotEmpty)
+        ? Uri.tryParse(link)
+        : (tournament.latitude != null && tournament.longitude != null)
+        ? Uri.parse(
+            'https://www.google.com/maps/search/?api=1&query=${tournament.latitude},${tournament.longitude}',
+          )
+        : null;
+    if (uri != null && await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
-
-    if (state.canCheckIn) {
-      return GlassContainer(
-        padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppButton(
-              buttonConfig: ButtonConfig.gradient(
-                gradient: AppColors.primaryGradient,
-                glowColor: AppColors.neonBlueAlt,
-                width: double.infinity,
-              ),
-              content: ButtonContent(label: AppStrings.checkIn.tr()),
-              behavior: TapBehavior(
-                isLoading: state.isCheckingIn,
-                onTap: () => context.read<TournamentDetailsCubit>().checkIn(),
-              ),
-            ),
-            SizedBox(height: 10.h),
-            Row(
-              children: [
-                Expanded(child: _buildDirectionsButton(context, tournament)),
-                SizedBox(width: 8.w),
-                Expanded(child: _buildWithdrawButton(context, state)),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (participant != null && participant.checkedIn) {
-      return GlassContainer(
-        padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(TablerIcons.circle_check, color: AppColors.success, size: 20.sp),
-                SizedBox(width: 8.w),
-                AppText(
-                  text: AppStrings.checkedIn.tr(),
-                  color: AppColors.success,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15.sp,
-                ),
-              ],
-            ),
-            SizedBox(height: 12.h),
-            Row(
-              children: [
-                Expanded(child: _buildDirectionsButton(context, tournament)),
-                SizedBox(width: 8.w),
-                Expanded(child: _buildWithdrawButton(context, state)),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (participant != null && participant.paymentStatus == PaymentStatus.rejected) {
-      return GlassContainer(
-        padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GlassContainer(
-              width: double.infinity,
-              padding: EdgeInsets.all(12.w),
-              borderRadius: 12.r,
-              borderColor: AppColors.danger,
-              color: AppColors.danger.withValues(alpha: 0.15),
-              child: Column(
-                children: [
-                  AppText(
-                    text: AppStrings.paymentRejected.tr(),
-                    color: AppColors.danger,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14.sp,
-                  ),
-                  if (participant.paymentRejectionReason != null && participant.paymentRejectionReason!.isNotEmpty) ...[
-                    SizedBox(height: 4.h),
-                    AppText(
-                      text: AppStrings.paymentRejectedReason.tr(args: [participant.paymentRejectionReason!]),
-                      color: AppColors.textSecondary,
-                      fontSize: 12.sp,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            SizedBox(height: 12.h),
-            AppButton(
-              buttonConfig: ButtonConfig.gradient(
-                gradient: AppColors.primaryGradient,
-                glowColor: AppColors.neonBlueAlt,
-                width: double.infinity,
-              ),
-              content: ButtonContent(label: AppStrings.uploadReceipt.tr()),
-              behavior: TapBehavior(
-                isLoading: state.isSubmittingPayment,
-                onTap: () => _openPaymentModal(context, tournament, isRetry: true),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (participant != null && participant.paymentStatus == PaymentStatus.pending) {
-      return GlassContainer(
-        padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GlassContainer(
-              width: double.infinity,
-              padding: EdgeInsets.all(12.w),
-              borderRadius: 12.r,
-              borderColor: AppColors.warning,
-              color: AppColors.warning.withValues(alpha: 0.12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(TablerIcons.clock, color: AppColors.warning, size: 18.sp),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: AppText(
-                      text: AppStrings.manualTransfer.tr(),
-                      color: AppColors.warning,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13.sp,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 12.h),
-            Row(
-              children: [
-                Expanded(child: _buildDirectionsButton(context, tournament)),
-                SizedBox(width: 8.w),
-                Expanded(child: _buildWithdrawButton(context, state)),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (participant == null && tournament.status == TournamentStatus.registrationOpen && !isRegistrationClosed) {
-      return GlassContainer(
-        padding: EdgeInsets.all(16.w),
-        borderRadius: 16.r,
-        borderColor: AppColors.borderDefault,
-        color: AppColors.cardBackground.withValues(alpha: 0.5),
-        child: AppButton(
-          buttonConfig: ButtonConfig.gradient(
-            gradient: AppColors.primaryGradient,
-            glowColor: AppColors.neonBlueAlt,
-            width: double.infinity,
-          ),
-          content: ButtonContent(label: AppStrings.registerForTournament.tr()),
-          behavior: TapBehavior(
-            isLoading: state.isRegistering,
-            onTap: () {
-              if (tournament.entryFee > 0) {
-                _openPaymentModal(context, tournament);
-              } else {
-                context.read<TournamentDetailsCubit>().registerForTournament();
-              }
-            },
-          ),
-        ),
-      );
-    }
-
-    return null;
   }
 
-  Widget _buildDirectionsButton(BuildContext context, TournamentEntity tournament) {
-    return DirectionsButton(
-      loungeName: tournament.loungeName,
-      loungeLocation: tournament.cityName,
-      mapsLink: null,
-      height: 45.h,
-      isPrimary: false,
-    );
-  }
-
-  Widget _buildWithdrawButton(BuildContext context, TournamentDetailsState state) {
-    return AppButton(
-      buttonConfig: ButtonConfig(
-        backgroundColor: Colors.transparent,
-        borderColor: AppColors.danger.withValues(alpha: 0.5),
-        isOutlined: true,
-        height: 45.h,
+  Widget _buildHeroStatTile({
+    required String label,
+    required String value,
+    required Color valueColor,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 9.h),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12.r),
       ),
-      content: ButtonContent(
-        label: AppStrings.withdrawFromTournament.tr(),
-      ),
-      behavior: TapBehavior(
-        isLoading: state.isWithdrawing,
-        onTap: () => _confirmWithdrawal(context),
+      child: Column(
+        children: [
+          AppText(
+            text: label,
+            color: const Color(0xFF94A3B8),
+            fontSize: 9.5.sp,
+            fontWeight: FontWeight.w700,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          SizedBox(height: 3.h),
+          AppText(
+            text: value,
+            color: valueColor,
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w800,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
 
-  void _openPaymentModal(BuildContext context, TournamentEntity tournament, {bool isRetry = false}) {
+  void _openPaymentModal(
+    BuildContext context,
+    TournamentEntity tournament, {
+    bool isRetry = false,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (modalContext) => ManualPaymentBottomSheet(
         amount: tournament.entryFee,
-        loungeName: tournament.loungeName ?? 'PlaySpot',
+        loungeName: tournament.loungeName ?? AppStrings.playSpot,
         onConfirm: (method, receiptFile, senderAccount, transactionReference) {
           context.read<TournamentDetailsCubit>().submitPayment(
             paymentMethod: method,
@@ -616,119 +527,29 @@ class _TournamentDetailsScreenState extends State<TournamentDetailsScreen>
   }
 
   void _confirmWithdrawal(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-        title: AppText(text: AppStrings.withdrawFromTournament.tr(), color: Colors.white),
-        content: AppText(text: AppStrings.withdrawConfirmation.tr(), color: AppColors.textSecondary),
-        actions: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              AppButton(
-                buttonConfig: ButtonConfig(
-                  backgroundColor: Colors.transparent,
-                  height: 38.h,
-                  width: 80.w,
-                ),
-                content: ButtonContent(
-                  label: AppStrings.cancel.tr(),
-                ),
-                behavior: TapBehavior(
-                  onTap: () => Navigator.pop(dialogContext),
-                ),
-              ),
-              SizedBox(width: 8.w),
-              AppButton(
-                buttonConfig: ButtonConfig(
-                  backgroundColor: AppColors.danger.withValues(alpha: 0.15),
-                  borderColor: AppColors.danger.withValues(alpha: 0.4),
-                  height: 38.h,
-                  width: 130.w,
-                ),
-                content: ButtonContent(
-                  label: AppStrings.withdrawFromTournament.tr(),
-                ),
-                behavior: TapBehavior(
-                  onTap: () {
-                    Navigator.pop(dialogContext);
-                    context.read<TournamentDetailsCubit>().withdrawFromTournament();
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+    AppDialog.show(
+      context,
+      type: AppDialogType.confirm,
+      title: AppStrings.withdrawFromTournament,
+      description: AppStrings.withdrawConfirmation,
+      confirmText: AppStrings.withdrawFromTournament,
+      cancelText: AppStrings.cancel,
+      onConfirm: () =>
+          context.read<TournamentDetailsCubit>().withdrawFromTournament(),
     );
   }
 
-  void _showRegistrationSuccessDialog(BuildContext context, TournamentEntity tournament) {
-    showDialog(
-      context: context,
+  void _showRegistrationSuccessDialog(
+    BuildContext context,
+    TournamentEntity tournament,
+  ) {
+    AppDialog.show(
+      context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GlassContainer(
-              padding: EdgeInsets.all(16.w),
-              borderRadius: 50.r,
-              blur: 8,
-              borderColor: AppColors.successBorder,
-              color: AppColors.success.withValues(alpha: 0.15),
-              child: Icon(TablerIcons.circle_check, color: AppColors.success, size: 48.sp),
-            ),
-            SizedBox(height: 16.h),
-            AppText(
-              text: AppStrings.registeredSuccessfully.tr(),
-              fontSize: 18.sp,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 20.h),
-            AppButton(
-              buttonConfig: ButtonConfig.gradient(
-                gradient: AppColors.primaryGradient,
-                glowColor: AppColors.neonBlueAlt,
-                width: double.infinity,
-              ),
-              content: ButtonContent(label: AppStrings.close.tr()),
-              behavior: TapBehavior(
-                onTap: () => Navigator.pop(dialogContext),
-              ),
-            ),
-          ],
-        ),
-      ),
+      type: AppDialogType.success,
+      title: AppStrings.registeredSuccessfully,
+      description: tournament.title,
+      confirmText: AppStrings.close,
     );
   }
-}
-
-class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar _tabBar;
-
-  _SliverTabBarDelegate(this._tabBar);
-
-  @override
-  double get minExtent => _tabBar.preferredSize.height;
-
-  @override
-  double get maxExtent => _tabBar.preferredSize.height;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      color: AppColors.scaffoldBackground,
-      child: _tabBar,
-    );
-  }
-
-  @override
-  bool shouldRebuild(_SliverTabBarDelegate oldDelegate) => false;
 }

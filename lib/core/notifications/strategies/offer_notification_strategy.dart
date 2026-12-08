@@ -12,23 +12,30 @@ class OfferNotificationStrategy implements NotificationActionStrategy {
 
   @override
   bool canHandle(Map<String, dynamic> data) {
-    final type = NotificationStrategyHelper.cleanString(data['type'])?.toLowerCase() ?? '';
-    return type.contains('offer') || type.contains('promo') || type.contains('voucher');
+    final type =
+        NotificationStrategyHelper.cleanString(data['type'])?.toLowerCase() ??
+        '';
+    return type.contains('offer') ||
+        type.contains('promo') ||
+        type.contains('voucher');
   }
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     final loungeId = NotificationStrategyHelper.getLoungeId(data);
     if (loungeId != null) {
-      context.pushNamed(RouterKeys.loungeDetails, extra: {'loungeId': loungeId});
+      context.pushNamed(
+        RouterKeys.loungeDetails,
+        extra: {'loungeId': loungeId},
+      );
     } else {
       context.pushNamed(RouterKeys.myVouchers);
     }
@@ -42,7 +49,7 @@ class OfferNotificationStrategy implements NotificationActionStrategy {
         type: ToastType.success,
       );
     }
-    return true;
+    return NotificationHandleOutcome.handled;
   }
 
   /// Only copies codes sent in an explicit payload key — guessing codes out of

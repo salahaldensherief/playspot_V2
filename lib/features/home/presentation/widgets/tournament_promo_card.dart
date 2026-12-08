@@ -1,5 +1,4 @@
-import 'dart:async';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:playspot/art_core/widgets/images/app_images.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,11 +6,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
+
 import '../../../../art_core/widgets/text/app_text.dart';
+import '../../../../art_core/widgets/time/app_clock.dart';
 import '../../../tournaments/domain/entities/tournament_entity.dart';
 
 class TournamentPromoCard extends StatelessWidget {
@@ -31,89 +33,87 @@ class TournamentPromoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.watch<LocaleCubit>();
+    final colors = PlaySpotColors.of(context);
     final isArabic = context.locale.languageCode == 'ar';
-    final title = (isArabic ? (tournament.titleAr ?? tournament.title) : (tournament.titleEn ?? tournament.title)).isNotEmpty
-        ? (isArabic ? (tournament.titleAr ?? tournament.title) : (tournament.titleEn ?? tournament.title))
+    final title =
+        (isArabic
+                ? (tournament.titleAr ?? tournament.title)
+                : (tournament.titleEn ?? tournament.title))
+            .isNotEmpty
+        ? (isArabic
+              ? (tournament.titleAr ?? tournament.title)
+              : (tournament.titleEn ?? tournament.title))
         : tournament.title;
 
-    final targetDate = tournament.registrationClosesAt ?? tournament.startDate ?? DateTime.now().add(const Duration(days: 1));
+    final targetDate =
+        tournament.registrationClosesAt ??
+        tournament.startDate ??
+        DateTime.now().add(const Duration(days: 1));
+    final imageUrl = tournament.imageUrl;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: 2.horizontalPadding,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppSizes.r24),
-          gradient: AppColors.tournamentPromoGradient,
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A9D00FF),
-              blurRadius: 8,
-              offset: Offset(0, 4),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(20.r),
+          gradient: const LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [Color(0xFF111827), Color(0xFF1E293B), Color(0xFF0F172A)],
+          ),
+          border: Border.all(color: const Color(0xFF242F45)),
+          boxShadow: colors.cardShadow,
         ),
         child: Stack(
           children: [
-            // Background Tournament Image or Gradient Placeholder
+            // Background Tournament Image or Metallic Gradient
             Positioned.fill(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppSizes.r24),
-                child: tournament.imageUrl != null && tournament.imageUrl!.isNotEmpty
-                    ? CachedNetworkImage(
-                        imageUrl: tournament.imageUrl!,
+                borderRadius: BorderRadius.circular(19.r),
+                child: imageUrl != null && imageUrl.isNotEmpty
+                    ? AppImage(
+                        borderRadius: 0,
+                        urlImg: imageUrl,
                         fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
-                          color: AppColors.tournamentHeaderBg,
+                        placeholderWidget: Container(
+                          color: const Color(0xFF111827),
                           child: const Center(
-                            child: AppLoader(
-                              size: 28,
-                              strokeWidth: 2,
-                              color: AppColors.neonBlue,
-                            ),
+                            child: AppLoader(size: 28, strokeWidth: 2),
                           ),
                         ),
-                        errorWidget: (context, url, error) => Container(
-                          decoration: const BoxDecoration(
-                            gradient: AppColors.tournamentPromoGradient,
-                          ),
-                        ),
+                        errorWidget: const SizedBox.shrink(),
                       )
-                    : Container(
-                        decoration: const BoxDecoration(
-                          gradient: AppColors.tournamentPromoGradient,
-                        ),
-                      ),
+                    : const SizedBox.shrink(),
               ),
             ),
-            // Dark Vignette & Cyber Gradient Overlay for Text Readability
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppSizes.r24),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.black.withValues(alpha: 0.35),
-                      AppColors.black.withValues(alpha: 0.8),
-                    ],
+            if (imageUrl != null && imageUrl.isNotEmpty)
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(19.r),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.35),
+                        Colors.black.withValues(alpha: 0.80),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            // Background Trophy Overlay
-            Positioned(
-              right: -15.w,
-              bottom: -15.h,
-              child: Icon(
-                TablerIcons.trophy,
-                size: 140.sp,
-                color: AppColors.white.withValues(alpha: 0.08),
+            PositionedDirectional(
+              end: -10.w,
+              bottom: -10.h,
+              child: PlaySpotSvgIcon(
+                PlaySpotIcons.trophy,
+                size: 120.sp,
+                color: Colors.white.withValues(alpha: 0.08),
               ),
             ),
             Padding(
-              padding: 16.allPadding,
+              padding: EdgeInsets.all(16.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -122,42 +122,49 @@ class TournamentPromoCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 4.h,
+                        ),
                         decoration: BoxDecoration(
-                          color: AppColors.neonBlue.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(AppSizes.r8),
-                          border: Border.all(
-                            color: AppColors.neonBlue.withValues(alpha: 0.5),
-                          ),
+                          color: colors.accent.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(999),
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(TablerIcons.swords, size: 12.sp, color: AppColors.neonBlue),
+                            PlaySpotSvgIcon(
+                              PlaySpotIcons.trophy,
+                              size: 12.sp,
+                              color: const Color(0xFFFBBF24),
+                            ),
                             4.horizontalSpace,
                             AppText(
-                              text: AppStrings.tournaments.tr().toUpperCase(),
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.w900,
-                              fontFamily: 'Orbitron',
-                              color: AppColors.neonBlue,
+                              text: AppStrings.tournaments.tr(),
+                              fontSize: 10.5.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFFBBF24),
                             ),
                           ],
                         ),
                       ),
-                      if (isRegistered && participant != null)
+                      if (participant case final p? when isRegistered)
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10.w,
+                            vertical: 4.h,
+                          ),
                           decoration: BoxDecoration(
-                            color: AppColors.neonPurple.withValues(alpha: 0.35),
-                            borderRadius: BorderRadius.circular(AppSizes.r8),
-                            border: Border.all(color: AppColors.neonPurple),
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: AppText(
-                            text: participant!.status.toDbString().toUpperCase(),
-                            fontSize: 9.sp,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Orbitron',
-                            color: AppColors.white,
+                            text: p.status.toLocalizedName(),
+                            fontSize: 10.5.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF34D399),
                           ),
                         ),
                     ],
@@ -166,17 +173,21 @@ class TournamentPromoCard extends StatelessWidget {
                   AppText(
                     text: title,
                     fontSize: 17.sp,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Orbitron',
-                    color: AppColors.white,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onDarkSurface,
                     height: 1.2,
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   6.verticalSpace,
                   Row(
                     children: [
                       if (isRegistered) ...[
-                        Icon(TablerIcons.clock, size: 14.sp, color: AppColors.neonBlue),
+                        Icon(
+                          TablerIcons.clock,
+                          size: 14.sp,
+                          color: const Color(0xFF818CF8),
+                        ),
                         4.horizontalSpace,
                         _TournamentCountdownTimer(targetDate: targetDate),
                         8.horizontalSpace,
@@ -184,15 +195,20 @@ class TournamentPromoCard extends StatelessWidget {
                       Expanded(
                         child: Row(
                           children: [
-                            Icon(TablerIcons.device_gamepad_2, size: 14.sp, color: AppColors.textSecondary),
+                            Icon(
+                              TablerIcons.device_gamepad_2,
+                              size: 14.sp,
+                              color: colors.onDarkMuted,
+                            ),
                             4.horizontalSpace,
                             Expanded(
                               child: AppText(
                                 text: tournament.game,
-                                fontSize: 11.sp,
+                                fontSize: 11.5.sp,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.textSecondary,
+                                color: colors.onDarkMuted,
                                 maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -210,65 +226,37 @@ class TournamentPromoCard extends StatelessWidget {
   }
 }
 
-/// Isolated sub-widget for 1-second ticker badge (prevents rebuilding parent promo card)
-class _TournamentCountdownTimer extends StatefulWidget {
+class _TournamentCountdownTimer extends StatelessWidget {
   final DateTime targetDate;
 
   const _TournamentCountdownTimer({required this.targetDate});
 
   @override
-  State<_TournamentCountdownTimer> createState() => _TournamentCountdownTimerState();
-}
-
-class _TournamentCountdownTimerState extends State<_TournamentCountdownTimer> {
-  Timer? _timer;
-  Duration _timeLeft = Duration.zero;
-
-  @override
-  void initState() {
-    super.initState();
-    _updateTimeLeft();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      _updateTimeLeft();
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _updateTimeLeft() {
-    final now = DateTime.now();
-    final difference = widget.targetDate.difference(now);
-    if (mounted) {
-      setState(() {
-        _timeLeft = difference.isNegative ? Duration.zero : difference;
-      });
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final hours = _timeLeft.inHours;
-    final minutes = _timeLeft.inMinutes.remainder(60);
-    final seconds = _timeLeft.inSeconds.remainder(60);
+    final colors = PlaySpotColors.of(context);
+    return AppClockBuilder(
+      builder: (context, now, child) {
+        final difference = targetDate.difference(now);
+        final timeLeft = difference.isNegative ? Duration.zero : difference;
+        final hours = timeLeft.inHours;
+        final minutes = timeLeft.inMinutes.remainder(60);
+        final seconds = timeLeft.inSeconds.remainder(60);
 
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-      decoration: BoxDecoration(
-        color: AppColors.black.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(6.r),
-        border: Border.all(color: AppColors.neonBlue.withValues(alpha: 0.3)),
-      ),
-      child: AppText(
-        text: '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
-        fontSize: 11.sp,
-        fontWeight: FontWeight.bold,
-        fontFamily: 'Orbitron',
-        color: AppColors.neonBlue,
-      ),
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: AppText(
+            text:
+                '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
+            fontSize: 11.sp,
+            fontWeight: FontWeight.w700,
+            color: colors.onDarkSurface,
+          ),
+        );
+      },
     );
   }
 }

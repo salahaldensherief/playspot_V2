@@ -26,12 +26,14 @@ class PushNotificationService {
 
   bool _initialized = false;
   ProfileRepository? _profileRepository;
+  AuthorizationStatus _authorizationStatus = AuthorizationStatus.notDetermined;
+  String? _lastSyncedToken;
 
   FirebaseMessaging? get _messaging {
     try {
       if (Firebase.apps.isEmpty) return null;
       return FirebaseMessaging.instance;
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -40,6 +42,22 @@ class PushNotificationService {
       _notificationEvents.stream;
 
   Stream<String> get tokenChanges => _tokenChanges.stream;
+
+  AuthorizationStatus get lastAuthorizationStatus => _authorizationStatus;
+
+  /// N-10: Reads the current OS notification permission status.
+  Future<AuthorizationStatus> getNotificationAuthorizationStatus() async {
+    try {
+      final messaging = _messaging;
+      if (messaging == null) return _authorizationStatus;
+      final settings = await messaging.getNotificationSettings();
+      _authorizationStatus = settings.authorizationStatus;
+      return _authorizationStatus;
+    } on Object catch (e, st) {
+      AppLogger.error('Error reading notification authorization status', e, st);
+      return _authorizationStatus;
+    }
+  }
 
   Future<void> initialize({
     required LocalNotificationService localNotifications,
@@ -57,7 +75,16 @@ class PushNotificationService {
       }
 
       await messaging.setAutoInitEnabled(true);
-      await messaging.requestPermission(alert: true, badge: true, sound: true);
+      final permissionSettings = await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      _authorizationStatus = permissionSettings.authorizationStatus;
+      if (_authorizationStatus == AuthorizationStatus.denied) {
+        AppLogger.warning('[FCM] Notification permission denied by user');
+      }
+
       await messaging.setForegroundNotificationPresentationOptions(
         alert: true,
         badge: true,
@@ -74,7 +101,7 @@ class PushNotificationService {
 
       _onTokenRefreshSubscription = messaging.onTokenRefresh.listen((token) {
         _tokenChanges.add(token);
-        _syncToken(token);
+        unawaited(_syncToken(token));
       });
 
       final initialMessage = await messaging.getInitialMessage();
@@ -82,15 +109,23 @@ class PushNotificationService {
         _handleOpenedMessage(initialMessage);
       }
 
-      // Initial token sync
+      // Initial token sync (N-14: awaited inside try/catch)
       final token = await getToken();
       if (token != null) {
-        _syncToken(token);
+        await _syncToken(token);
       }
-
-      // Topic subscriptions are reconciled from the user's notification settings.
-    } catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       AppLogger.error('FCM initialization error', error, stackTrace);
+    }
+  }
+
+  /// N-20: Re-attempt FCM token registration on foreground resume when
+  /// initial launch (e.g. slow APNs on iOS) did not yield a token yet.
+  Future<void> retryTokenSyncIfNeeded() async {
+    if (!_initialized || _lastSyncedToken != null) return;
+    final token = await getToken();
+    if (token != null && token.isNotEmpty) {
+      await _syncToken(token);
     }
   }
 
@@ -105,15 +140,29 @@ class PushNotificationService {
 
   void dispose() {
     _cancelSubscriptions();
+    _lastSyncedToken = null;
     _initialized = false;
   }
 
-  void _syncToken(String token) {
+  /// N-14: Await repository token sync inside try so failures are caught and logged.
+  Future<void> _syncToken(String token) async {
     try {
-      _profileRepository?.updateFcmToken(token);
-    } catch (e, st) {
+      final repo = _profileRepository;
+      if (repo == null) return;
+      await repo.updateFcmToken(token);
+      _lastSyncedToken = token;
+    } on Object catch (e, st) {
       AppLogger.error('Error syncing FCM token with repository', e, st);
     }
+  }
+
+  @visibleForTesting
+  Future<void> syncTokenForTest(
+    String token,
+    ProfileRepository repository,
+  ) async {
+    _profileRepository = repository;
+    await _syncToken(token);
   }
 
   Future<void> deleteToken() async {
@@ -121,53 +170,10 @@ class PushNotificationService {
       final messaging = _messaging;
       if (messaging == null) return;
       await messaging.deleteToken();
+      _lastSyncedToken = null;
       AppLogger.debug('[FCM] Token deleted successfully');
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('Error deleting FCM token', e, st);
-    }
-  }
-
-  Future<void> toggleTopicSubscription({
-    required String topic,
-    required bool enable,
-  }) async {
-    try {
-      if (kIsWeb) return;
-      final messaging = _messaging;
-      if (messaging == null) {
-        AppLogger.debug(
-          '[FCM] Firebase not initialized, skipping topic subscription: $topic',
-        );
-        return;
-      }
-
-      // 1. التحقق من جاهزية APNs Token لنظام iOS لتفادي الخطأ
-      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-        final apnsToken = await messaging.getAPNSToken();
-        if (apnsToken == null) {
-          AppLogger.warning(
-            '[FCM] APNS token is not ready yet, skipping topic: $topic',
-          );
-          return;
-        }
-      }
-
-      // 2. تنفيذ الاشتراك أو الإلغاء بأمان
-      if (enable) {
-        await messaging.subscribeToTopic(topic);
-        AppLogger.debug('[FCM] Subscribed to topic: $topic');
-      } else {
-        await messaging.unsubscribeFromTopic(topic);
-        AppLogger.debug('[FCM] Unsubscribed from topic: $topic');
-      }
-    } catch (e, st) {
-      AppLogger.error('⛔ [FCM] Error toggling topic $topic', e, st);
-    }
-  }
-
-  Future<void> syncAllTopicsFromPreferences(Map<String, bool> prefs) async {
-    for (final entry in prefs.entries) {
-      await toggleTopicSubscription(topic: entry.key, enable: entry.value);
     }
   }
 
@@ -185,7 +191,7 @@ class PushNotificationService {
         AppLogger.debug('FCM token fetched successfully');
       }
       return token;
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('FCM Token Error', e, st);
       return null;
     }
@@ -203,7 +209,8 @@ class PushNotificationService {
     // iOS auto-presents notification payloads in the foreground via
     // setForegroundNotificationPresentationOptions; Android does not, so a
     // local notification is required there or the message is invisible.
-    final shouldShowLocal = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+    final shouldShowLocal =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android
         ? true
         : message.notification == null;
     if (shouldShowLocal) {
@@ -222,6 +229,8 @@ class PushNotificationService {
     NotificationRouter.navigate(Map<String, dynamic>.from(message.data));
   }
 
+  /// N-20: Poll for APNs token on iOS, retrying once after a longer delay
+  /// if the network is slow on first launch.
   Future<String?> _waitForApnsToken() async {
     final messaging = _messaging;
     if (messaging == null) return null;
@@ -231,6 +240,12 @@ class PushNotificationService {
       if (token != null && token.isNotEmpty) return token;
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
+
+    // One longer fallback retry before deferring to onTokenRefresh / foreground resume
+    await Future<void>.delayed(const Duration(seconds: 3));
+    final retryToken = await messaging.getAPNSToken();
+    if (retryToken != null && retryToken.isNotEmpty) return retryToken;
+
     return null;
   }
 }

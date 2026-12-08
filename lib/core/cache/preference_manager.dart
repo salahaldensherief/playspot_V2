@@ -1,209 +1,371 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/auth/data/models/user_model.dart';
+import '../models/geo_coordinates.dart';
+import '../services/play_spot_secure_storage.dart';
 
 import 'caching_key.dart';
 
+/// Q-09: Single key-value store backed by SharedPreferences (replacing GetStorage).
+/// Falls back to a shared in-memory map if accessed in tests before init().
 class PreferenceManager {
+  static SharedPreferences? _sharedPrefs;
+  static final Map<String, Object?> _memoryFallback = {};
+
   static Future<void> init() async {
-    await GetStorage.init(); // default box
+    try {
+      _sharedPrefs = await SharedPreferences.getInstance();
+    } on Object catch (_) {
+      _sharedPrefs = null;
+    }
   }
 
-  final GetStorage _box = GetStorage();
+  @visibleForTesting
+  static void setMockPrefs(SharedPreferences? prefs) {
+    _sharedPrefs = prefs;
+    _memoryFallback.clear();
+  }
 
-  Future<void> saveLatitude(double latitude) => _box.write(CachingKey.LATITUDE, latitude);
+  final SharedPreferences? _overridePrefs;
 
-  String latitude() => _box.read(CachingKey.LATITUDE)?.toString() ?? '';
+  PreferenceManager({SharedPreferences? prefs}) : _overridePrefs = prefs;
 
-  Future<void> saveLongitude(double longitude) => _box.write(CachingKey.LONGITUDE, longitude);
+  SharedPreferences? get _prefs => _overridePrefs ?? _sharedPrefs;
 
-  String longitude() => _box.read(CachingKey.LONGITUDE)?.toString() ?? '';
+  Object? _readRaw(String key) {
+    final prefs = _prefs;
+    if (prefs != null) return prefs.get(key);
+    return _memoryFallback[key];
+  }
 
-  Future<void> saveFCMToken(String fcmToken) => _box.write(CachingKey.FCM_TOKEN, fcmToken);
+  Future<void> _writeString(String key, String value) async {
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setString(key, value);
+    } else {
+      _memoryFallback[key] = value;
+    }
+  }
 
-  String fcmToken() => _box.read(CachingKey.FCM_TOKEN) as String? ?? "";
+  Future<void> _writeBool(String key, bool value) async {
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setBool(key, value);
+    } else {
+      _memoryFallback[key] = value;
+    }
+  }
 
-  Future<void> saveIsFirstTime(bool isFirstTime) => _box.write(CachingKey.IS_FIRST_TIME, isFirstTime);
+  Future<void> _writeDouble(String key, double value) async {
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setDouble(key, value);
+    } else {
+      _memoryFallback[key] = value;
+    }
+  }
 
-  bool isFirstTime() => _box.read(CachingKey.IS_FIRST_TIME) as bool? ?? true;
+  Future<void> _writeStringList(String key, List<String> value) async {
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.setStringList(key, value);
+    } else {
+      _memoryFallback[key] = List<String>.from(value);
+    }
+  }
 
-  Future<void> saveIsOpenAsGuestUser(bool isGustUser) => _box.write(CachingKey.IS_GUEST_USER, isGustUser);
+  Future<void> _removeKey(String key) async {
+    final prefs = _prefs;
+    if (prefs != null) {
+      await prefs.remove(key);
+    } else {
+      _memoryFallback.remove(key);
+    }
+  }
 
-  bool isOpenAsGuestUser() => _box.read(CachingKey.IS_GUEST_USER) as bool? ?? false;
+  Set<String> _allKeys() {
+    final prefs = _prefs;
+    if (prefs != null) return prefs.getKeys();
+    return _memoryFallback.keys.toSet();
+  }
 
-  Future<void> saveIsLoggedIn(bool isLoggedIn) => _box.write(CachingKey.IS_LOGGED_IN, isLoggedIn);
+  /// L-12: Atomically persists a latitude/longitude pair under a single key.
+  Future<void> saveCoordinates(double latitude, double longitude) =>
+      _writeString(
+        CachingKey.coordinates,
+        jsonEncode({'lat': latitude, 'lng': longitude}),
+      );
 
-  bool get isLoggedIn => _box.read(CachingKey.IS_LOGGED_IN) as bool? ?? false;
+  /// L-12: Reads the atomic coordinate pair, falling back to legacy split keys.
+  GeoCoordinates? savedCoordinates() {
+    final raw = _readRaw(CachingKey.coordinates);
+    if (raw is String && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final parsed = GeoCoordinates.fromPair(
+            decoded['lat'],
+            decoded['lng'],
+          );
+          if (parsed != null) return parsed;
+        }
+      } on Object catch (_) {}
+    } else if (raw is Map) {
+      final parsed = GeoCoordinates.fromPair(raw['lat'], raw['lng']);
+      if (parsed != null) return parsed;
+    }
+    return GeoCoordinates.fromPair(latitude(), longitude());
+  }
 
-  Future<void> saveAuthToken(String? authToken) => _box.write(CachingKey.AUTH_TOKEN, authToken ?? '');
+  Future<void> saveLatitude(double latitude) =>
+      _writeDouble(CachingKey.latitude, latitude);
 
-  String authToken() => _box.read(CachingKey.AUTH_TOKEN) as String? ?? "";
+  String latitude() => _readRaw(CachingKey.latitude)?.toString() ?? '';
 
-  Future<void> saveToken(String? cooke) => _box.write(CachingKey.TOKEN, cooke ?? '');
+  Future<void> saveLongitude(double longitude) =>
+      _writeDouble(CachingKey.longitude, longitude);
 
-  String token() => _box.read(CachingKey.TOKEN) as String? ?? "";
+  String longitude() => _readRaw(CachingKey.longitude)?.toString() ?? '';
 
+  Future<void> saveFCMToken(String fcmToken) =>
+      _writeString(CachingKey.fcmToken, fcmToken);
 
-  Future<void> saveFullName(String? fullName) => _box.write(CachingKey.FullName, fullName ?? '');
+  String fcmToken() => _readRaw(CachingKey.fcmToken) as String? ?? '';
 
-  String? fullName() => _box.read(CachingKey.FullName) as String? ?? "";
+  Future<void> saveIsFirstTime(bool isFirstTime) =>
+      _writeBool(CachingKey.isFirstTime, isFirstTime);
 
-  Future<void> savePhoneNumber(String? phone) => _box.write(CachingKey.PhoneNumber, phone ?? '');
+  bool isFirstTime() => _readRaw(CachingKey.isFirstTime) as bool? ?? true;
 
-  String? phoneNumber() => _box.read(CachingKey.PhoneNumber) as String? ?? getUserData()?.phone ?? "";
+  Future<void> saveIsOpenAsGuestUser(bool isGuestUser) =>
+      _writeBool(CachingKey.isGuestUser, isGuestUser);
 
-  Future<void> saveValue(String cachingKey, String value) => _box.write(cachingKey, value);
+  bool isOpenAsGuestUser() =>
+      _readRaw(CachingKey.isGuestUser) as bool? ?? false;
 
-  String getValue(String cachingKey) => _box.read(cachingKey)?.toString() ?? "";
+  Future<void> saveIsLoggedIn(bool isLoggedIn) =>
+      _writeBool(CachingKey.isLoggedIn, isLoggedIn);
 
-  Future<void> saveLanguage(String lang) => _box.write(CachingKey.LANGUAGE, lang);
+  bool get isLoggedIn => _readRaw(CachingKey.isLoggedIn) as bool? ?? false;
+
+  Future<void> saveAuthToken(String? authToken) =>
+      _writeString(CachingKey.authToken, authToken ?? '');
+
+  String authToken() => _readRaw(CachingKey.authToken) as String? ?? '';
+
+  Future<void> saveToken(String? token) =>
+      _writeString(CachingKey.token, token ?? '');
+
+  String token() => _readRaw(CachingKey.token) as String? ?? '';
+
+  Future<void> saveFullName(String? fullName) =>
+      _writeString(CachingKey.fullName, fullName ?? '');
+
+  String? fullName() => _readRaw(CachingKey.fullName) as String? ?? '';
+
+  Future<void> savePhoneNumber(String? phone) =>
+      _writeString(CachingKey.phoneNumber, phone ?? '');
+
+  String? phoneNumber() =>
+      _readRaw(CachingKey.phoneNumber) as String? ?? getUserData()?.phone ?? '';
+
+  Future<void> saveValue(String cachingKey, String value) =>
+      _writeString(cachingKey, value);
+
+  String getValue(String cachingKey) => _readRaw(cachingKey)?.toString() ?? '';
+
+  Future<void> saveLanguage(String lang) =>
+      _writeString(CachingKey.language, lang);
 
   String currentLang() {
-    final savedLang = _box.read(CachingKey.LANGUAGE) as String?;
+    final savedLang = _readRaw(CachingKey.language) as String?;
     if (savedLang != null) return savedLang;
     if (kIsWeb) return 'en';
     try {
-      return Platform.localeName.split("_").firstOrNull ?? 'en';
-    } catch (_) {
+      return Platform.localeName.split('_').firstOrNull ?? 'en';
+    } on Object catch (_) {
       return 'en';
     }
   }
 
-  Future<void> saveUserId(String? userId) => _box.write(CachingKey.UserId, userId ?? '');
+  Future<void> saveUserId(String? userId) =>
+      _writeString(CachingKey.userId, userId ?? '');
 
-  String? userId() => _box.read(CachingKey.UserId) as String? ?? "";
+  String? userId() => _readRaw(CachingKey.userId) as String? ?? '';
 
   Future<void> savePendingReferralCode(String? code) {
     if (code == null || code.trim().isEmpty) return Future.value();
-    return _box.write(CachingKey.PENDING_REFERRAL_CODE, code.trim().toUpperCase());
+    return _writeString(
+      CachingKey.pendingReferralCode,
+      code.trim().toUpperCase(),
+    );
   }
 
   String getPendingReferralCode() {
-    return _box.read(CachingKey.PENDING_REFERRAL_CODE) as String? ?? '';
+    return _readRaw(CachingKey.pendingReferralCode) as String? ?? '';
   }
 
   Future<void> clearPendingReferralCode() {
-    return _box.remove(CachingKey.PENDING_REFERRAL_CODE);
+    return _removeKey(CachingKey.pendingReferralCode);
   }
 
+  List<String> getConfirmedReviewedBookings() {
+    final raw = _readRaw(CachingKey.confirmedReviewedBookings);
+    if (raw is List) {
+      return raw.map((e) => e.toString()).toList();
+    }
+    return const [];
+  }
+
+  Future<void> addConfirmedReviewedBooking(String bookingId) async {
+    final current = getConfirmedReviewedBookings();
+    if (!current.contains(bookingId)) {
+      await _writeStringList(CachingKey.confirmedReviewedBookings, [
+        ...current,
+        bookingId,
+      ]);
+    }
+  }
+
+  Future<void> clearConfirmedReviewedBookings() =>
+      _removeKey(CachingKey.confirmedReviewedBookings);
+
   Future<void> saveUserData(UserModel user) {
-    return _box.write(CachingKey.UserData, user.toJson());
+    return _writeString(CachingKey.userData, jsonEncode(user.toJson()));
   }
 
   UserModel? getUserData() {
-    final data = _box.read(CachingKey.UserData);
-    if (data != null) {
-      return UserModel.fromJson(Map<String, dynamic>.from(data));
-    }
+    final raw = _readRaw(CachingKey.userData);
+    if (raw == null) return null;
+    try {
+      if (raw is String && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          return UserModel.fromJson(Map<String, dynamic>.from(decoded));
+        }
+      } else if (raw is Map) {
+        return UserModel.fromJson(Map<String, dynamic>.from(raw));
+      }
+    } on Object catch (_) {}
     return null;
   }
 
   Future<void> clearUserData() async {
-    await _box.remove(CachingKey.UserData);
-    await _box.remove(CachingKey.UserId);
-    await _box.remove(CachingKey.FullName);
-    await _box.remove(CachingKey.PhoneNumber);
-    await _box.remove(CachingKey.UserDataBackup);
-    await _box.remove(CachingKey.REVIEWED_BOOKINGS);
-    await _box.remove(CachingKey.CACHED_LOUNGES);
-    await _box.remove(CachingKey.CURRENT_ADDRESS);
-    await _box.remove(CachingKey.LATITUDE);
-    await _box.remove(CachingKey.LONGITUDE);
-    await _box.remove(CachingKey.PENDING_REFERRAL_CODE);
+    await _removeKey(CachingKey.userData);
+    await _removeKey(CachingKey.userId);
+    await _removeKey(CachingKey.fullName);
+    await _removeKey(CachingKey.phoneNumber);
+    await _removeKey(CachingKey.authToken);
+    await _removeKey(CachingKey.token);
+    await _removeKey(CachingKey.fcmToken);
+    await _removeKey(CachingKey.userDataBackup);
+    await _removeKey(CachingKey.reviewedBookings);
+    await _removeKey(CachingKey.confirmedReviewedBookings);
+    await _removeKey(CachingKey.cachedLounges);
+    await _removeKey(CachingKey.currentAddress);
+    await _removeKey(CachingKey.latitude);
+    await _removeKey(CachingKey.longitude);
+    await _removeKey(CachingKey.coordinates);
+    await _removeKey(CachingKey.pendingReferralCode);
     await saveIsLoggedIn(false);
 
-    // Session & Auth Cleanup: Clear local entity caches on logout
-    final keys = _box.getKeys<Iterable<String>>();
-    final keysToRemove = keys.where((k) =>
-        k.startsWith(CachingKey.LOUNGE_PROFILES_PREFIX) ||
-        k.startsWith(CachingKey.LOUNGE_ROOMS_PREFIX) ||
-        k.startsWith(CachingKey.LOUNGE_EXTRAS_PREFIX) ||
-        k == CachingKey.CATEGORIES_CACHE ||
-        k == CachingKey.PROMOTIONS_CACHE).toList();
+    // Q-09: Clear all entity caches and Apple profile personal cache on logout
+    final keysToRemove = _allKeys()
+        .where(
+          (k) =>
+              k.startsWith(CachingKey.loungeProfilesPrefix) ||
+              k.startsWith(CachingKey.loungeRoomsPrefix) ||
+              k.startsWith(CachingKey.loungeExtrasPrefix) ||
+              k.startsWith(CachingKey.appleProfilePrefix) ||
+              k == CachingKey.categoriesCache ||
+              k == CachingKey.promotionsCache ||
+              k == CachingKey.myBookingsCache,
+        )
+        .toList();
 
     for (final key in keysToRemove) {
-      await _box.remove(key);
+      await _removeKey(key);
     }
-  }
 
+    // Also clear personal booking cache from secure storage (best-effort)
+    try {
+      await PlaySpotSecureStorage.instance.delete(
+        key: CachingKey.myBookingsCache,
+      );
+    } on Object catch (_) {}
+  }
 
   // =========================
   // Apple Profile Cache (email/name first time)
   // =========================
-  String _appleProfileKey(String appleUserId) => '${CachingKey.AppleProfilePrefix}$appleUserId';
+  String _appleProfileKey(String appleUserId) =>
+      '${CachingKey.appleProfilePrefix}$appleUserId';
 
-  Future<void> saveAppleProfile({required String appleUserId, String? email, String? name}) {
-    return _box.write(_appleProfileKey(appleUserId), {
-      'email': email,
-      'name': name,
-      'updatedAt': DateTime.now().toIso8601String(),
-    });
+  Future<void> saveAppleProfile({
+    required String appleUserId,
+    String? email,
+    String? name,
+  }) {
+    return _writeString(
+      _appleProfileKey(appleUserId),
+      jsonEncode({
+        'email': email,
+        'name': name,
+        'updatedAt': DateTime.now().toIso8601String(),
+      }),
+    );
   }
 
   Map<String, dynamic>? getAppleProfile(String appleUserId) {
-    final data = _box.read(_appleProfileKey(appleUserId));
-    if (data == null) return null;
-    return Map<String, dynamic>.from(data);
+    final raw = _readRaw(_appleProfileKey(appleUserId));
+    if (raw == null) return null;
+    try {
+      if (raw is String && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } else if (raw is Map) {
+        return Map<String, dynamic>.from(raw);
+      }
+    } on Object catch (_) {}
+    return null;
   }
 
+  bool? isDarkMode() => _readRaw(CachingKey.isDarkMode) as bool?;
 
-  bool? isDarkMode() => _box.read(CachingKey.IS_DARK_MODE) as bool?;
-
-  void setDarkMode(bool? isDarkMode) => _box.write(CachingKey.IS_DARK_MODE, isDarkMode);
+  void setDarkMode(bool? isDarkMode) {
+    if (isDarkMode == null) {
+      _removeKey(CachingKey.isDarkMode);
+    } else {
+      _writeBool(CachingKey.isDarkMode, isDarkMode);
+    }
+  }
 
   // --- Notification Settings ---
-  Future<void> savePushEnabled(bool val) => _box.write(CachingKey.PUSH_NOTIF_ENABLED, val);
-  bool pushEnabled() => _box.read(CachingKey.PUSH_NOTIF_ENABLED) as bool? ?? true;
+  Future<void> savePushEnabled(bool val) =>
+      _writeBool(CachingKey.pushNotifEnabled, val);
+  bool pushEnabled() => _readRaw(CachingKey.pushNotifEnabled) as bool? ?? true;
 
-  Future<void> saveBookingUpdatesEnabled(bool val) => _box.write(CachingKey.BOOKING_UPDATES_ENABLED, val);
-  bool bookingUpdatesEnabled() => _box.read(CachingKey.BOOKING_UPDATES_ENABLED) as bool? ?? true;
+  Future<void> saveBookingUpdatesEnabled(bool val) =>
+      _writeBool(CachingKey.bookingUpdatesEnabled, val);
+  bool bookingUpdatesEnabled() =>
+      _readRaw(CachingKey.bookingUpdatesEnabled) as bool? ?? true;
 
-  Future<void> saveOffersEnabled(bool val) => _box.write(CachingKey.OFFERS_ENABLED, val);
-  bool offersEnabled() => _box.read(CachingKey.OFFERS_ENABLED) as bool? ?? true;
+  Future<void> saveOffersEnabled(bool val) =>
+      _writeBool(CachingKey.offersEnabled, val);
+  bool offersEnabled() => _readRaw(CachingKey.offersEnabled) as bool? ?? true;
 
-  Future<void> saveSystemNotifEnabled(bool val) => _box.write(CachingKey.SYSTEM_NOTIF_ENABLED, val);
-  bool systemNotifEnabled() => _box.read(CachingKey.SYSTEM_NOTIF_ENABLED) as bool? ?? true;
+  Future<void> saveSystemNotifEnabled(bool val) =>
+      _writeBool(CachingKey.systemNotifEnabled, val);
+  bool systemNotifEnabled() =>
+      _readRaw(CachingKey.systemNotifEnabled) as bool? ?? true;
 
-  Future<void> saveTournamentsEnabled(bool val) => _box.write(CachingKey.TOURNAMENTS_ENABLED, val);
-  bool tournamentsEnabled() => _box.read(CachingKey.TOURNAMENTS_ENABLED) as bool? ?? true;
+  Future<void> saveTournamentsEnabled(bool val) =>
+      _writeBool(CachingKey.tournamentsEnabled, val);
+  bool tournamentsEnabled() =>
+      _readRaw(CachingKey.tournamentsEnabled) as bool? ?? true;
 
   bool? isGuestUser() => authToken().isEmpty;
-
-  // void saveActiveCountry(ActiveCountryModel activeCountry) =>
-  //     _box.write(CachingKey.ActiveCountry, activeCountry.toJson());
-  //
-  // ActiveCountryModel? getActiveCountry() {
-  //   final data = _box.read(CachingKey.ActiveCountry);
-  //   if (data == null) return null;
-  //   return ActiveCountryModel.fromJson(data);
-  // }
-  //
-  // void logout() {
-  //   LogoutService().logout();
-  //   _box.remove(CachingKey.UserData);
-  //   _box.remove(CachingKey.UserDataBackup);
-  //
-  //   _box.remove(CachingKey.AUTH_TOKEN);
-  //   _box.remove(CachingKey.FullName);
-  //   saveIsLoggedIn(false);
-  //   saveIsOpenAsGuestUser(true);
-  //   GoogleAuthService().signOutFromGoogle();
-  // }
-  //
-  // void login({required String authToken, required UserModel user, bool rememberMe = true}) {
-  //   saveUserId(user.id.toString());
-  //   saveIsOpenAsGuestUser(false);
-  //   saveAuthToken(authToken);
-  //   saveIsLoggedIn(true);
-  //   saveFullName(user.name);
-  //   saveUserData(user);
-  // }
-  //
-  // void changeLanguage(BuildContext context, String lang) {
-  //   if (currentLang() == lang) return;
-  //   context.setLocale(Locale(lang));
-  //   saveLanguage(lang);
-  // }
 }

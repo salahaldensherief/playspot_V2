@@ -1,9 +1,10 @@
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../assets_manager.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 import '../svg_icon/svg_icon_widget.dart';
 
 class AppTextField extends StatefulWidget {
@@ -76,7 +77,6 @@ class AppTextField extends StatefulWidget {
 
 class _AppTextFieldState extends State<AppTextField> {
   late bool obscureText;
-  String? _internalErrorText;
 
   @override
   void initState() {
@@ -86,192 +86,172 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final hasError = widget.errorText != null || _internalErrorText != null;
+    final hasError = widget.errorText != null;
+    final colors = PlaySpotColors.of(context);
+    final labelText = widget.label;
+    final hintIconPath = widget.hintIcon;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.label != null)
+        if (labelText != null) ...[
+          Padding(
+            padding: EdgeInsetsDirectional.only(start: 2.w, end: 2.w),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Flexible(
-                  child: Text(
-                    widget.label!,
+                  child: AppText(
+                    text: labelText,
                     overflow: TextOverflow.ellipsis,
                     maxLines: 2,
                     style:
                         widget.labelStyle ??
                         TextStyle(
-                          fontSize: 14.sp,
-                          color: hasError
-                              ? AppColors.danger
-                              : AppColors
-                                    .textSecondary, // 🎨 label color changes on error
-                          fontWeight: FontWeight.w400,
-                          height: 1,
+                          fontSize: 11.5.sp,
+                          color: hasError ? colors.danger : colors.inkSecondary,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
                         ),
                   ),
                 ),
-              const SizedBox(width: 2.0),
-              if (widget.isRequired)
-                const Text(
-                  "*",
-                  style: TextStyle(color: AppColors.danger), // 🎨 required star
-                ),
-            ],
+                if (widget.isRequired) ...[
+                  SizedBox(width: 3.w),
+                  AppText(
+                    text: '*',
+                    style: TextStyle(
+                      color: colors.danger,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-        SizedBox(height: widget.label != null ? 10.0 : 0),
+          SizedBox(height: 6.h),
+        ],
         Container(
           margin: widget.margin ?? EdgeInsets.zero,
-          padding: widget.contentPadding ?? const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: widget.fillColor ?? AppColors.cardBackground, // 🎨 card bg
-            border: widget.enableBorder
-                ? Border.all(
-                    color: hasError
-                        ? AppColors
-                              .danger // 🎨 error border
-                        : AppColors.borderDefault, // 🎨 default border
-                    width: 1.0,
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(widget.borderRadius ?? 12.r),
-            boxShadow: widget.boxShadow,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (widget.label != null) const SizedBox(height: 4),
-                    Padding(
-                      padding: REdgeInsets.only(
-                        left: (widget.prefixIcon != null) ? 25.0 : 0,
-                        top: 0,
-                        bottom: 0,
-                      ),
-                      child: TextFormField(
-                        inputFormatters: widget.inputFormatters,
-                        controller: widget.controller,
-                        initialValue: widget.initialText,
-                        textAlign: TextAlign.start,
-                        readOnly: widget.readOnly,
-                        minLines: widget.minLines,
-                        maxLines: widget.maxLines,
-                        maxLength: widget.maxLength,
-                        obscureText: obscureText,
-                        keyboardType: widget.textInputType,
-                        textInputAction: widget.textInputAction,
-                        onChanged: (val) {
-                          if (_internalErrorText != null) {
-                            setState(() {
-                              _internalErrorText = null;
-                            });
-                          }
-                          widget.onChanged?.call(val);
-                        },
-                        validator: (val) {
-                          final error = widget.validator?.call(val);
-                          // We don't update state here anymore as it can cause issues during build/layout
-                          return error;
-                        },
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        onTap: widget.onTap,
-                        scrollPadding: EdgeInsets.zero,
-                        onTapOutside: (event) => FocusManager.instance.primaryFocus?.unfocus(),
-                        style:
-                            widget.textInputStyle ??
-                            widget.textStyle ??
-                            TextStyle(
-                              fontSize: 14.sp,
-                              color: AppColors.textPrimary, // 🎨 input text
-                            ),
-                        cursorColor: AppColors.neonBlue, // 🎨 cursor color
-
-                        decoration: InputDecoration(
-                          prefixIcon: widget.hintIcon != null
-                              ? Padding(
-                                  padding: REdgeInsets.only(
-                                    right: 8.0,
-                                    bottom: 2.0,
-                                  ),
-                                  child: SvgIconWidget(
-                                    path: widget.hintIcon!,
-                                    color: AppColors
-                                        .textSecondary, // 🎨 prefix icon
-                                  ),
-                                )
-                              : null,
-                          prefixIconConstraints: const BoxConstraints(
-                            minWidth: 0,
-                            minHeight: 0,
-                          ),
-                          suffix: widget.suffixIcon,
-                          hintText: widget.hint ?? "Enter your text",
-                          hintStyle:
-                              widget.hintStyle ??
-                              TextStyle(
-                                fontSize: 12.sp,
-                                color: AppColors.hintText, // 🎨 hint text
-                                fontWeight: FontWeight.w400,
-                                height: 1,
-                              ),
-                          fillColor: widget.filled
-                              ? (widget.fillColor ??
-                                    AppColors.cardBackground) // 🎨 fill
-                              : null,
-                          filled: widget.filled,
-                          border: InputBorder.none,
-                          contentPadding:
-                              widget.contentPadding ??
-                              EdgeInsets.symmetric(
-                                vertical: 6.h,
-                                horizontal: 8.w,
-                              ),
-
-                          isCollapsed: true,
-                          errorText: widget.errorText,
-                          errorStyle: const TextStyle(
-                            color: AppColors.danger, // 🎨 error text
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+          decoration: widget.boxShadow == null
+              ? null
+              : BoxDecoration(boxShadow: widget.boxShadow),
+          child: TextFormField(
+            inputFormatters: widget.inputFormatters,
+            controller: widget.controller,
+            initialValue: widget.initialText,
+            textAlign: TextAlign.start,
+            readOnly: widget.readOnly,
+            minLines: widget.minLines,
+            maxLines: widget.maxLines,
+            maxLength: widget.maxLength,
+            obscureText: obscureText,
+            keyboardType: widget.textInputType,
+            textInputAction: widget.textInputAction,
+            onChanged: widget.onChanged,
+            validator: widget.validator,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            onTap: widget.onTap,
+            scrollPadding: EdgeInsets.zero,
+            onTapOutside: (event) =>
+                FocusManager.instance.primaryFocus?.unfocus(),
+            style:
+                widget.textInputStyle ??
+                widget.textStyle ??
+                TextStyle(
+                  fontSize: 13.5.sp,
+                  fontWeight: FontWeight.w600,
+                  color: colors.ink,
                 ),
+            cursorColor: colors.accent,
+            decoration: InputDecoration(
+              isDense: true,
+              prefixIcon: hintIconPath != null
+                  ? Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: 12.w,
+                        end: 8.w,
+                      ),
+                      child: SvgIconWidget(
+                        path: hintIconPath,
+                        color: colors.inkMuted,
+                      ),
+                    )
+                  : widget.prefixIcon != null
+                  ? Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: 12.w,
+                        end: 8.w,
+                      ),
+                      child: Icon(
+                        widget.prefixIcon,
+                        size: 18.sp,
+                        color: colors.inkMuted,
+                      ),
+                    )
+                  : null,
+              prefixIconConstraints: const BoxConstraints(
+                minWidth: 0,
+                minHeight: 0,
               ),
-
-              if (widget.isPassword) ...[
-                Padding(
-                  padding: REdgeInsets.only(
-                    top: 15.h, // Fixed consistent padding
-                    right: 5,
+              suffixIcon: widget.isPassword
+                  ? IconButton(
+                      onPressed: () =>
+                          setState(() => obscureText = !obscureText),
+                      icon: SvgIconWidget(
+                        path: obscureText
+                            ? AssetsManager.eyeOff
+                            : AssetsManager.eye,
+                        color: colors.inkSecondary,
+                      ),
+                    )
+                  : widget.suffixIcon,
+              hintText: widget.hint,
+              hintStyle:
+                  widget.hintStyle ??
+                  TextStyle(
+                    fontSize: 12.5.sp,
+                    color: colors.inkMuted,
+                    fontWeight: FontWeight.w400,
                   ),
-                  child: SvgIconWidget(
-                    path: obscureText
-                        ? AssetsManager.eyeOff
-                        : AssetsManager.eye,
-                    color: AppColors.textSecondary, // 🎨 eye icon
-                    onTap: () {
-                      setState(() {
-                        obscureText = !obscureText;
-                      });
-                    },
-                  ),
-                ),
-              ],
-            ],
+              fillColor: widget.filled
+                  ? (widget.fillColor ?? colors.surfaceSubtle)
+                  : null,
+              filled: widget.filled,
+              border: _outlineBorder(colors.border),
+              enabledBorder: _outlineBorder(colors.border),
+              focusedBorder: _outlineBorder(
+                colors.isDark ? colors.secondaryAccent : colors.accent,
+                width: 1.4,
+              ),
+              errorBorder: _outlineBorder(colors.danger),
+              focusedErrorBorder: _outlineBorder(colors.danger, width: 1.4),
+              disabledBorder: _outlineBorder(colors.border),
+              contentPadding:
+                  widget.contentPadding ??
+                  EdgeInsets.symmetric(vertical: 12.h, horizontal: 14.w),
+              helperText: widget.validator == null ? null : ' ',
+              helperStyle: TextStyle(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w600,
+              ),
+              errorText: widget.errorText,
+              errorStyle: TextStyle(
+                color: colors.danger,
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  InputBorder _outlineBorder(Color color, {double width = 1.0}) {
+    if (!widget.enableBorder) return InputBorder.none;
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(widget.borderRadius ?? 13.r),
+      borderSide: BorderSide(color: color, width: width),
     );
   }
 }

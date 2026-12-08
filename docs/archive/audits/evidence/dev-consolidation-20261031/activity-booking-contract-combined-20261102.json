@@ -1,0 +1,48 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "postgres": "17.11",
+  "mode": "--installed-local",
+  "evidence": "Real authenticated-role PostgreSQL canonical RPC and trigger execution; rollback-only, not browser/Auth UI E2E",
+  "tests": [
+    "private pricing/quote tables and helpers deny client access with RLS",
+    "unified quote 100",
+    "activity-specific quote 60",
+    "mixed fallback 100",
+    "mixed override quote 60 and deposit 12",
+    "real booking and authoritative activity snapshot 60",
+    "booking does not collect money",
+    "lost response returns same booking",
+    "changed request replay rejected",
+    "100 to 60 to 80 preserves booked 60",
+    "canonical booking deposit 12",
+    "future moderation preserves agreed deposit policy",
+    "fresh quote 80",
+    "stale quote rejected",
+    "disabled activity rejected",
+    "unassigned activity rejected",
+    "unauthenticated quote rejected",
+    "another actor hold rejected",
+    "inactive customer rejected",
+    "auth-banned customer rejected",
+    "maintenance room rejected",
+    "customer cannot configure prices",
+    "other branch owner cannot configure prices",
+    "booked activity is immutable",
+    "existing period engine applies peak to activity base",
+    "canonical promotion, peak, booking clamp and deposit agree",
+    "legacy no-activity booking base 100",
+    "different actor shares room hold schedule"
+  ],
+  "passed": 28,
+  "financialScenario": {
+    "base": 100,
+    "agreed": 60,
+    "deposit": 12,
+    "newRate": 80
+  },
+  "concurrencyEvidence": "activity-booking-concurrency-20261101.json",
+  "limitations": [
+    "Frontend integration not complete",
+    "Legacy Open Time preserved; explicit activity selection is fixed-duration only"
+  ]
+}

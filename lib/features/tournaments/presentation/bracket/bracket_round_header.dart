@@ -1,11 +1,13 @@
-// bracket_round_header.dart
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_icons.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/svg_icon/play_spot_svg_icon.dart';
+import 'package:playspot/art_core/widgets/text/app_text.dart';
 
 class BracketRoundHeader extends StatelessWidget {
-  final int roundsFromFinal; // 0 = النهائي، 1 = نص النهائي...
+  final int roundsFromFinal;
   final int matchCountInRound;
 
   const BracketRoundHeader({
@@ -27,38 +29,34 @@ class BracketRoundHeader extends StatelessWidget {
       return AppStrings.tournamentQuarterFinal.tr();
     }
 
-    return AppStrings.roundOf.tr(
-      args: ['$matchCountInRound'],
-    );
+    return AppStrings.roundOf.tr(args: ['$matchCountInRound']);
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     final isFinal = roundsFromFinal == 0;
     return Container(
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
       decoration: BoxDecoration(
-        color: isFinal
-            ? AppColors.warning.withValues(alpha: 0.12)
-            : AppColors.mutedBackground,
-        borderRadius: BorderRadius.circular(6),
+        color: isFinal ? colors.goldSoft : colors.accentSoft,
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: isFinal
-              ? AppColors.warning.withValues(alpha: 0.5)
-              : AppColors.neonBlue.withValues(alpha: 0.4),
+              ? colors.gold.withValues(alpha: 0.45)
+              : colors.accent.withValues(alpha: 0.35),
         ),
       ),
-      child: Text(
-        _label(),
+      child: AppText(
+        text: _label(),
         textAlign: TextAlign.center,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: isFinal ? AppColors.warning : AppColors.neonBlue,
+          color: isFinal ? colors.gold : colors.accent,
           fontWeight: FontWeight.bold,
           fontSize: 10,
-          fontFamily: 'Orbitron',
         ),
       ),
     );
@@ -70,20 +68,17 @@ class BracketEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          Icons.account_tree_outlined,
-          size: 56,
-          color: AppColors.textSecondary.withValues(alpha: 0.5),
-        ),
+        const PlaySpotSvgIcon(PlaySpotIcons.bracket, size: 56),
         const SizedBox(height: 16),
-        Text(
-          AppStrings.tournamentBracket.tr(),
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+        AppText(
+          text: AppStrings.tournamentBracket.tr(),
+          style: TextStyle(
+            color: colors.inkSecondary,
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),

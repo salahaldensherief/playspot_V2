@@ -1,7 +1,17 @@
 import 'dart:convert';
 import 'package:equatable/equatable.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
 
-enum NotificationType { booking, offer, loyalty, system, kyc, tournament, canteen, staff }
+enum NotificationType {
+  booking,
+  offer,
+  loyalty,
+  system,
+  kyc,
+  tournament,
+  canteen,
+  staff,
+}
 
 class NotificationModel extends Equatable {
   final String id;
@@ -62,19 +72,19 @@ class NotificationModel extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        title,
-        body,
-        titleAr,
-        titleEn,
-        bodyAr,
-        bodyEn,
-        createdAt,
-        isRead,
-        type,
-        status,
-        data,
-      ];
+    id,
+    title,
+    body,
+    titleAr,
+    titleEn,
+    bodyAr,
+    bodyEn,
+    createdAt,
+    isRead,
+    type,
+    status,
+    data,
+  ];
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     final titleAr = json['title_ar']?.toString();
@@ -85,30 +95,7 @@ class NotificationModel extends Equatable {
     final title = json['title']?.toString() ?? titleEn ?? titleAr ?? '';
     final body = json['body']?.toString() ?? bodyEn ?? bodyAr ?? '';
     final parsedData = _parseData(json['data'], json['metadata']);
-    String? status = parsedData?['status'] as String?;
-
-    // Fallback logic to infer status from text if not provided in payload
-    if (status == null) {
-      final text = (title + body).toLowerCase();
-      if (text.contains('declined') ||
-          text.contains('cancelled') ||
-          text.contains('refused') ||
-          text.contains('مرفوض') ||
-          text.contains('إلغاء')) {
-        status = 'cancelled';
-      } else if (text.contains('approved') ||
-          text.contains('confirmed') ||
-          text.contains('مقبول') ||
-          text.contains('تأكيد')) {
-        status = 'upcoming';
-      } else if (text.contains('request') ||
-          text.contains('received') ||
-          text.contains('pending') ||
-          text.contains('طلب') ||
-          text.contains('انتظار')) {
-        status = 'pending';
-      }
-    }
+    final status = _resolveStatus(parsedData, title, body);
 
     return NotificationModel(
       id: json['id']?.toString() ?? '',
@@ -118,7 +105,9 @@ class NotificationModel extends Equatable {
       titleEn: titleEn,
       bodyAr: bodyAr,
       bodyEn: bodyEn,
-      createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now() : DateTime.now(),
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
+          : DateTime.now(),
       isRead: json['is_read'] as bool? ?? false,
       type: _parseType(json['type'] as String? ?? ''),
       status: status,
@@ -158,6 +147,7 @@ class NotificationModel extends Equatable {
     }
 
     final parsedData = _parseData(json['data'], json['metadata']);
+    final status = _resolveStatus(parsedData, title, body);
 
     return NotificationModel(
       id: json['id']?.toString() ?? '',
@@ -167,14 +157,50 @@ class NotificationModel extends Equatable {
       titleEn: titleEn,
       bodyAr: bodyAr,
       bodyEn: bodyEn,
-      createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now() : DateTime.now(),
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now()
+          : DateTime.now(),
       isRead: json['is_read'] as bool? ?? false,
       type: _parseType(json['type'] as String? ?? ''),
+      status: status,
       data: parsedData,
     );
   }
 
-  static Map<String, dynamic>? _parseData(dynamic rawData, [dynamic rawMetadata]) {
+  static String? _resolveStatus(
+    Map<String, dynamic>? parsedData,
+    String title,
+    String body,
+  ) {
+    final existing = parsedData?['status']?.toString().trim();
+    if (existing != null && existing.isNotEmpty) return existing;
+
+    final text = '$title $body'.toLowerCase();
+    if (text.contains('declined') ||
+        text.contains('cancelled') ||
+        text.contains('refused') ||
+        text.contains('مرفوض') ||
+        text.contains('إلغاء')) {
+      return 'cancelled';
+    } else if (text.contains('approved') ||
+        text.contains('confirmed') ||
+        text.contains('مقبول') ||
+        text.contains('تأكيد')) {
+      return 'upcoming';
+    } else if (text.contains('request') ||
+        text.contains('received') ||
+        text.contains('pending') ||
+        text.contains('طلب') ||
+        text.contains('انتظار')) {
+      return 'pending';
+    }
+    return null;
+  }
+
+  static Map<String, dynamic>? _parseData(
+    dynamic rawData, [
+    dynamic rawMetadata,
+  ]) {
     final raw = rawData ?? rawMetadata;
     if (raw == null) return null;
     if (raw is Map) {
@@ -186,7 +212,9 @@ class NotificationModel extends Equatable {
         if (decoded is Map) {
           return Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } on Object catch (e) {
+        AppLogger.debug('NotificationModel._parseData JSON decode failed: $e');
+      }
     }
     return null;
   }
@@ -197,13 +225,17 @@ class NotificationModel extends Equatable {
       return NotificationType.booking;
     } else if (t.contains('tournament')) {
       return NotificationType.tournament;
-    } else if (t.contains('canteen') || t.contains('order') || t.contains('service')) {
+    } else if (t.contains('canteen') ||
+        t.contains('order') ||
+        t.contains('service')) {
       return NotificationType.canteen;
     } else if (t.contains('staff') || t.contains('shift')) {
       return NotificationType.staff;
     } else if (t.contains('offer') || t.contains('promo')) {
       return NotificationType.offer;
-    } else if (t.contains('loyalty')) {
+    } else if (t.contains('loyalty') ||
+        t.contains('point') ||
+        t.contains('reward')) {
       return NotificationType.loyalty;
     } else if (t.contains('kyc')) {
       return NotificationType.kyc;

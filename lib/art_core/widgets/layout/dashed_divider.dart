@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 
 class DashedDivider extends StatelessWidget {
   final double height;
-  final Color color;
+  final Color? color;
   final double dashWidth;
   final double dashSpace;
 
   const DashedDivider({
     super.key,
     this.height = 1.0,
-    this.color = AppColors.borderDefault,
+    this.color,
     this.dashWidth = 6.0,
     this.dashSpace = 4.0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final effectiveColor = color ?? PlaySpotColors.of(context).border;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final boxWidth = constraints.constrainWidth();
@@ -29,7 +30,7 @@ class DashedDivider extends StatelessWidget {
               width: dashWidth,
               height: height,
               child: DecoratedBox(
-                decoration: BoxDecoration(color: color),
+                decoration: BoxDecoration(color: effectiveColor),
               ),
             );
           }),

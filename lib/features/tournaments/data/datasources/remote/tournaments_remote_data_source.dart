@@ -1,5 +1,7 @@
 import 'dart:developer' as dev;
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'tournament_evidence_upload.dart';
+import 'tournament_match_roster.dart';
 
 import 'package:playspot/core/models/paginated_response.dart';
 import 'package:playspot/features/tournaments/domain/entities/tournament_entity.dart';
@@ -45,7 +47,7 @@ abstract class TournamentsRemoteDataSource {
     required String userId,
     required double amount,
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   });
 
   Future<TournamentParticipantModel?> checkInParticipant(String participantId);
@@ -55,7 +57,7 @@ abstract class TournamentsRemoteDataSource {
     required String tournamentId,
     required int player1Score,
     required int player2Score,
-    File? proofFile,
+    XFile? proofFile,
   });
 
   Future<void> confirmMatchResult(String matchId);
@@ -158,6 +160,41 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
       }).toList();
     }
 
+    if (models.isNotEmpty) {
+      try {
+        final ids = models.map((t) => t.id).toList();
+        final prizesRes = await _client
+            .from('tournament_prizes')
+            .select('tournament_id, bonus, metadata')
+            .inFilter('tournament_id', ids);
+        final poolByTournament = <String, double>{};
+        for (final row in (prizesRes as List)) {
+          if (row is Map) {
+            final tid = row['tournament_id']?.toString() ?? '';
+            final bonus = (row['bonus'] as num?)?.toDouble() ?? 0.0;
+            final meta = row['metadata'];
+            final metaAmount = meta is Map
+                ? ((meta['cash_amount'] ?? meta['amount']) as num?)
+                          ?.toDouble() ??
+                      0.0
+                : 0.0;
+            final prizeValue = bonus > 0 ? bonus : metaAmount;
+            if (tid.isNotEmpty && prizeValue > 0) {
+              poolByTournament[tid] =
+                  (poolByTournament[tid] ?? 0.0) + prizeValue;
+            }
+          }
+        }
+        if (poolByTournament.isNotEmpty) {
+          models = models
+              .map((m) => m.withTotalPrizePool(poolByTournament[m.id]))
+              .toList();
+        }
+      } on Object catch (e) {
+        dev.log('[TOURNAMENTS_REMOTE] Batch prize pool fetch skipped: $e');
+      }
+    }
+
     return models;
   }
 
@@ -170,7 +207,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           .eq('id', tournamentId)
           .single();
       return TournamentModel.fromJson(response);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getTournamentById: $e');
       rethrow;
     }
@@ -189,7 +226,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
 
       final list = (response as List).cast<Map<String, dynamic>>();
       return list.map((json) => TournamentPrizeModel.fromJson(json)).toList();
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error fetching prizes: $e');
       return [];
     }
@@ -208,10 +245,10 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           .order('match_order', ascending: true);
 
       final list = (response as List).cast<Map<String, dynamic>>();
-      return list.map((json) => TournamentMatchModel.fromJson(json)).toList();
-    } catch (e) {
+      return await mapTournamentMatchesWithNames(_client, tournamentId, list);
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getTournamentMatches: $e');
-      return [];
+      rethrow;
     }
   }
 
@@ -225,15 +262,18 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           .from('tournament_matches')
           .select()
           .eq('id', matchId)
+          .eq('tournament_id', tournamentId)
           .maybeSingle();
 
       if (response != null) {
-        return TournamentMatchModel.fromJson(response);
+        return (await mapTournamentMatchesWithNames(_client, tournamentId, [
+          response,
+        ])).single;
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getMatchById: $e');
-      return null;
+      rethrow;
     }
   }
 
@@ -254,7 +294,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(response);
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error fetching user participant: $e');
       return null;
     }
@@ -276,7 +316,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
 
       if (response == null) return null;
       return UserTournamentParticipationModel.fromJson(response);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] Error in getMyActiveTournament: $e');
       return null;
     }
@@ -301,7 +341,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(res);
       }
       return await getUserParticipant(tournamentId, currentUser.id);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC register_for_tournament error: $e');
       rethrow;
     }
@@ -314,20 +354,22 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
     required String userId,
     required double amount,
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   }) async {
-    final fileExt = receiptFile.path.split('.').last;
-    final fileName = '${DateTime.now().millisecondsSinceEpoch}.$fileExt';
-    final storagePath = '$tournamentId/$userId/$fileName';
+    final fileName = receiptFile.name.isNotEmpty
+        ? receiptFile.name
+        : receiptFile.path;
+    final upload = TournamentEvidenceUpload(
+      tournamentId: tournamentId,
+      scopeId: userId,
+      filePath: fileName,
+    );
+    final storagePath = upload.path;
 
     final bytes = await receiptFile.readAsBytes();
     await _client.storage
         .from('tournament-receipts')
-        .uploadBinary(
-          storagePath,
-          bytes,
-          fileOptions: FileOptions(contentType: 'image/$fileExt', upsert: true),
-        );
+        .uploadBinary(storagePath, bytes, fileOptions: upload.options);
 
     final signedUrl = await _client.storage
         .from('tournament-receipts')
@@ -348,7 +390,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(res);
       }
       return await getUserParticipant(tournamentId, userId);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC submit_tournament_payment error: $e');
       rethrow;
     }
@@ -368,7 +410,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentParticipantModel.fromJson(res);
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         '[TOURNAMENTS_REMOTE] RPC check_in_tournament_participant error: $e',
       );
@@ -382,7 +424,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
     required String tournamentId,
     required int player1Score,
     required int player2Score,
-    File? proofFile,
+    XFile? proofFile,
   }) async {
     final currentUser = _client.auth.currentUser;
     if (currentUser == null) {
@@ -392,21 +434,20 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
     String? proofUrl;
 
     if (proofFile != null) {
-      final fileExt = proofFile.path.split('.').last;
-      final fileName = '${DateTime.now().millisecondsSinceEpoch}.$fileExt';
-      final storagePath = '$tournamentId/$matchId/$fileName';
+      final fileName = proofFile.name.isNotEmpty
+          ? proofFile.name
+          : proofFile.path;
+      final upload = TournamentEvidenceUpload(
+        tournamentId: tournamentId,
+        scopeId: matchId,
+        filePath: fileName,
+      );
+      final storagePath = upload.path;
 
       final bytes = await proofFile.readAsBytes();
       await _client.storage
           .from('tournament-result-proofs')
-          .uploadBinary(
-            storagePath,
-            bytes,
-            fileOptions: FileOptions(
-              contentType: 'image/$fileExt',
-              upsert: true,
-            ),
-          );
+          .uploadBinary(storagePath, bytes, fileOptions: upload.options);
 
       proofUrl = await _client.storage
           .from('tournament-result-proofs')
@@ -423,7 +464,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           'p_proof_image_url': proofUrl,
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC submit_match_result error: $e');
       rethrow;
     }
@@ -436,7 +477,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         'confirm_match_result',
         params: {'p_match_id': matchId},
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC confirm_match_result error: $e');
       rethrow;
     }
@@ -450,9 +491,9 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
     try {
       await _client.rpc(
         'dispute_match_result',
-        params: {'p_match_id': matchId, 'p_dispute_reason': disputeReason},
+        params: {'p_match_id': matchId, 'p_reason': disputeReason},
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC dispute_match_result error: $e');
       rethrow;
     }
@@ -468,9 +509,8 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         .eq('tournament_id', tournamentId)
         .order('round_number', ascending: true)
         .order('match_order', ascending: true)
-        .map(
-          (list) =>
-              list.map((json) => TournamentMatchModel.fromJson(json)).toList(),
+        .asyncMap(
+          (list) => mapTournamentMatchesWithNames(_client, tournamentId, list),
         );
   }
 
@@ -496,7 +536,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] get_tournament_audit_logs_page error: $e');
       return PaginatedResponse(
         items: const [],
@@ -520,7 +560,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
             'updated_at': DateTime.now().toUtc().toIso8601String(),
           })
           .eq('id', currentUser.id);
-    } catch (e) {
+    } on Object {
       // Silent error for FCM token update
     }
   }
@@ -560,10 +600,11 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
           .from('tournament_participants')
           .select('*, tournaments(*)')
           .eq('user_id', userId)
-          .order('created_at', ascending: false);
+          .order('created_at', ascending: false)
+          .range(0, 99);
 
       return (response as List).cast<Map<String, dynamic>>();
-    } catch (e) {
+    } on Object catch (e) {
       dev.log(
         '[TOURNAMENTS_REMOTE] Error fetching user tournament history: $e',
       );
@@ -586,7 +627,7 @@ class TournamentsRemoteDataSourceImpl implements TournamentsRemoteDataSource {
         return TournamentModel.fromJson(response.cast<String, dynamic>());
       }
       return null;
-    } catch (e) {
+    } on Object catch (e) {
       dev.log('[TOURNAMENTS_REMOTE] RPC get_home_tournament error: $e');
       return null;
     }

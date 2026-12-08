@@ -8,22 +8,25 @@ class LoyaltyNotificationStrategy implements NotificationActionStrategy {
 
   @override
   bool canHandle(Map<String, dynamic> data) {
-    final type = NotificationStrategyHelper.cleanString(data['type'])?.toLowerCase() ?? '';
-    return type.contains('loyalty') || type.contains('points') || type.contains('reward');
+    final type =
+        NotificationStrategyHelper.cleanString(data['type'])?.toLowerCase() ??
+        '';
+    return type.contains('loyalty') ||
+        type.contains('points') ||
+        type.contains('reward');
   }
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     context.pushNamed(RouterKeys.redeemPoints);
-    return true;
+    return NotificationHandleOutcome.handled;
   }
 }
-

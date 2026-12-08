@@ -1,0 +1,29 @@
+{
+  "environment": "http://127.0.0.1:56821",
+  "tests": [
+    "customer cannot start activity Open Time",
+    "missing identity cannot start activity Open Time",
+    "stale activity revision requires explicit refresh",
+    "canonical Open Time start agrees activity rate 60 from base 100",
+    "lost start response retry returns same booking",
+    "changed start request cannot reuse operation",
+    "second activity session cannot occupy same room",
+    "rate change 60 to 80 preserves started session agreement",
+    "Open Time start does not collect money",
+    "31 elapsed minutes round to 45 at agreed 60 plus committed addons 12; ending collects nothing",
+    "duplicate close retains final total",
+    "final canonical cash collection and replay settle 57 once",
+    "booking, immutable snapshot, payment, movements, commission and shift reconcile",
+    "custom hourly mode uses frozen canonical Open Time policy",
+    "percentage mode uses frozen canonical Open Time policy",
+    "maximum duration caps billing using frozen policy",
+    "disabled activity rejected",
+    "banned cashier cannot replay start receipt",
+    "legacy four-argument start retains room base rate"
+  ],
+  "passed": 19,
+  "migration": "20261102153154_activity_open_time_contract.sql",
+  "sha256": "ed61c43e8d60082bf9b433d25bcc182195c9abd608098e08707522c2a588b714",
+  "appliedLocally": true,
+  "evidence": "Real isolated PostgreSQL authenticated-role RPCs, all synthetic data rolled back; not browser or device acceptance"
+}

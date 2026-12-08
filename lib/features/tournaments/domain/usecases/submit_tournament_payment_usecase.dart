@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:dartz/dartz.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:playspot/core/error/failures.dart';
 import '../entities/tournament_entity.dart';
 import '../repositories/tournaments_repository.dart';
@@ -15,7 +15,7 @@ class SubmitTournamentPaymentUseCase {
     required String userId,
     required double amount,
     required String paymentMethod,
-    required File receiptFile,
+    required XFile receiptFile,
   }) {
     return repository.submitTournamentPayment(
       participantId: participantId,

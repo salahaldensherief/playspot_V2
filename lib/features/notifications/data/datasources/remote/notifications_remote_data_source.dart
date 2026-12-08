@@ -10,12 +10,14 @@ abstract class NotificationsRemoteDataSource {
     int page = 1,
     int pageSize = 20,
   });
+  Future<int> getUnreadCount();
   Future<void> markAsRead(String notificationId);
   Future<void> markAllAsRead();
   Stream<Map<String, dynamic>> subscribeToNewNotifications();
 }
 
-class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource {
+class NotificationsRemoteDataSourceImpl
+    implements NotificationsRemoteDataSource {
   final SupabaseClient _client;
   RealtimeChannel? _channel;
   StreamController<Map<String, dynamic>>? _activeController;
@@ -29,11 +31,13 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
     int pageSize = 20,
   }) async {
     try {
-      dev.log("FETCHING_NOTIFICATIONS_PAGE: lang=$lang, page=$page, pageSize=$pageSize");
-      final response = await _client.rpc('get_notifications_page', params: {
-        'p_page': page,
-        'p_page_size': pageSize,
-      });
+      dev.log(
+        "FETCHING_NOTIFICATIONS_PAGE: lang=$lang, page=$page, pageSize=$pageSize",
+      );
+      final response = await _client.rpc(
+        'get_notifications_page',
+        params: {'p_page': page, 'p_page_size': pageSize},
+      );
 
       return PaginatedResponse.fromRpc(
         response: response,
@@ -41,10 +45,18 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("FETCH_NOTIFICATIONS_ERROR: $e");
       rethrow;
     }
+  }
+
+  @override
+  Future<int> getUnreadCount() async {
+    final response = await _client.rpc('get_unread_notification_count');
+    if (response is int) return response;
+    if (response is num) return response.toInt();
+    return int.tryParse(response?.toString() ?? '') ?? 0;
   }
 
   @override
@@ -91,31 +103,39 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
           .subscribe((status, [error]) {
             if (status == RealtimeSubscribeStatus.timedOut ||
                 status == RealtimeSubscribeStatus.channelError) {
-              dev.log("Realtime subscription error/timeout: status=$status, error=$error");
+              dev.log(
+                "Realtime subscription error/timeout: status=$status, error=$error",
+              );
             }
           });
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("Realtime subscription exception: $e");
     }
 
     controller.onCancel = () {
       _cleanupRealtime();
+      if (!controller.isClosed) {
+        controller.close();
+      }
     };
 
     return controller.stream;
   }
 
   void _cleanupRealtime() {
-    if (_channel != null) {
+    final channel = _channel;
+    if (channel != null) {
       try {
-        _client.removeChannel(_channel!);
-      } catch (_) {}
+        _client.removeChannel(channel);
+      } on Object catch (e) {
+        dev.log('NotificationsRemoteDataSource removeChannel failed: $e');
+      }
       _channel = null;
     }
-    if (_activeController != null && !_activeController!.isClosed) {
-      _activeController!.close();
+    final controller = _activeController;
+    if (controller != null && !controller.isClosed) {
+      controller.close();
       _activeController = null;
     }
   }
 }
-

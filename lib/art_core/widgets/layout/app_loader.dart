@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/play_spot_theme.dart';
 
 /// A custom gaming HUD neon loader widget designed specifically for PlaySpot.
 class AppLoader extends StatefulWidget {
@@ -41,7 +41,8 @@ class _AppLoaderState extends State<AppLoader>
 
   @override
   Widget build(BuildContext context) {
-    final loaderColor = widget.color ?? AppColors.neonBlue;
+    final colors = PlaySpotColors.of(context);
+    final loaderColor = widget.color ?? colors.accent;
 
     return Center(
       child: SizedBox(
@@ -55,6 +56,7 @@ class _AppLoaderState extends State<AppLoader>
               child: CustomPaint(
                 painter: _NeonGlowSpinnerPainter(
                   color: loaderColor,
+                  secondaryColor: colors.secondaryAccent,
                   strokeWidth: widget.strokeWidth,
                 ),
               ),
@@ -68,10 +70,12 @@ class _AppLoaderState extends State<AppLoader>
 
 class _NeonGlowSpinnerPainter extends CustomPainter {
   final Color color;
+  final Color secondaryColor;
   final double strokeWidth;
 
   _NeonGlowSpinnerPainter({
     required this.color,
+    required this.secondaryColor,
     required this.strokeWidth,
   });
 
@@ -94,11 +98,7 @@ class _NeonGlowSpinnerPainter extends CustomPainter {
     final rect = Rect.fromCircle(center: center, radius: radius);
     final arcPaint = Paint()
       ..shader = SweepGradient(
-        colors: [
-          color.withValues(alpha: 0.0),
-          color,
-          AppColors.neonPurple,
-        ],
+        colors: [color.withValues(alpha: 0.0), color, secondaryColor],
         stops: const [0.0, 0.7, 1.0],
       ).createShader(rect)
       ..style = PaintingStyle.stroke
@@ -121,5 +121,7 @@ class _NeonGlowSpinnerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _NeonGlowSpinnerPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.strokeWidth != strokeWidth;
+      oldDelegate.color != color ||
+      oldDelegate.secondaryColor != secondaryColor ||
+      oldDelegate.strokeWidth != strokeWidth;
 }

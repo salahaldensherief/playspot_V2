@@ -3,6 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../domain/strategies/auth_strategy.dart';
 import '../models/user_model.dart';
 import '../../../../art_core/exceptions/app_exceptions.dart';
+import '../../../../art_core/utils/app_logger.dart';
+import '../datasources/remote/auth_profile_initializer.dart';
 
 class EmailAuthStrategy implements AuthStrategy {
   final SupabaseClient _supabase;
@@ -31,45 +33,20 @@ class EmailAuthStrategy implements AuthStrategy {
       }
 
       final user = response.user!;
-      final isNewUser = await _checkIsNewUser(user.id);
-      await _upsertUser(user);
+      final isNewUser = await AuthProfileInitializer(
+        _supabase,
+      ).ensureProfile(user);
 
-      return UserModel.fromSupabaseUser(
-        user.toJson(),
-        isNewUser: isNewUser,
-      );
+      return UserModel.fromSupabaseUser(user.toJson(), isNewUser: isNewUser);
     } on AuthException catch (e) {
       if (e.message.contains('Invalid login')) {
         throw const InvalidCredentialsException();
       }
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       if (e is AppException) rethrow;
       throw AppException(e.toString());
     }
-  }
-
-  Future<bool> _checkIsNewUser(String userId) async {
-    try {
-      final response = await _supabase
-          .from('profiles')
-          .select('id')
-          .eq('id', userId)
-          .maybeSingle();
-      return response == null;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> _upsertUser(User user) async {
-    final meta = user.userMetadata ?? {};
-    await _supabase.from('profiles').upsert({
-      'id': user.id,
-      'email': user.email,
-      'full_name': meta['full_name'] ?? meta['name'] ?? user.email?.split('@').first ?? 'User',
-      'avatar_url': meta['avatar_url'] ?? meta['picture'],
-    });
   }
 
   String _parseAuthExceptionMessage(AuthException e) {
@@ -77,7 +54,8 @@ class EmailAuthStrategy implements AuthStrategy {
     if (msg.contains('already registered') || msg.contains('already in use')) {
       return 'Email is already registered';
     }
-    if (msg.contains('sending confirmation email') || msg.contains('unexpected_failure')) {
+    if (msg.contains('sending confirmation email') ||
+        msg.contains('unexpected_failure')) {
       return 'Unable to send confirmation email. Please check your email address or try again.';
     }
     if (msg.startsWith('{') && msg.contains('"message":')) {
@@ -86,7 +64,9 @@ class EmailAuthStrategy implements AuthStrategy {
         if (map.containsKey('message')) {
           return map['message'].toString();
         }
-      } catch (_) {}
+      } on Object catch (e) {
+        AppLogger.debug('EmailAuthStrategy JSON message parse failed: $e');
+      }
     }
     return msg;
   }

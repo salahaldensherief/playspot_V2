@@ -1,55 +1,37 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:playspot/core/di.dart';
-import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/features/auth/data/services/post_auth_location_sync.dart';
 import 'package:playspot/features/profile/presentation/profile/profile_cubit.dart';
 import 'signin_state.dart';
 
 import '../../domain/repositories/auth_repository.dart';
 import 'package:playspot/features/profile/domain/repositories/profile_repository.dart';
 import '../../../../core/notifications/push_notification_service.dart';
+import '../../../../core/config/local_acceptance.dart';
 
 class SignInCubit extends Cubit<LoginState> {
   final AuthRepository _authRepository;
   final ProfileRepository _profileRepository;
 
-  final TextEditingController emailController    = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  SignInCubit(this._authRepository, this._profileRepository) : super(LoginState.init());
+  SignInCubit(this._authRepository, this._profileRepository)
+    : super(LoginState.init());
 
   Future<void> _onLoginSuccess() async {
-    final token = await PushNotificationService.instance.getToken();
-    if (token != null) {
-      await _profileRepository.updateFcmToken(token);
+    if (!localAcceptance) {
+      final token = await PushNotificationService.instance.getToken();
+      if (token != null) {
+        await _profileRepository.updateFcmToken(token);
+      }
     }
     await sl<ProfileCubit>().claimPendingReferralCode();
-    unawaited(_updateLocationAfterAuth());
-  }
-
-  Future<void> _updateLocationAfterAuth() async {
-    try {
-      for (int i = 0; i < 5; i++) {
-        final user = Supabase.instance.client.auth.currentUser;
-        if (user == null) return;
-        try {
-          final res = await Supabase.instance.client
-              .from('profiles')
-              .select('id')
-              .eq('id', user.id)
-              .maybeSingle();
-          if (res != null) {
-            await _profileRepository.updateUserLocation();
-            break;
-          }
-        } catch (_) {}
-        await Future.delayed(const Duration(seconds: 1));
-      }
-    } catch (e) {
-      AppLogger.debug('Background location update error after login: $e');
+    if (!localAcceptance) {
+      unawaited(PostAuthLocationSync.run(_profileRepository, label: 'login'));
     }
   }
 
@@ -67,24 +49,28 @@ class SignInCubit extends Cubit<LoginState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (!isClosed) {
-          emit(state.copyWith(
-            status: LoginStatus.failure,
-            errorMessage: failure.message,
-          ));
+          emit(
+            state.copyWith(
+              status: LoginStatus.failure,
+              errorMessage: failure.message,
+            ),
+          );
         }
       },
       (user) async {
         if (!user.isNewUser) await _onLoginSuccess();
         if (!isClosed) {
-          emit(state.copyWith(
-            status: user.isNewUser
-                ? LoginStatus.successSocial
-                : LoginStatus.success,
-            params: user,
-          ));
+          emit(
+            state.copyWith(
+              status: user.isNewUser
+                  ? LoginStatus.successSocial
+                  : LoginStatus.success,
+              params: user,
+            ),
+          );
         }
       },
     );
@@ -98,28 +84,34 @@ class SignInCubit extends Cubit<LoginState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (isClosed) return;
-        if (failure.message.contains('cancelled') ||
+        final lower = failure.message.toLowerCase();
+        if (lower.contains('cancelled') ||
+            lower.contains('canceled') ||
             failure.message.contains('GoogleSignInCancelledException')) {
           emit(state.copyWith(status: LoginStatus.initial));
         } else {
-          emit(state.copyWith(
-            status: LoginStatus.failure,
-            errorMessage: failure.message,
-          ));
+          emit(
+            state.copyWith(
+              status: LoginStatus.failure,
+              errorMessage: failure.message,
+            ),
+          );
         }
       },
       (user) async {
         if (!user.isNewUser) await _onLoginSuccess();
         if (!isClosed) {
-          emit(state.copyWith(
-            status: user.isNewUser
-                ? LoginStatus.successSocial
-                : LoginStatus.success,
-            params: user,
-          ));
+          emit(
+            state.copyWith(
+              status: user.isNewUser
+                  ? LoginStatus.successSocial
+                  : LoginStatus.success,
+              params: user,
+            ),
+          );
         }
       },
     );
@@ -133,23 +125,32 @@ class SignInCubit extends Cubit<LoginState> {
 
     if (isClosed) return;
 
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (isClosed) return;
-        emit(state.copyWith(
-          status: LoginStatus.failure,
-          errorMessage: failure.message,
-        ));
+        final lower = failure.message.toLowerCase();
+        if (lower.contains('cancelled') || lower.contains('canceled')) {
+          emit(state.copyWith(status: LoginStatus.initial));
+        } else {
+          emit(
+            state.copyWith(
+              status: LoginStatus.failure,
+              errorMessage: failure.message,
+            ),
+          );
+        }
       },
       (user) async {
         if (!user.isNewUser) await _onLoginSuccess();
         if (!isClosed) {
-          emit(state.copyWith(
-            status: user.isNewUser
-                ? LoginStatus.successSocial
-                : LoginStatus.success,
-            params: user,
-          ));
+          emit(
+            state.copyWith(
+              status: user.isNewUser
+                  ? LoginStatus.successSocial
+                  : LoginStatus.success,
+              params: user,
+            ),
+          );
         }
       },
     );

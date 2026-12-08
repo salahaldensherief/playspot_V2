@@ -11,6 +11,8 @@ class NotificationsState extends Equatable {
   final bool isLoadingMore;
   final int page;
   final int totalCount;
+  final int? serverUnreadCount;
+  final String? pendingActiveSessionKey;
 
   const NotificationsState({
     this.notifications = const [],
@@ -20,6 +22,8 @@ class NotificationsState extends Equatable {
     this.isLoadingMore = false,
     this.page = 1,
     this.totalCount = 0,
+    this.serverUnreadCount,
+    this.pendingActiveSessionKey,
   });
 
   NotificationsState copyWith({
@@ -30,6 +34,9 @@ class NotificationsState extends Equatable {
     bool? isLoadingMore,
     int? page,
     int? totalCount,
+    int? serverUnreadCount,
+    String? pendingActiveSessionKey,
+    bool clearPendingActiveSession = false,
   }) {
     return NotificationsState(
       notifications: notifications ?? this.notifications,
@@ -39,19 +46,26 @@ class NotificationsState extends Equatable {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       page: page ?? this.page,
       totalCount: totalCount ?? this.totalCount,
+      serverUnreadCount: serverUnreadCount ?? this.serverUnreadCount,
+      pendingActiveSessionKey: clearPendingActiveSession
+          ? null
+          : (pendingActiveSessionKey ?? this.pendingActiveSessionKey),
     );
   }
 
-  int get unreadCount => notifications.where((n) => !n.isRead).length;
+  int get unreadCount =>
+      serverUnreadCount ?? notifications.where((n) => !n.isRead).length;
 
   @override
   List<Object?> get props => [
-        notifications,
-        status,
-        errorMessage,
-        hasMore,
-        isLoadingMore,
-        page,
-        totalCount,
-      ];
+    notifications,
+    status,
+    errorMessage,
+    hasMore,
+    isLoadingMore,
+    page,
+    totalCount,
+    serverUnreadCount,
+    pendingActiveSessionKey,
+  ];
 }

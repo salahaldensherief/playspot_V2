@@ -79,7 +79,9 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         if (map.containsKey('message')) {
           return map['message'].toString();
         }
-      } catch (_) {}
+      } on Object catch (e) {
+        AppLogger.debug('AuthRemoteDataSource JSON message parse failed: $e');
+      }
     }
     return msg;
   }
@@ -133,8 +135,6 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         'avatar_url': avatarUrl,
       });
 
-
-
       return UserModel.fromSupabaseUser(
         response.user!.toJson(),
         isNewUser: false,
@@ -145,7 +145,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         throw const EmailAlreadyInUseException();
       }
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -182,15 +182,13 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         'avatar_url': avatarUrl,
       });
 
-
-
       return UserModel.fromSupabaseUser(
         user.toJson(),
         isNewUser: false,
       ).copyWith(name: params.name, phone: params.phone, avatarUrl: avatarUrl);
     } on AuthException catch (e) {
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -201,7 +199,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       await _supabase.auth.resend(type: OtpType.signup, email: email);
     } on AuthException catch (e) {
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -248,19 +246,16 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         'full_name': fullName,
         'email': user.email,
         'phone': params.phone,
-        if (finalAvatarUrl != null) 'avatar_url': finalAvatarUrl,
+        'avatar_url': ?finalAvatarUrl,
       });
 
       try {
         await _supabase.auth.updateUser(
           UserAttributes(
-            data: {
-              'phone': params.phone,
-              if (finalAvatarUrl != null) 'avatar_url': finalAvatarUrl,
-            },
+            data: {'phone': params.phone, 'avatar_url': ?finalAvatarUrl},
           ),
         );
-      } catch (e) {
+      } on Object catch (e) {
         AppLogger.debug('[Auth] Error updating Auth user metadata: $e');
       }
 
@@ -274,21 +269,54 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       return updatedUser;
     } on AppException {
       rethrow;
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
 
   @override
   Future<void> signOut() async {
+    // N-11: Clear the server-side device token while still authenticated
+    try {
+      final currentToken = await PushNotificationService.instance.getToken();
+      await _supabase.rpc(
+        'clear_my_fcm_token',
+        params: {'p_token': currentToken},
+      );
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut clear_my_fcm_token failed: $e');
+    }
+
+    Object? remoteSignOutError;
+    try {
+      await _supabase.auth.signOut();
+    } on Object catch (e) {
+      remoteSignOutError = e;
+    }
+
     try {
       await PushNotificationService.instance.deleteToken();
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut deleteToken failed: $e');
+    }
+    try {
       PushNotificationService.instance.dispose();
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut push dispose failed: $e');
+    }
+    try {
       await _socialAuthService.googleSignOut();
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut googleSignOut failed: $e');
+    }
+    try {
       await _socialAuthService.facebookSignOut();
-      await _supabase.auth.signOut();
-    } catch (e) {
-      throw AppException(e.toString());
+    } on Object catch (e) {
+      AppLogger.debug('[Auth] signOut facebookSignOut failed: $e');
+    }
+
+    if (remoteSignOutError != null) {
+      throw AppException(remoteSignOutError.toString());
     }
   }
 
@@ -303,10 +331,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       final cleanEmail = email.trim();
-      await _supabase.auth.resetPasswordForEmail(
-        cleanEmail,
-        redirectTo: 'com.playspot.client://login-callback',
-      );
+      await _supabase.auth.resetPasswordForEmail(cleanEmail);
       AppLogger.debug(' [Auth] Password reset email request sent successfully');
     } on AuthException catch (e, stackTrace) {
       AppLogger.debug(
@@ -320,7 +345,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
             'Failed to send recovery email. Please check your Supabase SMTP configuration or rate limit.';
       }
       throw AppException(msg, code: e.statusCode);
-    } catch (e, stackTrace) {
+    } on Object catch (e, stackTrace) {
       AppLogger.debug(' [Auth] Unexpected error sending reset email: $e');
       AppLogger.debug('stack: $stackTrace');
       throw AppException(
@@ -344,7 +369,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
     } on AuthException catch (e) {
       AppLogger.debug(' [Auth] AuthException verifying OTP: ${e.message}');
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Auth] Unexpected error verifying OTP: $e');
       throw AppException('Invalid or expired code.');
     }
@@ -356,7 +381,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       await _supabase.auth.updateUser(UserAttributes(password: newPassword));
     } on AuthException catch (e) {
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -365,13 +390,14 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
   Future<void> deleteAccount() async {
     try {
       AppLogger.debug(' [Auth] Calling delete-account Edge Function...');
-      try {
-        await _supabase.functions.invoke('delete-account');
-      } catch (e) {
-        AppLogger.debug(
-          ' [Auth] Edge Function delete-account error ($e), falling back to RPC...',
+      final response = await _supabase.functions.invoke('delete-account');
+      if (response.status < 200 ||
+          response.status >= 300 ||
+          response.data is! Map ||
+          response.data['success'] != true) {
+        throw const AppException(
+          'Account deletion was not confirmed. Please try again.',
         );
-        await _supabase.rpc('delete_user_account');
       }
       AppLogger.debug(' [Auth] Account deletion executed successfully.');
       await signOut();
@@ -379,7 +405,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
     } on AuthException catch (e) {
       AppLogger.debug(' [Auth] AuthException during deletion: ${e.message}');
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Auth] Unexpected error during deletion: $e');
       throw AppException(e.toString());
     }

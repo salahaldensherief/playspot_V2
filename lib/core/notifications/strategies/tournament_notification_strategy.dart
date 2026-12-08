@@ -8,19 +8,21 @@ class TournamentNotificationStrategy implements NotificationActionStrategy {
 
   @override
   bool canHandle(Map<String, dynamic> data) {
-    final type = NotificationStrategyHelper.cleanString(data['type'])?.toLowerCase() ?? '';
+    final type =
+        NotificationStrategyHelper.cleanString(data['type'])?.toLowerCase() ??
+        '';
     final tournamentId = NotificationStrategyHelper.getTournamentId(data);
     return type.contains('tournament') || tournamentId != null;
   }
 
   @override
-  bool handle(Map<String, dynamic> data) {
+  NotificationHandleOutcome handle(Map<String, dynamic> data) {
     final context = AppRouter.navigatorKey.currentContext;
-    if (context == null) return false;
+    if (context == null) return NotificationHandleOutcome.unhandled;
 
     if (!NotificationStrategyHelper.isAuthenticated()) {
       context.goNamed(RouterKeys.signIn);
-      return true;
+      return NotificationHandleOutcome.deferredForAuth;
     }
 
     final tournamentId = NotificationStrategyHelper.getTournamentId(data);
@@ -40,7 +42,6 @@ class TournamentNotificationStrategy implements NotificationActionStrategy {
     } else {
       context.pushNamed(RouterKeys.tournaments);
     }
-    return true;
+    return NotificationHandleOutcome.handled;
   }
 }
-

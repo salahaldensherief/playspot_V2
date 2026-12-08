@@ -5,13 +5,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
-import 'package:playspot/art_core/theme/app_sizes.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
-import 'package:playspot/art_core/widgets/layout/glass_container.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
+import '../profile/widgets/theme_mode_selector.dart';
 import 'notification_settings_cubit.dart';
 import 'notification_settings_state.dart';
 
@@ -20,184 +24,248 @@ class NotificationSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0.8, -0.8),
-            radius: 1.5,
-            colors: [
-              AppColors.neonBlue10,
-              AppColors.scaffoldBackground,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildAppBar(context),
-              Expanded(
-                child: BlocBuilder<NotificationSettingsCubit, NotificationSettingsState>(
-                  buildWhen: (previous, current) =>
-                      previous.pushNotificationsEnabled != current.pushNotificationsEnabled ||
-                      previous.bookingUpdates != current.bookingUpdates ||
-                      previous.offersPromotions != current.offersPromotions ||
-                      previous.systemStatus != current.systemStatus ||
-                      previous.tournamentsAndEvents != current.tournamentsAndEvents ||
-                      previous.status != current.status,
-                  builder: (context, state) {
-                    return ListView(
-                      padding: 20.allPadding,
-                      children: [
-                        _buildSettingsGroup(
-                          context: context,
-                          title: AppStrings.general.tr(),
-                          children: [
-                            _buildActionTile(
+      backgroundColor: colors.canvas,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildAppBar(context),
+            Expanded(
+              child:
+                  BlocBuilder<
+                    NotificationSettingsCubit,
+                    NotificationSettingsState
+                  >(
+                    buildWhen: (previous, current) =>
+                        previous.pushNotificationsEnabled !=
+                            current.pushNotificationsEnabled ||
+                        previous.bookingUpdates != current.bookingUpdates ||
+                        previous.offersPromotions != current.offersPromotions ||
+                        previous.systemStatus != current.systemStatus ||
+                        previous.tournamentsAndEvents !=
+                            current.tournamentsAndEvents ||
+                        previous.isOsPermissionDenied !=
+                            current.isOsPermissionDenied ||
+                        previous.status != current.status,
+                    builder: (context, state) {
+                      return ListView(
+                        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+                        children: [
+                          const ThemeModeSelector(),
+                          16.verticalSpace,
+                          _buildSettingsGroup(
+                            context: context,
+                            title: AppStrings.general.tr(),
+                            children: [
+                              _buildActionTile(
+                                context: context,
+                                icon: TablerIcons.world,
+                                title: AppStrings.language.tr(),
+                                subtitle: context.locale.languageCode == 'ar'
+                                    ? 'العربية'
+                                    : 'English',
+                                onTap: () => _showLanguagePicker(context),
+                              ),
+                              _buildActionTile(
+                                context: context,
+                                icon: TablerIcons.credit_card,
+                                title: AppStrings.paymentMethods.tr(),
+                                showBorder: true,
+                                onTap: () => _showComingSoon(context),
+                              ),
+                            ],
+                          ),
+                          16.verticalSpace,
+                          if (state.isOsPermissionDenied)
+                            _buildSettingsGroup(
                               context: context,
-                              icon: TablerIcons.world,
-                              title: AppStrings.language.tr(),
-                              subtitle: context.locale.languageCode == 'ar' ? 'العربية' : 'English',
-                              onTap: () => _showLanguagePicker(context),
-                            ),
-                            _buildActionTile(
+                              title: AppStrings.notifications.tr(),
+                              children: [_buildOsPermissionBlockedRow(context)],
+                            )
+                          else ...[
+                            _buildSettingsGroup(
                               context: context,
-                              icon: TablerIcons.credit_card,
-                              title: AppStrings.paymentMethods.tr(),
-                              showBorder: true,
-                              onTap: () => _showComingSoon(context),
+                              title: AppStrings.notifications.tr(),
+                              children: [
+                                _buildSettingTile(
+                                  context: context,
+                                  icon: TablerIcons.bell,
+                                  title: AppStrings.pushNotifications.tr(),
+                                  subtitle: AppStrings.pushNotificationsDesc
+                                      .tr(),
+                                  value: state.pushNotificationsEnabled,
+                                  onChanged: (val) => context
+                                      .read<NotificationSettingsCubit>()
+                                      .togglePreference('push', val),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        24.verticalSpace,
-                        _buildSettingsGroup(
-                          context: context,
-                          title: AppStrings.notifications.tr(),
-                          children: [
-                            _buildSettingTile(
-                              icon: TablerIcons.bell,
-                              title: AppStrings.pushNotifications.tr(),
-                              subtitle: AppStrings.pushNotificationsDesc.tr(),
-                              value: state.pushNotificationsEnabled,
-                              onChanged: (val) => context
-                                  .read<NotificationSettingsCubit>()
-                                  .togglePreference('push', val),
-                            ),
-                          ],
-                        ),
-                        AnimatedOpacity(
-                          duration: const Duration(milliseconds: 400),
-                          opacity: state.pushNotificationsEnabled ? 1.0 : 0.0,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 400),
-                            height: state.pushNotificationsEnabled ? null : 0,
-                            curve: Curves.easeInOut,
-                            child: SingleChildScrollView(
-                              physics: const NeverScrollableScrollPhysics(),
-                              child: Column(
-                                children: [
-                                  24.verticalSpace,
-                                  _buildSettingsGroup(
-                                    context: context,
-                                    title: AppStrings.categories.tr(),
+                            AnimatedOpacity(
+                              duration: const Duration(milliseconds: 400),
+                              opacity: state.pushNotificationsEnabled
+                                  ? 1.0
+                                  : 0.0,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 400),
+                                height: state.pushNotificationsEnabled
+                                    ? null
+                                    : 0,
+                                curve: Curves.easeInOut,
+                                child: SingleChildScrollView(
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  child: Column(
                                     children: [
-                                      _buildSettingTile(
-                                        icon: TablerIcons.calendar_check,
-                                        title: AppStrings.bookingUpdates.tr(),
-                                        subtitle: AppStrings.bookingUpdatesDesc.tr(),
-                                        value: state.bookingUpdates,
-                                        onChanged: (val) => context
-                                            .read<NotificationSettingsCubit>()
-                                            .togglePreference('booking', val),
-                                        isEnabled: state.pushNotificationsEnabled,
-                                      ),
-                                      _buildSettingTile(
-                                        icon: TablerIcons.discount_2,
-                                        title: AppStrings.offersPromotions.tr(),
-                                        subtitle: AppStrings.offersPromotionsDesc.tr(),
-                                        value: state.offersPromotions,
-                                        onChanged: (val) => context
-                                            .read<NotificationSettingsCubit>()
-                                            .togglePreference('offers', val),
-                                        showBorder: true,
-                                        isEnabled: state.pushNotificationsEnabled,
-                                      ),
-                                      _buildSettingTile(
-                                        icon: TablerIcons.trophy,
-                                        title: AppStrings.tournamentsAndEvents.tr(),
-                                        subtitle: AppStrings.tournamentsAndEventsDesc.tr(),
-                                        value: state.tournamentsAndEvents,
-                                        onChanged: (val) => context
-                                            .read<NotificationSettingsCubit>()
-                                            .togglePreference('tournaments', val),
-                                        showBorder: true,
-                                        isEnabled: state.pushNotificationsEnabled,
-                                      ),
-                                      _buildSettingTile(
-                                        icon: TablerIcons.info_circle,
-                                        title: AppStrings.systemNotifications.tr(),
-                                        subtitle: AppStrings.systemNotificationsDesc.tr(),
-                                        value: state.systemStatus,
-                                        onChanged: (val) => context
-                                            .read<NotificationSettingsCubit>()
-                                            .togglePreference('system', val),
-                                        showBorder: true,
-                                        isEnabled: state.pushNotificationsEnabled,
+                                      24.verticalSpace,
+                                      _buildSettingsGroup(
+                                        context: context,
+                                        title: AppStrings.categories.tr(),
+                                        children: [
+                                          _buildSettingTile(
+                                            context: context,
+                                            icon: TablerIcons.calendar_check,
+                                            title: AppStrings.bookingUpdates
+                                                .tr(),
+                                            subtitle: AppStrings
+                                                .bookingUpdatesDesc
+                                                .tr(),
+                                            value: state.bookingUpdates,
+                                            onChanged: (val) => context
+                                                .read<
+                                                  NotificationSettingsCubit
+                                                >()
+                                                .togglePreference(
+                                                  'booking',
+                                                  val,
+                                                ),
+                                            isEnabled:
+                                                state.pushNotificationsEnabled,
+                                          ),
+                                          _buildSettingTile(
+                                            context: context,
+                                            icon: TablerIcons.discount_2,
+                                            title: AppStrings.offersPromotions
+                                                .tr(),
+                                            subtitle: AppStrings
+                                                .offersPromotionsDesc
+                                                .tr(),
+                                            value: state.offersPromotions,
+                                            onChanged: (val) => context
+                                                .read<
+                                                  NotificationSettingsCubit
+                                                >()
+                                                .togglePreference(
+                                                  'offers',
+                                                  val,
+                                                ),
+                                            showBorder: true,
+                                            isEnabled:
+                                                state.pushNotificationsEnabled,
+                                          ),
+                                          _buildSettingTile(
+                                            context: context,
+                                            icon: TablerIcons.trophy,
+                                            title: AppStrings
+                                                .tournamentsAndEvents
+                                                .tr(),
+                                            subtitle: AppStrings
+                                                .tournamentsAndEventsDesc
+                                                .tr(),
+                                            value: state.tournamentsAndEvents,
+                                            onChanged: (val) => context
+                                                .read<
+                                                  NotificationSettingsCubit
+                                                >()
+                                                .togglePreference(
+                                                  'tournaments',
+                                                  val,
+                                                ),
+                                            showBorder: true,
+                                            isEnabled:
+                                                state.pushNotificationsEnabled,
+                                          ),
+                                          _buildSettingTile(
+                                            context: context,
+                                            icon: TablerIcons.info_circle,
+                                            title: AppStrings
+                                                .systemNotifications
+                                                .tr(),
+                                            subtitle: AppStrings
+                                                .systemNotificationsDesc
+                                                .tr(),
+                                            value: state.systemStatus,
+                                            onChanged: (val) => context
+                                                .read<
+                                                  NotificationSettingsCubit
+                                                >()
+                                                .togglePreference(
+                                                  'system',
+                                                  val,
+                                                ),
+                                            showBorder: true,
+                                            isEnabled:
+                                                state.pushNotificationsEnabled,
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
-      padding: 16.horizontalPadding + 20.verticalPadding,
+      padding: EdgeInsets.fromLTRB(12.w, 8.h, 16.w, 8.h),
       child: Row(
         children: [
           const BackButtonWidget(),
-          16.horizontalSpace,
+          12.horizontalSpace,
           AppText(
             text: AppStrings.settings.tr(),
-            fontSize: 20.sp,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.ink,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSettingsGroup({required BuildContext context, required String title, required List<Widget> children}) {
+  Widget _buildSettingsGroup({
+    required BuildContext context,
+    required String title,
+    required List<Widget> children,
+  }) {
+    final colors = PlaySpotColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: 8.horizontalPadding + 12.verticalPadding,
+          padding: 8.horizontalPadding + 10.verticalPadding,
           child: AppText(
             text: title.toUpperCase(),
             fontSize: 12.sp,
-            fontWeight: FontWeight.bold,
-            color: AppColors.neonBlue,
-            letterSpacing: 1.2,
+            fontWeight: FontWeight.w700,
+            color: colors.inkSecondary,
+            letterSpacing: 1.0,
           ),
         ),
-        GlassContainer(
-          borderRadius: AppSizes.r24,
+        PlaySpotSurfaceCard(
+          borderRadius: 18,
+          padding: EdgeInsets.zero,
           child: Column(children: children),
         ),
       ],
@@ -212,6 +280,7 @@ class NotificationSettingsScreen extends StatelessWidget {
     required VoidCallback onTap,
     bool showBorder = false,
   }) {
+    final colors = PlaySpotColors.of(context);
     final isRtl = context.locale.languageCode == 'ar';
 
     return Material(
@@ -219,37 +288,41 @@ class NotificationSettingsScreen extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
-            border: showBorder ? const Border(top: BorderSide(color: AppColors.borderDefault)) : null,
+            border: showBorder
+                ? Border(top: BorderSide(color: colors.border))
+                : null,
           ),
-          padding: 20.horizontalPadding + 16.verticalPadding,
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 13.h),
           child: Row(
             children: [
               Container(
-                padding: 10.allPadding,
+                width: 34.w,
+                height: 34.w,
                 decoration: BoxDecoration(
-                  color: AppColors.whiteOverlay,
-                  borderRadius: BorderRadius.circular(AppSizes.r12),
+                  color: colors.accentSoft,
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(icon, color: Colors.white, size: 20.sp),
+                child: Icon(icon, color: colors.accent, size: 18.sp),
               ),
-              16.horizontalSpace,
+              12.horizontalSpace,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
                       text: title,
-                      fontSize: 15.sp,
+                      fontSize: 14.5.sp,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: colors.ink,
                     ),
                     if (subtitle != null) ...[
                       2.verticalSpace,
                       AppText(
                         text: subtitle,
                         fontSize: 12.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ],
                   ],
@@ -257,7 +330,7 @@ class NotificationSettingsScreen extends StatelessWidget {
               ),
               Icon(
                 isRtl ? TablerIcons.chevron_left : TablerIcons.chevron_right,
-                color: AppColors.textSecondary,
+                color: colors.inkMuted,
                 size: 18.sp,
               ),
             ],
@@ -267,7 +340,73 @@ class NotificationSettingsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildOsPermissionBlockedRow(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 16.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36.w,
+                height: 36.w,
+                decoration: BoxDecoration(
+                  color: colors.danger.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Icon(
+                  TablerIcons.bell_off,
+                  color: colors.danger,
+                  size: 20.sp,
+                ),
+              ),
+              12.horizontalSpace,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppText(
+                      text: AppStrings.notificationsBlockedTitle.tr(),
+                      fontSize: 14.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: colors.ink,
+                    ),
+                    4.verticalSpace,
+                    AppText(
+                      text: AppStrings.notificationsBlockedDesc.tr(),
+                      fontSize: 12.sp,
+                      color: colors.inkSecondary,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          14.verticalSpace,
+          AppButton(
+            key: const Key('open_notification_settings_button'),
+            buttonConfig: ButtonConfig(
+              backgroundColor: colors.accent,
+              height: 48,
+              borderRadius: 12.r,
+            ),
+            behavior: TapBehavior(
+              isEnabled: true,
+              onTap: () => context
+                  .read<NotificationSettingsCubit>()
+                  .openSystemNotificationSettings(),
+            ),
+            content: ButtonContent(label: AppStrings.openSystemSettings.tr()),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSettingTile({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -276,51 +415,49 @@ class NotificationSettingsScreen extends StatelessWidget {
     bool showBorder = false,
     bool isEnabled = true,
   }) {
+    final colors = PlaySpotColors.of(context);
     return IgnorePointer(
       ignoring: !isEnabled,
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 300),
         opacity: isEnabled ? 1.0 : 0.4,
         child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
           decoration: BoxDecoration(
-            border: showBorder ? const Border(top: BorderSide(color: AppColors.borderDefault)) : null,
+            border: showBorder
+                ? Border(top: BorderSide(color: colors.border))
+                : null,
           ),
-          padding: 20.horizontalPadding + 16.verticalPadding,
+          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
           child: Row(
             children: [
-              Container(
-                padding: 10.allPadding,
-                decoration: BoxDecoration(
-                  color: AppColors.whiteOverlay,
-                  borderRadius: BorderRadius.circular(AppSizes.r12),
-                ),
-                child: Icon(icon, color: Colors.white, size: 20.sp),
-              ),
-              16.horizontalSpace,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppText(
                       text: title,
-                      fontSize: 15.sp,
+                      fontSize: 14.5.sp,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: colors.ink,
                     ),
                     2.verticalSpace,
                     AppText(
                       text: subtitle,
                       fontSize: 12.sp,
-                      color: AppColors.textSecondary,
+                      color: colors.inkSecondary,
                     ),
                   ],
                 ),
               ),
+              SizedBox(width: 8.w),
               Switch.adaptive(
                 value: isEnabled ? value : false,
                 onChanged: isEnabled ? onChanged : null,
-                activeThumbColor: AppColors.neonBlue,
-                activeTrackColor: AppColors.neonBlue20,
+                activeThumbColor: Colors.white,
+                activeTrackColor: colors.accent,
+                inactiveThumbColor: colors.inkMuted,
+                inactiveTrackColor: colors.surfaceSubtle,
               ),
             ],
           ),
@@ -330,9 +467,10 @@ class NotificationSettingsScreen extends StatelessWidget {
   }
 
   void _showLanguagePicker(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
@@ -345,12 +483,12 @@ class NotificationSettingsScreen extends StatelessWidget {
               text: AppStrings.language.tr(),
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: colors.ink,
             ),
             SizedBox(height: 24.h),
             _buildLanguageOption(
               context,
-              title: 'English',
+              title: AppStrings.languageEnglish.tr(),
               isSelected: context.locale.languageCode == 'en',
               onTap: () {
                 context.read<LocaleCubit>().setLocale(context, 'en');
@@ -360,7 +498,7 @@ class NotificationSettingsScreen extends StatelessWidget {
             SizedBox(height: 12.h),
             _buildLanguageOption(
               context,
-              title: 'العربية',
+              title: AppStrings.languageArabic.tr(),
               isSelected: context.locale.languageCode == 'ar',
               onTap: () {
                 context.read<LocaleCubit>().setLocale(context, 'ar');
@@ -380,16 +518,15 @@ class NotificationSettingsScreen extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final colors = PlaySpotColors.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.neonBlue.withValues(alpha: 0.1) : Colors.transparent,
+          color: isSelected ? colors.accentSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(
-            color: isSelected ? AppColors.neonBlue : AppColors.borderDefault,
-          ),
+          border: Border.all(color: isSelected ? colors.accent : colors.border),
         ),
         child: Row(
           children: [
@@ -397,11 +534,11 @@ class NotificationSettingsScreen extends StatelessWidget {
               text: title,
               fontSize: 16.sp,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-              color: isSelected ? AppColors.neonBlue : Colors.white,
+              color: isSelected ? colors.accent : colors.ink,
             ),
             const Spacer(),
             if (isSelected)
-              Icon(Icons.check_circle, color: AppColors.neonBlue, size: 20.sp),
+              Icon(Icons.check_circle, color: colors.accent, size: 20.sp),
           ],
         ),
       ),

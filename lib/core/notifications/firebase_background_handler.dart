@@ -1,7 +1,7 @@
-import 'dart:developer' as dev;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:playspot/art_core/utils/app_logger.dart';
+import 'package:playspot/core/cache/preference_manager.dart';
 import 'package:playspot/firebase_options.dart';
 
 import 'local_notification_service.dart';
@@ -14,9 +14,9 @@ Future<void> handleFirebaseBackgroundMessage(RemoteMessage message) async {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
-      await GetStorage.init();
-    } catch (e) {
-      dev.log('Firebase background init exception: $e');
+      await PreferenceManager.init();
+    } on Object catch (e, st) {
+      AppLogger.error('Firebase background init exception', e, st);
     }
 
     if (message.notification != null) return;
@@ -32,9 +32,7 @@ Future<void> handleFirebaseBackgroundMessage(RemoteMessage message) async {
       body: content.body,
       data: content.data,
     );
-  } catch (e, st) {
-    dev.log('Error handling background Firebase message: $e', stackTrace: st);
+  } on Object catch (e, st) {
+    AppLogger.error('Error handling background Firebase message', e, st);
   }
 }
-
-

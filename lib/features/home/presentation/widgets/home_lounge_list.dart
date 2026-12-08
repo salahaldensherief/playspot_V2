@@ -5,14 +5,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
-import 'package:playspot/art_core/widgets/buttons/app_button.dart';
-import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
-import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
-import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/cards/lounge_card.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
+import 'package:playspot/art_core/widgets/layout/app_state_view.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/home/presentation/home_cubit.dart';
 import 'package:playspot/features/home/presentation/home_state.dart';
@@ -22,12 +18,20 @@ class HomeLoungeList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final colors = PlaySpotColors.of(context);
+
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (previous, current) =>
           previous.isLoungesLoading != current.isLoungesLoading ||
           previous.status != current.status ||
           previous.nearestLounges != current.nearestLounges ||
-          previous.sortType != current.sortType,
+          previous.sortType != current.sortType ||
+          previous.layoutMode != current.layoutMode ||
+          previous.selectedCity != current.selectedCity ||
+          previous.selectedCategoryIds != current.selectedCategoryIds ||
+          previous.hasLocation != current.hasLocation ||
+          previous.searchRadiusKm != current.searchRadiusKm,
       builder: (context, state) {
         if (state.isLoungesLoading ||
             (state.status == HomeStatus.loading &&
@@ -35,104 +39,199 @@ class HomeLoungeList extends StatelessWidget {
           return const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: AppLoader(size: 40),
-              ),
+              child: Center(child: AppLoader(size: 40)),
             ),
           );
         }
 
         final lounges = state.nearestLounges;
 
+        // L-03: Only show the full-screen error view when there are no cached
+        // lounges to display. If lounges are already loaded, keep rendering
+        // them below an inline retry banner.
+        if (state.status == HomeStatus.failure && lounges.isEmpty) {
+          return SliverAppStateView(
+            type: AppStateViewType.error,
+            title: AppStrings.somethingWentWrong,
+            onRetry: () => context.read<HomeCubit>().getHomeData(),
+          );
+        }
+
         if (lounges.isEmpty) {
-          final hasFilter = state.selectedCity != null || state.selectedCategoryIds.isNotEmpty;
+          final hasAreaFilter =
+              (state.selectedCity != null && state.selectedCity!.isNotEmpty) ||
+              state.hasLocation;
+          final hasRadiusFilter =
+              state.hasLocation &&
+              (state.selectedCity == null || state.selectedCity!.isEmpty) &&
+              state.searchRadiusKm != null;
+          final hasCategoryFilter = state.selectedCategoryIds.isNotEmpty;
+
+          // L-02 & L-08: Distinguish radius-bounded empty state, area-filtered
+          // empty state, and unfiltered empty state.
+          final String emptyTitle;
+          final String actionLabel;
+          final VoidCallback onAction;
+
+          if (hasRadiusFilter) {
+            emptyTitle = AppStrings.noLoungesWithinRadius.tr(
+              args: [state.searchRadiusKm!.toInt().toString()],
+            );
+            actionLabel = AppStrings.searchFurther.tr();
+            onAction = () => context.read<HomeCubit>().widenSearchRadius();
+          } else if (hasAreaFilter || hasCategoryFilter) {
+            emptyTitle = AppStrings.noLoungesFound.tr();
+            actionLabel = AppStrings.allLounges.tr();
+            onAction = () => context.read<HomeCubit>().clearFilters();
+          } else {
+            emptyTitle = AppStrings.noLoungesAvailable.tr();
+            actionLabel = AppStrings.retry.tr();
+            onAction = () => context.read<HomeCubit>().getHomeData();
+          }
+
           return SliverToBoxAdapter(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                60.verticalSpace,
-                Icon(
-                  Icons.search_off_rounded,
-                  size: 80.sp,
-                  color: Colors.white10,
-                ),
-                20.verticalSpace,
-                AppText(
-                  text: AppStrings.noLoungesFound.tr(),
-                  color: AppColors.textSecondary,
-                  fontSize: 16.sp,
-                ),
-                16.verticalSpace,
-                if (hasFilter)
-                  AppButton(
-                    content: ButtonContent(label: AppStrings.allLounges.tr()),
-                    behavior: ButtonBehavior.tap(
-                      onTap: () {
-                        context.read<HomeCubit>().selectCity(null);
-                      },
-                    ),
-                    buttonConfig: ButtonConfig(
-                      height: 40.h,
-                      width: 160.w,
-                      backgroundColor: Colors.transparent,
-                      borderColor: AppColors.neonBlue,
-                      isOutlined: true,
-                      borderRadius: 12.r,
-                    ),
-                  )
-                else
-                  AppButton(
-                    content: ButtonContent(label: AppStrings.retry.tr()),
-                    behavior: ButtonBehavior.tap(
-                      onTap: () => context.read<HomeCubit>().getHomeData(),
-                    ),
-                    buttonConfig: ButtonConfig(
-                      height: 40.h,
-                      width: 120.w,
-                      backgroundColor: Colors.transparent,
-                      borderRadius: 12.r,
-                    ),
-                  ),
-              ],
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 40.h),
+              child: AppStateView.empty(
+                icon: Icons.search_off_rounded,
+                title: emptyTitle,
+                actionLabel: actionLabel,
+                onAction: onAction,
+              ),
             ),
           );
         }
 
-        return SliverPadding(
-          padding: 16.horizontalPadding,
-          sliver: SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 8.w,
-              mainAxisSpacing: 8.h,
-              mainAxisExtent: 215.h,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
+        final showInlineFailureBanner = state.status == HomeStatus.failure;
+        final isGrid = state.layoutMode == LoungeLayoutMode.grid;
+        final crossAxisCount = isGrid ? (screenWidth >= 900 ? 3 : 2) : 1;
+
+        final Widget listSliver;
+        if (crossAxisCount == 1) {
+          listSliver = SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            sliver: SliverList.separated(
+              itemCount: lounges.length,
+              separatorBuilder: (context, index) => SizedBox(height: 16.h),
+              itemBuilder: (context, index) {
                 final lounge = lounges[index];
                 final heroTag = 'lounge_${lounge.id}_main';
-                return LoungeCard(
-                  key: ValueKey(lounge.id),
-                  lounge: lounge,
-                  heroTag: heroTag,
-                  onTap: () {
-                    context.pushNamed(
-                      RouterKeys.loungeDetails,
-                      extra: {'lounge': lounge, 'heroTag': heroTag},
-                    );
-                  },
+                return SizedBox(
+                  height: 264.h,
+                  child: LoungeCard(
+                    key: ValueKey(lounge.id),
+                    lounge: lounge,
+                    heroTag: heroTag,
+                    onTap: () {
+                      context.pushNamed(
+                        RouterKeys.loungeDetails,
+                        extra: {'lounge': lounge, 'heroTag': heroTag},
+                      );
+                    },
+                  ),
                 );
               },
-              childCount: lounges.length,
-              findChildIndexCallback: (Key key) {
-                if (key is ValueKey<String>) {
-                  final index = lounges.indexWhere((l) => l.id == key.value);
-                  return index != -1 ? index : null;
-                }
-                return null;
-              },
             ),
-          ),
+          );
+        } else {
+          listSliver = SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            sliver: SliverGrid(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 12.w,
+                mainAxisSpacing: 12.h,
+                mainAxisExtent: 204.h,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final lounge = lounges[index];
+                  final heroTag = 'lounge_${lounge.id}_main';
+                  return LoungeCard(
+                    key: ValueKey(lounge.id),
+                    lounge: lounge,
+                    heroTag: heroTag,
+                    compact: true,
+                    onTap: () {
+                      context.pushNamed(
+                        RouterKeys.loungeDetails,
+                        extra: {'lounge': lounge, 'heroTag': heroTag},
+                      );
+                    },
+                  );
+                },
+                childCount: lounges.length,
+                findChildIndexCallback: (Key key) {
+                  if (key is ValueKey<String>) {
+                    final index = lounges.indexWhere((l) => l.id == key.value);
+                    return index != -1 ? index : null;
+                  }
+                  return null;
+                },
+              ),
+            ),
+          );
+        }
+
+        if (!showInlineFailureBanner) return listSliver;
+
+        return SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 12.h),
+                child: Container(
+                  key: const Key('home_refresh_failure_banner'),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 10.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.dangerSoft,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(
+                      color: colors.danger.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.wifi_off_rounded,
+                        size: 18.sp,
+                        color: colors.danger,
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: AppText(
+                          text: AppStrings.refreshFailedBanner.tr(),
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: colors.ink,
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () => context.read<HomeCubit>().getHomeData(),
+                        borderRadius: BorderRadius.circular(8.r),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 6.h,
+                          ),
+                          child: AppText(
+                            text: AppStrings.retry.tr(),
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w700,
+                            color: colors.danger,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            listSliver,
+          ],
         );
       },
     );

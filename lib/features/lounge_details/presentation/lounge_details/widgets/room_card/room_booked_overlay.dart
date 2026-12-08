@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import 'room_constants.dart';
 
@@ -11,18 +11,19 @@ class RoomBookedOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Positioned.fill(
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.black.withValues(alpha: 0.7),
+          color: Colors.black.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(RoomConstants.borderRadius.r),
         ),
         child: Center(
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: AppColors.danger.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(12.r),
+              color: colors.danger,
+              borderRadius: BorderRadius.circular(999),
             ),
             child: AppText(
               text: AppStrings.booked.tr().toUpperCase(),

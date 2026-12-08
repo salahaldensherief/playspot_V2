@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../app_strings.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import '../../theme/play_spot_theme.dart';
 import '../buttons/app_button.dart';
 import '../buttons/res/button_behavior.dart';
 import '../buttons/res/button_content.dart';
@@ -42,19 +42,19 @@ class AppDialog extends StatelessWidget {
   });
 
   static Future<void> show(
-      BuildContext context, {
-        required AppDialogType type,
-        required String title,
-        required String description,
-        List<String>? titleArgs,
-        List<String>? descriptionArgs,
-        String? confirmText,
-        String? cancelText,
-        VoidCallback? onConfirm,
-        VoidCallback? onCancel,
-        IconData? icon,
-        bool barrierDismissible = true,
-      }) {
+    BuildContext context, {
+    required AppDialogType type,
+    required String title,
+    required String description,
+    List<String>? titleArgs,
+    List<String>? descriptionArgs,
+    String? confirmText,
+    String? cancelText,
+    VoidCallback? onConfirm,
+    VoidCallback? onCancel,
+    IconData? icon,
+    bool barrierDismissible = true,
+  }) {
     return showDialog(
       context: context,
       barrierDismissible: barrierDismissible,
@@ -75,74 +75,79 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Dialog(
-      backgroundColor: AppColors.cardBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.r20)),
+      backgroundColor: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20.r),
+        side: BorderSide(color: colors.border),
+      ),
       child: Padding(
-        padding: EdgeInsets.all(AppSizes.w24),
+        padding: EdgeInsets.all(20.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildIcon(),
-            SizedBox(height: AppSizes.s24),
+            _buildIcon(colors),
+            SizedBox(height: 14.h),
             AppText(
               text: title.tr(args: titleArgs),
-              fontSize: 22.sp,
-              fontWeight: FontWeight.bold,
-              color: AppColors.white,
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w800,
+              color: colors.ink,
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: AppSizes.s12),
+            SizedBox(height: 6.h),
             AppText(
               text: description.tr(args: descriptionArgs),
-              fontSize: 14.sp,
-              color: AppColors.textSecondary,
+              fontSize: 13.sp,
+              color: colors.inkSecondary,
               textAlign: TextAlign.center,
+              height: 1.45,
             ),
-            SizedBox(height: AppSizes.s32),
-            _buildActions(context),
+            SizedBox(height: 18.h),
+            _buildActions(context, colors),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildIcon() {
-    IconData displayIcon;
-    Color color;
-
-    switch (type) {
-      case AppDialogType.success:
-        displayIcon = icon ?? Icons.check_circle_rounded;
-        color = AppColors.success;
-        break;
-      case AppDialogType.error:
-        displayIcon = icon ?? Icons.error_outline_rounded;
-        color = AppColors.danger;
-        break;
-      case AppDialogType.confirm:
-        displayIcon = icon ?? Icons.warning_amber_rounded;
-        color = AppColors.warning;
-        break;
-    }
+  Widget _buildIcon(PlaySpotColors colors) {
+    final (IconData displayIcon, Color color, Color softColor) = switch (type) {
+      AppDialogType.success => (
+        icon ?? Icons.check_circle_rounded,
+        colors.success,
+        colors.successSoft,
+      ),
+      AppDialogType.error => (
+        icon ?? Icons.error_outline_rounded,
+        colors.danger,
+        colors.dangerSoft,
+      ),
+      AppDialogType.confirm => (
+        icon ?? Icons.warning_amber_rounded,
+        colors.warning,
+        colors.warningSoft,
+      ),
+    };
 
     return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(displayIcon, color: color, size: 60.sp),
+      width: 52.w,
+      height: 52.w,
+      decoration: BoxDecoration(color: softColor, shape: BoxShape.circle),
+      child: Icon(displayIcon, color: color, size: 26.sp),
     );
   }
 
-  Widget _buildActions(BuildContext context) {
+  Widget _buildActions(BuildContext context, PlaySpotColors colors) {
     if (type == AppDialogType.confirm) {
       return Row(
         children: [
           Expanded(
             child: AppButton(
-              content: ButtonContent(label: (cancelText ?? AppStrings.cancel).tr()),
+              content: ButtonContent(
+                label: (cancelText ?? AppStrings.cancel).tr(),
+              ),
               behavior: ButtonBehavior.tap(
                 onTap: () {
                   Navigator.pop(context);
@@ -150,16 +155,24 @@ class AppDialog extends StatelessWidget {
                 },
               ),
               buttonConfig: ButtonConfig(
-                height: 45.h,
-                backgroundColor: Colors.transparent,
-                borderRadius: AppSizes.r12,
+                height: 46.h,
+                backgroundColor: colors.surfaceSubtle,
+                borderColor: colors.border,
+                borderRadius: 999,
+                textStyle: TextStyle(
+                  color: colors.ink,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
           SizedBox(width: AppSizes.w12),
           Expanded(
             child: AppButton(
-              content: ButtonContent(label: (confirmText ?? AppStrings.next).tr()),
+              content: ButtonContent(
+                label: (confirmText ?? AppStrings.next).tr(),
+              ),
               behavior: ButtonBehavior.tap(
                 onTap: () {
                   Navigator.pop(context);
@@ -167,9 +180,14 @@ class AppDialog extends StatelessWidget {
                 },
               ),
               buttonConfig: ButtonConfig(
-                height: 45.h,
-                backgroundColor: AppColors.danger,
-                borderRadius: AppSizes.r12,
+                height: 46.h,
+                backgroundColor: colors.danger,
+                borderRadius: 999,
+                textStyle: TextStyle(
+                  color: colors.onAccent,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -178,7 +196,9 @@ class AppDialog extends StatelessWidget {
     }
 
     return AppButton(
-      content: ButtonContent(label: (confirmText ?? "Great!").tr()),
+      content: ButtonContent(
+        label: (confirmText ?? AppStrings.continueText).tr(),
+      ),
       behavior: ButtonBehavior.tap(
         onTap: () {
           Navigator.pop(context);
@@ -186,9 +206,14 @@ class AppDialog extends StatelessWidget {
         },
       ),
       buttonConfig: ButtonConfig(
-        height: 50.h,
-        borderRadius: AppSizes.r15,
-        gradient: AppColors.primaryGradient,
+        height: 46.h,
+        borderRadius: 999,
+        gradient: colors.primaryGradient,
+        textStyle: TextStyle(
+          color: colors.onAccent,
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

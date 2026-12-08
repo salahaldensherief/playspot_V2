@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -9,10 +9,29 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Facebook login does not require advertising identifiers or ad targeting.
+         Keep the existing disabled advertiser collection effective after merging
+         transitive SDK manifests; no PlaySpot advertising feature uses these. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove" />
+
     <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/play_spot_data_extraction_rules"
         android:label="playspot"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:enabled="${firebaseInitEnabled}" tools:replace="android:enabled" />
+
+        <!-- Disable Impeller on Android to prevent OpenGL ES emulator startup crashes -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
 
         <!-- Default Notification Icon & Channel for Firebase -->
         <meta-data
@@ -66,6 +85,21 @@
         </activity>
 
 
+
+        <!-- Scheduled local notifications receivers (N-15) -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
 
         <!-- Flutter embedding -->
         <meta-data

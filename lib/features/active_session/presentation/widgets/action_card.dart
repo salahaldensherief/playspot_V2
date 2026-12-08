@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
@@ -28,12 +28,14 @@ class ActionCard extends StatelessWidget {
   });
 
   void _showConfirmationDialog(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.cardBackground,
+        backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
+          side: BorderSide(color: colors.border),
         ),
         child: Padding(
           padding: EdgeInsets.all(20.w),
@@ -41,26 +43,23 @@ class ActionCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(14.w),
                 decoration: BoxDecoration(
-                  color: AppColors.neonBlue.withValues(alpha: 0.12),
+                  color: colors.accentSoft,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.neonBlue.withValues(alpha: 0.3),
-                  ),
                 ),
                 child: Icon(
                   Icons.add_alarm_rounded,
-                  color: AppColors.neonBlue,
-                  size: 38.sp,
+                  color: colors.accent,
+                  size: 32.sp,
                 ),
               ),
               SizedBox(height: 16.h),
               AppText(
                 text: AppStrings.confirmExtensionTitle.tr(),
                 fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                color: AppColors.white,
+                fontWeight: FontWeight.w800,
+                color: colors.ink,
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 10.h),
@@ -69,7 +68,7 @@ class ActionCard extends StatelessWidget {
                   args: [label, cost.toInt().toString()],
                 ),
                 fontSize: 13.5.sp,
-                color: AppColors.textSecondary,
+                color: colors.inkSecondary,
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 24.h),
@@ -82,9 +81,14 @@ class ActionCard extends StatelessWidget {
                         onTap: () => Navigator.pop(dialogContext),
                       ),
                       buttonConfig: ButtonConfig(
-                        height: 44.h,
-                        backgroundColor: Colors.transparent,
-                        borderRadius: 12.r,
+                        height: 46.h,
+                        backgroundColor: colors.surfaceSubtle,
+                        borderRadius: 999,
+                        textStyle: TextStyle(
+                          color: colors.ink,
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),
@@ -100,10 +104,11 @@ class ActionCard extends StatelessWidget {
                           );
                         },
                       ),
-                      buttonConfig: ButtonConfig(
-                        height: 44.h,
-                        backgroundColor: AppColors.neonBlue,
-                        borderRadius: 12.r,
+                      buttonConfig: ButtonConfig.gradient(
+                        gradient: colors.primaryGradient,
+                        glowColor: colors.accent,
+                        height: 46.h,
+                        borderRadius: 999,
                       ),
                     ),
                   ),
@@ -118,6 +123,7 @@ class ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Expanded(
       child: Material(
         color: Colors.transparent,
@@ -128,23 +134,14 @@ class ActionCard extends StatelessWidget {
                   HapticFeedback.mediumImpact();
                   _showConfirmationDialog(context);
                 },
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(18.r),
           child: Container(
             padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 8.w),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: AppColors.neonBlue.withValues(alpha: 0.15),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(18.r),
+              border: Border.all(color: colors.border, width: 1),
+              boxShadow: colors.cardShadow,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -153,20 +150,20 @@ class ActionCard extends StatelessWidget {
                   text: label,
                   fontWeight: FontWeight.bold,
                   fontSize: 14.sp,
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                 ),
                 SizedBox(height: 6.h),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                   decoration: BoxDecoration(
-                    color: AppColors.neonBlue.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(8.r),
+                    color: colors.accentSoft,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: AppText(
                     text: "${cost.toInt()} ${AppStrings.egpSymbol.tr()}",
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.neonBlue,
+                    color: colors.accent,
                   ),
                 ),
               ],

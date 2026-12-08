@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-11-02T20:35:13.2637952Z",
+  "sourceMobile": "fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2",
+  "sourceDashboard": "139ef002f5bdaf407c61962bc51591f8a68b9310",
+  "http": [
+    {
+      "port": 51751,
+      "localCSP": true,
+      "status": 200
+    },
+    {
+      "port": 51752,
+      "localCSP": true,
+      "status": 200
+    }
+  ],
+  "api": "http://127.0.0.1:56821",
+  "actualSocketRows": [
+    "  TCP    127.0.0.1:51751        0.0.0.0:0              FIN_WAIT_1      3312"
+  ],
+  "bindingEvidence": "Frozen server binds explicitly to 127.0.0.1; reported OS local addresses checked. HTTP readiness is not UI acceptance.",
+  "frozenExtractedFilesMatchArchives": true,
+  "servedMainJSMatchesFrozen": true,
+  "compiledWebAndAndroidPublicKeysMatchLocal": true,
+  "ownedStopRestartVerified": true,
+  "backendPreservedDuringStop": true,
+  "windowsPowerShell51LaunchVerified": true,
+  "androidValidateOnlyPassed": true,
+  "androidDevices": 0,
+  "androidInstalled": false,
+  "browserInteractiveAcceptance": "PENDING",
+  "ownerResultsFile": "C:\\Users\\salah\\OneDrive\\Desktop\\PlaySpot RC - Results.md",
+  "accountFileOutsideGit": true,
+  "accountACL": "owner and SYSTEM only",
+  "hostedAccess": false,
+  "financialWrites": false
+}

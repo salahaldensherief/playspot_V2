@@ -1,0 +1,32 @@
+[
+  {
+    "client": "Dashboard",
+    "source": "139ef002",
+    "archive": "Dashboard-139ef002-BUNDLED-LOCAL-ONLY.zip",
+    "bytes": 16818935,
+    "sha256": "85e4bbd010fe408fed388eda39b3d38300b37b6c159d30c0e1c0c990848cf6ce",
+    "files": 60,
+    "mainJSsha256": "ee16d4393b425576657a41f51b7a79887a48f7c548af3f15f604a7248a72ec79",
+    "buildSeconds": 151.2,
+    "api": "http://127.0.0.1:56821",
+    "serverKeyAbsent": true,
+    "knownHostedEndpointsAbsent": true,
+    "bundledCanvasKitVerified": true,
+    "evidence": "Full main.dart release Web compilation with --no-web-resources-cdn, not browser/device acceptance"
+  },
+  {
+    "client": "Mobile-Web",
+    "source": "fd11bdc0",
+    "archive": "Mobile-Web-fd11bdc0-BUNDLED-LOCAL-ONLY.zip",
+    "bytes": 26658976,
+    "sha256": "5ab5ebcaf0ff16de4435376d968f68b8f19ac2711e7814fadc975098b214e43d",
+    "files": 85,
+    "mainJSsha256": "95adcb01c5bb44b0745d6965842949129cceceb4647f68db44beae322726f304",
+    "buildSeconds": 188.3,
+    "api": "http://127.0.0.1:56821",
+    "serverKeyAbsent": true,
+    "knownHostedEndpointsAbsent": true,
+    "bundledCanvasKitVerified": true,
+    "evidence": "Full main.dart release Web compilation with --no-web-resources-cdn, not browser/device acceptance"
+  }
+]

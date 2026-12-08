@@ -1,17 +1,17 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/images/app_images.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../art_core/app_strings.dart';
-import '../../../../art_core/theme/app_colors.dart';
+import '../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../art_core/widgets/buttons/app_button.dart';
 import '../../../../art_core/widgets/buttons/res/button_behavior.dart';
 import '../../../../art_core/widgets/buttons/res/button_content.dart';
 import '../../../../art_core/widgets/buttons/res/button_style_config.dart';
-import '../../../../art_core/widgets/layout/glass_container.dart';
-
 import '../../../../art_core/widgets/text/app_text.dart';
 
 class AnnouncementDialog extends StatelessWidget {
@@ -48,8 +48,9 @@ class AnnouncementDialog extends StatelessWidget {
   }
 
   Future<void> _handleAction() async {
-    if (actionUrl != null && actionUrl!.isNotEmpty) {
-      final uri = Uri.parse(actionUrl!);
+    final target = actionUrl;
+    if (target != null && target.isNotEmpty) {
+      final uri = Uri.parse(target);
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
@@ -58,27 +59,31 @@ class AnnouncementDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final img = imageUrl;
+    final hasAction = actionUrl != null && actionUrl!.isNotEmpty;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: GlassContainer(
-        borderRadius: 24.r,
+      child: PlaySpotSurfaceCard(
+        borderRadius: 24,
         padding: EdgeInsets.zero,
-        color: AppColors.cardBackground.withValues(alpha: 0.95),
-        borderColor: AppColors.primary.withValues(alpha: 0.5),
+        borderColor: colors.accent.withValues(alpha: 0.35),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (imageUrl != null && imageUrl!.isNotEmpty) ...[
+            if (img != null && img.isNotEmpty) ...[
               ClipRRect(
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-                child: CachedNetworkImage(
-                  imageUrl: imageUrl!,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(23.r)),
+                child: AppImage(
+                  borderRadius: 0,
+                  urlImg: img,
                   height: 180.h,
                   width: double.infinity,
                   fit: BoxFit.cover,
-                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                  errorWidget: const SizedBox.shrink(),
                 ),
               ),
               16.verticalSpace,
@@ -89,11 +94,11 @@ class AnnouncementDialog extends StatelessWidget {
                   padding: EdgeInsets.all(14.r),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.15),
+                    color: colors.accentSoft,
                   ),
                   child: Icon(
                     TablerIcons.speakerphone,
-                    color: AppColors.primary,
+                    color: colors.accent,
                     size: 32.r,
                   ),
                 ),
@@ -109,14 +114,14 @@ class AnnouncementDialog extends StatelessWidget {
                     textAlign: TextAlign.center,
                     fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: colors.ink,
                   ),
                   10.verticalSpace,
                   AppText(
                     text: body,
                     textAlign: TextAlign.center,
                     fontSize: 13.sp,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                   ),
                   20.verticalSpace,
                   Row(
@@ -125,26 +130,27 @@ class AnnouncementDialog extends StatelessWidget {
                         child: AppButton(
                           buttonConfig: ButtonConfig(
                             backgroundColor: Colors.transparent,
-                            borderColor: AppColors.textSecondary.withValues(alpha: 0.3),
+                            borderColor: colors.borderStrong,
                             isOutlined: true,
-                            height: 44.h,
-                            borderRadius: 12.r,
+                            height: 46.h,
+                            borderRadius: 999,
+                            textStyle: TextStyle(
+                              color: colors.inkSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.sp,
+                            ),
                           ),
-                          content: ButtonContent(
-                            label: AppStrings.close.tr(),
-                          ),
+                          content: ButtonContent(label: AppStrings.close.tr()),
                           behavior: TapBehavior(
                             onTap: () => Navigator.of(context).pop(),
                           ),
                         ),
                       ),
-                      if (actionUrl != null && actionUrl!.isNotEmpty) ...[
+                      if (hasAction) ...[
                         12.horizontalSpace,
                         Expanded(
                           child: AppButton(
-                            content: ButtonContent(
-                              label: AppStrings.next.tr(),
-                            ),
+                            content: ButtonContent(label: AppStrings.next.tr()),
                             behavior: TapBehavior(
                               isEnabled: true,
                               onTap: () {
@@ -153,14 +159,9 @@ class AnnouncementDialog extends StatelessWidget {
                               },
                             ),
                             buttonConfig: ButtonConfig(
-                              backgroundColor: AppColors.primary,
-                              borderRadius: 12.r,
-                              height: 48.h,
-                              textStyle: TextStyle(
-                                color: AppColors.scaffoldBackground,
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              gradient: colors.primaryGradient,
+                              borderRadius: 999,
+                              height: 46.h,
                             ),
                           ),
                         ),

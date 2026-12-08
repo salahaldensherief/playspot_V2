@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../active_session_cubit.dart';
@@ -17,8 +17,10 @@ class QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ActiveSessionCubit, ActiveSessionState>(
       buildWhen: (prev, curr) =>
-          prev.extendStatus != curr.extendStatus || prev.session != curr.session,
+          prev.extendStatus != curr.extendStatus ||
+          prev.session != curr.session,
       builder: (context, state) {
+        final colors = PlaySpotColors.of(context);
         final isLoading = state.extendStatus == ActionStatus.loading;
         final session = state.session;
         final cubit = context.read<ActiveSessionCubit>();
@@ -34,37 +36,30 @@ class QuickActions extends StatelessWidget {
         if (isPending) {
           return Container(
             width: double.infinity,
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(15.w),
             decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16.r),
+              color: colors.warningSoft,
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
-                color: AppColors.warning.withValues(alpha: 0.4),
+                color: colors.warning.withValues(alpha: 0.4),
                 width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.warning.withValues(alpha: 0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: Row(
               children: [
                 Container(
                   padding: EdgeInsets.all(10.w),
                   decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.15),
+                    color: colors.warning.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: SizedBox(
                     width: 20.w,
                     height: 20.w,
-                    child: const AppLoader(
+                    child: AppLoader(
                       size: 20,
                       strokeWidth: 2.5,
-                      color: AppColors.warning,
+                      color: colors.warning,
                     ),
                   ),
                 ),
@@ -78,13 +73,15 @@ class QuickActions extends StatelessWidget {
                         text: AppStrings.extensionPendingTitle.tr(),
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.warning,
+                        color: colors.warning,
                       ),
                       SizedBox(height: 4.h),
                       AppText(
-                        text: AppStrings.extensionPendingSubtitle.tr(args: [pendingMins.toString()]),
+                        text: AppStrings.extensionPendingSubtitle.tr(
+                          args: [pendingMins.toString()],
+                        ),
                         fontSize: 12.5.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ],
                   ),
@@ -97,33 +94,26 @@ class QuickActions extends StatelessWidget {
         if (isRejected) {
           return Container(
             width: double.infinity,
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(15.w),
             decoration: BoxDecoration(
-              color: AppColors.danger.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16.r),
+              color: colors.dangerSoft,
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
-                color: AppColors.danger.withValues(alpha: 0.4),
+                color: colors.danger.withValues(alpha: 0.4),
                 width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.danger.withValues(alpha: 0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
             child: Row(
               children: [
                 Container(
                   padding: EdgeInsets.all(10.w),
                   decoration: BoxDecoration(
-                    color: AppColors.danger.withValues(alpha: 0.15),
+                    color: colors.danger.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.cancel_rounded,
-                    color: AppColors.danger,
+                    color: colors.danger,
                     size: 22.sp,
                   ),
                 ),
@@ -137,13 +127,13 @@ class QuickActions extends StatelessWidget {
                         text: AppStrings.extensionDeclinedTitle.tr(),
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.danger,
+                        color: colors.danger,
                       ),
                       SizedBox(height: 4.h),
                       AppText(
                         text: AppStrings.extensionDeclinedSubtitle.tr(),
                         fontSize: 12.5.sp,
-                        color: AppColors.textSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ],
                   ),
@@ -160,7 +150,7 @@ class QuickActions extends StatelessWidget {
               children: [
                 Icon(
                   Icons.add_alarm_rounded,
-                  color: AppColors.neonBlue,
+                  color: colors.accent,
                   size: 18.sp,
                 ),
                 SizedBox(width: 8.w),
@@ -168,7 +158,7 @@ class QuickActions extends StatelessWidget {
                   text: AppStrings.extendTime.tr(),
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: colors.ink,
                 ),
               ],
             ),

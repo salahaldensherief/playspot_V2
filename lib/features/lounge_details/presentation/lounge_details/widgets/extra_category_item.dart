@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:playspot/art_core/app_strings.dart';
-import '../../../../../art_core/theme/app_colors.dart';
+import '../../../../../art_core/theme/play_spot_theme.dart';
 import '../../../../../art_core/widgets/text/app_text.dart';
 import 'package:playspot/features/lounge_details/data/models/extra_model.dart';
 import 'extra_row.dart';
@@ -11,7 +11,11 @@ class ExtraCategoryItem extends StatefulWidget {
   final String category;
   final List<ExtraModel> items;
 
-  const ExtraCategoryItem({super.key, required this.category, required this.items});
+  const ExtraCategoryItem({
+    super.key,
+    required this.category,
+    required this.items,
+  });
 
   @override
   State<ExtraCategoryItem> createState() => _ExtraCategoryItemState();
@@ -50,43 +54,42 @@ class _ExtraCategoryItemState extends State<ExtraCategoryItem> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(18.r),
           border: Border.all(
-            color: isExpanded ? AppColors.neonPurple : AppColors.borderDefault,
+            color: isExpanded ? colors.accent : colors.border,
             width: isExpanded ? 1.5 : 1,
           ),
+          boxShadow: colors.cardShadow,
         ),
         child: Material(
-          color: AppColors.cardBackground,
-          borderRadius: BorderRadius.circular(20.r),
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(18.r),
           clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
                 onTap: () => setState(() => isExpanded = !isExpanded),
-                leading: Icon(
-                  categoryIcon,
-                  color: AppColors.white,
-                ),
+                leading: Icon(categoryIcon, color: colors.accent),
                 title: AppText(
                   text: translatedCategory,
-                  fontSize: 18.sp,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.white,
+                  color: colors.ink,
                 ),
                 trailing: AnimatedRotation(
                   duration: const Duration(milliseconds: 300),
                   turns: isExpanded ? 0.5 : 0,
                   child: Icon(
                     Icons.keyboard_arrow_down,
-                    color: AppColors.textSecondary,
+                    color: colors.inkSecondary,
                   ),
                 ),
               ),

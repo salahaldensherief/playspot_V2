@@ -7,7 +7,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
@@ -67,13 +67,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final type = notification.type;
 
     if (type == NotificationType.booking) {
+      if (data['event'] == 'waitlist_available') {
+        final loungeId = data['lounge_id']?.toString();
+        if (loungeId != null && loungeId.isNotEmpty) {
+          context.pushNamed(
+            RouterKeys.loungeDetails,
+            extra: {'loungeId': loungeId},
+          );
+        }
+        return;
+      }
       final bookingId = _extractBookingId(
         data,
         "${notification.body} ${notification.title}",
       );
 
-      final textToCheck = "${notification.title} ${notification.body} ${data['type']} ${data['status']} ${data['action']}".toLowerCase();
-      final isCancelled = textToCheck.contains('cancel') ||
+      final textToCheck =
+          "${notification.title} ${notification.body} ${data['type']} ${data['status']} ${data['action']}"
+              .toLowerCase();
+      final isCancelled =
+          textToCheck.contains('cancel') ||
           textToCheck.contains('reject') ||
           textToCheck.contains('declin') ||
           textToCheck.contains('إلغاء') ||
@@ -95,22 +108,51 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         );
       }
     } else if (type == NotificationType.offer) {
-      context.pushNamed(RouterKeys.myVouchers);
-
       final promoCode = _extractPromoCode(data, notification.body);
       if (promoCode.isNotEmpty) {
         Clipboard.setData(ClipboardData(text: promoCode));
         GameHudToast.show(
           context,
-          "Promo code copied: $promoCode",
+          AppStrings.promoCodeCopied.tr(args: [promoCode]),
           type: ToastType.success,
         );
       }
+      context.pushNamed(RouterKeys.myVouchers);
     } else if (type == NotificationType.loyalty) {
       context.goNamed(RouterKeys.redeemPoints);
+    } else if (type == NotificationType.tournament) {
+      final tournamentId = _extractTournamentId(data, notification.body);
+      if (tournamentId.isNotEmpty) {
+        context.pushNamed(
+          RouterKeys.tournamentDetails,
+          pathParameters: {'id': tournamentId},
+        );
+      } else {
+        context.goNamed(RouterKeys.tournaments);
+      }
     } else {
       context.goNamed(RouterKeys.myBookings);
     }
+  }
+
+  String _extractTournamentId(Map<String, dynamic> data, String textFallback) {
+    const keys = [
+      'tournament_id',
+      'tournamentId',
+      'entity_id',
+      'target_id',
+      'id',
+    ];
+    for (final key in keys) {
+      final val = data[key]?.toString().trim();
+      if (val != null && val.isNotEmpty && val != 'null') {
+        return val;
+      }
+    }
+    final uuidMatch = RegExp(
+      r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}',
+    ).firstMatch(textFallback);
+    return uuidMatch?.group(0) ?? '';
   }
 
   String _extractBookingId(Map<String, dynamic> data, String textFallback) {
@@ -159,153 +201,193 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0.8, -0.8),
-            radius: 1.5,
-            colors: [
-              AppColors.neonBlue.withValues(alpha: 0.05),
-              AppColors.scaffoldBackground,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildAppBar(context),
-              Expanded(
-                child: BlocListener<NotificationsCubit, NotificationsState>(
-                  listenWhen: (previous, current) =>
-                      previous.status != current.status &&
-                      current.status == NotificationsStatus.error,
-                  listener: (context, state) {
-                    if (state.errorMessage != null &&
-                        state.errorMessage!.isNotEmpty) {
-                      GameHudToast.show(
-                        context,
-                        state.errorMessage!,
-                        type: ToastType.error,
+      backgroundColor: colors.canvas,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildAppBar(context),
+            Expanded(
+              child: BlocListener<NotificationsCubit, NotificationsState>(
+                listenWhen: (previous, current) =>
+                    previous.status != current.status &&
+                    current.status == NotificationsStatus.error,
+                listener: (context, state) {
+                  final err = state.errorMessage;
+                  if (err != null && err.isNotEmpty) {
+                    GameHudToast.show(context, err, type: ToastType.error);
+                  }
+                },
+                child: BlocBuilder<NotificationsCubit, NotificationsState>(
+                  buildWhen: (previous, current) =>
+                      previous.status != current.status ||
+                      previous.notifications != current.notifications ||
+                      previous.isLoadingMore != current.isLoadingMore ||
+                      previous.hasMore != current.hasMore,
+                  builder: (context, state) {
+                    if (state.status == NotificationsStatus.loading &&
+                        state.notifications.isEmpty) {
+                      return Center(
+                        child: AppLoader(size: 32, color: colors.accent),
                       );
                     }
-                  },
-                  child: BlocBuilder<NotificationsCubit, NotificationsState>(
-                    buildWhen: (previous, current) =>
-                        previous.status != current.status ||
-                        previous.notifications != current.notifications ||
-                        previous.isLoadingMore != current.isLoadingMore ||
-                        previous.hasMore != current.hasMore,
-                    builder: (context, state) {
-                      if (state.status == NotificationsStatus.loading &&
-                          state.notifications.isEmpty) {
-                        return const Center(
-                          child: AppLoader(
-                            size: 32,
-                            color: AppColors.neonBlue,
-                          ),
-                        );
+
+                    final now = DateTime.now();
+                    final todayItems = <NotificationModel>[];
+                    final earlierItems = <NotificationModel>[];
+                    for (final item in state.notifications) {
+                      final d = item.createdAt.toLocal();
+                      if (d.year == now.year &&
+                          d.month == now.month &&
+                          d.day == now.day) {
+                        todayItems.add(item);
+                      } else {
+                        earlierItems.add(item);
                       }
+                    }
+                    final groupedRows = <Object>[
+                      if (todayItems.isNotEmpty) ...[
+                        AppStrings.today.tr().toUpperCase(),
+                        ...todayItems,
+                      ],
+                      if (earlierItems.isNotEmpty) ...[
+                        AppStrings.earlier.tr().toUpperCase(),
+                        ...earlierItems,
+                      ],
+                    ];
 
-                      return AppRefreshIndicator(
-                        onRefresh: _onRefresh,
-                        child: state.notifications.isEmpty
-                            ? SingleChildScrollView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                child: SizedBox(
-                                  height:
-                                      MediaQuery.of(context).size.height * 0.7,
-                                  child: _buildEmptyState(),
-                                ),
-                              )
-                            : ListView.builder(
-                                controller: _scrollController,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                padding: 16.allPadding,
-                                itemCount: state.notifications.length +
-                                    (state.isLoadingMore ? 1 : 0) +
-                                    1,
-                                itemBuilder: (context, index) {
-                                  if (index < state.notifications.length) {
-                                    final notification =
-                                        state.notifications[index];
-                                    return NotificationItem(
-                                      notification: notification,
-                                      onTap: () =>
-                                          _handleNotificationTap(notification),
-                                    );
-                                  }
-
-                                  if (index == state.notifications.length &&
-                                      state.isLoadingMore) {
+                    return AppRefreshIndicator(
+                      onRefresh: _onRefresh,
+                      child: state.notifications.isEmpty
+                          ? SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: SizedBox(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.7,
+                                child: _buildEmptyState(),
+                              ),
+                            )
+                          : ListView.builder(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: 16.allPadding,
+                              itemCount:
+                                  groupedRows.length +
+                                  (state.isLoadingMore ? 1 : 0) +
+                                  1,
+                              itemBuilder: (context, index) {
+                                if (index < groupedRows.length) {
+                                  final row = groupedRows[index];
+                                  if (row is String) {
                                     return Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 16.h),
-                                      child: const Center(
-                                        child: AppLoader(
-                                          size: 24,
-                                          strokeWidth: 2.5,
-                                          color: AppColors.neonBlue,
-                                        ),
+                                      padding: EdgeInsets.only(
+                                        top: index == 0 ? 0 : 8.h,
+                                        bottom: 8.h,
+                                      ),
+                                      child: AppText(
+                                        text: row,
+                                        fontSize: 10.5.sp,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.9,
+                                        color: colors.inkMuted,
                                       ),
                                     );
                                   }
+                                  final notification = row as NotificationModel;
+                                  return NotificationItem(
+                                    notification: notification,
+                                    onTap: () =>
+                                        _handleNotificationTap(notification),
+                                  );
+                                }
 
-                                  return const SafeBottomSpacer();
-                                },
-                              ),
-                      );
-                    },
-                  ),
+                                if (index == groupedRows.length &&
+                                    state.isLoadingMore) {
+                                  return Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 16.h,
+                                    ),
+                                    child: Center(
+                                      child: AppLoader(
+                                        size: 24,
+                                        strokeWidth: 2.5,
+                                        color: colors.accent,
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                return const SafeBottomSpacer();
+                              },
+                            ),
+                    );
+                  },
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildAppBar(BuildContext context) {
+    final colors = PlaySpotColors.of(context);
+    final activeAccent = colors.isDark ? colors.secondaryAccent : colors.accent;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 8.h),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const BackButtonWidget(),
-          AppText(
-            text: AppStrings.notifications.tr(),
-            fontSize: 20.sp,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            fontFamily: "Orbitron",
+          SizedBox(width: 12.w),
+          Expanded(
+            child: AppText(
+              text: AppStrings.notifications.tr(),
+              fontSize: 20.sp,
+              fontWeight: FontWeight.w800,
+              color: colors.ink,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-          Row(
-            children: [
-              IconButton(
-                onPressed: _onRefresh,
-                icon: const Icon(TablerIcons.refresh, color: AppColors.neonBlue),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.neonBlue.withValues(alpha: 0.05),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+          SizedBox(width: 8.w),
+          BlocSelector<NotificationsCubit, NotificationsState, bool>(
+            selector: (state) => state.unreadCount > 0,
+            builder: (context, hasUnread) => InkWell(
+              onTap: hasUnread
+                  ? () => context.read<NotificationsCubit>().markAllAsRead()
+                  : null,
+              borderRadius: BorderRadius.circular(999),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Center(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 12.w,
+                      vertical: 7.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: hasUnread
+                          ? colors.accentSoft
+                          : colors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: hasUnread
+                            ? activeAccent.withValues(alpha: 0.25)
+                            : colors.border,
+                      ),
+                    ),
+                    child: AppText(
+                      text: AppStrings.markAllAsRead.tr(),
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                      color: hasUnread ? activeAccent : colors.inkMuted,
+                    ),
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
-              IconButton(
-                onPressed: () =>
-                    context.read<NotificationsCubit>().markAllAsRead(),
-                icon: const Icon(TablerIcons.checks, color: AppColors.neonBlue),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.neonBlue.withValues(alpha: 0.05),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -313,6 +395,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 
   Widget _buildEmptyState() {
+    final colors = PlaySpotColors.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -327,8 +410,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      AppColors.neonBlue.withValues(alpha: 0.1),
-                      AppColors.transparent,
+                      colors.accent.withValues(alpha: 0.12),
+                      Colors.transparent,
                     ],
                   ),
                 ),
@@ -336,7 +419,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               Icon(
                 TablerIcons.bell_off,
                 size: 60.sp,
-                color: Colors.white.withValues(alpha: 0.1),
+                color: colors.inkMuted.withValues(alpha: 0.4),
               ),
             ],
           ),
@@ -345,7 +428,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             text: AppStrings.noNotificationsYet.tr(),
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            color: colors.ink,
           ),
           12.verticalSpace,
           Padding(
@@ -353,7 +436,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: AppText(
               text: AppStrings.noNotificationsDesc.tr(),
               fontSize: 13.sp,
-              color: AppColors.textSecondary,
+              color: colors.inkSecondary,
               textAlign: TextAlign.center,
               height: 1.5,
             ),

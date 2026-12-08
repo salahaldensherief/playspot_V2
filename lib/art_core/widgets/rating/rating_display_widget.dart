@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:playspot/art_core/theme/app_colors.dart';
+import 'package:playspot/art_core/theme/play_spot_theme.dart';
 
 /// Read-only rating display widget supporting full, half, and empty stars.
 class RatingDisplayWidget extends StatelessWidget {
@@ -7,7 +7,7 @@ class RatingDisplayWidget extends StatelessWidget {
   final int maxRating;
   final double starSize;
   final double spacing;
-  final Color filledColor;
+  final Color? filledColor;
   final Color? unfilledColor;
   final bool useExactFill;
 
@@ -17,15 +17,16 @@ class RatingDisplayWidget extends StatelessWidget {
     this.maxRating = 5,
     this.starSize = 16,
     this.spacing = 2,
-    this.filledColor = AppColors.warning,
+    this.filledColor,
     this.unfilledColor,
     this.useExactFill = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final effectiveUnfilledColor =
-        unfilledColor ?? AppColors.withOpacity(Colors.white, 0.15);
+    final colors = PlaySpotColors.of(context);
+    final effectiveFilledColor = filledColor ?? colors.warning;
+    final effectiveUnfilledColor = unfilledColor ?? colors.borderStrong;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     return Row(
@@ -46,12 +47,14 @@ class RatingDisplayWidget extends StatelessWidget {
               if (fillFraction > 0)
                 ClipRect(
                   child: Align(
-                    alignment: isRtl ? Alignment.centerRight : Alignment.centerLeft,
+                    alignment: isRtl
+                        ? Alignment.centerRight
+                        : Alignment.centerLeft,
                     widthFactor: fillFraction,
                     child: Icon(
                       Icons.star_rounded,
                       size: starSize,
-                      color: filledColor,
+                      color: effectiveFilledColor,
                     ),
                   ),
                 ),
@@ -63,19 +66,16 @@ class RatingDisplayWidget extends StatelessWidget {
             starWidget = Icon(
               Icons.star_rounded,
               size: starSize,
-              color: filledColor,
+              color: effectiveFilledColor,
             );
           } else if (diff >= 0.25) {
             final halfIcon = Icon(
               Icons.star_half_rounded,
               size: starSize,
-              color: filledColor,
+              color: effectiveFilledColor,
             );
             starWidget = isRtl
-                ? Transform.scale(
-                    scaleX: -1.0,
-                    child: halfIcon,
-                  )
+                ? Transform.scale(scaleX: -1.0, child: halfIcon)
                 : halfIcon;
           } else {
             starWidget = Icon(
@@ -88,10 +88,7 @@ class RatingDisplayWidget extends StatelessWidget {
 
         if (index < maxRating - 1 && spacing > 0) {
           return Padding(
-            padding: EdgeInsets.only(
-              right: isRtl ? 0 : spacing,
-              left: isRtl ? spacing : 0,
-            ),
+            padding: EdgeInsetsDirectional.only(end: spacing),
             child: starWidget,
           );
         }

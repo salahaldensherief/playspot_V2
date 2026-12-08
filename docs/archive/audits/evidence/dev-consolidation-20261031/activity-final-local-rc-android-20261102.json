@@ -1,0 +1,111 @@
+{
+  "source": "fbd5b271c9fa34a2fa2b2b89e3c9fc2dd212a6f2",
+  "applicationId": "com.playspot.client.local",
+  "establishedApplicationIdUnchanged": "com.playspot.client",
+  "version": "1.0.0+1",
+  "minSdk": 24,
+  "targetSdk": 36,
+  "compileSdk": 37,
+  "api": "http://127.0.0.1:56821",
+  "localOnly": true,
+  "debuggable": false,
+  "allowBackup": false,
+  "firebaseProviderEnabled": false,
+  "unusedAdvertisingPermissionsAbsent": true,
+  "uploadCertificateSHA256": "f3092ce67a6e3102eabe68c9ba9271789f88c5ef92b92b4a45ea142d7cd85b83",
+  "actualAABAndAPKCertificateMatch": true,
+  "bundletoolValidateExit": 0,
+  "apkV2SignatureVerified": true,
+  "zipalign16KBExit": 0,
+  "zipCRCAndUniqueEntries": true,
+  "compiledServerKeyAbsent": true,
+  "knownHostedEndpointsAbsent": true,
+  "native64BitELFLoadAlignmentPassed": [
+    {
+      "path": "base/lib/arm64-v8a/libapp.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    {
+      "path": "base/lib/arm64-v8a/libdartjni.so",
+      "loadAlignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/arm64-v8a/libdatastore_shared_counter.so",
+      "loadAlignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/arm64-v8a/libflutter.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libapp.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libdartjni.so",
+      "loadAlignments": [
+        16384,
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libdatastore_shared_counter.so",
+      "loadAlignments": [
+        16384,
+        16384
+      ]
+    },
+    {
+      "path": "base/lib/x86_64/libflutter.so",
+      "loadAlignments": [
+        65536,
+        65536,
+        65536
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "PlaySpot-1.0.0+1-fbd5b271-LOCAL-ONLY.aab",
+      "bytes": 81059447,
+      "sha256": "42a693d7d727efd8b405d9287715904bbd6d580b774f4c80afcc41c6e74923d0"
+    },
+    {
+      "name": "PlaySpot-1.0.0+1-fbd5b271-LOCAL-ONLY.apk",
+      "bytes": 84058010,
+      "sha256": "0b5694b76ba621dcd1bc3c8bd310ba5397889eb1ae9cbf8d2bff8e767c2b0177"
+    }
+  ],
+  "jarsignerWarnings": {
+    "selfSigned": true,
+    "noTimestamp": true,
+    "jarInputStreamWarning": true
+  },
+  "limitations": [
+    "LOCAL-ONLY; not a public Google Play candidate",
+    "No installed device, split APK or 16KB runtime acceptance",
+    "No hosted compatibility or recovery verification",
+    "Jarsigner warning log retained for release review"
+  ]
+}
