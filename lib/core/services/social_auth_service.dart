@@ -59,7 +59,7 @@ class SocialAuthServiceImpl implements SocialAuthService {
       }
 
       return googleAuth.idToken;
-    } catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error('[SocialAuth] Google Sign-in Error', e, st);
       final errStr = e.toString().toLowerCase();
       if (errStr.contains('user_canceled') ||

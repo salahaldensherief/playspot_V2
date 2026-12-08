@@ -118,7 +118,7 @@ class BookingRepositoryImpl with RepositoryHelper implements BookingRepository {
         transactionReference: transactionReference,
       );
       return Right(res);
-    } catch (e) {
+    } on Object catch (e) {
       if (_isPriceChangedError(e)) {
         final parsed = _extractPriceChangeAmounts(e);
         final oldPrice = parsed.$1 ?? 0.0;

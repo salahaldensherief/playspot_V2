@@ -371,7 +371,7 @@ class BookingRemoteDataSourceImpl implements BookingRemoteDataSource {
           'p_additional_cost': additionalCost,
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       final errorStr = e.toString();
       if (errorStr.contains('BOOKING_EXTENSION_CONFLICT') ||
           errorStr.contains('conflict') ||

@@ -60,7 +60,7 @@ class LoungeDetailsRemoteDataSourceImpl
             .maybeSingle();
         if (fallback != null) return RoomModel.fromJson(fallback);
         return null;
-      } catch (_) {
+      } on Object catch (_) {
         rethrow;
       }
     }
@@ -141,7 +141,7 @@ class LoungeDetailsRemoteDataSourceImpl
       return response
           .map((item) => RoomModel.fromJson(Map<String, dynamic>.from(item)))
           .toList();
-    } catch (e) {
+    } on Object catch (e) {
       // An unfiltered fallback cannot prove that a room supports the requested
       // activity/game. Keep the selection and expose its failed server lookup.
       if (hasFilter) rethrow;
@@ -387,7 +387,7 @@ class LoungeDetailsRemoteDataSourceImpl
           .order('created_at', ascending: false);
       final result = await processAndHydrate(res as List);
       combinedReviews.addAll(result);
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[REVIEWS_DS] lounge_reviews flat select error: $e");
       rethrow;
     }

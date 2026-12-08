@@ -106,7 +106,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
         persistentConnection: response.persistentConnection,
         reasonPhrase: response.reasonPhrase,
       );
-    } catch (error) {
+    } on Object catch (error) {
       _emit({
         ...context,
         'phase': 'transport_error',
@@ -137,7 +137,7 @@ class RequestDiagnosticsClient extends http.BaseClient {
         yield chunk;
       }
       complete = true;
-    } catch (error) {
+    } on Object catch (error) {
       failed = true;
       _emit({
         ...context,

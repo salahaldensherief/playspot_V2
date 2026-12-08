@@ -145,7 +145,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
         throw const EmailAlreadyInUseException();
       }
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -188,7 +188,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       ).copyWith(name: params.name, phone: params.phone, avatarUrl: avatarUrl);
     } on AuthException catch (e) {
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -199,7 +199,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       await _supabase.auth.resend(type: OtpType.signup, email: email);
     } on AuthException catch (e) {
       throw AppException(_parseAuthExceptionMessage(e), code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -269,7 +269,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       return updatedUser;
     } on AppException {
       rethrow;
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -381,7 +381,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
       await _supabase.auth.updateUser(UserAttributes(password: newPassword));
     } on AuthException catch (e) {
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       throw AppException(e.toString());
     }
   }
@@ -405,7 +405,7 @@ class AuthRemoteSourceImpl implements AuthRemoteSource {
     } on AuthException catch (e) {
       AppLogger.debug(' [Auth] AuthException during deletion: ${e.message}');
       throw AppException(e.message, code: e.statusCode);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Auth] Unexpected error during deletion: $e');
       throw AppException(e.toString());
     }

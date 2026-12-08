@@ -104,7 +104,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     try {
       final response = await _supabase.rpc('get_my_vouchers');
       return List<Map<String, dynamic>>.from(response);
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[ProfileDS] get_my_vouchers error: $e');
       rethrow;
     }
@@ -178,7 +178,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (_) {
+    } on Object catch (_) {
       rethrow;
     }
   }
@@ -193,7 +193,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       return (response as List)
           .map((e) => RedemptionOptionModel.fromJson(e))
           .toList();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[ProfileDS] getRedemptionOptions error: $e');
       rethrow;
     }
@@ -261,7 +261,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       ).copyWith(name: params.name, phone: params.phone, avatarUrl: avatarUrl);
     } on AppException {
       rethrow;
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug(' [Profile] Update profile error: $e');
       throw AppException(e.toString());
     }
@@ -563,7 +563,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
           progressJson: progressMap[mId],
         );
       }).toList();
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('[Profile] Error fetching loyalty missions: $e');
       rethrow;
     }

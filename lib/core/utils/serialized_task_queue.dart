@@ -8,7 +8,7 @@ class SerializedTaskQueue {
     _tail = _tail.then((_) async {
       try {
         result.complete(await task());
-      } catch (error, stack) {
+      } on Object catch (error, stack) {
         result.completeError(error, stack);
       }
     });

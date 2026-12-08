@@ -46,7 +46,7 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
         }
       }
       return lounges;
-    } catch (e) {
+    } on Object {
       rethrow;
     }
   }
@@ -63,7 +63,7 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
         'user_id': userId,
         'lounge_id': loungeId,
       }, onConflict: 'user_id,lounge_id');
-    } catch (e) {
+    } on Object {
       rethrow;
     }
   }
@@ -81,7 +81,7 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
           .delete()
           .eq('user_id', userId)
           .eq('lounge_id', loungeId);
-    } catch (e) {
+    } on Object {
       rethrow;
     }
   }
@@ -98,7 +98,7 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
           .eq('user_id', userId);
 
       return (response as List).map((e) => e['lounge_id'].toString()).toList();
-    } catch (e) {
+    } on Object {
       rethrow;
     }
   }

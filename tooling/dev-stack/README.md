@@ -30,23 +30,22 @@ Fixed relays are necessary because this daemon does not publish ports from an
 internal bridge. The relays cannot target arbitrary destinations.
 
 Generated `.env.dev-local.json` contains only the local public client key.
-Select **PlaySpot Dashboard - Consolidated dev (Chrome)** or
-**PlaySpot Mobile - Consolidated dev (Chrome)**. No hosted selection/fallback.
+Select **PlaySpot Dashboard - Consolidated dev (Chrome)** for the web dashboard
+or **PlaySpot Mobile - Consolidated dev (Android)** for mobile. No hosted selection/fallback.
 The native Android profile additionally needs a selected device and explicit
-loopback port forwarding; browser builds do not establish device acceptance.
+loopback port forwarding.
 
-For a browser build that additionally blocks hosted subresources, build each
-client with `flutter build web --no-web-resources-cdn --dart-define-from-file=.env.dev-local.json`.
+For a Dashboard browser build that additionally blocks hosted subresources, build
+Dashboard with `flutter build web --no-web-resources-cdn --dart-define-from-file=.env.dev-local.json`.
 From Mobile run:
 
 ```powershell
 node tooling/local-supabase/local-web-server.mjs PATH_TO_DASHBOARD/build/web dashboard 56821
-node tooling/local-supabase/local-web-server.mjs PATH_TO_MOBILE/build/web mobile 56821
 ```
 
-URLs are http://127.0.0.1:51751 and http://127.0.0.1:51752. This explicit selection
+Dashboard URL is http://127.0.0.1:51751. This explicit selection
 sets the CSP to the new local API; it never permits hosted connections. Default
-server behavior remains the original acceptance ports 51651/51652 and API 56621.
+server behavior remains the original acceptance port 51651 and API 56621.
 
 ## Reproducible baseline and reference data
 

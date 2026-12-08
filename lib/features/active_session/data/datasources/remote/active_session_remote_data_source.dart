@@ -163,7 +163,7 @@ class ActiveSessionRemoteDataSourceImpl
           "[LIVESESSION_DS] GET_ACTIVE_SESSION SUCCESS: bookingId=${model.bookingId}, status=${model.status}",
         );
         return model;
-      } catch (e) {
+      } on Object catch (e) {
         dev.log(
           "[LIVESESSION_DS] Fetching specific booking $bookingId error: $e",
         );
@@ -194,7 +194,7 @@ class ActiveSessionRemoteDataSourceImpl
         );
         return activeModel;
       }
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] Fetching active in_progress session error: $e");
       rethrow;
     }
@@ -319,7 +319,7 @@ class ActiveSessionRemoteDataSourceImpl
           'p_requested_minutes': requestedMinutes,
         },
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("[LIVESESSION_DS] REQUEST_BOOKING_EXTENSION RPC error: $e");
       final errorStr = e.toString();
       if (errorStr.contains('BOOKING_EXTENSION_CONFLICT') ||

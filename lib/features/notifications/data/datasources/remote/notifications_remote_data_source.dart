@@ -45,7 +45,7 @@ class NotificationsRemoteDataSourceImpl
         requestedPage: page,
         requestedPageSize: pageSize,
       );
-    } catch (e) {
+    } on Object catch (e) {
       dev.log("FETCH_NOTIFICATIONS_ERROR: $e");
       rethrow;
     }
