@@ -1,17 +1,18 @@
-name: db-backup
-
-# Scheduled Play Spot database backup that proves it restores.
+# NOTE: This workflow is NOT enabled on a schedule and requires a manual run
+# via GitHub Actions (`workflow_dispatch`).
+#
+# Manual Play Spot database backup that proves it restores.
 #
 # Read-only against the live database: pg_dump only, nothing is written to it.
-# Each run captures an encrypted archive, fetches it back from artifact storage,
-# and loads it into a throwaway local Postgres. A run only counts as a backup if
-# the restore drill at the end of it passes.
+# Each run captures an encrypted archive, stores it as a build artifact, fetches
+# it back from artifact storage, and restores it into a throwaway local Postgres.
+# A run only counts as a backup if the restore drill at the end of it passes.
 #
 # Setup: supabase/backup/README.md
 
+name: db-backup
+
 on:
-  schedule:
-    - cron: '17 1 * * *' # 01:17 UTC = 03:17 Cairo in winter, 04:17 in summer
   workflow_dispatch:
 
 permissions:
@@ -78,7 +79,7 @@ jobs:
             const title = 'db-backup failed';
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = [
-              `The scheduled backup or its restore drill failed at ${new Date().toISOString()}.`,
+              `The manual backup or its restore drill failed at ${new Date().toISOString()}.`,
               '',
               `Run: ${run}`,
               '',
