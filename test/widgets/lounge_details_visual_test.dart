@@ -34,7 +34,11 @@ import 'package:playspot/features/lounge_details/presentation/lounge_details/wid
 import 'package:playspot/features/lounge_details/presentation/lounge_details/widgets/lounge_discount_banner.dart';
 import 'package:playspot/art_core/widgets/layout/full_screen_gallery.dart';
 
+import 'package:playspot/features/favorites/presentation/favorites_cubit.dart';
+import 'package:playspot/features/favorites/presentation/favorites_state.dart';
+
 import '../support/local_translations_loader.dart';
+import '../support/mock_favorites_cubit.dart';
 
 import 'package:playspot/features/lounge_details/presentation/lounge_details/widgets/room_card/room_promo_badge.dart';
 import 'package:playspot/features/lounge_details/presentation/lounge_details/widgets/room_card/room_select_button.dart';
@@ -104,6 +108,8 @@ void main() {
   );
   late MockLoungeDetailsCubit cubit;
   late MockLocaleCubit localeCubit;
+  late MockFavoritesCubit favoritesCubit;
+  late StreamController<FavoritesState> favoritesStates;
   late StreamController<LoungeDetailsState> states;
   final capture = GlobalKey();
 
@@ -144,14 +150,23 @@ void main() {
   setUp(() {
     cubit = MockLoungeDetailsCubit();
     localeCubit = MockLocaleCubit();
+    favoritesCubit = MockFavoritesCubit();
     states = StreamController<LoungeDetailsState>.broadcast();
+    favoritesStates = StreamController<FavoritesState>.broadcast();
     whenListen(cubit, states.stream, initialState: initial);
+    whenListen(
+      favoritesCubit,
+      favoritesStates.stream,
+      initialState: const FavoritesState(),
+    );
+    when(() => favoritesCubit.state).thenReturn(const FavoritesState());
     when(() => localeCubit.state).thenReturn(const Locale('ar'));
     when(() => cubit.init(lounge)).thenAnswer((_) {});
     when(() => cubit.getLoungeDetails(any())).thenAnswer((_) async {});
   });
   tearDown(() async {
     await states.close();
+    await favoritesStates.close();
   });
 
   Future<void> mount(
@@ -202,7 +217,10 @@ void main() {
                   value: localeCubit,
                   child: BlocProvider<LoungeDetailsCubit>.value(
                     value: cubit,
-                    child: LoungeDetailsScreen(lounge: lounge),
+                    child: BlocProvider<FavoritesCubit>.value(
+                      value: favoritesCubit,
+                      child: LoungeDetailsScreen(lounge: lounge),
+                    ),
                   ),
                 ),
               ),
@@ -332,7 +350,10 @@ void main() {
       states.add(initial.copyWith(lounge: photos));
       await tester.pumpAndSettle();
       final bar = tester.widget<SliverAppBar>(find.byType(SliverAppBar));
-      expect(bar.actions, isNull);
+      // The bar intentionally carries the follow heart and the follow-settings
+      // bell. What this test protects is that the gallery is never one of them.
+      expect(bar.actions, isNotNull);
+      expect(bar.actions!.whereType<LoungeGalleryAction>(), isEmpty);
       final background =
           (bar.flexibleSpace as FlexibleSpaceBar).background as Semantics;
       final gesture = background.child! as GestureDetector;

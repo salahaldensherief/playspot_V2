@@ -11,6 +11,11 @@ enum NotificationType {
   tournament,
   canteen,
   staff,
+
+  /// A followed-lounge notification. The specific kind is carried in
+  /// `data['kind']` (one of `lounge_open`, `good_slot`, `offer`, `tournament`,
+  /// `room_type_free`) and the lounge in `data['lounge_id']`.
+  wishlist,
 }
 
 class NotificationModel extends Equatable {
@@ -221,6 +226,11 @@ class NotificationModel extends Equatable {
 
   static NotificationType _parseType(String type) {
     final t = type.toLowerCase().trim();
+    // Checked first: 'wishlist' notifications can be about an offer or a
+    // tournament, and must not be swallowed by the generic branches below.
+    if (t == 'wishlist') {
+      return NotificationType.wishlist;
+    }
     if (t.contains('booking') || t.contains('extension')) {
       return NotificationType.booking;
     } else if (t.contains('tournament')) {

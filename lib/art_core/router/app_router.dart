@@ -37,6 +37,7 @@ import '../../features/checkout/presentation/checkout_cubit.dart';
 import '../../features/checkout/presentation/checkout_screen.dart';
 import '../../features/favorites/presentation/favorites_cubit.dart';
 import '../../features/favorites/presentation/favorites_screen.dart';
+import '../../features/favorites/presentation/lounge_notification_settings_screen.dart';
 import '../../features/home/presentation/home_cubit.dart';
 import '../../features/lounge_details/data/models/review_model.dart';
 import '../../features/lounge_details/presentation/lounge_details/lounge_details_cubit.dart';
@@ -183,6 +184,7 @@ class AppRouter {
     RouterKeys.myVouchers,
     RouterKeys.notifications,
     RouterKeys.notificationSettings,
+    RouterKeys.loungeNotificationSettings,
     RouterKeys.activeSession,
     RouterKeys.tournaments,
     RouterKeys.tournamentDetails,
@@ -732,6 +734,40 @@ class AppRouter {
                     child: const NotificationSettingsScreen(),
                   ),
                 ),
+              ),
+              // Wishlist follow: per-lounge notification settings. Deliberately
+              // not wrapped in its own BlocProvider -- it reads the shell-level
+              // FavoritesCubit so it can never disagree with the wishlist screen
+              // about whether a lounge is muted.
+              GoRoute(
+                path: RouterKeys.loungeNotificationSettings,
+                name: RouterKeys.loungeNotificationSettings,
+                pageBuilder: (context, state) {
+                  final extra = state.extra;
+                  final map = extra is Map
+                      ? Map<String, dynamic>.from(extra)
+                      : const <String, dynamic>{};
+                  final loungeId =
+                      (map['loungeId'] ?? state.uri.queryParameters['loungeId'])
+                          ?.toString()
+                          .trim() ??
+                      '';
+                  if (loungeId.isEmpty) {
+                    return _buildPage(
+                      context: context,
+                      state: state,
+                      child: const NotificationsScreen(),
+                    );
+                  }
+                  return _buildPage(
+                    context: context,
+                    state: state,
+                    child: LoungeNotificationSettingsScreen(
+                      loungeId: loungeId,
+                      loungeName: map['loungeName']?.toString(),
+                    ),
+                  );
+                },
               ),
               GoRoute(
                 path: RouterKeys.allReviews,

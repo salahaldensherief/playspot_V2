@@ -797,6 +797,53 @@ class AppStrings {
   static const String favoritesEmptyTitle = "favorites_empty_title";
   static const String favoritesLoadError = "favorites_load_error";
   static const String favoritesTitle = "favorites_title";
+
+  // Wishlist follow: per-lounge notification settings and states.
+  static const String loungeNotificationSettingsIntro =
+      "lounge_notification_settings_intro";
+  static const String loungeNotificationSettingsTitle =
+      "lounge_notification_settings_title";
+  static const String notificationMuteAction = "notification_mute_action";
+  static const String notificationMuteBody = "notification_mute_body";
+  static const String notificationMuteFailed = "notification_mute_failed";
+  static const String notificationMuteTitle = "notification_mute_title";
+  static const String notificationMutedToast = "notification_muted_toast";
+  static const String notifyThisLounge = "notify_this_lounge";
+  static const String notifyThisLoungeDesc = "notify_this_lounge_desc";
+  static const String wishlistFollowAction = "wishlist_follow_action";
+  static const String wishlistFollowToNotifyDesc =
+      "wishlist_follow_to_notify_desc";
+  static const String wishlistFollowToNotifyTitle =
+      "wishlist_follow_to_notify_title";
+  static const String wishlistFrequencyNote = "wishlist_frequency_note";
+  static const String wishlistMutedBadge = "wishlist_muted_badge";
+  static const String wishlistNotificationsEntry =
+      "wishlist_notifications_entry";
+  static const String wishlistNotificationsEntryDesc =
+      "wishlist_notifications_entry_desc";
+  static const String wishlistNotificationsGroup =
+      "wishlist_notifications_group";
+  static const String wishlistOfflineEmptyDesc = "wishlist_offline_empty_desc";
+  static const String wishlistOfflineEmptyTitle =
+      "wishlist_offline_empty_title";
+  static const String wishlistOfflineNotice = "wishlist_offline_notice";
+  static const String wishlistSettingsGroupTitle =
+      "wishlist_settings_group_title";
+  static const String wishlistSettingsTypesTitle =
+      "wishlist_settings_types_title";
+  static const String wishlistTypeGoodSlot = "wishlist_type_good_slot";
+  static const String wishlistTypeGoodSlotDesc = "wishlist_type_good_slot_desc";
+  static const String wishlistTypeLoungeOpen = "wishlist_type_lounge_open";
+  static const String wishlistTypeLoungeOpenDesc =
+      "wishlist_type_lounge_open_desc";
+  static const String wishlistTypeOffer = "wishlist_type_offer";
+  static const String wishlistTypeOfferDesc = "wishlist_type_offer_desc";
+  static const String wishlistTypeRoomTypeFree = "wishlist_type_room_type_free";
+  static const String wishlistTypeRoomTypeFreeDesc =
+      "wishlist_type_room_type_free_desc";
+  static const String wishlistTypeTournament = "wishlist_type_tournament";
+  static const String wishlistTypeTournamentDesc =
+      "wishlist_type_tournament_desc";
   static const String loungeComparisonCapacity = "lounge_comparison_capacity";
   static const String loungeComparisonFrom = "lounge_comparison_from";
   static const String loungeComparisonRooms = "lounge_comparison_rooms";

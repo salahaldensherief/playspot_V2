@@ -21,6 +21,8 @@ class RouterKeys {
   static const String myVouchers = '/myVouchers';
   static const String notifications = '/notifications';
   static const String notificationSettings = '/notification-settings';
+  static const String loungeNotificationSettings =
+      '/lounge-notification-settings';
   static const String allReviews = '/allReviews';
   static const String termsAndConditions = '/terms-and-conditions';
   static const String helpSupport = '/help-support';

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../data/models/lounge_follow_preferences_model.dart';
 import '../domain/repositories/favorites_repository.dart';
 import 'favorites_state.dart';
 
@@ -20,7 +21,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
 
   Future<void> getFavoriteLounges() async {
     if (!isClosed) emit(state.copyWith(status: FavoritesStatus.loading));
-    final result = await _repository.getFavorites();
+    final result = await _repository.getWishlist();
     if (isClosed) return;
     result.fold(
       (failure) => emit(
@@ -29,16 +30,21 @@ class FavoritesCubit extends Cubit<FavoritesState> {
           errorMessage: failure.message,
         ),
       ),
-      (lounges) => emit(
+      (entries) => emit(
         state.copyWith(
           status: FavoritesStatus.success,
-          favoriteLounges: lounges,
-          favoriteIds: lounges.map((l) => l.id).toList(),
+          favoriteLounges: entries.map((entry) => entry.lounge).toList(),
+          favoriteIds: entries.map((entry) => entry.loungeId).toList(),
+          preferences: {
+            for (final entry in entries) entry.loungeId: entry.preferences,
+          },
+          clearError: true,
         ),
       ),
     );
   }
 
+  /// Follow / unfollow. Following is the love: one object, not two (decision D1).
   Future<void> toggleFavorite(String loungeId, [dynamic lounge]) async {
     final previousIds = List<String>.from(state.favoriteIds);
     final previousLounges = List<dynamic>.from(state.favoriteLounges);
@@ -78,6 +84,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
             state.copyWith(
               favoriteIds: previousIds,
               favoriteLounges: List.from(previousLounges),
+              errorMessage: failure.message,
             ),
           );
         }
@@ -91,4 +98,171 @@ class FavoritesCubit extends Cubit<FavoritesState> {
   }
 
   bool isFavorite(String loungeId) => state.favoriteIds.contains(loungeId);
+
+  // ---------------------------------------------------------------------------
+  // Follow notification settings
+  // ---------------------------------------------------------------------------
+
+  LoungeFollowPreferences preferencesFor(String loungeId) =>
+      state.preferencesFor(loungeId);
+
+  /// Loads one lounge's settings for the per-lounge screen.
+  ///
+  /// Returns the loaded value so the caller can seed local screen state, and
+  /// emits into the shared map so the wishlist list stays consistent.
+  Future<LoungeFollowPreferences?> loadFollowPreferences(
+    String loungeId,
+  ) async {
+    final result = await _repository.getFollowPreferences(loungeId);
+    if (isClosed) return null;
+
+    return result.fold(
+      (failure) {
+        emit(state.copyWith(errorMessage: failure.message));
+        return null;
+      },
+      (preferences) {
+        emit(
+          state.copyWith(
+            preferences: {...state.preferences, loungeId: preferences},
+            clearError: true,
+          ),
+        );
+        return preferences;
+      },
+    );
+  }
+
+  /// Toggles one notification type for one lounge.
+  ///
+  /// Optimistic, with a full revert and a retryable message on failure: a switch
+  /// that silently springs back is worse than an error the user can act on.
+  Future<bool> setFollowType(
+    String loungeId,
+    LoungeNotificationKind kind,
+    bool enabled,
+  ) async {
+    if (state.isMutating) return false;
+
+    final previous = preferencesFor(loungeId);
+    final optimistic = previous.withKind(kind, enabled);
+
+    emit(
+      state.copyWith(
+        preferences: {...state.preferences, loungeId: optimistic},
+        isMutating: true,
+        clearError: true,
+      ),
+    );
+
+    final result = await _repository.setFollowType(loungeId, kind, enabled);
+    if (isClosed) return false;
+
+    return result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            preferences: {...state.preferences, loungeId: previous},
+            isMutating: false,
+            errorMessage: failure.message,
+          ),
+        );
+        return false;
+      },
+      (saved) {
+        emit(
+          state.copyWith(
+            preferences: {...state.preferences, loungeId: saved},
+            isMutating: false,
+          ),
+        );
+        return true;
+      },
+    );
+  }
+
+  /// The whole-lounge switch. Does not unfollow.
+  Future<bool> setFollowMasterSwitch(String loungeId, bool enabled) async {
+    if (state.isMutating) return false;
+
+    final previous = preferencesFor(loungeId);
+
+    emit(
+      state.copyWith(
+        preferences: {
+          ...state.preferences,
+          loungeId: previous.copyWith(notifyEnabled: enabled, isDefault: false),
+        },
+        isMutating: true,
+        clearError: true,
+      ),
+    );
+
+    final result = await _repository.setFollowMasterSwitch(loungeId, enabled);
+    if (isClosed) return false;
+
+    return result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            preferences: {...state.preferences, loungeId: previous},
+            isMutating: false,
+            errorMessage: failure.message,
+          ),
+        );
+        return false;
+      },
+      (saved) {
+        emit(
+          state.copyWith(
+            preferences: {...state.preferences, loungeId: saved},
+            isMutating: false,
+          ),
+        );
+        return true;
+      },
+    );
+  }
+
+  /// One-tap mute, used from a notification row.
+  Future<bool> muteLounge(String loungeId) async {
+    final previous = preferencesFor(loungeId);
+
+    emit(
+      state.copyWith(
+        preferences: {
+          ...state.preferences,
+          loungeId: previous.copyWith(notifyEnabled: false, isDefault: false),
+        },
+        isMutating: true,
+        clearError: true,
+      ),
+    );
+
+    final result = await _repository.muteLounge(loungeId);
+    if (isClosed) return false;
+
+    return result.fold(
+      (failure) {
+        emit(
+          state.copyWith(
+            preferences: {...state.preferences, loungeId: previous},
+            isMutating: false,
+            errorMessage: failure.message,
+          ),
+        );
+        return false;
+      },
+      (_) {
+        emit(state.copyWith(isMutating: false));
+        return true;
+      },
+    );
+  }
+
+  void clearError() {
+    if (!isClosed && state.errorMessage != null) {
+      emit(state.copyWith(clearError: true));
+    }
+  }
 }

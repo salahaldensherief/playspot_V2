@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../../data/models/notification_model.dart';
@@ -10,10 +11,15 @@ class NotificationItem extends StatelessWidget {
   final NotificationModel notification;
   final VoidCallback onTap;
 
+  /// Shown as a trailing control on followed-lounge notifications only. Null
+  /// everywhere else, so a booking or a payout row is unchanged.
+  final VoidCallback? onMute;
+
   const NotificationItem({
     super.key,
     required this.notification,
     required this.onTap,
+    this.onMute,
   });
 
   @override
@@ -111,6 +117,28 @@ class NotificationItem extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onMute != null) ...[
+                  SizedBox(width: 4.w),
+                  SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Semantics(
+                      button: true,
+                      label: AppStrings.notificationMuteAction.tr(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: onMute,
+                        child: Center(
+                          child: Icon(
+                            TablerIcons.bell_off,
+                            size: 16.sp,
+                            color: colors.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -160,6 +188,8 @@ class NotificationItem extends StatelessWidget {
         return (TablerIcons.info_circle, colors.inkSecondary);
       case NotificationType.kyc:
         return (Icons.verified_user_rounded, activeAccent);
+      case NotificationType.wishlist:
+        return (TablerIcons.heart, colors.coral);
     }
   }
 }

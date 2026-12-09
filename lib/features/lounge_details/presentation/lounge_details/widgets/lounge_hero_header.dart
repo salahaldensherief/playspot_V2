@@ -103,7 +103,11 @@ class LoungeHeroHeader extends StatelessWidget {
         ),
         if (hasImage && _photoActionVisible(context))
           PositionedDirectional(
-            top: MediaQuery.paddingOf(context).top + 12,
+            // Below the toolbar, not level with it: the app bar now carries the
+            // follow heart and the follow-settings bell in the same end corner,
+            // and a photo control sitting in the toolbar band would be covered
+            // by them. Kept on the photo, just clear of the actions row.
+            top: MediaQuery.paddingOf(context).top + kToolbarHeight + 8,
             end: 12,
             child: LoungeGalleryAction(initialLounge: lounge, heroTag: heroTag),
           ),
