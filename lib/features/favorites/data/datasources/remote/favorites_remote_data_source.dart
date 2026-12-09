@@ -1,11 +1,31 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../../home/data/models/lounge_model.dart';
+import '../../models/lounge_follow_preferences_model.dart';
+import '../../models/wishlist_entry_model.dart';
 
 abstract class FavoritesRemoteDataSource {
-  Future<List<LoungeModel>> getFavorites();
+  /// The wishlist: every followed lounge, in follow order, each carrying the
+  /// effective per-lounge notification preferences.
+  ///
+  /// Unlike the old `getFavorites`, a lounge that is no longer active is kept in
+  /// the list rather than dropped, so a user does not silently lose a bookmark
+  /// because a lounge had a bad month.
+  Future<List<WishlistEntry>> getWishlist();
+
+  Future<List<String>> getFavoriteIds();
   Future<void> addFavorite(String loungeId);
   Future<void> removeFavorite(String loungeId);
-  Future<List<String>> getFavoriteIds();
+
+  Future<LoungeFollowPreferences> getFollowPreferences(String loungeId);
+  Future<LoungeFollowPreferences> setFollowType(
+    String loungeId,
+    LoungeNotificationKind kind,
+    bool enabled,
+  );
+  Future<LoungeFollowPreferences> setFollowMasterSwitch(
+    String loungeId,
+    bool enabled,
+  );
+  Future<void> muteLounge(String loungeId);
 }
 
 class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
@@ -20,86 +40,136 @@ class FavoritesRemoteDataSourceImpl implements FavoritesRemoteDataSource {
   }
 
   @override
-  Future<List<LoungeModel>> getFavorites() async {
-    try {
-      final userId = _currentUserId;
-      if (userId == null) return [];
+  Future<List<WishlistEntry>> getWishlist() async {
+    final userId = _currentUserId;
+    if (userId == null) return [];
 
-      final response = await _client
-          .from('favorites')
-          .select('*, lounges(*)')
-          .eq('user_id', userId);
+    final response = await _client.rpc(
+      'get_my_wishlist',
+      params: {'p_limit': 100, 'p_offset': 0},
+    );
 
-      final List<LoungeModel> lounges = [];
-      for (final e in (response as List)) {
-        if (e['lounges'] != null) {
-          final loungeData = e['lounges'];
-          LoungeModel? model;
-          if (loungeData is List && loungeData.isNotEmpty) {
-            model = LoungeModel.fromJson(loungeData.first);
-          } else if (loungeData is Map) {
-            model = LoungeModel.fromJson(Map<String, dynamic>.from(loungeData));
-          }
-          if (model != null && model.status == 'active' && model.isActive) {
-            lounges.add(model);
-          }
-        }
-      }
-      return lounges;
-    } on Object {
-      rethrow;
+    if (response is! Map) return [];
+
+    final rawItems = response['items'];
+    if (rawItems is! List) return [];
+
+    final entries = <WishlistEntry>[];
+    for (final raw in rawItems) {
+      if (raw is! Map) continue;
+      final item = Map<String, dynamic>.from(raw);
+      final id = item['id']?.toString() ?? '';
+      if (id.isEmpty) continue;
+      entries.add(WishlistEntry.fromJson(item));
     }
+    return entries;
   }
 
   @override
   Future<void> addFavorite(String loungeId) async {
-    try {
-      final userId = _currentUserId;
-      if (userId == null) {
-        throw const AuthException('User is not authenticated');
-      }
-
-      await _client.from('favorites').upsert({
-        'user_id': userId,
-        'lounge_id': loungeId,
-      }, onConflict: 'user_id,lounge_id');
-    } on Object {
-      rethrow;
+    final userId = _currentUserId;
+    if (userId == null) {
+      throw const AuthException('User is not authenticated');
     }
+
+    await _client.from('favorites').upsert({
+      'user_id': userId,
+      'lounge_id': loungeId,
+    }, onConflict: 'user_id,lounge_id');
   }
 
   @override
   Future<void> removeFavorite(String loungeId) async {
-    try {
-      final userId = _currentUserId;
-      if (userId == null) {
-        throw Exception('User is not authenticated');
-      }
-
-      await _client
-          .from('favorites')
-          .delete()
-          .eq('user_id', userId)
-          .eq('lounge_id', loungeId);
-    } on Object {
-      rethrow;
+    final userId = _currentUserId;
+    if (userId == null) {
+      throw const AuthException('User is not authenticated');
     }
+
+    await _client
+        .from('favorites')
+        .delete()
+        .eq('user_id', userId)
+        .eq('lounge_id', loungeId);
   }
 
   @override
   Future<List<String>> getFavoriteIds() async {
-    try {
-      final userId = _currentUserId;
-      if (userId == null) return [];
+    final userId = _currentUserId;
+    if (userId == null) return [];
 
-      final response = await _client
-          .from('favorites')
-          .select('lounge_id')
-          .eq('user_id', userId);
+    final response = await _client
+        .from('favorites')
+        .select('lounge_id')
+        .eq('user_id', userId);
 
-      return (response as List).map((e) => e['lounge_id'].toString()).toList();
-    } on Object {
-      rethrow;
+    return (response as List).map((e) => e['lounge_id'].toString()).toList();
+  }
+
+  @override
+  Future<LoungeFollowPreferences> getFollowPreferences(String loungeId) async {
+    final response = await _client.rpc(
+      'get_my_follow_preferences',
+      params: {'p_lounge_id': loungeId},
+    );
+    return _parsePreferences(response, loungeId);
+  }
+
+  @override
+  Future<LoungeFollowPreferences> setFollowType(
+    String loungeId,
+    LoungeNotificationKind kind,
+    bool enabled,
+  ) async {
+    final response = await _client.rpc(
+      'set_my_follow_type',
+      params: {
+        'p_lounge_id': loungeId,
+        'p_kind': kind.wireName,
+        'p_enabled': enabled,
+      },
+    );
+    return _parsePreferences(response, loungeId);
+  }
+
+  @override
+  Future<LoungeFollowPreferences> setFollowMasterSwitch(
+    String loungeId,
+    bool enabled,
+  ) async {
+    // The whole-row RPC is used for the master switch because it is the only
+    // writer that changes notify_enabled without also resetting the type flags.
+    final current = await getFollowPreferences(loungeId);
+    final response = await _client.rpc(
+      'set_my_follow_preferences',
+      params: {
+        'p_lounge_id': loungeId,
+        'p_notify_enabled': enabled,
+        'p_notify_lounge_open': current.loungeOpen,
+        'p_notify_good_slot': current.goodSlot,
+        'p_notify_offer': current.offer,
+        'p_notify_tournament': current.tournament,
+        'p_notify_room_type': current.roomTypeFree,
+      },
+    );
+    return _parsePreferences(response, loungeId);
+  }
+
+  @override
+  Future<void> muteLounge(String loungeId) async {
+    await _client.rpc(
+      'mute_my_lounge_notifications',
+      params: {'p_lounge_id': loungeId},
+    );
+  }
+
+  LoungeFollowPreferences _parsePreferences(dynamic response, String loungeId) {
+    if (response is Map) {
+      final map = Map<String, dynamic>.from(response);
+      if (map['lounge_id'] == null) {
+        map['lounge_id'] = loungeId;
+      }
+      return LoungeFollowPreferences.fromJson(map);
     }
+    return LoungeFollowPreferences.defaultsFor(loungeId);
   }
 }

@@ -450,6 +450,12 @@ abstract final class Database {
         columns: LoungeCategoriesRow.columns,
         fromJson: LoungeCategoriesRow.fromJson,
       );
+  static const DatabaseTable<LoungeFollowPreferencesRow>
+  loungeFollowPreferences = DatabaseTable<LoungeFollowPreferencesRow>(
+    name: 'lounge_follow_preferences',
+    columns: LoungeFollowPreferencesRow.columns,
+    fromJson: LoungeFollowPreferencesRow.fromJson,
+  );
   static const DatabaseTable<LoungeReviewsRow> loungeReviews =
       DatabaseTable<LoungeReviewsRow>(
         name: 'lounge_reviews',
@@ -744,6 +750,18 @@ abstract final class Database {
         columns: UserVouchersRow.columns,
         fromJson: UserVouchersRow.fromJson,
       );
+  static const DatabaseTable<WishlistBookingAttributionsRow>
+  wishlistBookingAttributions = DatabaseTable<WishlistBookingAttributionsRow>(
+    name: 'wishlist_booking_attributions',
+    columns: WishlistBookingAttributionsRow.columns,
+    fromJson: WishlistBookingAttributionsRow.fromJson,
+  );
+  static const DatabaseTable<WishlistNotificationEventsRow>
+  wishlistNotificationEvents = DatabaseTable<WishlistNotificationEventsRow>(
+    name: 'wishlist_notification_events',
+    columns: WishlistNotificationEventsRow.columns,
+    fromJson: WishlistNotificationEventsRow.fromJson,
+  );
 
   static const Map<String, List<String>> tableColumns = {
     'account_deletion_requests': AccountDeletionRequestsRow.columns,
@@ -775,6 +793,7 @@ abstract final class Database {
     'legal_policies': LegalPoliciesRow.columns,
     'lounge_banned_users': LoungeBannedUsersRow.columns,
     'lounge_categories': LoungeCategoriesRow.columns,
+    'lounge_follow_preferences': LoungeFollowPreferencesRow.columns,
     'lounge_reviews': LoungeReviewsRow.columns,
     'lounge_role_permissions': LoungeRolePermissionsRow.columns,
     'lounge_staff': LoungeStaffRow.columns,
@@ -825,6 +844,8 @@ abstract final class Database {
     'user_devices': UserDevicesRow.columns,
     'user_mission_progress': UserMissionProgressRow.columns,
     'user_vouchers': UserVouchersRow.columns,
+    'wishlist_booking_attributions': WishlistBookingAttributionsRow.columns,
+    'wishlist_notification_events': WishlistNotificationEventsRow.columns,
   };
 }
 
@@ -3193,16 +3214,23 @@ class FaqsRow extends Equatable {
 /// Typed row model for `public.favorites`.
 class FavoritesRow extends Equatable {
   static const String tableName = 'favorites';
-  static const List<String> columns = ['id', 'user_id', 'lounge_id'];
+  static const List<String> columns = [
+    'id',
+    'user_id',
+    'lounge_id',
+    'created_at',
+  ];
 
   final String id;
   final String userId;
   final String loungeId;
+  final DateTime? createdAt;
 
   const FavoritesRow({
     required this.id,
     required this.userId,
     required this.loungeId,
+    this.createdAt,
   });
 
   factory FavoritesRow.fromJson(Map<String, dynamic> json) {
@@ -3210,6 +3238,7 @@ class FavoritesRow extends Equatable {
       id: _asString(json['id']),
       userId: _asString(json['user_id']),
       loungeId: _asString(json['lounge_id']),
+      createdAt: _asNullableDateTime(json['created_at']),
     );
   }
 
@@ -3217,10 +3246,11 @@ class FavoritesRow extends Equatable {
     'id': id,
     'user_id': userId,
     'lounge_id': loungeId,
+    'created_at': createdAt?.toUtc().toIso8601String(),
   };
 
   @override
-  List<Object?> get props => [id, userId, loungeId];
+  List<Object?> get props => [id, userId, loungeId, createdAt];
 }
 
 /// Typed row model for `public.feature_flags`.
@@ -3502,6 +3532,89 @@ class LoungeCategoriesRow extends Equatable {
 
   @override
   List<Object?> get props => [loungeId, categoryId];
+}
+
+/// Typed row model for `public.lounge_follow_preferences`.
+class LoungeFollowPreferencesRow extends Equatable {
+  static const String tableName = 'lounge_follow_preferences';
+  static const List<String> columns = [
+    'user_id',
+    'lounge_id',
+    'notify_enabled',
+    'notify_lounge_open',
+    'notify_good_slot',
+    'notify_offer',
+    'notify_tournament',
+    'notify_room_type',
+    'created_at',
+    'updated_at',
+  ];
+
+  final String userId;
+  final String loungeId;
+  final bool notifyEnabled;
+  final bool notifyLoungeOpen;
+  final bool notifyGoodSlot;
+  final bool notifyOffer;
+  final bool notifyTournament;
+  final bool notifyRoomType;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  const LoungeFollowPreferencesRow({
+    required this.userId,
+    required this.loungeId,
+    required this.notifyEnabled,
+    required this.notifyLoungeOpen,
+    required this.notifyGoodSlot,
+    required this.notifyOffer,
+    required this.notifyTournament,
+    required this.notifyRoomType,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory LoungeFollowPreferencesRow.fromJson(Map<String, dynamic> json) {
+    return LoungeFollowPreferencesRow(
+      userId: _asString(json['user_id']),
+      loungeId: _asString(json['lounge_id']),
+      notifyEnabled: _asBool(json['notify_enabled']),
+      notifyLoungeOpen: _asBool(json['notify_lounge_open']),
+      notifyGoodSlot: _asBool(json['notify_good_slot']),
+      notifyOffer: _asBool(json['notify_offer']),
+      notifyTournament: _asBool(json['notify_tournament']),
+      notifyRoomType: _asBool(json['notify_room_type']),
+      createdAt: _asDateTime(json['created_at']),
+      updatedAt: _asDateTime(json['updated_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'user_id': userId,
+    'lounge_id': loungeId,
+    'notify_enabled': notifyEnabled,
+    'notify_lounge_open': notifyLoungeOpen,
+    'notify_good_slot': notifyGoodSlot,
+    'notify_offer': notifyOffer,
+    'notify_tournament': notifyTournament,
+    'notify_room_type': notifyRoomType,
+    'created_at': createdAt.toUtc().toIso8601String(),
+    'updated_at': updatedAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    userId,
+    loungeId,
+    notifyEnabled,
+    notifyLoungeOpen,
+    notifyGoodSlot,
+    notifyOffer,
+    notifyTournament,
+    notifyRoomType,
+    createdAt,
+    updatedAt,
+  ];
 }
 
 /// Typed row model for `public.lounge_reviews`.
@@ -8408,6 +8521,166 @@ class UserVouchersRow extends Equatable {
     expiresAt,
     usedAt,
     usedBookingId,
+    createdAt,
+  ];
+}
+
+/// Typed row model for `public.wishlist_booking_attributions`.
+class WishlistBookingAttributionsRow extends Equatable {
+  static const String tableName = 'wishlist_booking_attributions';
+  static const List<String> columns = [
+    'booking_id',
+    'notification_id',
+    'event_id',
+    'user_id',
+    'lounge_id',
+    'event_kind',
+    'hours_since_notification',
+    'attributed_at',
+  ];
+
+  final String bookingId;
+  final String? notificationId;
+  final String? eventId;
+  final String userId;
+  final String loungeId;
+  final String eventKind;
+  final double hoursSinceNotification;
+  final DateTime attributedAt;
+
+  const WishlistBookingAttributionsRow({
+    required this.bookingId,
+    this.notificationId,
+    this.eventId,
+    required this.userId,
+    required this.loungeId,
+    required this.eventKind,
+    required this.hoursSinceNotification,
+    required this.attributedAt,
+  });
+
+  factory WishlistBookingAttributionsRow.fromJson(Map<String, dynamic> json) {
+    return WishlistBookingAttributionsRow(
+      bookingId: _asString(json['booking_id']),
+      notificationId: _asNullableString(json['notification_id']),
+      eventId: _asNullableString(json['event_id']),
+      userId: _asString(json['user_id']),
+      loungeId: _asString(json['lounge_id']),
+      eventKind: _asString(json['event_kind']),
+      hoursSinceNotification: _asDouble(json['hours_since_notification']),
+      attributedAt: _asDateTime(json['attributed_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'booking_id': bookingId,
+    'notification_id': notificationId,
+    'event_id': eventId,
+    'user_id': userId,
+    'lounge_id': loungeId,
+    'event_kind': eventKind,
+    'hours_since_notification': hoursSinceNotification,
+    'attributed_at': attributedAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    bookingId,
+    notificationId,
+    eventId,
+    userId,
+    loungeId,
+    eventKind,
+    hoursSinceNotification,
+    attributedAt,
+  ];
+}
+
+/// Typed row model for `public.wishlist_notification_events`.
+class WishlistNotificationEventsRow extends Equatable {
+  static const String tableName = 'wishlist_notification_events';
+  static const List<String> columns = [
+    'id',
+    'user_id',
+    'lounge_id',
+    'event_kind',
+    'outcome',
+    'dedupe_key',
+    'notification_id',
+    'priority_rank',
+    'slot_start_at',
+    'metadata',
+    'created_at',
+  ];
+
+  final String id;
+  final String userId;
+  final String loungeId;
+  final String eventKind;
+  final String outcome;
+  final String dedupeKey;
+  final String? notificationId;
+  final int priorityRank;
+  final DateTime? slotStartAt;
+  final Object? metadata;
+  final DateTime createdAt;
+
+  const WishlistNotificationEventsRow({
+    required this.id,
+    required this.userId,
+    required this.loungeId,
+    required this.eventKind,
+    required this.outcome,
+    required this.dedupeKey,
+    this.notificationId,
+    required this.priorityRank,
+    this.slotStartAt,
+    this.metadata,
+    required this.createdAt,
+  });
+
+  factory WishlistNotificationEventsRow.fromJson(Map<String, dynamic> json) {
+    return WishlistNotificationEventsRow(
+      id: _asString(json['id']),
+      userId: _asString(json['user_id']),
+      loungeId: _asString(json['lounge_id']),
+      eventKind: _asString(json['event_kind']),
+      outcome: _asString(json['outcome']),
+      dedupeKey: _asString(json['dedupe_key']),
+      notificationId: _asNullableString(json['notification_id']),
+      priorityRank: _asInt(json['priority_rank']),
+      slotStartAt: _asNullableDateTime(json['slot_start_at']),
+      metadata: json['metadata'],
+      createdAt: _asDateTime(json['created_at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'user_id': userId,
+    'lounge_id': loungeId,
+    'event_kind': eventKind,
+    'outcome': outcome,
+    'dedupe_key': dedupeKey,
+    'notification_id': notificationId,
+    'priority_rank': priorityRank,
+    'slot_start_at': slotStartAt?.toUtc().toIso8601String(),
+    'metadata': metadata,
+    'created_at': createdAt.toUtc().toIso8601String(),
+  };
+
+  @override
+  List<Object?> get props => [
+    id,
+    userId,
+    loungeId,
+    eventKind,
+    outcome,
+    dedupeKey,
+    notificationId,
+    priorityRank,
+    slotStartAt,
+    metadata,
     createdAt,
   ];
 }

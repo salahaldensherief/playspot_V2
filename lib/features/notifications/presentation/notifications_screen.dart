@@ -8,14 +8,20 @@ import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
+import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
+import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
+import 'package:playspot/art_core/widgets/layout/app_bottom_sheet.dart';
 import 'package:playspot/art_core/widgets/layout/safe_bottom_spacer.dart';
 import 'package:playspot/art_core/widgets/layout/app_refresh_indicator.dart';
 import 'package:playspot/art_core/widgets/layout/app_loader.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../data/models/notification_model.dart';
+import '../../favorites/presentation/favorites_cubit.dart';
 import 'notifications_cubit.dart';
 import 'notifications_state.dart';
 import 'widgets/notification_item.dart';
@@ -120,6 +126,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       context.pushNamed(RouterKeys.myVouchers);
     } else if (type == NotificationType.loyalty) {
       context.goNamed(RouterKeys.redeemPoints);
+    } else if (type == NotificationType.wishlist) {
+      // A followed-lounge notification always points at the lounge, because the
+      // thing worth doing next is looking at availability, not at the message.
+      final loungeId = data['lounge_id']?.toString().trim() ?? '';
+      if (loungeId.isNotEmpty) {
+        context.pushNamed(
+          RouterKeys.loungeDetails,
+          extra: {'loungeId': loungeId},
+        );
+      }
     } else if (type == NotificationType.tournament) {
       final tournamentId = _extractTournamentId(data, notification.body);
       if (tournamentId.isNotEmpty) {
@@ -133,6 +149,84 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     } else {
       context.goNamed(RouterKeys.myBookings);
     }
+  }
+
+  /// One tap from the notification to switching a lounge off.
+  ///
+  /// Deliberately a confirmation rather than an instant mute: the control sits on
+  /// a row people tap to open, and an accidental mute looks like a bug to the user
+  /// even though it is reversible.
+  Future<void> _confirmMuteLounge(NotificationModel notification) async {
+    final loungeId = notification.data?['lounge_id']?.toString().trim() ?? '';
+    if (loungeId.isEmpty) return;
+
+    final colors = PlaySpotColors.of(context);
+    final confirmed = await AppBottomSheet.show<bool>(
+      context: context,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 20.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppText(
+              text: AppStrings.notificationMuteTitle.tr(),
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w800,
+              color: colors.ink,
+            ),
+            SizedBox(height: 8.h),
+            AppText(
+              text: AppStrings.notificationMuteBody.tr(),
+              fontSize: 13.sp,
+              color: colors.inkSecondary,
+              height: 1.5,
+            ),
+            SizedBox(height: 18.h),
+            AppButton(
+              content: ButtonContent(
+                label: AppStrings.notificationMuteAction.tr(),
+              ),
+              behavior: ButtonBehavior.tap(
+                onTap: () => Navigator.of(context).pop(true),
+              ),
+              buttonConfig: ButtonConfig(
+                height: 48.h,
+                width: double.infinity,
+                backgroundColor: colors.danger,
+                borderRadius: 12.r,
+              ),
+            ),
+            SizedBox(height: 10.h),
+            Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: AppText(
+                  text: AppStrings.cancel.tr(),
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                  color: colors.inkSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final ok = await context.read<FavoritesCubit>().muteLounge(loungeId);
+    if (!mounted) return;
+
+    GameHudToast.show(
+      context,
+      (ok
+              ? AppStrings.notificationMutedToast
+              : AppStrings.notificationMuteFailed)
+          .tr(),
+      type: ok ? ToastType.success : ToastType.error,
+    );
   }
 
   String _extractTournamentId(Map<String, dynamic> data, String textFallback) {
@@ -299,6 +393,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     notification: notification,
                                     onTap: () =>
                                         _handleNotificationTap(notification),
+                                    onMute:
+                                        notification.type ==
+                                                NotificationType.wishlist &&
+                                            (notification.data?['lounge_id']
+                                                    ?.toString()
+                                                    .trim()
+                                                    .isNotEmpty ??
+                                                false)
+                                        ? () => _confirmMuteLounge(notification)
+                                        : null,
                                   );
                                 }
 

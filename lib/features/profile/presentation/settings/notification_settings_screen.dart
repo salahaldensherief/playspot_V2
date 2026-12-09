@@ -3,16 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:go_router/go_router.dart';
 import 'package:playspot/art_core/app_strings.dart';
 import 'package:playspot/art_core/presentation/locale_cubit.dart';
+import 'package:playspot/art_core/router/router_keys.dart';
 import 'package:playspot/art_core/theme/play_spot_theme.dart';
 import 'package:playspot/art_core/widgets/buttons/app_button.dart';
 import 'package:playspot/art_core/widgets/buttons/back_button_widget.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_behavior.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_content.dart';
 import 'package:playspot/art_core/widgets/buttons/res/button_style_config.dart';
-import 'package:playspot/art_core/utils/extensions/spacing_extensions.dart';
-import 'package:playspot/art_core/widgets/cards/play_spot_surface_card.dart';
+import 'package:playspot/art_core/widgets/settings/settings_group.dart';
+import 'package:playspot/art_core/widgets/settings/settings_switch_tile.dart';
 import 'package:playspot/art_core/widgets/notifications/game_hud_toast.dart';
 import 'package:playspot/art_core/widgets/text/app_text.dart';
 import '../profile/widgets/theme_mode_selector.dart';
@@ -32,192 +34,166 @@ class NotificationSettingsScreen extends StatelessWidget {
           children: [
             _buildAppBar(context),
             Expanded(
-              child:
-                  BlocBuilder<
-                    NotificationSettingsCubit,
-                    NotificationSettingsState
-                  >(
-                    buildWhen: (previous, current) =>
-                        previous.pushNotificationsEnabled !=
-                            current.pushNotificationsEnabled ||
-                        previous.bookingUpdates != current.bookingUpdates ||
-                        previous.offersPromotions != current.offersPromotions ||
-                        previous.systemStatus != current.systemStatus ||
-                        previous.tournamentsAndEvents !=
-                            current.tournamentsAndEvents ||
-                        previous.isOsPermissionDenied !=
-                            current.isOsPermissionDenied ||
-                        previous.status != current.status,
-                    builder: (context, state) {
-                      return ListView(
-                        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+              child: BlocBuilder<NotificationSettingsCubit, NotificationSettingsState>(
+                buildWhen: (previous, current) =>
+                    previous.pushNotificationsEnabled !=
+                        current.pushNotificationsEnabled ||
+                    previous.bookingUpdates != current.bookingUpdates ||
+                    previous.offersPromotions != current.offersPromotions ||
+                    previous.systemStatus != current.systemStatus ||
+                    previous.tournamentsAndEvents !=
+                        current.tournamentsAndEvents ||
+                    previous.isOsPermissionDenied !=
+                        current.isOsPermissionDenied ||
+                    previous.status != current.status,
+                builder: (context, state) {
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
+                    children: [
+                      const ThemeModeSelector(),
+                      16.verticalSpace,
+                      SettingsGroup(
+                        title: AppStrings.general.tr(),
                         children: [
-                          const ThemeModeSelector(),
-                          16.verticalSpace,
-                          _buildSettingsGroup(
+                          _buildActionTile(
                             context: context,
-                            title: AppStrings.general.tr(),
-                            children: [
-                              _buildActionTile(
-                                context: context,
-                                icon: TablerIcons.world,
-                                title: AppStrings.language.tr(),
-                                subtitle: context.locale.languageCode == 'ar'
-                                    ? 'العربية'
-                                    : 'English',
-                                onTap: () => _showLanguagePicker(context),
-                              ),
-                              _buildActionTile(
-                                context: context,
-                                icon: TablerIcons.credit_card,
-                                title: AppStrings.paymentMethods.tr(),
-                                showBorder: true,
-                                onTap: () => _showComingSoon(context),
-                              ),
-                            ],
+                            icon: TablerIcons.world,
+                            title: AppStrings.language.tr(),
+                            subtitle: context.locale.languageCode == 'ar'
+                                ? 'العربية'
+                                : 'English',
+                            onTap: () => _showLanguagePicker(context),
                           ),
-                          16.verticalSpace,
-                          if (state.isOsPermissionDenied)
-                            _buildSettingsGroup(
-                              context: context,
-                              title: AppStrings.notifications.tr(),
-                              children: [_buildOsPermissionBlockedRow(context)],
-                            )
-                          else ...[
-                            _buildSettingsGroup(
-                              context: context,
-                              title: AppStrings.notifications.tr(),
-                              children: [
-                                _buildSettingTile(
-                                  context: context,
-                                  icon: TablerIcons.bell,
-                                  title: AppStrings.pushNotifications.tr(),
-                                  subtitle: AppStrings.pushNotificationsDesc
-                                      .tr(),
-                                  value: state.pushNotificationsEnabled,
-                                  onChanged: (val) => context
-                                      .read<NotificationSettingsCubit>()
-                                      .togglePreference('push', val),
-                                ),
-                              ],
+                          _buildActionTile(
+                            context: context,
+                            icon: TablerIcons.credit_card,
+                            title: AppStrings.paymentMethods.tr(),
+                            showBorder: true,
+                            onTap: () => _showComingSoon(context),
+                          ),
+                        ],
+                      ),
+                      16.verticalSpace,
+                      if (state.isOsPermissionDenied)
+                        SettingsGroup(
+                          title: AppStrings.notifications.tr(),
+                          children: [_buildOsPermissionBlockedRow(context)],
+                        )
+                      else ...[
+                        SettingsGroup(
+                          title: AppStrings.notifications.tr(),
+                          children: [
+                            SettingsSwitchTile(
+                              title: AppStrings.pushNotifications.tr(),
+                              subtitle: AppStrings.pushNotificationsDesc.tr(),
+                              value: state.pushNotificationsEnabled,
+                              onChanged: (val) => context
+                                  .read<NotificationSettingsCubit>()
+                                  .togglePreference('push', val),
                             ),
-                            AnimatedOpacity(
-                              duration: const Duration(milliseconds: 400),
-                              opacity: state.pushNotificationsEnabled
-                                  ? 1.0
-                                  : 0.0,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 400),
-                                height: state.pushNotificationsEnabled
-                                    ? null
-                                    : 0,
-                                curve: Curves.easeInOut,
-                                child: SingleChildScrollView(
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  child: Column(
+                          ],
+                        ),
+                        AnimatedOpacity(
+                          duration: const Duration(milliseconds: 400),
+                          opacity: state.pushNotificationsEnabled ? 1.0 : 0.0,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 400),
+                            height: state.pushNotificationsEnabled ? null : 0,
+                            curve: Curves.easeInOut,
+                            child: SingleChildScrollView(
+                              physics: const NeverScrollableScrollPhysics(),
+                              child: Column(
+                                children: [
+                                  24.verticalSpace,
+                                  SettingsGroup(
+                                    title: AppStrings.categories.tr(),
                                     children: [
-                                      24.verticalSpace,
-                                      _buildSettingsGroup(
-                                        context: context,
-                                        title: AppStrings.categories.tr(),
-                                        children: [
-                                          _buildSettingTile(
-                                            context: context,
-                                            icon: TablerIcons.calendar_check,
-                                            title: AppStrings.bookingUpdates
-                                                .tr(),
-                                            subtitle: AppStrings
-                                                .bookingUpdatesDesc
-                                                .tr(),
-                                            value: state.bookingUpdates,
-                                            onChanged: (val) => context
-                                                .read<
-                                                  NotificationSettingsCubit
-                                                >()
-                                                .togglePreference(
-                                                  'booking',
-                                                  val,
-                                                ),
-                                            isEnabled:
-                                                state.pushNotificationsEnabled,
-                                          ),
-                                          _buildSettingTile(
-                                            context: context,
-                                            icon: TablerIcons.discount_2,
-                                            title: AppStrings.offersPromotions
-                                                .tr(),
-                                            subtitle: AppStrings
-                                                .offersPromotionsDesc
-                                                .tr(),
-                                            value: state.offersPromotions,
-                                            onChanged: (val) => context
-                                                .read<
-                                                  NotificationSettingsCubit
-                                                >()
-                                                .togglePreference(
-                                                  'offers',
-                                                  val,
-                                                ),
-                                            showBorder: true,
-                                            isEnabled:
-                                                state.pushNotificationsEnabled,
-                                          ),
-                                          _buildSettingTile(
-                                            context: context,
-                                            icon: TablerIcons.trophy,
-                                            title: AppStrings
-                                                .tournamentsAndEvents
-                                                .tr(),
-                                            subtitle: AppStrings
-                                                .tournamentsAndEventsDesc
-                                                .tr(),
-                                            value: state.tournamentsAndEvents,
-                                            onChanged: (val) => context
-                                                .read<
-                                                  NotificationSettingsCubit
-                                                >()
-                                                .togglePreference(
-                                                  'tournaments',
-                                                  val,
-                                                ),
-                                            showBorder: true,
-                                            isEnabled:
-                                                state.pushNotificationsEnabled,
-                                          ),
-                                          _buildSettingTile(
-                                            context: context,
-                                            icon: TablerIcons.info_circle,
-                                            title: AppStrings
-                                                .systemNotifications
-                                                .tr(),
-                                            subtitle: AppStrings
-                                                .systemNotificationsDesc
-                                                .tr(),
-                                            value: state.systemStatus,
-                                            onChanged: (val) => context
-                                                .read<
-                                                  NotificationSettingsCubit
-                                                >()
-                                                .togglePreference(
-                                                  'system',
-                                                  val,
-                                                ),
-                                            showBorder: true,
-                                            isEnabled:
-                                                state.pushNotificationsEnabled,
-                                          ),
-                                        ],
+                                      SettingsSwitchTile(
+                                        title: AppStrings.bookingUpdates.tr(),
+                                        subtitle: AppStrings.bookingUpdatesDesc
+                                            .tr(),
+                                        value: state.bookingUpdates,
+                                        onChanged: (val) => context
+                                            .read<NotificationSettingsCubit>()
+                                            .togglePreference('booking', val),
+                                        isEnabled:
+                                            state.pushNotificationsEnabled,
+                                      ),
+                                      SettingsSwitchTile(
+                                        title: AppStrings.offersPromotions.tr(),
+                                        subtitle: AppStrings
+                                            .offersPromotionsDesc
+                                            .tr(),
+                                        value: state.offersPromotions,
+                                        onChanged: (val) => context
+                                            .read<NotificationSettingsCubit>()
+                                            .togglePreference('offers', val),
+                                        showBorder: true,
+                                        isEnabled:
+                                            state.pushNotificationsEnabled,
+                                      ),
+                                      SettingsSwitchTile(
+                                        title: AppStrings.tournamentsAndEvents
+                                            .tr(),
+                                        subtitle: AppStrings
+                                            .tournamentsAndEventsDesc
+                                            .tr(),
+                                        value: state.tournamentsAndEvents,
+                                        onChanged: (val) => context
+                                            .read<NotificationSettingsCubit>()
+                                            .togglePreference(
+                                              'tournaments',
+                                              val,
+                                            ),
+                                        showBorder: true,
+                                        isEnabled:
+                                            state.pushNotificationsEnabled,
+                                      ),
+                                      SettingsSwitchTile(
+                                        title: AppStrings.systemNotifications
+                                            .tr(),
+                                        subtitle: AppStrings
+                                            .systemNotificationsDesc
+                                            .tr(),
+                                        value: state.systemStatus,
+                                        onChanged: (val) => context
+                                            .read<NotificationSettingsCubit>()
+                                            .togglePreference('system', val),
+                                        showBorder: true,
+                                        isEnabled:
+                                            state.pushNotificationsEnabled,
                                       ),
                                     ],
                                   ),
-                                ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
+                        ),
+                      ],
+                      24.verticalSpace,
+                      // Wishlist follow: per-lounge settings live on the lounge
+                      // itself, so the global screen only needs a door to them.
+                      // Deliberately last, so a shortcut never pushes the
+                      // permission warning or the type switches off-screen.
+                      SettingsGroup(
+                        title: AppStrings.wishlistNotificationsGroup.tr(),
+                        children: [
+                          _buildActionTile(
+                            context: context,
+                            icon: TablerIcons.heart,
+                            title: AppStrings.wishlistNotificationsEntry.tr(),
+                            subtitle: AppStrings.wishlistNotificationsEntryDesc
+                                .tr(),
+                            onTap: () =>
+                                context.pushNamed(RouterKeys.favorites),
+                          ),
                         ],
-                      );
-                    },
-                  ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -241,34 +217,6 @@ class NotificationSettingsScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSettingsGroup({
-    required BuildContext context,
-    required String title,
-    required List<Widget> children,
-  }) {
-    final colors = PlaySpotColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: 8.horizontalPadding + 10.verticalPadding,
-          child: AppText(
-            text: title.toUpperCase(),
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w700,
-            color: colors.inkSecondary,
-            letterSpacing: 1.0,
-          ),
-        ),
-        PlaySpotSurfaceCard(
-          borderRadius: 18,
-          padding: EdgeInsets.zero,
-          child: Column(children: children),
-        ),
-      ],
     );
   }
 
@@ -401,67 +349,6 @@ class NotificationSettingsScreen extends StatelessWidget {
             content: ButtonContent(label: AppStrings.openSystemSettings.tr()),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildSettingTile({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-    bool showBorder = false,
-    bool isEnabled = true,
-  }) {
-    final colors = PlaySpotColors.of(context);
-    return IgnorePointer(
-      ignoring: !isEnabled,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 300),
-        opacity: isEnabled ? 1.0 : 0.4,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          decoration: BoxDecoration(
-            border: showBorder
-                ? Border(top: BorderSide(color: colors.border))
-                : null,
-          ),
-          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppText(
-                      text: title,
-                      fontSize: 14.5.sp,
-                      fontWeight: FontWeight.w600,
-                      color: colors.ink,
-                    ),
-                    2.verticalSpace,
-                    AppText(
-                      text: subtitle,
-                      fontSize: 12.sp,
-                      color: colors.inkSecondary,
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Switch.adaptive(
-                value: isEnabled ? value : false,
-                onChanged: isEnabled ? onChanged : null,
-                activeThumbColor: Colors.white,
-                activeTrackColor: colors.accent,
-                inactiveThumbColor: colors.inkMuted,
-                inactiveTrackColor: colors.surfaceSubtle,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
