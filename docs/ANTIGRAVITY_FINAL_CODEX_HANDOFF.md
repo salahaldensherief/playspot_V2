@@ -11,6 +11,40 @@ separate_demo_supabase_ref: tmqhncduzlavgqoyjcmn
 
 # PlaySpot permanent agent handover
 
+## Wishlist follow-notifications — draft feature, 9 December 2026
+
+Branch `feat/wishlist-follow-notifications`, feature commit `d0a1dc8e`, based on
+`origin/dev` @ `b5c101ec`. Draft PR only: **no merge, no push to `dev`/`main`, no
+database contacted, no migration applied, no seed, no production access.**
+
+- **Contract added (additive, unapplied):** `favorites.created_at` (nullable);
+  `public.lounge_follow_preferences`; `public.wishlist_notification_events` (append-only
+  ledger recording sent vs suppressed and why); `public.wishlist_booking_attributions`;
+  `private.wishlist_dispatch(...)` as the single frequency/priority gate; four producers
+  plus a 30-minute good-slot scanner on `pg_cron`; `AFTER INSERT` attribution trigger on
+  `public.bookings`; RPCs `get_my_wishlist`, `get_my_follow_preferences`,
+  `set_my_follow_type`, `set_my_follow_preferences`, `mute_my_lounge_notifications`.
+  `is_allowed_notification_type()` gains `'wishlist'` (52 → 53 values, none dropped).
+  Reuses the existing notifications row → guard → `pg_net` → FCM → realtime pipeline; no
+  second notification system.
+- **Verified locally:** `dart format --set-exit-if-changed` clean;
+  `flutter analyze --no-pub --fatal-infos` **No issues found**; `flutter test`
+  **867 passed, 4 skipped, 0 failed** (26 new tests under `test/unit/favorites/`).
+  Statically checked: one `BEGIN`/`COMMIT` pair per migration file, balanced
+  `$function$`/`$schedule$` tags.
+- **Not verified — blocking:** the SQL has never executed. No apply, no `EXPLAIN`, no
+  trigger fired, no push sent, no cron run. The Flutter tests use mocked repositories, so
+  they prove the UI's contract with the repository, not RPC behaviour. The scanner's cost
+  at real volume is unmeasured. Treat the whole migration set as unproven until review
+  applies it in Phase 2.
+- **Shared code touched, flagged for review:** `lounge_hero_header.dart` (photo gallery
+  control moved below the toolbar — the new header actions overlapped it by ~40 px);
+  `notification_settings_screen.dart` (now uses extracted `SettingsGroup` /
+  `SettingsSwitchTile`, plus a wishlist entry placed last so it cannot push the
+  permission warning off-screen); `notification_model.dart` (new `wishlist` type, matched
+  exactly so it is not swallowed by the generic `offer`/`tournament` branches);
+  `database_types.g.dart` (regenerated). Full rationale in `wishlist-study.md` §8.
+
 ## RC continuation checkpoint — 30 November–1 December 2026 (Antigravity)
 
 Protected integration branch in both clones remains `codex/verified-integration-20261111`.
