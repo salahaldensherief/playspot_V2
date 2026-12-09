@@ -107,6 +107,7 @@ class _LogoWidgetState extends State<LogoWidget>
     final wordmarkText = Text(
       'PlaySpot',
       style: TextStyle(
+        fontFamily: 'Orbitron',
         fontSize: effectiveFontSize,
         fontWeight: FontWeight.w800,
         color: primaryInk,

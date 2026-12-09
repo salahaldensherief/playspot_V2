@@ -57,8 +57,9 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
 
   /// Midnight Obsidian Dark Mode — researched WCAG AA 4.5:1 Electric Indigo system.
   /// Deep indigo-tinted obsidian surfaces (#0D0E14 -> #151722 -> #1E2130) avoid
-  /// pure-black halation; Indigo (#6063F0) anchors filled CTAs & selected chips
-  /// at >= 4.5:1 contrast with white text while #818CF8 handles icons/links.
+  /// pure-black halation; Indigo (#6265F1, darkened minimally from #6366F1)
+  /// anchors filled CTAs & selected chips at >= 4.5:1 contrast with white text
+  /// while #818CF8 handles icons/links.
   static const dark = PlaySpotColors(
     canvas: Color(0xFF07080D),
     surface: Color(0xFF11131D),
@@ -69,7 +70,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     ink: Color(0xFFF5F6FA),
     inkSecondary: Color(0xFFA3A8BD),
     inkMuted: Color(0xFF808799),
-    accent: Color(0xFF6063F0),
+    accent: Color(0xFF6265F1),
     accentSoft: Color(0xFF202243),
     secondaryAccent: Color(0xFF818CF8),
     secondaryAccentSoft: Color(0xFF202243),
@@ -83,7 +84,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
 
   /// DualSense Slate-Mist Light Mode — PlaySpot P1 Electric Indigo system.
   /// Deeper cool slate-mist canvas (#E6E9F2) eliminates harsh bright glare so
-  /// pure white cards (#FFFFFF) pop cleanly with Electric Indigo (#4F46E5).
+  /// pure white cards (#FFFFFF) pop cleanly with Electric Indigo (#4338CA).
   static const light = PlaySpotColors(
     canvas: Color(0xFFE6E9F2),
     surface: Color(0xFFFFFFFF),
@@ -94,7 +95,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     ink: Color(0xFF11121A),
     inkSecondary: Color(0xFF4D5166),
     inkMuted: Color(0xFF646982),
-    accent: Color(0xFF4F46E5),
+    accent: Color(0xFF4338CA),
     accentSoft: Color(0xFFEEF2FF),
     secondaryAccent: Color(0xFF4338CA),
     secondaryAccentSoft: Color(0xFFE0E7FF),
@@ -153,8 +154,8 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     begin: AlignmentDirectional.centerStart,
     end: AlignmentDirectional.centerEnd,
     colors: isDark
-        ? const [Color(0xFF6063F0), Color(0xFF4F46E5)]
-        : const [Color(0xFF4F46E5), Color(0xFF4338CA)],
+        ? const [Color(0xFF6265F1), Color(0xFF4338CA)]
+        : const [Color(0xFF4338CA), Color(0xFF4338CA)],
   );
 
   LinearGradient get coralGradient => const LinearGradient(
@@ -168,7 +169,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
     end: Alignment.bottomRight,
     colors: isDark
         ? const [Color(0xFF151722), Color(0xFF1E2134), Color(0xFF0D0E14)]
-        : const [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF4338CA)],
+        : const [Color(0xFF312E81), Color(0xFF4338CA), Color(0xFF4338CA)],
   );
 
   List<BoxShadow> get cardShadow => isDark
@@ -196,7 +197,7 @@ class PlaySpotColors extends ThemeExtension<PlaySpotColors> {
         ]
       : [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withValues(alpha: 0.18),
+            color: const Color(0xFF4338CA).withValues(alpha: 0.18),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
