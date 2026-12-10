@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'app_color_tokens.dart';
 import 'play_spot_theme.dart';
 
 class AppTheme {
@@ -19,6 +20,7 @@ class AppTheme {
     String? fontFamily,
   }) {
     final isDark = brightness == Brightness.dark;
+    final colorTokens = isDark ? AppColorTokens.dark : AppColorTokens.light;
     final scheme = isDark
         ? ColorScheme.dark(
             primary: colors.accent,
@@ -59,7 +61,7 @@ class AppTheme {
     );
 
     return base.copyWith(
-      extensions: [colors],
+      extensions: [colors, colorTokens],
       textTheme: base.textTheme.apply(
         fontFamily: fontFamily,
         fontFamilyFallback: fontFamily == 'Tajawal' ? null : const ['Tajawal'],
